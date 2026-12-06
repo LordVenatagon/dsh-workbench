@@ -482,4 +482,138 @@ sequenceDiagram
 
 待确认：稳定发生身份、可信净变化、时间精度、实时资格及无连续证据的安全降级。TD-03/04/05/06 获候选，TD-07 Open，未正式 Pass；投递时效、持久 receipt、聚合留 PER-005，影响/状态推导 PER-004，投影 PER-006，最终验证/交接 PER-007。没有新增协议、任务或工程授权，未实际渲染图。
 
-当前已推进 T03.1–3 候选；下一步 T03.4 业务影响与状态推导。原工程授权、协议、FR/P2 不变。
+## PER-004：业务影响、风险与状态推导（Proposed）
+
+基准 [291ce7c](https://github.com/LordVenatagon/dsh-workbench/commit/291ce7c3e1eb21d6c34905dd3c18d09c304a0bba)，复读 GOV-002 §8/8.7、SEM-003/004/005/006/007A、C05/C07/C08、Business Context、FR 与[冻结 Atlas §6/7](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、rc.2 schema。目标 TD-03/04/05/06/07；复用已确认 PER-002 个人意图方向。#4 已验收关闭，#9 和真实来源 #5 仍 proposed，未改变授权。首代仅可证条件与直接必要影响，不建设风险概率/综合健康分、关键路径调度、自动改期、递归全图影响或模型预测；正常评估零模型调用。
+
+### 1. 三轴独立与权威
+
+客观条件（正式 State/Resolution 或有依据的 Signal）、实际影响（直接已核实业务关系及前置约束）、个人注意力（已确认 Profile 及事件资格）分别表达。源 Event.severity 只是已获准来源的描述，不能直接映射个人优先级；失败、阻塞、逾期、相关性、重要性不等价。个人偏好只控制默认观察/提示，不改变正式状态、已推导条件和授权按需查询。明确排除对象可退出默认范围，不能因此把风险标为解除或显示健康；在仍展示的对象上保留有证据的持续风险静态语义，关闭动画/通知不隐藏风险。不得以所谓紧急为由突破授权或未经确认的关注范围。
+
+```mermaid
+flowchart TD
+ C["Business Context: authorized resolved facts / Event / coverage"] --> G["Current authorization + knowledge guard"]
+ T["Evaluation clock / approved calendar"] --> S["Deterministic condition evaluation"]
+ G --> S
+ G --> I["Direct impact: verified relation + prerequisite"]
+ S --> I
+ S --> V["Signals with truth / quality / evidence"]
+ I --> V
+ P["Confirmed Personal Perception Profile"] --> A["Attention priority and eligibility"]
+ V --> A
+ E["PER-003 event eligibility"] --> A
+ A --> L["PER-005 lifecycle and delivery intent"]
+ V --> U["PER-006 static observation / timeline / inspector"]
+ L --> U
+ G --> U
+```
+
+### 2. 最小信号目录与真值合同
+
+Signal 是内部逻辑投影，不新增 Canonical Event/State/业务实体；以下 ruleKey 为稳定语义候选，不是新 rc.2 枚举。已核实来源正式 condition=blocked/risk 直接消费，明确标来源；派生结论用不同出处，禁止回写正式 condition。风险可并存，不使用一个总分或强行选唯一状态。每条规则在独立必要输入范围评估，缺一条依赖不应使其他有充分证据的规则失效。
+
+| ruleKey | 必要输入和成立条件 | 消除/限制 |
+| --- | --- | --- |
+| deadline | 有效当前下一节点、可信未完成、适用执行/计时语义、可比较计划和评估时钟 | 完成/终止/有效改期后重新计算；暂停/跳过/取消按已确认计时规则不作主动倒计时，不篡改计划 |
+| schedule-deviation | 同节点同语义且可比较的原始/当前/实际计划，或可信 schedule.revision | 只表达对应偏差/改期，延期不必然逾期或阻塞；首次观测不冒充原计划；缺实际不计算实际偏差 |
+| reported-block | 当前权威已确认 blocked | 权威确认解除才判不成立；源字段缺失/断连不视为解除 |
+| dependency-conflict | 获准直接必要前置关系、已确认先后约束、同一有效业务上下文、可比较前置交付计划与后续所需时间，前置尚未满足 | 前置计划晚于后续所需时间才确定计划冲突；不等于实际阻塞或必然延期；并行/可选/普通关联不套用 |
+| prerequisite-block | 适用已批准的必需前置门槛、后续实际需要该门槛、可信证据表明尚未满足且不能继续 | 只有明确门槛满足/不适用才解除；不能由任意失败/依赖未完成直接推断父需求 blocked |
+| execution-exception | 关联且适用的执行有可信 failure/returned/revoked 等异常语义，区分 attempt、环境、目标及当前有效性 | 单次失败历史持续可查；新尝试不擦除旧结果；仅按核实替代/恢复/验证关系解除当前异常，不默认另一成功等价恢复 |
+| data-quality | 授权范围内 FactQuality、Resolution、Coverage/Capability 的可证 stale/unknown/conflicting/unsupported 等 | 独立诊断，不产生业务失败、源事件或虚构风险原因 |
+
+真值为 true / false / unknown / not-applicable：true 需要支持当前条件的有效充分事实；false 需要可证条件不成立（仅代表本规则非全局无风险）；unknown 表示必需证据不全/陈旧/冲突/不可比较，not-applicable 需要明确适用性证据。无权/隔离的对象或依据不输出，不能返回泄漏存在性的 unknown 占位；可见对象因获准数据不充分时才展示允许的通用未知。部分覆盖仍可支持独立正向事实，不能用不完整集合证明没有风险或依赖。陈旧且仍获准的上一可信结果标 lastKnown + 时间/质量，当前值 unknown，不作为当前已确认或已解除。由有效日期和明确时钟计算的历史观察条件可注明“按最后已知排期”，不冒充当前确认。缺新证据不触发解除或制造新异常。已核实独立来源属性可继续评估，不将单源诊断传播为全局未知。
+
+### 3. 排期推导与时间契约
+
+复用 schedule.milestone 的 semanticKey、originalPlan/currentPlan/actual/forecast、SEM-004 State 与 TimeFact，不从需求创建/完成时间凭空构造阶段节点。选择适用且已核实的下一节点；并行阶段各自计算有效节点条件，左侧摘要按 Atlas 取最近已知有效下一节点，平局稳定键仅用于展示；存在未知分支时不宣称全量最早。日期不明显示未排期或未知，区分明确 absent 与 unknown；不能把 forecast 当正式计划或实际。完成/取消/暂停/跳过依权威语义和批准计时策略，不因部署成功推断节点完成；历史节点及偏差仍保留。历史完成日期晚于计划可显示实际偏差，不再持续逾期提醒。
+
+冻结 Atlas 的模拟日历基线：未来 3 个自然日含今天，即固定评估日 12-10 时 12-10 为今日到期、12-11/12 为临期、12-13 及以后为正常；12-09 及以前未完成为逾期。date 类型以获准 calendarRef 解析当日及日差，不以 UTC 毫秒除 86400000；instant 按真实时刻比较，临期窗口须有批准策略，不暗用日期阈值；区间/uncertain 仅当所有可能边界支持同一结论才确定类别，否则 unknown 或如实显示区间。缺日历映射、时区或时间精度不能伪造精确倒计时；生产工作日、暂停计时、同日交付先后及企业临期阈值待相应来源/领域契约核实，不由 UI 推断；允许明确标注使用已批准模拟/本地观察策略。有效改期按 currentPlan 重新计算，不删除 originalPlan/历史改期；不自动改动其他计划。评估时钟独立于 observedAt、业务 occurredAt、revision；跨午夜/休眠唤醒按当前时间重算，不逐次补发错过的阈值提醒，不制造业务 Event。
+
+### 4. 影响推导：证据而非猜测
+
+仅复用 PER-002 直接必要影响范围和 SEM-003 已核实方向；要求端点获准、关系有效、上下文与实际门槛一致。A 依赖 B 的交付并要求 12-11 可用；B 计划 12-13 可用且未满足，则 A 有可证计划冲突；只有 A 当前必须等待且证据表明不能继续才推导前置阻塞。B 失败但可用版本仍满足要求、失败的是无关环境/可选任务、或尚未进入需要门槛阶段，均不自动阻塞 A。B→C 不默认传递给 A；有环去重并限制预算，不自动改期或推测关键路径。所有关系/证据以获准视图为限；隐藏端点不得通过风险原因、关系数量、预览泄漏。若 A 已有独立授权正式阻塞事实，仍可显示“A 已受阻”，不猜隐藏原因。关联活动的失败可产生运行异常信号而非父业务失败；回滚和结果失效与历史执行成功独立，只有核实当前环境/有效版本事实可表达恢复。
+
+### 5. 优先级、接口及生命周期输入
+
+首代采用可解释分档而非加权评分（候选逻辑，不是新增协议/新 UI）：
+
+| 优先级 | 判定与默认意图（仍受已确认 Profile / PER-003 资格约束） |
+| --- | --- |
+| urgent | 已纳入范围且有证据的当前关键交付阻塞、需要尽快处理的逾期或关键执行异常；具明确必要影响/及时行动理由才升级，不以 failure/critical 单字段判定 |
+| attention | 临期、今日到期、确证排期冲突或有意义的新变化/相关执行异常，需关注但未证实立即行动 |
+| informational | 正常进展、成功/非关键变化；以既有历史/原位观察为主 |
+| none | 未匹配已确认规则、明确排除、无实际提醒价值、非实时历史重放或被抑制的提示；不等于无业务风险 |
+
+数据质量影响默认只在受影响对象/能力上表达；确有个人相关且影响判断时可进入 attention 诊断，不标为业务 urgent。紧急程度需要批准的目标/角色/门槛及规则；无该证据保守 attention 或 unknown，不造紧急概率。个人可配置部署成功仅历史、失败提示等；本表不硬编码所有用户行为，也不新增权限。priority 只表示注意力意图，不承诺投递；持续条件、未查看事件、运行活动三类独立，已读或关闭弹窗不解除条件。历史-only 事件不得触发实时事件提示，但当前仍成立的风险可显示；是否初次/恢复提醒、冷却、重复投递、聚合由 PER-005 统一。多信号同时存在全部保留；同类影响理由去重，UI 摘要可取最高允许优先级并展示理由，不丢其他事实；纯 +N 不呼吸。Atlas 既有色彩/动效语义不变，风险与可允许运动分离。
+
+逻辑接口（详细候选，非 SDK 定稿；不扩 rc.2）：
+```ts
+type Signal = {
+  subject: EntityRef;
+  ruleKey: string; // stable semantic key, not rule version
+  targetRef?: EntityRef; // milestone / attempt / prerequisite, authorized only
+  truth: 'true'|'false'|'unknown'|'not-applicable';
+  quality: FactQuality; // derived conservatively from necessary authorized inputs
+  basisRefs: readonly string[]; // authorized facts / resolution / relation / evidence
+  ruleVersion: string;
+  evaluatedAt: string;
+  reasonCode: string;
+  lastKnown?: { truth: 'true'|'false'; evaluatedAt: string }; // only still valid permission
+};
+evaluateSignals(authorizedView, approvedSemanticRules, evaluationClock, calendarPolicy): Signal[]
+evaluateAttention(signals, committedEventEligibility, scopeDecisions, effectiveProfile): AttentionCandidate[]
+```
+basisRefs 仅授权最小依据，消费端不得通过 reasonCode、targetRef 或 lastKnown 泄露无权事实。Signal 逻辑身份为 subject + stable ruleKey + 必要目标/关系/执行身份（无歧义键、授权隔离），不使用评估时间、优先级、规则版本、个人偏好或 revision 作新的发生身份；目标身份变更才新逻辑项，纠偏沿 lineage。条件 episode 及持久关注 receipt 由 PER-005；当前评估允许重算，不要求另存一套权威信号库。所有输出关联已消费视图、权限/guard fence、规则/profile 版本与评估时间；跨版本变化只在重新核实后提交/呈现，旧计算不得覆盖新结果。未知输入返回安全降级而非错误空集；单规则失败隔离，其他独立规则继续；源故障/撤权按 C08。计划/状态/关系/质量/时钟变化触发对应重评，个人策略变化仅重新选择 P/关注及所需评估范围，不改变同一授权事实上的客观判定。正常时钟调度采用有界下次阈值/合并重评，具体算法交 Codex，沿 ED05 预算；不逐对象无界计时器。
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unknown
+  Unknown --> True: sufficient evidence of condition
+  Unknown --> False: sufficient contrary evidence
+  True --> False: verified condition no longer holds
+  False --> True: newly verified condition
+  True --> Unknown: stale / conflict / missing required proof
+  False --> Unknown: stale / conflict / missing required proof
+  Unknown --> NotApplicable: verified inapplicability
+  True --> NotApplicable: verified terminal / scope of rule changed
+  False --> NotApplicable: verified inapplicability
+  NotApplicable --> Unknown: applicability restored, re-evaluate
+  True --> Suppressed: revoke or guard
+  False --> Suppressed: revoke or guard
+  Unknown --> Suppressed: revoke or guard
+  NotApplicable --> Suppressed: revoke or guard
+  Suppressed --> Unknown: current authorization and evidence reverified
+```
+
+状态图表达内部评估，Suppressed 是安全边界非 truth 值；不向无权消费者输出状态。unknown/不适用/排除/撤权不是已解决，PER-005 须区分原因，必要时移除显示而不记业务解除；重新确认同一条件不得因读失败或时钟重评产生重复新 episode。
+
+### 6. 合成贯穿业务及独立验收
+
+用户确认关注 REQ-050 与必要依赖，测试部署成功不主动提醒、失败需关注。固定模拟日期 12-10：REQ-050 开发中，下一节点测试准入 12-12，依赖 B 必须于 12-11 提供接口，B 当前计划 12-13。可证临期和依赖计划冲突同时成立；若无“当前必须等待”证据，不宣称已阻塞。Jenkins 测试部署失败产生独立异常，只有企业已核实准入门槛当前要求该目标环境且不满足，才判前置阻塞；普通重试成功不必然恢复门槛，来源确认有效版本/准入通过后前置阻塞可解除，REQ 仍开发/未完成，历史失败保留。到 12-13 若节点仍明确未完成且日期/证据仍有效，逾期成立而无新业务 Event；查看旧失败不消除逾期。有效改期至 12-15 时重新计算临期（12-13 到 12-15 含今天3日），不能自动清除独立依赖/门槛问题；成功提醒关闭仍保留历史。若 B 数据陈旧，依赖冲突当前 unknown、最后可信注明时效；独立节点日期和完成证据仍可信时可继续判断 deadline。以上均为合成，非实际企业数据。
+
+| ID | 独立前置与输入 | 期望 / 失败判据 |
+| --- | --- | --- |
+| P04-01 | 固定 date 12-10；有效未完成节点到期 12-09/10/11/12/13 | 分别逾期/今日/临期/临期/正常；日历边界错误失败 |
+| P04-02 | 不变事实，跨午夜、DST/时区或长休眠 | 按批准日历及时重算，无伪事件或逐次补发过期通知 |
+| P04-03 | 未排期/未知/不确定区间跨阈值、缺日历 | 区分 absent/unknown/区间，不造倒计时或精确日期 |
+| P04-04 | 并行节点、暂停/跳过/取消、重开 | 按有效节点及原计时策略，历史保留、无隐式改期 |
+| P04-05 | 已确认完成或当前有效改期；原/当前/实际不同 | 相应期限重算、已完成不持续逾期，保留原始/实际偏差 |
+| P04-06 | A 必需 B，B 晚于所需日但未到实际门槛 | 计划冲突非正式阻塞；并行/可选关系不误判 |
+| P04-07 | 当前门槛未满足，之后获准证据明确满足 | 仅派生前置阻塞及解除，不写 State/Event |
+| P04-08 | 测试失败、无关环境成功、有效重试/回滚 | 独立 attempt 历史，按核实当前目标恢复，不自动完成需求 |
+| P04-09 | 数据 stale/conflict/partial；独立属性仍可证 | 受影响规则 unknown 或 lastKnown，独立规则正确；不虚报解除/健康 |
+| P04-10 | 相同授权事实、两个不同确认 Profile；成功仅历史 | 客观条件一致，个人优先级/提示不同；静默篡改风险失败 |
+| P04-11 | 已查看逾期相关事件；持续条件仍 true | 事件已读不清风险，纯 +N 静止；原 REQ-050/031 回归 |
+| P04-12 | 直接依赖、循环、隐藏端点及独立正式阻塞 | 有界去重、无递归猜测/泄漏，保留独立可见事实 |
+| P04-13 | 同 revision 时钟/配置/质量变化、旧评估迟到 | 重算受影响输出，拒绝过期覆盖，不重复业务 Event |
+| P04-14 | 计算后撤权/guard 隔离再恢复 | 立即阻断信号、依据、计数、待发提示；重新验证，不复活旧许可 |
+| P04-15 | 回填、知识修订导致新评估或历史异常；真实新事件对照 | 重评当前状态但不批量重放实时提示；遵守 PER-003 |
+
+静态工程证据：[SIM03 adapter.ts L135–186](https://github.com/LordVenatagon/dsh-workbench/blob/291ce7c3e1eb21d6c34905dd3c18d09c304a0bba/src/sim03/adapter.ts#L135-L186) 提供需求状态、delivery milestone/currentPlan、可证 originalPlan、schedule.revision、部署状态及 environmentRef/retries/reverts，未提供普适阶段门槛、工作日历、实际影响或优先级引擎；不能以此声称已实现 PER-004。rc.2 State.condition 单值，多个独立信号不挤入该字段；FactQuality/Resolution 区分质量、冲突、授权，TimeFact 保留精度。沿 FR-01/03/04/08/09/13、SIM04/07/08 和原 P2，T02 #9 MAP/RT 负责异构事实与覆盖，T03 复用而不重复实现；真实来源验证 #5 另授权。未执行新测试，T03.7 补可复现 oracle/命令/交接；图源未实际渲染检查。
+
+官方对照（2026-12-06，公开文档非平台实测）：[Jira Plans dependencies](https://support.atlassian.com/jira-software-cloud/docs/what-are-dependencies-in-advanced-roadmaps) 与[同迭代顺序/并行配置](https://support.atlassian.com/jira-software-cloud/docs/use-sequential-or-concurrent-dependencies-in-your-plan/) 表明依赖日期冲突提示受实际计划语义影响，不普遍等于阻塞；[Azure Boards Delivery Plans](https://learn.microsoft.com/en-us/azure/devops/boards/plans/track-dependencies) 使用 predecessor/successor 与目标/迭代日期判断冲突；借鉴直接、可解释条件，不引入规划系统。[Prometheus alerting practices](https://prometheus.io/docs/practices/alerting/) 强调可行动影响及减少无效告警，[rules](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/) 区分条件及持续性；不照搬告警基础设施或延迟全部事件。[GitLab deployment safety](https://docs.gitlab.com/ci/environments/deployment_safety/) 的旧部署和验证约束说明执行成功不等于当前环境可靠；不通用推断版本顺序。
+
+待确认：三轴独立、四值条件、首代直接必要影响和分档优先级；日历/门槛/质量证据不足的降级约束。个人偏好方向已确认，具体优先级与通知冲突策略待 PER-005/006；实际日历、语义、宿主与持久化由对应获准工程验证，未知时降级而不另立权限或扩张范围。TD-03/04/05/06 有候选证据，TD-07 Open；未正式通过或 Ready。无新增文件、协议、工程任务或授权。
+
+当前已推进 T03.1–4（PER-002 方向已确认）；下一步 T03.5 注意力与生命周期。原工程授权、协议、FR/P2 不变。
