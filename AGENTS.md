@@ -59,6 +59,8 @@ GitHub 私有仓库是双方共享的、可版本化的项目事实来源。对�
 - 用户明确确认的重要决策必须在当前交接中归档至仓库权威规范及必要 ADR/RFC，不等待再次要求；记录状态、理由、影响、证据和替代关系。未确认候选不得作为正式实施依据，写入失败须明确报告。
 - 新会话及任务接续时查阅治理规范和相关决策；协调共享契约、分支与写入范围。GitHub 自用验证是候选场景，不自动授权真实接入或扩大当前任务。
 
+- 所有理论专项及重大架构修订遵循 [GOV-002 / T-DoD](docs/DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)：以未参与讨论的工程 Agent 可仅凭仓库独立实施和验证为退出目标。总体方向 Accepted 不等于 Theory Complete 或任务 Ready。逐项 TD-01–08 证据复核，未决重大契约、权限或验收问题不得自行冻结；局部可逆实现由 Codex 自主决定。已授权独立切片不受阻塞，理论设计不自动授予工程权限。
+
 ## 3.2 Agent 工程能力治理
 
 - 以 [Agent Engineering Guide](docs/AGENT-ENGINEERING.md) 作为能力建设、Skills/Plugins/MCP、Hooks 和工程工作流的长期指导；普通任务按需查阅，不要求逐次执行完整审计。
