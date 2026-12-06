@@ -345,6 +345,10 @@ test('audit holes fail closed until an explicit retention floor allows recovery'
   const changes = reschedules(snapshot);
   assert.equal(changes.length, 1, 'the missing original reschedule must not be invented');
   assert.equal(changes[0].arrival, 'backfill');
+  const revision = entity(snapshot, 'pm', 'R1:5', 'schedule.revision');
+  assert.ok(revision);
+  assert.equal(dateValue(revision.data.previous), '2026-12-14');
+  assert.equal(dateValue(revision.data.next), '2026-12-16');
 
   h.pm.change('R1', { due: '2026-12-17' });
   h.pm.trimAudit(7);
@@ -358,6 +362,55 @@ test('audit holes fail closed until an explicit retention floor allows recovery'
   const proof = latest.evidence.find(evidence => evidence.id === proofId);
   assert.equal(proof?.source.resourceType, 'demand', 'the older audit entry must not attest the new date');
   assert.equal(proof?.source.revision, '6');
+});
+
+const invalidPredecessors: {
+  description: string;
+  patch: Record<string, string | number> | null;
+  advanceOtherRow?: boolean;
+}[] = [
+  { description: 'missing predecessor', patch: null },
+  { description: 'older revision', patch: { rev: 1 } },
+  { description: 'same revision with different contents', patch: { rev: 2, due: '2026-12-13' } },
+  { description: 'new revision inside the verified prefix', patch: { rev: 3 }, advanceOtherRow: true },
+];
+
+for (const { description, patch, advanceOtherRow } of invalidPredecessors) {
+  test(`audit retention rejects ${description} for a known row`, options, async t => {
+    const h = await setup(t);
+    h.advance(1);
+    if (advanceOtherRow) h.pm.change('R2', { table: 'demand', caption: 'Other demand', flow: 'DESIGN', due: '2026-12-15' });
+    const baseline = (await h.runtime.sync('bob')).pm;
+    assert.ok(baseline.cursor);
+    const previous = view(h.runtime, 'bob');
+
+    h.advance(5);
+    const floor = baseline.cursor + 3;
+    h.pm.trimAudit(floor);
+    h.pm.rewriteAuditBefore(floor, before => patch === null ? null : { ...before, ...patch });
+
+    const stale = (await h.runtime.sync('bob')).pm;
+    assert.deepEqual(stale, { state: 'stale', code: 'conflict', cursor: baseline.cursor });
+    const visible = view(h.runtime, 'bob');
+    assert.deepEqual(visible.coverage, [{ sourceInstanceId: 'pm', scope: 'all', state: 'partial', cursor: String(baseline.cursor) }]);
+    assert.deepEqual({ ...visible, coverage: previous.coverage, capabilities: previous.capabilities }, previous,
+      'rejected audit leaves committed facts, evidence and events unchanged');
+  });
+}
+
+test('audit retention accepts an exact prior row when the gap changed a different row', options, async t => {
+  const h = await setup(t);
+  h.advance(1);
+  assert.equal((await h.runtime.sync('bob')).pm.cursor, 2);
+  h.pm.change('R2', { table: 'demand', caption: 'Other demand', flow: 'DESIGN', due: '2026-12-15' });
+  h.pm.change('R1', { due: '2026-12-14' });
+  h.pm.trimAudit(4);
+
+  assert.deepEqual((await h.runtime.sync('bob')).pm, { state: 'ready', cursor: 4, historyIncomplete: true });
+  const visible = view(h.runtime, 'bob');
+  assert.equal(plan(visible), '2026-12-14');
+  assert.equal(reschedules(visible).length, 1);
+  assert.equal(reschedules(visible)[0].arrival, 'backfill');
 });
 
 test('401 and 403 never retry or disclose prior pipeline facts', options, async t => {

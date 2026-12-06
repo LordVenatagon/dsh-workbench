@@ -176,8 +176,14 @@ function reconcile(previous: Checkpoint | undefined, rows: RawRow[], audit: Audi
     auditTime = entry.at;
     if (!missingPrefix || reconstructed.has(entry.after.key)) {
       valid(sameRow(entry.before, reconstructed.get(entry.after.key)), 'conflict');
-    } else if (entry.before) {
-      valid(entry.before.rev < floor, 'audit-gap');
+    } else {
+      const known = old.get(entry.after.key);
+      const before = entry.before;
+      if (known) {
+        // An unseen change can only follow the last complete inventory checkpoint.
+        valid(before && (before.rev > cursor || sameRow(before, known)), 'conflict');
+      }
+      if (before) valid(before.rev < floor, 'audit-gap');
     }
     reconstructed.set(entry.after.key, entry.after);
   }

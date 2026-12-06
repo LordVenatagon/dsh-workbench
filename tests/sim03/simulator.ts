@@ -213,6 +213,12 @@ export async function startSimulator(source: string, kind: Kind) {
       floor = nextFloor;
     },
     omitAudit(seq: number) { omittedAuditEntries.add(seq); },
+    rewriteAuditBefore(seq: number, rewrite: (before: Readonly<Row>) => Row | null) {
+      const index = audit.findIndex(entry => entry.seq === seq);
+      const entry = audit[index];
+      if (!entry?.before) throw new Error('Audit entry has no predecessor');
+      audit[index] = { ...entry, before: rewrite(entry.before) };
+    },
     rewriteRow(key: string, fields: Fields) {
       const previous = rows.get(key);
       if (!previous) throw new Error('Cannot rewrite a missing row');
