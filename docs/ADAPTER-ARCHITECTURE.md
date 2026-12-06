@@ -138,7 +138,7 @@ T01 已收尾，工程验证保持开放。T02 建议依次细化：T02.1 能力
 
 反例：两企业均使用 Jira 但相同状态名含义不同；平台升级改变分页而企业语义不变；个人角色/关注改变但制品无需重发；企业未暴露历史接口仍可提供当前事实；同一企业两来源共同承载需求与部署，公共连接器不应硬编码跨系统规则。SIM04/05/06 后续实证；当前仅公开文档对照及候选设计，未运行测试、未授权代码或改变 FR。
 
-### ADP-002：授权平台审查与无公开文档接入（用户确认目标；具体机制 Proposed，2026-12-06）
+### ADP-002：授权平台审查与无公开文档接入（Accepted direction，2026-12-06；实现待验证）
 
 企业内部自建、非公开平台是第一代智能 Adapter 的主要目标场景，不以公开 API 文档或 SDK 为前提。用户指定平台、授权身份及审查范围，优先复用企业提供的接口/文档；缺文档时可观察合法浏览器会话中的正常只读业务操作和网络请求，发现实际接口并生成独立企业适配工程。仅限企业允许的访问与自动化，不绕过认证、访问限制、MFA 或反自动化机制，不默认探测未指定接口或跨域资源。页面提取作为接口不可直接使用时的可选降级路径，不承诺通用支持。
 
@@ -151,3 +151,20 @@ T01 已收尾，工程验证保持开放。T02 建议依次细化：T02.1 能力
 公开对照： [Chrome DevTools Network/HAR](https://developer.chrome.com/docs/devtools/network/reference/)、[CDP Network](https://chromedevtools.github.io/devtools-protocol/tot/Network/)、[Playwright Network](https://playwright.dev/docs/network)、[API testing](https://playwright.dev/docs/api-testing)、[Authentication](https://playwright.dev/docs/auth)、[Airbyte Connector Builder](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/overview)。仅借鉴观察和连接器生成机制，未选定依赖，CDP/Playwright 与实际宿主/浏览器版本待验证。
 
 SIM05 既有独立未知平台盲测建议增加无文档路径：提供授权模拟 Web 页面及普通业务操作，不提供预制映射或接口契约；独立 oracle 验证生成制品的身份、需求/任务、状态、分页、关联、部分覆盖及会话失效。验证至少一种内部平台路径，其他能力按实际支持声明，不修改既有 FR、Schema 或当前 SIM03 授权；未实际运行平台或测试。
+
+
+### ADP-003：业务语义、个人身份与映射生成（Proposed，2026-12-06）
+
+以 SEM-001–007A、ADP-001/002 为约束。Builder 将授权审查证据转换为可审查、版本化、可执行的映射知识资产，而不是每次同步由模型解释原始数据。逻辑分三层：结构理解（字段、标识、类型、关联、时间精度）；业务理解（实体含义、状态维度、阶段、排期、来源权威、扩展语义）；个人业务理解（当前认证主体、来源身份绑定、职责/参与、必要关联、关注范围）。不新增需求上层管理或通用业务作用域。
+
+证据应组合来源正式契约/字典、页面及对应 API、独立不同状态/角色/生命周期样本、用户或业务人员核实。字段名、单个样本、模型推断不单独证明业务含义。区分已观察、候选、已核实、冲突、未知/未支持；未经批准候选不成为正式映射。用户集中核实高影响语义、歧义和反例，不要求逐字段重复确认已可靠证实且适用的规则；正式发布仍需人工批准。人工说明须注明适用范围、版本和证据，不自动覆盖正式来源事实。
+
+映射资产记录来源定位（接口/字段或页面）、目标标准语义 ID、条件及转换、缺失/未知/冲突处理、来源权威适用范围、证据、规则版本、正反例；优先已有 Core/扩展注册、声明式规则，必要时受控测试代码，不造通用 DSL。发现新语义时先检查是否可复用既有定义；不能等价则生成企业私有 Semantic Descriptor，声明基础类型、适用范围、规则约束、投影提示及上下文解释，按 SEM-006A 审批与版本化。若只能部分映射，则声明覆盖、保留经授权必要来源证据并降级，而非强制补齐或阻断其他安全能力。
+
+个人身份由每个来源的授权当前主体及稳定引用获得，经明确绑定或可核实共享标识建立跨平台关联；同名/邮箱相似不自动合并。登录身份、业务职责、数据权限、个人关注独立。发现负责人/执行者/参与者/依赖等事实，不默认负责人等于开发者或登录角色等于实际职责。个人配置不进入共享制品；Adapter 输出关系与证据和必要查询能力，Perception 负责默认关注，Context 负责任务范围，均不能扩大授权。无可靠身份映射时允许人工核实及手动关注，标记不完整。关联优先来源显式链接、经核实的共享 ID/规则；文本相似仅候选，关联不传递权限、完成性或身份等价。
+
+例：自建平台 status=30、devFlag=1、planDate 可能分别为开发阶段、子活动结束、提测计划；不凭名称推断完成或时间归属。企业审核扩展只在经核实规则下解释阻塞，UI 不强制加入主阶段，Agent 消费匹配版本语义及授权事实。GitHub Issue API 同时包含 PR、创建者及 assignees，不能把 API 对象类型或参与关系直接等价为需求/负责人。Backstage descriptor 与处理生成关系启发分离定义及关系处理，不采用其全域目录模型。
+
+公开对照（2026-12-06）：[Jira resolution best practices](https://support.atlassian.com/jira/kb/best-practices-on-using-the-resolution-field-in-jira-cloud/)、[reopened resolution](https://support.atlassian.com/jira/kb/clear-the-resolution-field-when-an-issue-is-reopened-in-jira/)、[GitHub issue API](https://docs.github.com/en/rest/issues/issues)、[assignees](https://docs.github.com/en/rest/issues/assignees)、[Backstage descriptors](https://backstage.io/docs/features/software-catalog/descriptor-format/)。公开文档说明语义差异与关系生成机制，不能证明 DSH 已实现。
+
+SIM04/05/07 候选验证：同名状态异义、数值状态无字典、缺失日期语义、状态冲突、同名人员、创建者非负责人、多职责、身份未知、误关联、扩展审核规则、部分能力、模型提示注入。独立 oracle 验证语义与预期事实，生成样本不能作为唯一验收依据。当前未运行平台、测试或变更代码/Schema/FR/SIM03。T02.4 进一步定义验证与发布机制。
