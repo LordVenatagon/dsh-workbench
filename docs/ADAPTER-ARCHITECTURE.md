@@ -124,3 +124,16 @@ Builder/Evolution 的核心验收是实际产生可运行且可审查的适配�
 
 遵循 [SEM-007 补充](BUSINESS-SEMANTICS.md)：Adapter 继承来源业务权限，优先使用个人授权和必要范围查询；发现可证实的个人账号、职责、参与及业务关系，提供给 Perception/Context，不复制企业 RBAC，不把角色作为授权提升依据。共享制品不共享个人数据。区分来源授权、采集覆盖、个人关注与任务上下文；过滤或关注调整不等于源删除或撤权。来源能力不足时显式声明覆盖和身份未知；已知撤权立即失效，检测延迟取决于来源能力。基础规则、复杂度及接口待 T02/T03 细化，不新增当前工程任务。
 
+
+
+## T02 理论建设路线（Proposed，2026-12-06）
+
+T01 已收尾，工程验证保持开放。T02 建议依次细化：T02.1 能力分层与资产组合；T02.2 授权平台审查与证据发现；T02.3 业务语义、个人身份和映射生成；T02.4 独立验证与部分能力发布；T02.5 采集执行、覆盖与增量；T02.6 企业制品分发、升级及兼容；T02.7 反馈演进及端到端反向验证。沿用 SIM03–08，不建立平行工程路线。
+
+### ADP-001：能力分层与资产组合（Proposed）
+
+沿用四逻辑平面，不新建独立服务。区分可复用的连接能力（认证、传输、分页、增量等）、平台知识（API、平台默认数据结构和行为）、企业业务知识（需求阶段、身份、职责、关联、语义描述及权威规则）、个人配置（授权引用、关注范围、采集偏好）。公共平台 Adapter 可组合前三者中的公共部分；企业工程按需复用或补充连接、覆盖平台映射、注册私有语义，保持可审计依赖和证据。个人配置独立于分发资产，不要求为每个账号重新生成制品。Canonical Compatibility Layer 是协议/消费职责，不等同再次接入来源。优先声明式规则；难以表达时允许受控可测试代码，不先设计通用 DSL。Builder 在授权审查中生成候选资产，独立验证及人工核实后发布；Runtime 不依赖逐次模型调用。继承来源权限，不复制企业 RBAC；角色用于感知范围而非授权。当前版本仅在需求、任务及关联活动和 Agent 上下文内验证，不纳入通用领域作用域。
+
+公开对照（2026-12-06）：[Airbyte Connector Builder](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/overview)、[custom components](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/custom-components)、[AI Assistant](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/ai-assist)：声明式连接及代码补充、AI 辅助生成，不能据此推定企业语义可自动核实；[Meltano integration](https://docs.meltano.com/guide/integration)：发现、字段选择和同步状态分离；[Backstage external integrations](https://backstage.io/docs/features/software-catalog/external-integrations/) 与 [entity lifecycle](https://backstage.io/docs/features/software-catalog/life-of-an-entity/)：采集和实体处理分工；[OpenAPI](https://swagger.io/specification/v3/)：接口描述可供机器读取，但企业特定流程与实际数据权限仍需证据。仅借鉴机制，不选定依赖，不承诺上述产品全部功能免费开源。
+
+反例：两企业均使用 Jira 但相同状态名含义不同；平台升级改变分页而企业语义不变；个人角色/关注改变但制品无需重发；企业未暴露历史接口仍可提供当前事实；同一企业两来源共同承载需求与部署，公共连接器不应硬编码跨系统规则。SIM04/05/06 后续实证；当前仅公开文档对照及候选设计，未运行测试、未授权代码或改变 FR。
