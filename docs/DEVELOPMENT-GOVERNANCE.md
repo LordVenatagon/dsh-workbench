@@ -100,7 +100,7 @@ UI 与交互设计、工程审计、技术研究为持续横向工作。建议�
 
 ### 8.5 当前落地
 
-T02 已确认 ADP-001–007 总体架构，但尚未达到 T-DoD；以 [ADAPTER-ENGINEERING-DESIGN.md](ADAPTER-ENGINEERING-DESIGN.md) 的 ED-01–07 逐步补齐。既有 #8 / #9–14 不重复创建、不自动激活；#4/CODEX-TASK-01 继续原授权。T03 保持暂停。T01 已确认方向不撤销；后续交接按适用 TD 项审查其既有设计资产，发现阻塞才补齐，不机械重做全部理论。后续新专项从启动即以 T-DoD 为生成与收尾锚点。关联：../AGENTS.md、PRODUCT-ROADMAP.md、FIRST-RELEASE-GATES.md。
+T02 已确认 ADP-001–007 总体架构及 ED01–07 详细行为设计 C01–08（2026-12-06 用户明确全部认可），[统一契约](adapter/T02-INTEGRATION-CONTRACT.md) 为已确认基线；[交接审查](adapter/T02-HANDOFF-REVIEW.md) §8 记录 TD01/03/04/05/06/07 Pass，TD02/08 待归档覆盖及正式退出确认，仍 Review Open。以 [ADAPTER-ENGINEERING-DESIGN.md](ADAPTER-ENGINEERING-DESIGN.md) 为成果入口，不再扩展 T02 理论。既有 #8 / #9–14 不重复创建、不自动激活；#4/CODEX-TASK-01 继续原授权。T03 保持暂停。T01 已确认方向不撤销；后续交接按适用 TD 项审查其既有设计资产，发现阻塞才补齐，不机械重做全部理论。后续新专项从启动即以 T-DoD 为生成与收尾锚点。关联：../AGENTS.md、PRODUCT-ROADMAP.md、FIRST-RELEASE-GATES.md。
 
 
 ### 8.6 专项闭环成果的完整固化（用户要求，2026-12-06）
