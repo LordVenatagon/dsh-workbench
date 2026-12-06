@@ -89,6 +89,34 @@ rc.2 实际审查：ExtensionEntity 有 baseType/extensionVersion，registry 有
 - 验证候选：未知语义发现→人工核实→注册→兼容投影→时间线/详情→上下文→反馈；检查旧消费者、错误阶段归类、语义版本错配、未授权定义泄漏、提示注入、撤权与回滚。沿用 SIM04/05/06/07，不新增当前任务或第一代发布门槛。
 - 前轮公开对照线索：Backstage Software Catalog、Kubernetes CRD additionalPrinterColumns、JSON Forms UI schema、W3C SHACL。用于后续实证设计，不视为已通过 DSH 端到端测试。
 
+## SEM-007：异构场景反向验证（Proposed，2026-12-06）
+
+验证性质：公开官方产品文档对照、rc.2 schema 静态审查与合成场景推演；未执行平台、协议或 UI 测试，不代表工程验收。未发现必须推翻 SEM-001–006A 的反例，但发现以下必须实证的缺口。
+
+| ID | 公开行为/合成反例 | 必须满足的预期 | 现有缺口/验证入口 |
+| --- | --- | --- | --- |
+| V01 | Jira 重开后旧 resolution 残留、字段按项目/类型适用 | 保留冲突、恢复观察；不适用不是缺失 | 多属性一致性/适用范围；SIM04 |
+| V02 | Azure Boards Resolved 待验证、配置父子状态自动化 | 区分验收与执行，接受来源实际权威更新而非自行推进 | 条件映射/来源策略；SIM04 |
+| V03 | GitHub Projects 中项目字段和组织 issue 字段不同，草稿转 issue、依赖及子任务 | 同一工作对象在不同项目可有不同排期/状态；项目成员关系与本体独立；草稿转换按证据绑定或关联，禁止无证合并 | Assertion/Resolution 无专门 contextRef；不能仅凭 subject/property 仲裁跨作用域值。候选作用域化事实键或独立 membership 实体，待 ADR；SIM04 |
+| V04 | GitHub roadmap 日期/iteration 可编辑；源缺完整修改历史 | 原始、当前、实际、预测分离；仅记录可观察到的改期净变化；初次接入不把当前排期冒充原始排期 | milestone/revision 已有基础；业务日历与历史完整性待验证；SIM03/04 |
+| V05 | GitLab 乱序部署、回滚、多个环境 | 历史成功与环境当前版本独立，回滚不重写历史、不推进需求完成 | 环境状态时效/结果有效性；SIM04 |
+| V06 | Camunda 并行多实例、非中断定时事件 | 同时存在多个执行及附属事件；不强制阶段单线，不把提醒当阶段或阻塞 | 多实例/投影密度；SIM04/07 |
+| V07 | ServiceNow 属性级协调与 GitHub webhook 重投递 | 权威来源断连、旧版本、重复/缺口均可安全降级 | 权威策略及增量恢复；SIM03/06 |
+| V08 | Kubernetes 多版本转换与声明列、JSON Forms UI schema | 新语义可受控投影；旧消费者标注损失；转换失败仅隔离可安全独立的范围，权限不退化 | Descriptor、兼容层、语义版本关联、授权投影尚无完整实现；SIM05/06/07 |
+| V09 | 合成 Agent 多任务关联、重试、子任务与交付物 | 同一会话不复制；执行完成不改变企业完成性；上下文仅覆盖授权关联 | 完整宿主能力及 Session/Run/Subtask；SIM07 |
+| V10 | 合成未知企业审核规则发现→批准→注册→事实/语义联合消费→反馈 | 只有已核实规则才解释业务影响；无日期不伪造节点；无正式阶段证据不修改主线；未知扩展不默默丢失；Agent 解释不成为指令或执行权限 | 独立 oracle、兼容及上下文端到端；SIM05/07 |
+| V11 | 合成撤权与升级/回滚并发、共享系统跨需求 | 事实、关系、描述契约、缓存、上下文及派生结果均按授权隔离，旧在途结果不复活数据 | epoch、知识授权、迁移与回滚；SIM03/06/08 |
+
+公开依据（2026-12-06）：
+- [Jira 重开](https://support.atlassian.com/jira/kb/clear-the-resolution-field-when-an-issue-is-reopened-in-jira-cloud/)、[字段上下文](https://support.atlassian.com/jira-cloud-administration/docs/create-a-field-context-and-define-where-its-used)
+- [Azure Boards 状态](https://learn.microsoft.com/en-us/azure/devops/organizations/settings/work/customize-process-workflow)、[父子自动化](https://learn.microsoft.com/en-us/azure/devops/boards/backlogs/automate-work-item-state-transitions)
+- [GitHub issue fields](https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields/about-issue-fields)、[GraphQL Projects](https://docs.github.com/en/graphql/reference/projects)、[草稿转换](https://docs.github.com/en/issues/planning-and-tracking-with-projects/managing-items-in-your-project/converting-draft-issues-to-issues)、[依赖](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies)、[iteration](https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields/about-iteration-fields)、[roadmap](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-roadmap-layout)
+- [GitLab deployment safety](https://docs.gitlab.com/ci/environments/deployment_safety/)、[Camunda multi-instance](https://docs.camunda.io/docs/components/modeler/bpmn/multi-instance/)、[timer events](https://docs.camunda.io/docs/components/modeler/bpmn/timer-events/)
+- [ServiceNow IRE](https://www.servicenow.com/docs/r/zurich/servicenow-platform/configuration-management-database-cmdb/c_CompsandProcessIDandReconcil.html)、[GitHub webhook best practices](https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks)
+- [Kubernetes CRD versions](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/)、[CRD display](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)、[JSON Forms](https://jsonforms.io/docs/integrations/react/)
+
+建议优先关注作用域化事实（尤其自身 GitHub Projects）、时间与历史完整性、语义描述/消费、安全兼容四类缺口。T01 理论阶段可在用户确认 SEM-007 后结束，工程验证保持开放；将语义发现、描述契约、兼容转换和动态消费作为 T02 重点，不扩充当前 SIM03 任务或发布门槛。详细工程任务须独立授权。
+
 ## 后续专项
 
 T01.3 关系模型；T01.4 状态、阶段、生命周期；T01.5 事实、证据、权威冲突；T01.6 扩展与版本演进；T01.7 异构场景反向验证。以 SIM03–SIM08 现有路线验证，不另立工程任务。
