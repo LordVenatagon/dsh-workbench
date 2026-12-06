@@ -80,11 +80,11 @@ cd ../..
 ### 3. 运行模拟业务时间线
 
 ```sh
-cd reference/S2-SIM02
+# 在 SIM-02 的临时副本目录内执行
 python run_trace.py
 ```
 
-该命令运行合成企业业务场景，生成 12 个业务检查点及最终标准快照（会更新本目录的对应输出文件）。独立期望定义位于 [oracle.json](reference/S2-SIM02/fixtures/oracle.json)。
+请先将 `reference/S2-SIM02` 复制到临时工作目录，再在该副本内执行上述 Python 命令，避免覆盖仓库历史证据。该命令运行合成企业业务场景，生成 12 个业务检查点及最终标准快照（会更新本目录的对应输出文件）。独立期望定义位于 [oracle.json](reference/S2-SIM02/fixtures/oracle.json)。
 
 ## 架构
 
@@ -121,6 +121,10 @@ flowchart TD
 | [`archives/`](archives/) | 八份历史原始归档，仅用于追溯及审计 |
 
 `reference/` 是可运行的验证资产，不是生产模块目录。生产技术栈和 Monorepo 结构需通过首轮工程任务及 ADR 确认。
+
+### 七层逻辑架构
+
+Experience → Intelligence & Collaboration → Business Context → Canonical Data → Adaptive Adapter → Source & Host Integration；Engineering Foundation 横切各层。不是固定调用链或独立服务。Adapter 四平面（认知、知识、执行、控制）支撑实例管理、跨平台关系解析、持续生成与治理。详见 [产品愿景](docs/PRODUCT-VISION.md)、[Adapter 架构](docs/ADAPTER-ARCHITECTURE.md)、[Business Context](docs/BUSINESS-CONTEXT.md)、[接入生命周期](docs/INTEGRATION-LIFECYCLE.md)、[第一代发布验收](docs/FIRST-RELEASE-GATES.md)。
 
 ## 当前进展
 

@@ -33,3 +33,19 @@ L1 已有 Atlas 4.5.6 视觉交互基线；L2–L4 是确认的产品方向，�
 - Workbench：多层级观察及未来授权协作入口。
 
 第一代优先建立连接式业务感知，任务、会话和子任务的完整专属 UI 不作为当前发布门槛。详见 [路线](PRODUCT-ROADMAP.md) 与 [Adapter 架构](ADAPTER-ARCHITECTURE.md)。
+
+## 七层逻辑架构
+
+| 层 | 职责 |
+| --- | --- |
+| 07 Experience | 需求、任务、会话、子任务、配置及未来协作 |
+| 06 Intelligence & Collaboration | 感知投影、Agent 协作、未来授权行动 |
+| 05 Business Context | 授权查询、关系、订阅、定位、证据、上下文和反馈 |
+| 04 Canonical Data | 协议、事实、身份、关系、事件、证据与解析 |
+| 03 Adaptive Adapter | 认知、知识、执行、控制平面；当前建设重点 |
+| 02 Source & Host Integration | 企业平台、宿主 Activity Bridge、本地辅助来源 |
+| 01 Engineering Foundation | 安全、存储、调度、日志、测试、制品及运行治理 |
+
+这是职责图，不是强制调用链、部署结构或七个服务。Protocol 独立于 UI、宿主、平台及模型；Adapter 不依赖 UI，Context 以授权接口隔离底层存储。Agent Bridge/Local Source 是独立事实来源，不强制经过企业 Adapter。基础设施横切各层。
+
+未来 Session / Execution Run / Subtask / Activity / Artifact 的独立身份和关系在 [Business Context](BUSINESS-CONTEXT.md) 中定义验证方向，不修改 rc.2 或提前锁定 UI。完整企业接入、业务认知、智能演进及运行治理闭环见 [Adapter](ADAPTER-ARCHITECTURE.md) 和 [接入生命周期](INTEGRATION-LIFECYCLE.md)，第一代统一验收见 [发布门槛](FIRST-RELEASE-GATES.md)。

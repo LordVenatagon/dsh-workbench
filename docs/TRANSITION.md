@@ -3,11 +3,15 @@
 ## 优先级冲突
 架构基准取代旧 P2 对整个产品的范围限制（Agent Bridge、智能 Adapter 已进入第一代）；不取代冻结 UI 或 P2 前端验收。S1 OPEN-GATES 中要求早期真实样本的建议由用户最新决策调整为先模拟；正式发布仍须真实授权接入，模拟通过不等于正式验收。SIM02 不替代 S1 Schema；两份 Schema SHA256 均为 711dc82b546c6670696f68164b25fd9487cb3cef07bf2bcdac9769a428c93ea2。P2.1 legacy ID、整数 revision、旧 bridge 不固化为新标准。R01 只是一份候选修复。
 
+## 架构补充与实施范围
+
+2026-12-06 用户确认第二轮审计的逻辑架构补充：产品七层、Adapter 控制平面、关系解析、智能生成独立验证、Context 消费契约、运行与接入生命周期、集中发布矩阵。以现有 Architecture Baseline 1.0、冻结 Atlas 与 rc.2 为基础，不另起协议、不扩大 CODEX-TASK-01。详细见 [产品愿景](PRODUCT-VISION.md)、[Adapter](ADAPTER-ARCHITECTURE.md)、[Context](BUSINESS-CONTEXT.md)、[生命周期](INTEGRATION-LIFECYCLE.md)、[发布门槛](FIRST-RELEASE-GATES.md)。后续实际实现按任务和 ADR；候选执行实体及包格式等不得当作已经锁定的接口。
+
 ## 建议目录（须先审计真实仓库）
 - packages/protocol: Schema、语义注册、兼容、协议测试
 - packages/adapter-sdk: 标准接口、合规测试、企业扩展
-- packages/adapter-runtime: 同步、采集策略、授权、事务、诊断
-- packages/business-context: 授权查询、订阅、定位、证据、反馈
+- packages/adapter-runtime: 同步、采集策略、授权、事务、诊断；控制平面、关系解析按需要在现有模块内先实现，边界验证后再决定拆包
+- packages/business-context: 授权查询、关系、订阅、定位、证据、上下文、能力及反馈
 - packages/simulation-lab: 独立原始来源、虚拟时钟、oracle、故障注入、HTTP
 - packages/public-adapters: 公共平台适配，非企业私有规则
 - packages/perception-engine / workbench: 观察投影与冻结 UI 工程化

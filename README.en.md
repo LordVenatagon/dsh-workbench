@@ -73,8 +73,9 @@ See [P2.1](reference/P2.1/README.md), [S1](reference/S1-RC02-05/README.md) and [
 
 ### 3. Run the simulated business timeline
 
+First copy `reference/S2-SIM02` to a temporary working directory to preserve historical evidence. Run inside that copy:
+
 ```sh
-cd reference/S2-SIM02
 python run_trace.py
 ```
 
@@ -115,6 +116,10 @@ Target logical architecture, not a claim of implementation. Adapters are UI-inde
 | [archives/](archives/) | Eight historical archives for traceability and audit |
 
 Reference implementations are verification assets, not production modules. Production stack and monorepo structure require initial engineering work and ADRs.
+
+### Seven logical layers
+
+Experience → Intelligence & Collaboration → Business Context → Canonical Data → Adaptive Adapter → Source & Host Integration, with Engineering Foundation across all layers. This is not a fixed call chain or a set of separate services. The adapter's cognition, knowledge, execution and control planes support instance management, cross-platform relationship resolution, continuous generation and governance. See [product vision](docs/PRODUCT-VISION.md), [adapter architecture](docs/ADAPTER-ARCHITECTURE.md), [Business Context](docs/BUSINESS-CONTEXT.md), [integration lifecycle](docs/INTEGRATION-LIFECYCLE.md), and [first-release gates](docs/FIRST-RELEASE-GATES.md) (Chinese technical documents).
 
 ## Current progress
 
