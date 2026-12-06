@@ -191,13 +191,15 @@ P01-01/03 复用冻结 Atlas 的倒计时和动效语义（模拟临期阈值 3 
 
 PER-001 保持 Proposed，待明确确认。
 
-## PER-002：个人业务感知范围（Proposed）
+## PER-002：个人业务感知范围与偏好策略（Accepted direction；详细契约 Proposed）
 
 基准 [40ea9e1](https://github.com/LordVenatagon/dsh-workbench/commit/40ea9e10671f8540eb92eec36f5c989b6b56e089)。复读 GOV-002 §8/8.7、SEM-007A、ED03 个人身份规则、ED05 §3 与 C01/C05/C08、Business Context。目标 TD-02/03/04/05/06，补 TD-07 候选。PR #7 已合并，merge [bbf4e45](https://github.com/LordVenatagon/dsh-workbench/commit/bbf4e450d1898d5293f853741345b676b9f6cb95) 记载用户确认原 WB-TASK-002 范围及独立复审 6211308180，最终集成验证仍待核实；#4 仍 open，#9 proposed。并行 PR #6 合并后核对本页、GOV、SEM、C08 blob 未变；Project 原生登记仍待检查。旧启动记录的未合并为历史。无新增工程授权，本轮未复跑。
 
+用户于 2026-12-06 对 Agent 是否能确定个人意愿提出反例，并确认对话式渐进感知及分阶段演进（“没有问题”）。现行方向：**个人意图由用户决定，Agent 建议并协助表达，Perception 确定性执行。** 原自动纳入职责/依赖的候选由本节替代；历史见 [PER-002 原设计](https://github.com/LordVenatagon/dsh-workbench/blob/fda0f95c23c12d790b9ee1880615a208c2357519/docs/PERCEPTION-ARCHITECTURE.md#per-002个人业务感知范围proposed)。此确认仅覆盖本次个人策略方向，不视为 PER-001/003 或 T-DoD 全部通过。SEM-007A、T02 C01/C05/C08 的权限、身份、角色证据与 Runtime 调度保持有效；不重开 T02，不改 #9 原授权候选范围。第一代对话式策略配置作为已有个人感知的实现方式，不新增 FR 门槛；完整行为学习/推荐留 Intelligent Perception。宿主对话接入尚待验证，不预建 T04。
+
 ### 范围及权威
 
-复用 A（源端及本地授权）、C（Runtime 采集计划及实际覆盖）、P（个人默认感知目标）、X（任务上下文）。C/P/X 均不得越 A，但不互相等价。P 目标可能尚未完整采集；实际展示只使用当前获准且通过质量/知识栅栏的事实。X 可在 P 之外按需访问授权事实，不自动扩大 P。A 不必可枚举，查询本身也须获准，未知许可 fail closed；源许可不等于模型外发许可。
+复用 A（源端及本地授权）、C（Runtime 采集计划及实际覆盖）、P（个人默认感知目标）、X（任务上下文）。C/P/X 均不得越 A，但不互相等价。P 由用户已确认的 Personal Perception Profile 及明确的对象级操作确定，而非职责事实直接等同意愿。P 目标可能尚未完整采集；实际展示只使用当前获准且通过质量/知识栅栏的事实。X 可在 P 之外按需访问授权事实，不自动扩大 P。A 不必可枚举，查询本身也须获准，未知许可 fail closed；源许可不等于模型外发许可。
 
 ```mermaid
 flowchart TB
@@ -207,6 +209,10 @@ flowchart TB
   C --> F["Authorized committed facts / relations / coverage"]
   F --> P
   F --> X
+  F --> K["Agent: candidate relevance rules / evidence"]
+  K --> U0["User: review / adjust / exclude"]
+  U0 --> PP["Confirmed personal perception profile"]
+  PP --> P
   P --> V["Actual default view: supported authorized facts"]
   P -.->|bounded scope / freshness hints| C
   X -.->|authorized on-demand lookup| C
@@ -218,14 +224,74 @@ flowchart TB
 
 | 类别 | 纳入依据 | 默认观察行为 |
 | --- | --- | --- |
-| L1 直接责任 | 当前经核实主体有有效、获准、语义明确的责任/参与角色，由批准的领域/企业策略定义 | 活跃需求持续观察；任务参与沿已验证归属定位需求，不声称负责整个需求 |
-| L2 业务影响 | 从活动 L1/L3 目标沿获准、有效、有方向的直接必要依赖，以及必要关联活动 | 最小事实及影响理由；在既有需求层/详情表达，不创建额外根层级 |
-| L3 主动关注 | 当前获准稳定对象的本地显式关注；源订阅仅在已批准映射下作为兴趣证据 | 持续观察；取消仅去相应理由，不覆盖 L1/L2 |
+| L1 直接责任 | 当前经核实主体有有效、获准、语义明确的责任/参与角色，由批准的领域/企业策略定义 | 候选规则；用户确认且匹配后持续观察；任务参与沿已验证归属定位需求，不声称负责整个需求 |
+| L2 业务影响 | 从活动的已确认 L1/L3 目标沿获准、有效、有方向的直接必要依赖，以及必要关联活动 | 候选规则；确认后按最小事实表达影响，不创建额外根层级 |
+| L3 主动关注 | 当前获准稳定对象的本地显式关注；源订阅仅在已批准映射下作为兴趣证据 | 明确关注直接表达对象意图；取消关注只去对应理由，显式排除则可覆盖已确认的自动纳入规则 |
 | L4 按需发现 | 明确搜索/定位或当前获准任务需要；低频发现新分配/重开 | 不自动订阅；显式关注转 L3；不默认全量同步 |
 
 主体由可信认证取得，依稳定 SourceRef、IdentityBinding 及证据核实；禁止按同名/邮箱/部门字符串跨平台合并。角色依据责任关系 role/semanticKey、证据、有效期及批准语义；创建、评论、被提及、历史操作、同团队不默认当前职责。身份未核实不猜 L1，不全量兜底；合法显式关注/按需仍可用。角色缺失或部分覆盖不等于无责任，人工核实走现有反馈而非改写源事实。
 
 L2 首代建议仅直接必要影响，归属路径仅用于定位；depends_on/blocked_by 检查方向和适用语义，related_to、同项目/系统/人员不自动扩大范围，依赖的依赖不自动纳入。去重、防环，受 Context 深度/实体/时间预算约束。共享依赖保留多条获准理由而非复制实体。隐藏端点不得通过数量、路径、风险原因泄漏；可见目标已有获准正式阻塞事实可独立展示，不猜隐藏原因。复杂传播留后续。L1–L4 可重叠，不是优先级分数；重要性留 T03.4。
+
+### Personal Perception Profile：对话式渐进感知（方向已确认）
+
+企业业务知识（Adapter Knowledge：身份、流程、语义、关系、证据）与个人感知知识（Personal Perception Profile：用户想观察什么、如何获知）分别所有、独立版本化。角色/关系是候选规则的事实依据，不是用户意愿。Agent 解释企业可用能力，提出候选规则及匹配范围；用户通过对话或显式控件确认、修改、排除、撤销；Perception Engine 只执行已确认、可确定性求值的规则，正常同步/风险重评不调用模型。用户确认规则而非每个新匹配对象；低频发现保留，规则内新分配自动出现，无需逐个确认。
+
+```mermaid
+flowchart TD
+  B["Adapter business knowledge: identity / roles / relationships / evidence"] --> A["Agent: candidate rules with reasons and coverage"]
+  A --> U["User: confirm / adjust / reject / exclude"]
+  U --> P["Private Personal Perception Profile: versioned effective rules"]
+  P --> E["Deterministic Perception Engine"]
+  E --> V["Atlas: default scope / delivery policy"]
+  V --> F["Authorized dialogue / explicit feedback"]
+  F --> A
+  W["Later: opted-in behavior signals"] -.-> A
+  G["Trusted authorization / knowledge fences"] --> A
+  G --> E
+  G --> V
+```
+
+首代 Conversational Perception：用户自然语言提出当前/未来偏好，Agent 生成结构化候选；展示适用范围、匹配示例/数量（仅授权且覆盖允许）、未知/部分覆盖、影响的提示类别，确认后生效。可直接通过现有明确关注/排除操作表达对象级意图。无需额外训练、全会话扫描、持续模型调用或推荐服务。临时查询不自动形成长期规则；重复请求可触发候选建议，但不得隐式永久纳入或排除。若语义不清/来源不能可靠匹配，澄清或降级到获准手动关注，不将任意自然语言作为可执行规则。
+
+后续 Adaptive Perception：仅在用户允许的范围内，用查询、查看、关注、忽略等反馈提议规则调整；行为信号弱于明确表达，忽略/未读不等于不重要。Intelligent Perception：工作情境与目标驱动的动态推荐优先级，仍受已确认策略及安全边界限制；版本名称为能力演进说明而非新发行承诺，不提前进入 T04/T06。优化目标减少重要业务遗漏和无效干扰，而非点击/停留时长。
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant A as Agent
+  participant P as Personal profile
+  participant E as Perception
+  U->>A: express preference in dialogue
+  A->>A: interpret within authorized facts and supported rule vocabulary
+  A-->>U: proposed scope / reasons / preview / coverage limits
+  alt ambiguous or unsupported
+    A-->>U: clarify or offer supported manual control
+  else reject
+    A->>A: discard candidate; no effective change
+  else explicit confirmation
+    U->>P: approve exact proposal / version
+    P->>P: validate current authorization, semantics and base version
+    P->>E: activate new profile version
+    E->>E: deterministic re-evaluation and safe scope baseline
+    E-->>U: current view / changed rules / undo option
+  end
+  Note over P,E: no formal business mutation or synthetic live event
+```
+
+以下为详细设计候选，待 T03 最终契约收敛：Profile 是个人私有逻辑配置而非企业事实、Adapter 制品或新 Canonical 实体。最低表达包括个人/工作空间隔离、profileVersion、已确认规则及稳定对象引用、适用系统/角色/关系/事件类别、纳入/排除、提醒偏好、临时/长期有效期、依据与确认来源、状态；候选与有效规则分离。规则使用批准的结构化语义选择器，不执行自由代码或原始模型文本。权限/知识栅栏优先于任何偏好；显式排除默认观察可覆盖自动纳入，重新明确关注与排除冲突时要求明确覆盖或提示，不能静默选择。取消关注与明确排除不同；排除不删除业务、撤权或消除风险，也不阻止获准按需查询。提醒偏好不改正式事件与风险，是否及如何表现由 PER-004/005/006 收敛。冲突确认绑定当前 profileVersion，过期候选需重新预览；失败不改变有效配置；撤销/恢复旧偏好时仍验证当前授权和语义。可查看、修改、撤销、清除个人策略；撤权后相关依据与派生不得泄露，旧配置只按合法保留策略隔离。只处理用户主动交互或单独授权的会话/反馈，默认不扫描其他 Agent 历史、不外发原始企业聊天、不跨用户分享或训练；审计保存必要最小依据/版本而非全量对话。学习暂停/清除行为反馈能力在后续自适应阶段设计，不提前引入全量行为遥测。
+
+| 反馈 | 首代处理 |
+| --- | --- |
+| 明确表示长期意图 | 候选规则，确认后执行 |
+| 明确对象关注/取消/排除 | 对象级个人意图，按明示操作执行 |
+| 重复同类查询 | 可提示候选；不自动长期化 |
+| 经常查看/长期未读 | 首代不做隐式行为评分；后续仅获准信号，未读不证明无价值 |
+| 临时查询 | 仅当前任务上下文，不改变长期策略 |
+
+示例：用户表达“只关心我负责的系统，其他系统只关注影响我的交付”；Agent 展示当前已核实角色、直接依赖匹配及覆盖限制，确认后规则运行；后来用户表达“这个系统测试部署成功不需要提醒，失败才提醒”，确认长期适用范围后改变投递偏好，部署历史及当前业务状态仍保留。单次查阅其他系统不扩大长期范围。无 Agent/模型时已确认规则继续运行，手动关注和规则管理仍有降级路径；具体宿主接口、交互呈现和存储方式待验证，不在此冻结。
+
+官方对照（2026-12-06，文档而非实测）：[Google Discover](https://support.google.com/websearch/answer/2819496) 支持关注/取消/不感兴趣；[YouTube recommendations](https://support.google.com/youtube/answer/6342839) 支持清除反馈及暂停历史，临时研究不能等同长期兴趣；[Microsoft HAX G13–17](https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/) 强调学习、谨慎调整与全局控制。借鉴显式反馈、可解释/可逆与用户控制，不复制内容推荐的参与度目标、全量行为跟踪或黑箱范围过滤。
 
 ### 逻辑工程契约
 
@@ -238,7 +304,7 @@ type ScopeDecision = {
   relevance: 'included'|'not-in-default'|'unknown';
   observation: 'active'|'history'|'pending-coverage'|'on-demand';
 };
-evaluateScope(authorizedView, verifiedPrincipal, personalFollows,
+evaluateScope(authorizedView, verifiedPrincipal, effectivePersonalProfile,
               approvedRoleRelationPolicy, coverage, evaluationTime): ScopeDecision[]
 ```
 
@@ -247,10 +313,10 @@ basisRefs 为授权依据，区分源证据与本地关注记录，不伪造 rc.
 ```mermaid
 stateDiagram-v2
   [*] --> Unknown
-  Unknown --> Active: verified reason and active target
+  Unknown --> Active: confirmed rule matches active target
   Unknown --> OnDemand: verified no default reason
-  OnDemand --> Active: assignment / dependency / follow
-  Active --> OnDemand: last reason removed
+  OnDemand --> Active: confirmed rule matches / explicit follow
+  Active --> OnDemand: last effective reason removed / explicit exclusion
   Active --> History: authoritative terminal
   History --> Active: verified reopen with current reason
   Active --> Unknown: relevance evidence insufficient
@@ -267,18 +333,18 @@ stateDiagram-v2
 
 ### 与 T02 采集协同
 
-P 只提供范围及新鲜度提示，不能直接源调用、自由查询、改变授权或推进游标。Runtime 按 ED05/C08 的 ReadUnitKey、许可、覆盖、预算、公平调度决定：支持过滤则下推获准主体/角色/状态/范围；不支持则获准有界列表、局部查找或人工关注，明确 partial/unknown 与成本，不盲目全量。最小身份/职责发现 → L1/L3 种子 → 必要依赖 → 有界低频发现新分配/重开/关联变化，防止仅轮询已知对象永远漏掉新需求。一次按需访问不自动订阅；无可靠发现能力时报告限制并保留按需路径。cadence/并发/预算归 ED05，不冻结数值。范围变更重评基准及当前个人配置，旧计算不得覆盖新结果；重叠采集只按 C08 证明等价才共享，禁止跨身份共享水位。
+P 只提供范围及新鲜度提示，不能直接源调用、自由查询、改变授权或推进游标。Runtime 按 ED05/C08 的 ReadUnitKey、许可、覆盖、预算、公平调度决定：支持过滤则下推获准主体/角色/状态/范围；不支持则获准有界列表、局部查找或人工关注，明确 partial/unknown 与成本，不盲目全量。最小身份/职责发现 → 已确认规则匹配 L1/L3 种子 → 获准且规则允许的必要依赖 → 有界低频发现新分配/重开/关联变化，防止仅轮询已知对象永远漏掉新需求。一次按需访问不自动订阅；无可靠发现能力时报告限制并保留按需路径。cadence/并发/预算归 ED05，不冻结数值。范围变更重评基准及当前个人配置，旧计算不得覆盖新结果；重叠采集只按 C08 证明等价才共享，禁止跨身份共享水位。
 
 ### 独立预期与工程证据
 
-合成用户甲：REQ-A 当前开发责任，B 为 A 的直接依赖且主动关注，C 主动关注，D 获准无关，E 未授权，F 同名异人责任。默认 A/B/C 各一次（B 两理由）；D 按需，E 不暴露，F 不误纳。B 未采全仅展示授权可证部分及覆盖限制。取消 B 关注仍有 L2；A 交接且无其他理由则 A 及仅由 A 引出的 B 退出默认；重新分配或重开且理由恢复经低频发现进入。源缺失不能证明退出，撤权独立阻断。合成样例非真实数据。
+合成用户甲已确认本人开发责任及直接依赖规则：REQ-A 当前开发责任，B 为 A 的直接依赖且主动关注，C 主动关注，D 获准无关，E 未授权，F 同名异人责任。默认 A/B/C 各一次（B 两理由）；D 按需，E 不暴露，F 不误纳。B 未采全仅展示授权可证部分及覆盖限制。取消 B 关注仍有 L2；A 交接且无其他理由则 A 及仅由 A 引出的 B 退出默认；重新分配或重开且理由恢复经低频发现进入。源缺失不能证明退出，撤权独立阻断。合成样例非真实数据。
 
 | ID | 独立输入 | 期望 / 失败判据 |
 | --- | --- | --- |
 | P02-01 | 同名异人；一人多已核实账号 | 仅明确证据绑定，误合并失败 |
-| P02-02 | A L1、B L2+L3、C L3、D L4 | 去重且保留双理由，D 不自动订阅 |
+| P02-02 | 已确认 L1/L2 规则；A L1、B L2+L3、C L3、D L4 | 去重且保留双理由，D 不自动订阅 |
 | P02-03 | B 取消关注、A 交接且无其他理由 | 最后理由消失退出默认，不造业务删除 |
-| P02-04 | 新分配、重开未在旧活跃列表 | 获准发现纳入；无能力诚实限制，虚报完整失败 |
+| P02-04 | 新分配、重开未在旧活跃列表且匹配已确认规则 | 获准发现纳入；无能力诚实限制，虚报完整失败 |
 | P02-05 | A→B→C、循环 B→A、普通关联及隐藏端点 | 只必要直接影响、去重有界，无隐藏计数/路径泄露 |
 | P02-06 | 缺角色、部分页、身份未核实 | unknown/partial，不推定无责任或全量兜底 |
 | P02-07 | 已计算后撤权/隔离、旧请求在途 | 受影响投影及发送即时阻断，恢复重新验证 |
@@ -286,11 +352,18 @@ P 只提供范围及新鲜度提示，不能直接源调用、自由查询、改
 | P02-09 | 异构企业分别支持/不支持过滤 | 前者批准过滤下推，后者有界降级与诚实覆盖；超预算/跨源游标失败 |
 | P02-10 | 完成、取消、未知终态及已完成 L3 | 原 Atlas 归档，未知不隐藏、历史可查，不强制高频 |
 
+| P02-11 | 同时有 L1 事实但用户未确认规则；对话确认规则 | 确认前仅候选，确认后匹配对象自动出现；越权或静默纳入失败 |
+| P02-12 | 已确认 L1 的对象取消关注 vs 明确排除 | 前者保留 L1，后者退出默认；事实与按需授权不变 |
+| P02-13 | 一次临时查询/多次重复查询/长期未读 | 不静默改长期策略；重复查询可建议，未读不自动排除 |
+| P02-14 | 对话候选拒绝、过期确认、语义不支持、撤销及模型不可用 | 有效版本不被错误覆盖；撤销重新校验；已有策略独立执行 |
+| P02-15 | 确认特定系统部署成功仅历史、失败提醒 | 投递偏好改变，历史/正式事实/风险不变；其他系统不受影响 |
+| P02-16 | 两用户及撤权；尝试用未经授权会话推断偏好 | 私有策略和证据隔离，阻断未授权输入输出，禁止扩大许可 |
+
 验收复用 #9 已有 MAP/RT 身份、角色、过滤、覆盖、调度测试；T03 仅补感知逻辑，不重复建任务。映射 SIM04/07/08、FR-01/02/03/04/08/09/13，T03.7 补独立 oracle/运行路径。合并后 [runtime.ts](https://github.com/LordVenatagon/dsh-workbench/blob/bbf4e450d1898d5293f853741345b676b9f6cb95/src/sim03/runtime.ts) Access 仅 epoch/source set，存储 workspace/scope/source；未实现完整个人角色、字段 ACL 或 L1–L4 投影。rc.2 已有 Relation 的 responsible_for/depends_on/blocked_by、role/semanticKey、可选有效期/证据及 IdentityBinding active/retired；不能假设可选证据齐全。不扩 schema，证据不足保持未知/合法手动关注。
 
 公开对照（2026-12-06，官方文档、非实测）：[Linear My Issues](https://linear.app/docs/my-issues) 区分 assigned/created/subscribed，[Notifications](https://linear.app/docs/notifications) 自动订阅可因创建、分配、提及产生；订阅不是职责。[Jira JQL](https://support.atlassian.com/jira-software-cloud/docs/jql-functions/) currentUser/关注查询与 [优化](https://support.atlassian.com/jira-software-cloud/docs/jql-optimization-recommendations/) 支持源端收窄，不要求所有平台同语法。[GitHub issue search](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests) involves 合并作者、指派、提及、评论，[REST issues](https://docs.github.com/en/rest/issues/issues) 分别支持 assigned/created/mentioned/subscribed；involvement 不等于当前责任。借鉴实际语义，不引入权限系统或通知中心。
 
-待确认：L1–L4 纳入规则、直接必要依赖边界、观察/采集/上下文独立、关注退出及低频发现。TD-02/03/04/05/06 获得候选证据，未正式 Pass，TD-07 Open。优先级 T03.4、生命周期 T03.5、事件可靠性 T03.3、最终验证 T03.7。未复跑工程或图渲染；不提前 T04。
+已确认：用户控制个人意图、对话式渐进配置、确定性执行、后续自适应推荐、两类知识独立；原自动纳入候选已被替代。待确认详细项：选择器/冲突/版本契约、直接必要依赖边界、关注退出与发现细节、宿主与持久化实证。TD-02/03/04/05/06 获候选证据，TD-07 部分收敛，均未正式 Pass。优先级 T03.4、生命周期 T03.5、事件可靠性 T03.3、最终验证 T03.7。未复跑工程或图渲染；不提前 T04。
 
 ## PER-003：业务事件与变化体系（Proposed）
 
