@@ -26,7 +26,7 @@
 - 关系可变更、撤销、过期或被纠正。跨源冲突保留证据；候选和已确认事实隔离。规则升级重算不伪造业务事件。授权先于端点、关系、路径、计数及上下文输出；不可借关系访问其他需求或未授权对象。
 - 反例：同名分支误关联、共享系统的两个需求串联、同一 PR 服务多个任务、部署成功不代表需求完成、删除关系不等于删除实体、撤权后派生路径不可继续泄露、关系形成环路时遍历有界。优先沿用 SIM04/SIM07 验证路线；不扩大 SIM03。
 
-## SEM-004：状态、阶段与生命周期（Proposed）
+## SEM-004：状态、阶段与生命周期（Accepted，2026-12-06）
 
 沿用 rc.2 State 的 phase/execution/outcome/condition/completion/validity/sourceState；各维度独立，允许未知或不适用，不强制每对象填满。状态描述对象当前情况，阶段定义描述可识别的业务环节，阶段实例描述实际发生的一次过程。生命周期可 defined/observed/hybrid，不要求统一线性流程或执行引擎。并行、退回、跳过、重试保留独立实例及时间；无历史证据不补造阶段。阻塞与暂停、终止与完成、执行成功与当前有效性分别表达。正式来源明确执行自动关闭/父级更新时接受其权威事实，不由 Workbench 自行模拟相同业务规则。观察策略独立于事实；未确认终态不自动隐藏，重开恢复观察。
 
@@ -42,6 +42,23 @@
 
 ### rc.2 缺口及验证
 State 当前单值 condition/outcome/validity 且枚举有限；Jenkins unstable、多个并存条件、结果被替代与撤销区别需反例验证，不立即增加枚举或将 unstable 强行映射 success/failure。sourceState 单字符串能否保留多字段语义须审查 Assertion/Evidence 路径。阶段实例已有 definitionRef/sequence，不能假定 sequence 等于严格顺序；验证重复、并行、重开、部分历史及定义版本变更。UI 仍遵循 Atlas，临时部署状态及完成通知不等同需求阶段变更。当前仅文档候选，未运行测试，不改变 SIM03。
+
+## SEM-005：事实、证据及权威冲突（Proposed）
+
+沿用 Assertion / Evidence / Resolution / FactQuality。来源陈述、标准解释、派生、推断分离；权威由受信任的版本化策略决定，不信任 Adapter 自报 authority 即为授权。按实体类型、属性、上下文、来源实例及适用时间声明权威，禁止全局平台优先级或默认最后写入获胜。相互依赖属性应满足一致性约束，避免拼接出不存在的业务状态。
+
+解析顺序：验证身份及来源/版本、语义与证据 → 在受信任边界内按适用策略协调 → 区分一致、已解析分歧、未解决冲突、未知/缺失 → 按消费者权限输出及构造上下文。未授权来源不能成为泄露信息的旁路；禁止因权限过滤而把非权威候选自动升级为正式事实。授权、权威、时效、可用性、可信度是不同维度。仅在明确允许的策略下才可降级到其他有权威的来源，标记降级及来源；否则保留仍获授权的最后可信事实并标记陈旧，或输出未知。来源不可访问不等于删除；同版本不同值隔离并诊断；重复投递幂等；不同来源版本不可直接比较。
+
+证据最小化：来源引用、定位、观察时间、业务有效时间、来源版本、映射及解析策略版本、必要的脱敏证据/摘要；区分原始记录可用性与引用存在性，不强制保存完整原始负载。事实重算、回填、规则纠错与真实业务变更分别记录；历史结果不因当前状态变化而重写。人工核实可以批准映射/权威策略或本地辅助陈述，不默认改写企业正式事实。解析结果与实体投影同一提交，不建立双重权威。冲突提示按影响进入 T03，不要求用户处理每个低价值分歧。
+
+公开依据（2026-12-06）：
+- ServiceNow IRE [reconciliation rules](https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/r_ReconciliationRulesPrinciples.html) 与 [refresh rules](https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/create-datasource-staleness-rule.html)：属性级权威及显式陈旧降级；借鉴规则，不照搬 CMDB 写入机制。
+- Microsoft Purview [data lineage](https://learn.microsoft.com/en-us/azure/purview/concept-data-lineage) 与 [ADF limitations](https://learn.microsoft.com/en-us/purview/data-map-lineage-azure-data-factory)：转换追溯及不完整血缘，不能假设所有证据链可获得。
+- W3C [PROV-DM](https://www.w3.org/TR/prov-dm/)：实体、活动、责任主体、派生与失效；不要求采用 RDF/完整 PROV。
+- GitHub [webhook best practices](https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks)：重投递共享 delivery ID，遗漏恢复；通知不必然是完整事实。
+- GitLab [deployment safety](https://docs.gitlab.com/ci/environments/deployment_safety/)：较早版本可能因部署乱序覆盖较新版本，不能以版本号或接收时间推导环境当前事实。
+
+rc.2 已有上述四类结构；authority 仅 enterprise/local/agent 分类；Resolution 有 selected/competing、policyRef/version 与可选 quality；Evidence 仅有 source、observedAt、可选 locator/ruleRef。需验证属性策略表达、陈旧降级、同版本冲突、跨属性一致性、证据链及授权投影；不立即扩展 schema。反例包括权威源超时而低权威源更新、同级冲突、撤权后仍有缓存、部署乱序、原始证据不可获取、规则修订产生新解释而非真实事件。沿用 SIM03/04/06 验证；本轮仅文档研究及 schema 静态检查，未运行平台或测试。
 
 ## 后续专项
 
