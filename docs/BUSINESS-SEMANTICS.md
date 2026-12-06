@@ -115,7 +115,15 @@ rc.2 实际审查：ExtensionEntity 有 baseType/extensionVersion，registry 有
 - [ServiceNow IRE](https://www.servicenow.com/docs/r/zurich/servicenow-platform/configuration-management-database-cmdb/c_CompsandProcessIDandReconcil.html)、[GitHub webhook best practices](https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks)
 - [Kubernetes CRD versions](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/)、[CRD display](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)、[JSON Forms](https://jsonforms.io/docs/integrations/react/)
 
-建议优先关注作用域化事实（尤其自身 GitHub Projects）、时间与历史完整性、语义描述/消费、安全兼容四类缺口。T01 理论阶段可在用户确认 SEM-007 后结束，工程验证保持开放；将语义发现、描述契约、兼容转换和动态消费作为 T02 重点，不扩充当前 SIM03 任务或发布门槛。详细工程任务须独立授权。
+范围修订（2026-12-06，用户确认 G01）：当前大版本以需求为最高业务观察维度，不引入需求上层管理、通用作用域化事实协议或 Membership 模型。Adapter 领域理论可研究和识别外部平台作用域，当前只在必要映射中区分属性归属，不能误将外部管理属性当需求正式事实；通用领域作用域模型作为下一大版本候选，独立确认。V03 保留映射反例，非当前通用协议实施要求。G02–G04 以下重新分级为候选，待用户确认：
+
+| 缺口 | 当前大版本最小目标 | 后续/不要求 |
+| --- | --- | --- |
+| G02 时间与历史 | 复用 TimeFact、milestone/revision，区分真实原始计划、首次观测、当前及实际；来源缺历史时从接入持续观察，标记缺失；避免同步/纠错伪事件。现有 FR-01/03 验收，不新建模块 | 全历史重建、复杂跨域日历、智能预测 |
+| G03 语义消费 | 指定企业扩展的最小闭环：经核实版本化描述、确定性映射、受控 Atlas 投影、授权 Context 联合事实与定义、反馈；优先复用现有协议和消费边界。现有 FR-01/04/05/07/09/10/12 验证，不新建发布门槛 | 通用动态 UI 平台、任意语义自动生效、完整多版本转换网络、全域知识推理 |
+| G04 安全兼容 | 复用现有 FR-06/08/09/11：授权过滤事实及语义、撤权阻断、制品校验、兼容前置检查、未知/不支持安全降级或拒绝、升级失败恢复且不恢复撤权数据。安全是既有不可降低门槛，兼容实现限定实际支持版本 | 全版本互转、通用迁移平台、复杂跨企业策略治理；不推迟必要安全 |
+
+上述三项为对既有目标的范围收敛建议，非新增工程授权。T01 理论阶段可在用户确认 SEM-007 后结束，工程验证保持开放；将语义发现、描述契约、兼容转换和动态消费作为 T02 重点，不扩充当前 SIM03 任务或发布门槛。详细工程任务须独立授权。
 
 ## 后续专项
 
