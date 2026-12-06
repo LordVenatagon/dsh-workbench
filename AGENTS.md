@@ -62,6 +62,8 @@ GitHub 私有仓库是双方共享的、可版本化的项目事实来源。对�
 
 - 所有理论专项及重大架构修订遵循 [GOV-002 / T-DoD](docs/DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)：以未参与讨论的工程 Agent 可仅凭仓库独立实施和验证为退出目标。总体方向 Accepted 不等于 Theory Complete 或任务 Ready。逐项 TD-01–08 证据复核，未决重大契约、权限或验收问题不得自行冻结；局部可逆实现由 Codex 自主决定。已授权独立切片不受阻塞，理论设计不自动授予工程权限。
 
+- 理论及设计资产先从 [项目文档导航](docs/README.md) 定位，并遵循 [GOV-002 §8.7](docs/DEVELOPMENT-GOVERNANCE.md#87-理论资产组织与增量维护)：现行权威优先，复用原所有者文件，历史通过固定 Git 版本追溯；不得按轮次增加重复报告/索引或擅自重开已结束专项。
+
 ## 3.2 Agent 工程能力治理
 
 - 以 [Agent Engineering Guide](docs/AGENT-ENGINEERING.md) 作为能力建设、Skills/Plugins/MCP、Hooks 和工程工作流的长期指导；普通任务按需查阅，不要求逐次执行完整审计。

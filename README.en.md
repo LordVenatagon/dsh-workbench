@@ -128,7 +128,7 @@ The diagrams describe intended responsibilities, not implementation status or de
 | Fact organization and consumption | [Canonical Data](docs/architecture/en/06-canonical-data.svg) · [Business Context](docs/architecture/en/07-business-context.svg) · [Cross-platform relationships](docs/architecture/en/10-cross-platform-relations.svg) |
 | Engineering progression | [Engineering and release path](docs/architecture/en/11-engineering-roadmap.svg) |
 
-[All diagrams and editable sources](docs/architecture/README.en.md) · [Product vision](docs/PRODUCT-VISION.md) · [Business semantics](docs/BUSINESS-SEMANTICS.md) · [Adapter architecture](docs/ADAPTER-ARCHITECTURE.md) · [Context contract](docs/BUSINESS-CONTEXT.md) · [Integration lifecycle](docs/INTEGRATION-LIFECYCLE.md). Technical specifications are currently in Chinese.
+[Documentation and theory asset map (Chinese)](docs/README.md) · [All diagrams and editable sources](docs/architecture/README.en.md) · [Product vision](docs/PRODUCT-VISION.md) · [Business semantics](docs/BUSINESS-SEMANTICS.md) · [Adapter architecture](docs/ADAPTER-ARCHITECTURE.md) · [Context contract](docs/BUSINESS-CONTEXT.md) · [Integration lifecycle](docs/INTEGRATION-LIFECYCLE.md). Technical specifications are currently in Chinese.
 
 ## From perception to collaboration
 

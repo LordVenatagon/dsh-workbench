@@ -1,6 +1,6 @@
 # T02 统一验收矩阵及独立执行路径
 
-状态：Proposed for final confirmation，2026-12-06。依据 [GOV-002](../DEVELOPMENT-GOVERNANCE.md)、[FR](../FIRST-RELEASE-GATES.md)、[统一契约](T02-INTEGRATION-CONTRACT.md)；这是现有验收场景的索引与交接补充，不是新门槛或实际测试报告。全部未执行；#4 原授权不变；#9–14 仍 proposed。
+状态：Accepted design / Theory baseline，2026-12-06。用户已确认全部理论设计及正式收尾；106 项用例为已确认验收设计，非实际通过结果。依据 [GOV-002](../DEVELOPMENT-GOVERNANCE.md)、[FR](../FIRST-RELEASE-GATES.md)、[统一契约](T02-INTEGRATION-CONTRACT.md)；这是现有验收场景的索引与交接补充，不是新门槛或实际测试报告。全部未执行；#4 原授权不变；#9–14 仍 proposed。
 
 ## 1. 责任和门槛
 

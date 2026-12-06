@@ -1,10 +1,10 @@
 # T02 — 统一工程交接契约（收敛版）
 
-日期：2026-12-06；状态：Proposed for final confirmation。用户已确认 ED07 方向及进入最终收敛，已明确 TS、ED04、ED05A；本文件收敛其余详细契约，待集中确认。依据 GOV-002 blob 3303b7003af350fcc8a65413cec8d93f43a7be38、[专项索引](../ADAPTER-ENGINEERING-DESIGN.md)、[首次审查](T02-HANDOFF-REVIEW.md)。适用 #9–14，#4 仍按原 CODEX-TASK-01，T03 暂停。非新的第八轮产品设计、非生产 SDK 实现、非 Task Ready。
+日期：2026-12-06；状态：Accepted design，2026-12-06。用户在审阅 T02 关键设计节点报告后明确回复“理论方面全部认可”，C01–08 全部批准为详细行为设计基线。本确认不代表工程实现、实证或授权，用户随后明确确认图表归档及已披露限制并同意正式收尾。理论退出记录见 [最终交接审查](T02-HANDOFF-REVIEW.md) §9。依据 GOV-002 blob 3303b7003af350fcc8a65413cec8d93f43a7be38、[专项索引](../ADAPTER-ENGINEERING-DESIGN.md)、[首次审查](T02-HANDOFF-REVIEW.md)。适用 #9–14，#4 仍按原 CODEX-TASK-01；T03 为后续独立理论专项，本文件不授权其工程实施。非新的第八轮产品设计、非生产 SDK 实现、非 Task Ready。
 
 ## 1. 权威顺序与范围
 
-GOV/Architecture/SEM/FR/rc.2 为上位，用户批准的 ADR 与本文件确认后的明确收敛条款解释各 ED 示例差异；各 ED 的详细约束仍有效，不能以本文件摘要降低原门槛。若冲突不能由本文件解决，提交 ADR，不由工程 Agent 任意选取。仅实现第一代 Connected Perception 的指定平台、授权只读、需求/任务/相关活动/Agent 消费、企业 Adapter 生成与个人运行。公共依赖不引用私有企业工程；源系统是正式业务权限与事实权威；不建通用上层域、独立中心服务、市场、自动业务写入、复杂调优、通用 DSL。TS 为唯一常规规则实现，JSON Pointer、固定字典/rc.2 Mapping 可复用；运行阶段不调用模型。性能沿 ED05A。
+GOV/Architecture/SEM/FR/rc.2 为上位，用户批准的 ADR 与本文件已确认的明确收敛条款解释各 ED 示例差异；各 ED 的详细约束仍有效，不能以本文件摘要降低原门槛。若冲突不能由本文件解决，提交 ADR，不由工程 Agent 任意选取。仅实现第一代 Connected Perception 的指定平台、授权只读、需求/任务/相关活动/Agent 消费、企业 Adapter 生成与个人运行。公共依赖不引用私有企业工程；源系统是正式业务权限与事实权威；不建通用上层域、独立中心服务、市场、自动业务写入、复杂调优、通用 DSL。TS 为唯一常规规则实现，JSON Pointer、固定字典/rc.2 Mapping 可复用；运行阶段不调用模型。性能沿 ED05A。
 
 ## 2. 权威类型及所有权
 
@@ -142,21 +142,21 @@ sequenceDiagram
  end
 ```
 
-Guard invalidation 由可信协调器线性化，立即阻断受影响读取/提交/Context 发送，不等待普通事务；采用实例 generation bump 或等价细粒度 fence（不降低行为）。若使用实例级 generation，其他独立能力重新调度，不被错误长期阻断。generation 是在途执行/投影句柄栅栏而非所有历史事实的统一有效期；旧 generation 产生的已提交事实在当前权限、知识 guard、精确语义 lineage 及兼容性仍通过时可重新投影，不机械清空独立可信历史。所有旧缓存/订阅句柄仍需当前 fence 检查。隔离状态持久化失败须持续 fail closed；重启在确认有效 guard、当前授权、制品信任前不开放旧投影。旧规则仍可用于经核实不受影响的历史/独立组，不能继续解释当前已知错误范围。D2 已批准/安装不等于 guard cleared。纠偏计划绑定 current epoch/generation/guardVersion、base revision、exact digest、授权输入和 group；普通同步不得绕过 quarantine；可信纠偏写入可在隔离中进行但结果未验证不对外作为可靠事实。修正事务仅在授权及 CAS 成立时原子更新事实/引用/lineage/receipt/必要 Delta，保留 guard，验证受影响组的当前输出及依赖完整后以 CAS 解禁并发布；可采用同事务验证+解禁或两阶段可信提交，禁止出现“已解禁但仍读旧投影”的窗口。未验证组保持 unknown/隔离；必要时输出合法 unknown Resolution 或抑制必填不合法实体。已生成未发送 Context/订阅在发送边界再次检查 epoch/generation/guard；旧版本缓存无权复用。知悉撤权时授权优先，任何修正或回滚均不能解除它。已送达外部 Context 无法保证召回。
+Guard invalidation 由可信协调器线性化，立即阻断受影响读取/提交/Context 发送，不等待普通事务；采用实例 generation bump 或等价细粒度 fence（不降低行为）。若使用实例级 generation，其他独立能力重新调度，不被错误长期阻断。generation 是在途执行/投影句柄栅栏而非所有历史事实的统一有效期；旧 generation 产生的已提交事实在当前权限、知识 guard、精确语义 lineage 及兼容性仍通过时可重新投影，不机械清空独立可信历史。所有旧缓存/订阅句柄仍需当前 fence 检查。隔离状态持久化失败须持续 fail closed；重启在确认有效 guard、当前授权、制品信任前不开放旧投影。旧规则仍可用于经核实不受影响的历史/独立组，不能继续解释当前已知错误范围。D2 已批准/安装不等于 guard cleared。纠偏计划绑定 current epoch/generation/guardVersion、base revision、exact digest、授权输入和 group；普通同步不得绕过 quarantine；可信纠偏写入可在隔离中进行但结果未验证不对外作为可靠事实。修正事务仅在授权及 CAS 成立时原子更新事实/引用/lineage/receipt/必要 Delta，保留 guard，验证受影响组的当前输出及依赖完整后以 CAS 解禁并发布；可采用同事务验证+解禁或两阶段可信提交，禁止出现“已解禁但仍读旧投影”的窗口。未验证组保持 unknown/隔离；必要时输出合法 unknown Resolution 或抑制必填不合法实体。内部修正事务中的 mutations/receipt 不是可直接发送的授权 Delta：对外增量须经过当前 guard/epoch 的投影，隔离中的候选值不得进入 Delta、订阅、索引或计数；解禁后如无法证明与消费者旧基线连续且安全，则失效旧基线并重取当前获准 Snapshot，禁止补发曾隔离的原始内部增量。已生成未发送 Context/订阅在发送边界再次检查 epoch/generation/guard；旧版本缓存无权复用。知悉撤权时授权优先，任何修正或回滚均不能解除它。已送达外部 Context 无法保证召回。
 
 业务变化与修订：同源观测重新解释为 knowledge；可信同语义源前后变化才是 business；不可分离不制造事件。纠偏不推进父水位，不覆盖更新真实业务事实。D2 失败不能回滚到已知错误解释，只有仍受信任且兼容的旧版独立组/经验证替代可恢复，否则停用或 unknown。详见 ED07 §5–6 与公开 fixture。
 
-## 6. 主要决策一次确认表
+## 6. 已确认主要决策（C01–08）
 
-| 决策 | 推荐冻结行为（确认后成为设计基线） |
+| 决策 | 已确认设计基线（2026-12-06） |
 | --- | --- |
 | C01 ED01 | Connector 受控只读端口；Mapper 仅候选；可信 Runtime 独占权威与提交；个人授权分区 |
 | C02 ED02 | 指定平台授权观察与证据；正式 API→获准观察 API→授权浏览器/页面→明确不可自动化，不绕过访问限制 |
 | C03 ED03/03B | 版本化 Descriptor、TS 规则元数据及公共领域函数；完整数据转换/关联/覆盖、未知和反例；不建设 CEL/DSL |
-| C04 ED04 | Builder Skill、隔离独立验收域、精确制品报告和人工批准、部分能力依赖闭合；已确认方向 |
+| C04 ED04 | Builder Skill、隔离独立验收域、精确制品报告和人工批准、部分能力依赖闭合；已确认 |
 | C05 ED05/05A | 基础公平调度、有界预算、默认完整单元/经批准独立正向例外、事实+水位+lineage+事件+receipt 原子、撤权独立；性能后置 |
 | C06 ED06 | 不可变已编译 npm 风格离线可验证制品、可信外置审批、个人实例、原子切换和安全恢复；签名优先企业现有机制，Ed25519 仅等价候选 |
-| C07 ED07 | 反馈不写正式事实、保守影响分析、精确版本修订/发布、knowledge 纠偏、运行验证关闭；用户已确认方向 |
+| C07 ED07 | 反馈不写正式事实、保守影响分析、精确版本修订/发布、knowledge 纠偏、运行验证关闭；已确认 |
 | C08 本文件 | 统一私有类型/权威、集合键逻辑及 codec 兼容、能力与实例投影区分、KnowledgeGuard 与授权/代次协调 |
 
 不冻结局部函数名、物理模块、数据库、索引、队列/worker 算法、具体依赖版本、签名工具或数值预算；这些属于工程自主或有界实证。安全及共享契约的变化不得由 Codex 单方决定。
@@ -173,4 +173,4 @@ Guard invalidation 由可信协调器线性化，立即阻断受影响读取/提
 | 宿主 Agent/Context | #13 FR09/10 对应切片，真实能力及版本投影 | 能力缺失如实说明；不得伪造会话活动或突破权限 |
 | 基础资源与可靠性 | #9/#14 TECH07/RT16/FR11，代表性负载及有界性 | 基础可用不满足先修正明显问题；规模/时效限制需确认，深度优化后置 |
 
-工程验证未运行，非通过证据。以上分支明确已有设计范围与可阻塞切片；用户确认后仍需按依赖、环境和授权逐项 Ready。关联 [验收矩阵](T02-ACCEPTANCE-MATRIX.md)、[图表索引](T02-DIAGRAM-INDEX.md)、[交接审查](T02-HANDOFF-REVIEW.md)。
+工程验证未运行，非通过证据。以上分支明确已有设计范围与可阻塞切片；设计已确认，仍需按依赖、环境和授权逐项 Ready。关联 [验收矩阵](T02-ACCEPTANCE-MATRIX.md)、[图表索引](T02-DIAGRAM-INDEX.md)、[交接审查](T02-HANDOFF-REVIEW.md)。

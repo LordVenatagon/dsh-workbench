@@ -1,5 +1,7 @@
 # ED-02 — Platform Inspector 与平台知识资产详细设计
 
+**现行确认状态（2026-12-06）：Accepted design。** 用户审阅 [关键设计报告](T02-DESIGN-REVIEW-REPORT.md) 后明确“理论方面全部认可”，C01–08 已批准；本文件按 [已确认统一契约](T02-INTEGRATION-CONTRACT.md) 实施，以下原轮次 Proposed/待确认及 TD Open 表述保留为历史过程记录，当前专项状态以 [交接审查](T02-HANDOFF-REVIEW.md) 最新结论为准。实际依赖、宿主、隔离与测试仍待实证；非 Task Ready，不扩大 #4 或授权 #9–14。
+
 状态：Proposed，2026-12-06；对应现有 #10/SIM05，关联 #9/#13，不新增工程授权。用户要求继续 ED02，沿用 ED01 作为工作候选基线，不将继续讨论解释为冻结全部签名或发布批准。遵循 [GOV-002 §8/8.6](../DEVELOPMENT-GOVERNANCE.md)、[ADP-002/003/004](../ADAPTER-ARCHITECTURE.md)、[ED-01](ED-01-SDK-AND-MODULES.md)。治理 blob 3303b7003af350fcc8a65413cec8d93f43a7be38，ED01 blob 38a3a1be7288df31b10838a30ef1327d4ee6d1a8。主要推进 TD02/03/04/05/06/07/08。T03 暂停，#4/CODEX-TASK-01 不受影响。
 
 ## 1. 范围与成熟方案对照

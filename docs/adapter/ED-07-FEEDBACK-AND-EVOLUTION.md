@@ -1,5 +1,7 @@
 # ED-07 — 反馈、语义修订及端到端纠偏详细设计
 
+**现行确认状态（2026-12-06）：Accepted design。** 用户审阅 [关键设计报告](T02-DESIGN-REVIEW-REPORT.md) 后明确“理论方面全部认可”，C01–08 已批准；本文件按 [已确认统一契约](T02-INTEGRATION-CONTRACT.md) 实施，以下原轮次 Proposed/待确认及 TD Open 表述保留为历史过程记录，当前专项状态以 [交接审查](T02-HANDOFF-REVIEW.md) 最新结论为准。实际依赖、宿主、隔离与测试仍待实证；非 Task Ready，不扩大 #4 或授权 #9–14。
+
 状态：Accepted direction，2026-12-06（用户确认 ED07 方向并同意进入最终工程交接收敛；跨模块统一契约仍待最终确认，非工程验收）。基准：[GOV-002](../DEVELOPMENT-GOVERNANCE.md) blob 3303b7003af350fcc8a65413cec8d93f43a7be38、[ADP-007](../ADAPTER-ARCHITECTURE.md) blob fee48b99f22c4c85426ea215a4e361c53e977fd9、[ED03 §8](ED-03-SEMANTICS-AND-MAPPING.md) blob 4852edb9993bc9627151801d88876f0ac5fd8df6、[ED03B](ED-03B-MAPPING-ENGINE-ADR.md)、[ED04](ED-04-BUILDER-AND-INDEPENDENT-VALIDATION.md) blob 6a1d24fe0b4b35757fca48244fdc1531a13219f3、[ED05/05A](ED-05-RUNTIME-AND-SYNCHRONIZATION.md) blob 95293113569d8382ab45c85debdb19c30dfa9214、[ED06](ED-06-PACKAGE-AND-LIFECYCLE.md) blob 1082afff943d3cdb6e721c9802b132c941de183a。前序未确认的具体契约仍为工作候选。主任务 #12，依赖 #10/#11；#13 验证消费传播，#14 复验可靠性。TD02–08；#4 不变，T03 暂停。
 
 ## 1. 范围与复用

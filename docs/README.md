@@ -1,0 +1,47 @@
+# DSH Workbench — 文档与理论资产导航
+
+本页是全项目文档的统一导航（documentation map），不复制正式契约、决策、验收或任务状态。各领域权威文件与 GitHub Issue 才是事实来源；[开发治理 §8](DEVELOPMENT-GOVERNANCE.md) 规定理论退出和文档维护规则。技术规范目前以中文为主；项目介绍见 [中文 README](../README.md) / [English README](../README.en.md)。
+
+## 1. 全局规范
+
+| 需要了解 | 唯一主要入口 |
+| --- | --- |
+| 产品定位与长期目标 | [PRODUCT-VISION](PRODUCT-VISION.md) |
+| 产品版本、范围及工程演进 | [PRODUCT-ROADMAP](PRODUCT-ROADMAP.md) |
+| 总体架构基准 | [Architecture Baseline 1.0](../baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)；现行领域修订见下表 |
+| 决策、理论工作流、T-DoD、资产治理 | [DEVELOPMENT-GOVERNANCE](DEVELOPMENT-GOVERNANCE.md) |
+| 第一代发布门槛 | [FIRST-RELEASE-GATES](FIRST-RELEASE-GATES.md) |
+| 共享架构图（可维护原源） | [中文](architecture/README.md) / [English](architecture/README.en.md) |
+| 冻结 UI 及交互 | [Atlas 4.5.6 设计语言](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、[前端交接](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) |
+| 当前协议候选及参考 | [S1 rc.2](../reference/S1-RC02-05/)、[SIM02](../reference/S2-SIM02/)；参考资产不等于生产实现 |
+
+## 2. 理论专项
+
+| ID | 职责与主入口 |
+| --- | --- |
+| T01 | [BUSINESS-SEMANTICS](BUSINESS-SEMANTICS.md)：业务语义、身份、关系、状态、权威、扩展与个人范围 |
+| T02 | [ADAPTER-ENGINEERING-DESIGN](ADAPTER-ENGINEERING-DESIGN.md)：专项成果唯一导航；[ADP 总体架构](ADAPTER-ARCHITECTURE.md)；详细契约、样例、验收、图及历史均由该入口链接 |
+| T03 | [PERCEPTION-ARCHITECTURE](PERCEPTION-ARCHITECTURE.md)：感知、事件与注意力；后续在此现有入口演进 |
+| T04 | [BUSINESS-CONTEXT](BUSINESS-CONTEXT.md) 为现有授权消费边界；Agent 关联、会话与上下文专项尚未正式启动，勿提前创建空规范 |
+| T05 | [INTEGRATION-LIFECYCLE](INTEGRATION-LIFECYCLE.md)、T02 ED06、T01 权限语义为已有团队/企业共享基础；独立专项尚未正式启动 |
+| T06 | T02 ED07 为现有反馈与知识纠偏基础；独立智能演进专项尚未正式启动 |
+
+专项正式状态以 [治理 §8.5](DEVELOPMENT-GOVERNANCE.md#85-当前落地)、各专项入口及最新 T-DoD 记录为准，不在本页另维护状态表。不把既有跨专项基础重复设计或复制为未来专项。
+
+## 3. 工程与实证（非理论规范）
+
+| 用途 | 入口 |
+| --- | --- |
+| Agent 协作、授权、交付 | [AGENTS.md](../AGENTS.md) |
+| 现行工程任务 | [CODEX-TASK-01](CODEX-TASK-01.md)、[GitHub Issues](https://github.com/LordVenatagon/dsh-workbench/issues) |
+| 迁移及复用边界 | [TRANSITION](TRANSITION.md) |
+| 工程能力建设指导 | [AGENT-ENGINEERING](AGENT-ENGINEERING.md) |
+| 历史原始交接 | [ENGINEERING-HANDOFF](ENGINEERING-HANDOFF.md)、[archives](../archives/)、[历史完整性清单](engineering-transition-1.0.SHA256SUMS.txt) |
+| 测试、审计实证 | [reference](../reference/)、[evidence](../evidence/) |
+| 市场/技术研究（不直接成为设计） | [research/market](research/market/README.md) |
+
+任务状态、实施依赖、实际测试结果以相关 Issue/PR、原始证据及用户授权为准。不得从已确认理论推导自动工程授权。
+
+## 4. 维护方式
+
+优先更新现有权威文档，在专题主入口登记独立资产；不按对话轮次新增平行规范。共享设计在其所有者文件修订，其他专项引用；历史使用固定 Git commit 链接和 ADR，不复制一整套历史设计到新目录。具体新增、归档与收尾规则以 [GOV-002 §8.7](DEVELOPMENT-GOVERNANCE.md#87-理论资产组织与增量维护) 为准。保留原文件路径、ID、图源与冻结资产，不为目录整齐牺牲可追溯性。

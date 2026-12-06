@@ -1,5 +1,7 @@
 # ED-04 — 智能 Adapter 工程生成、独立验证与批准
 
+**现行确认状态（2026-12-06）：Accepted design。** 用户审阅 [关键设计报告](T02-DESIGN-REVIEW-REPORT.md) 后明确“理论方面全部认可”，C01–08 已批准；本文件按 [已确认统一契约](T02-INTEGRATION-CONTRACT.md) 实施，以下原轮次 Proposed/待确认及 TD Open 表述保留为历史过程记录，当前专项状态以 [交接审查](T02-HANDOFF-REVIEW.md) 最新结论为准。实际依赖、宿主、隔离与测试仍待实证；非 Task Ready，不扩大 #4 或授权 #9–14。
+
 状态：Accepted direction，2026-12-06（用户确认 ED-04 方向；具体签名、工具隔离、独立盲测及工程验收仍待实证）。依据 [GOV-002](../DEVELOPMENT-GOVERNANCE.md)（blob 3303b7003af350fcc8a65413cec8d93f43a7be38）、[ED01](ED-01-SDK-AND-MODULES.md)、[ED02](ED-02-PLATFORM-INSPECTION.md)（6b97700b73b1cbd322cd16ccf7a12f3d37e9416a）、[ED03](ED-03-SEMANTICS-AND-MAPPING.md)、已确认 [ED03B TS ADR](ED-03B-MAPPING-ENGINE-ADR.md)（68a9a0ddbce746db340fd62e6dc33c18a5446143）、ADP-004、[FR](../FIRST-RELEASE-GATES.md)（dc7bb29d3320673eb4699f015e187fc67ce37e1b）。主任务 #10 SIM05，依赖 #9 的已验收 SDK，#11/12/13 接续；#4 仍按原授权，T03 暂停。推进 TD02–08，范围不变。用户继续讨论不等于所有具体契约已冻结。
 
 ## 1. 目标、复用与非目标

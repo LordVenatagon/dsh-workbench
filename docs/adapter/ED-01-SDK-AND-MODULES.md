@@ -1,5 +1,7 @@
 # ED-01 — Adapter SDK 与工程模块详细设计
 
+**现行确认状态（2026-12-06）：Accepted design。** 用户审阅 [关键设计报告](T02-DESIGN-REVIEW-REPORT.md) 后明确“理论方面全部认可”，C01–08 已批准；本文件按 [已确认统一契约](T02-INTEGRATION-CONTRACT.md) 实施，以下原轮次 Proposed/待确认及 TD Open 表述保留为历史过程记录，当前专项状态以 [交接审查](T02-HANDOFF-REVIEW.md) 最新结论为准。实际依赖、宿主、隔离与测试仍待实证；非 Task Ready，不扩大 #4 或授权 #9–14。
+
 状态：Proposed，2026-12-06。适用 #9 / SIM04，亦为 #10–14 的依赖设计；不是当前 #4 的新增授权。上位约束：[GOV-002](../DEVELOPMENT-GOVERNANCE.md)、[ADP-001–007](../ADAPTER-ARCHITECTURE.md)、[SEM](../BUSINESS-SEMANTICS.md)、[Context](../BUSINESS-CONTEXT.md)。本轮主要贡献 TD-02/03/04，附 TD-05/06 样例和测试设计；不宣称 T02 Theory Complete。下列 TypeScript 风格签名表达语言无关的边界契约，不是已存在代码，不强制最终语言、物理目录或进程划分。
 
 ## 1. 基准及复用审计

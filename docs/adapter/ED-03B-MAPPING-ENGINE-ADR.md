@@ -1,5 +1,7 @@
 # ED-03B — Semantic Mapping Engine 技术选型 ADR
 
+**现行确认状态（2026-12-06）：Accepted design。** 用户审阅 [关键设计报告](T02-DESIGN-REVIEW-REPORT.md) 后明确“理论方面全部认可”，C01–08 已批准；本文件按 [已确认统一契约](T02-INTEGRATION-CONTRACT.md) 实施，以下原轮次 Proposed/待确认及 TD Open 表述保留为历史过程记录，当前专项状态以 [交接审查](T02-HANDOFF-REVIEW.md) 最新结论为准。实际依赖、宿主、隔离与测试仍待实证；非 Task Ready，不扩大 #4 或授权 #9–14。
+
 状态：Accepted direction，2026-12-06（用户明确决定“那就转向ts”）。**结构化原生 TypeScript SDK 为第一代规则实现唯一常规路线；CEL 首选方案已被替代，不作为实施前置、不引入双引擎。** 具体 SDK 签名、隔离机制、依赖版本、预算及工程验收仍待实证，非 Task Ready。历史 CEL 候选完整保留在 [原 ADR commit](https://github.com/LordVenatagon/dsh-workbench/blob/2edb66fb4deb4a40e46f2b21ac9fbf10e83f71e4/docs/adapter/ED-03B-MAPPING-ENGINE-ADR.md)，其中 CEL/profile/候选回退路径不再有效。
 
 依据 [GOV-002](../DEVELOPMENT-GOVERNANCE.md)（blob 3303b7003af350fcc8a65413cec8d93f43a7be38）、[ED03](ED-03-SEMANTICS-AND-MAPPING.md)、[ED01](ED-01-SDK-AND-MODULES.md)、[ED02](ED-02-PLATFORM-INSPECTION.md)、[CODEX-TASK-01](../CODEX-TASK-01.md)。适用 #9/#10/#13/#14，#11/#12 消费制品及修订契约；不改变 #4 授权、Core rc.2、FR 或 T03 暂停状态。SIM03 正式栈/锁文件尚待核实，不据此要求重写已授权工程；若宿主实际栈冲突，须在 #9 依赖验收前提出兼容 ADR。
