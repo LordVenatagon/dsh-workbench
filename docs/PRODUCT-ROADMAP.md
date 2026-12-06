@@ -67,9 +67,9 @@
 
 ## 并行研发与持续决策
 
-遵循 [双轨研发与决策治理](DEVELOPMENT-GOVERNANCE.md)（GOV-001）：理论专项与已授权工程切片并行，工程反馈驱动理论修订。T01、T02 总体架构方向已确认（工程验证开放）。用户要求暂缓 [T03 感知事件体系](PERCEPTION-ARCHITECTURE.md)，先完成 [T02 工程详细设计与最终交接审查](ADAPTER-ENGINEERING-DESIGN.md)；T03 草案保留，不推进；GitHub 自用验证为候选场景。此机制不改变 SIM-03 当前任务、S0–S10、原 P2 或发布门槛；新增实施范围须独立确认并归档。
+遵循 [双轨研发与决策治理](DEVELOPMENT-GOVERNANCE.md)（GOV-001）：理论专项与已授权工程切片并行，工程反馈驱动理论修订。T01 总体架构方向已确认；T02 智能 Adapter 于 2026-12-06 Theory Complete（工程验证开放）。[T03 感知事件体系](PERCEPTION-ARCHITECTURE.md) 前置理论暂停已解除，保留草案，下一专项另行启动；GitHub 自用验证为候选场景。此机制不改变 SIM-03 当前任务、S0–S10、原 P2 或发布门槛；新增实施范围须独立确认并归档。
 
-理论专项统一遵循 [GOV-002 / T-DoD](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)：总体架构方向确认不等于理论完成；以独立工程交接及可验证契约为退出条件。T02 ED01–07 已归档，完成 [统一契约](adapter/T02-INTEGRATION-CONTRACT.md)、[验收矩阵](adapter/T02-ACCEPTANCE-MATRIX.md) 与 [图表索引](adapter/T02-DIAGRAM-INDEX.md)，[T-DoD 第二次静态交接审查（Review Open）](adapter/T02-HANDOFF-REVIEW.md)；C01–08 已获用户全部理论认可，尚待图表归档覆盖及正式退出确认；T03 暂停，已授权 SIM03 不受影响。
+理论专项统一遵循 [GOV-002 / T-DoD](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)：总体架构方向确认不等于理论完成；以独立工程交接及可验证契约为退出条件。T02 ED01–07 已归档，C01–08、图表归档及正式退出均获确认；[最终 T-DoD 审查 §9](adapter/T02-HANDOFF-REVIEW.md)（commit 193eb85219436936235ffad033c5be3d4c0ea4d8）为 Theory Complete，TD01–08 理论 Pass。[统一契约](adapter/T02-INTEGRATION-CONTRACT.md)、[验收矩阵](adapter/T02-ACCEPTANCE-MATRIX.md)、[图表索引](adapter/T02-DIAGRAM-INDEX.md) 为交接基准。工程测试、渲染及真实环境实证仍未验证；#4 原授权不变，#9–14 proposed，T03 可作为下一理论专项另行启动。
 
 ## T02 工程化需求及任务
 
