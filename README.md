@@ -128,7 +128,7 @@ Workbench 设计可扩展的 Canonical Protocol：用稳定身份、实体、关
 | 事实如何组织与消费 | [Canonical Data](docs/architecture/zh/06-canonical-data.svg) · [Business Context](docs/architecture/zh/07-business-context.svg) · [跨平台关系](docs/architecture/zh/10-cross-platform-relations.svg) |
 | 工程如何推进 | [工程与发布路线](docs/architecture/zh/11-engineering-roadmap.svg) |
 
-[全部图示与可编辑源文件](docs/architecture/README.md) · [产品愿景](docs/PRODUCT-VISION.md) · [业务语义](docs/BUSINESS-SEMANTICS.md) · [Adapter 架构](docs/ADAPTER-ARCHITECTURE.md) · [Context 契约](docs/BUSINESS-CONTEXT.md) · [接入生命周期](docs/INTEGRATION-LIFECYCLE.md)
+[项目文档与理论资产导航](docs/README.md) · [全部图示与可编辑源文件](docs/architecture/README.md) · [产品愿景](docs/PRODUCT-VISION.md) · [业务语义](docs/BUSINESS-SEMANTICS.md) · [Adapter 架构](docs/ADAPTER-ARCHITECTURE.md) · [Context 契约](docs/BUSINESS-CONTEXT.md) · [接入生命周期](docs/INTEGRATION-LIFECYCLE.md)
 
 ## 从感知走向协作
 
