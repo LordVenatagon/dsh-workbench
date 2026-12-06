@@ -136,6 +136,7 @@ sequenceDiagram
 stateDiagram-v2
  [*] --> Planned
  Planned --> Generating: valid inputs and permission
+ Planned --> Blocked: invalid prerequisites
  Generating --> WaitingEvidence: missing critical business evidence
  WaitingEvidence --> Generating: evidence reviewed / permission valid
  Generating --> Building
@@ -158,6 +159,9 @@ stateDiagram-v2
  CandidateReady --> Cancelled
  Validating --> Cancelled
  Reviewing --> Cancelled
+ WaitingEvidence --> Cancelled
+ Repairing --> Cancelled
+ Paused --> Cancelled
  Approved --> [*]
  Rejected --> [*]
  Blocked --> [*]
@@ -242,7 +246,7 @@ flowchart LR
 | 能力 | V1 | V2 | V3 | V4 | 决策 |
 | --- | --- | --- | --- | --- | --- |
 | identity.read | pass | pass | pass | pass | 可批准 |
-| requirements.read | pass | pass | pass | pass | 仅 mine、已验证正向观测；partial，不能破坏性对账 |
+| requirements.read | pass | pass | pass | pass | 仅 mine、已验证正向观测；partial，须 ED05 局部提交契约及实证通过，不可破坏性对账 |
 | requirements.schedule | pass | pass | unverified | unverified | 日期语义未核实，禁止正式排期输出 |
 | tasks.read | pass | pass | fail | unverified | 责任关系歧义，阻断及依赖者 |
 | deployments.read | unsupported | unverified | unverified | unverified | 不启用 |
