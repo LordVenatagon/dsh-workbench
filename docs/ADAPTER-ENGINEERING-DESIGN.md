@@ -1,6 +1,6 @@
 # DSH Workbench — T02 工程详细设计准备度审查
 
-状态：2026-12-06 Accepted design（C01–08 用户全部认可）；归档退出 Review Open。以下原轮次状态为历史记录。用户要求暂停 T03，先核实 T02 是否足以交给 Codex 或其他 Agent 实现。ADP-001–007 的 Accepted 总体架构不撤销；T02 理论方向已确认，但详细设计未就绪，不能将总体架构完成等同于工程任务 ready。
+状态：2026-12-06 **Theory Complete**（C01–08、图表归档及正式退出均获用户确认）。现行工程交接与退出判定见下方最终记录；原轮次状态为历史。工程未验收，#4 原授权继续，#9–14 proposed。
 
 ## 审查依据与限制
 
@@ -98,3 +98,7 @@ TD01/03/04/05/06 静态设计证据 Pass；TD02/07/08 Open，待 C01–08 与有
 ## 用户理论评审已通过（2026-12-06）
 
 C01–08 全部认可；[正式统一契约](adapter/T02-INTEGRATION-CONTRACT.md) commit 6f72cb27772f0814261412ffa7254f2272558993；[评审结果及 T-DoD](adapter/T02-HANDOFF-REVIEW.md) §8。ED01–07/TS ADR 的已确认行为为正式设计基线，原候选表述仅历史。TD01/03/04/05/06/07 Pass（设计），TD02/08 仅待归档覆盖及正式退出确认。理论不再扩展；实际测试/渲染及 SIM03 审计限制保留。#4 不变，#9–14 proposed，T03 暂停。
+
+## 正式理论退出 / Theory Complete（2026-12-06）
+
+用户已明确认可全部理论设计、图表归档及已披露限制，并确认正式收尾。[最终 T-DoD 审查 §9](adapter/T02-HANDOFF-REVIEW.md#9-正式理论退出记录final--theory-complete)（commit 193eb85219436936235ffad033c5be3d4c0ea4d8）为当前权威退出结论，TD01–08 全部 Pass（理论设计与归档，非工程验收）；其中 §9.1 固定全部详细设计资产的 blob 版本。[已确认统一契约](adapter/T02-INTEGRATION-CONTRACT.md) commit 75727747b6dae8ea544034922724d8fd0ed58aa6，[验收矩阵](adapter/T02-ACCEPTANCE-MATRIX.md) commit cd56e290f8f1035278cd71ea9c12906c2248e899，[图表索引](adapter/T02-DIAGRAM-INDEX.md) commit ed1f61c83f2dc78939ceb83d857d33086baa775b。保留 106 个验收场景设计、52 专项 Mermaid、22 共享双语 Mermaid、23 SVG 及合成业务样例；评审导航图另计。未验证实际渲染、完整历史视觉稿、正式测试及宿主安全实证。#8 保持 open，#4 原授权不变，#9–14 仍 proposed/open，不新增任务或实施授权。T03 前置理论暂停解除，可作为下一专项另行启动；本次不推进 T03。
