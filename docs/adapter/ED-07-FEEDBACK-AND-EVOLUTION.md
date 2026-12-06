@@ -200,6 +200,8 @@ flowchart LR
 
 示例 v2 semanticKey 使用注册的独立里程碑定义，不直接修改旧 milestone 的业务身份使其变成另一种计划；新语义类型若对应不同真实里程碑应生成稳定新子标识，旧记录按真实历史/错误更正分别保留或撤回。无需补造旧数据；实际时间语义由 M07/独立 oracle 核实。修正的精确 rc.2 Delta key 由现有协议键函数/真实 SDK 决定，以下仅逻辑示意：put entities REQ-031 reason correct；put assertion/resolution state.phase=verification；remove 错误活动/关系 reason retract（仅已证明错误）；events 不新增业务事件；commitId、baseRevision、revision、accessEpoch 完整，相关引用闭合。不假定 rc.2 支持自定义 correction 字段。
 
+具体可读取的公开输入与预期见 [ED07 纠偏样例](ED-07-example-correction.json)（合成测试设计，非 Canonical Delta、非隐藏 oracle）；对应 EVO03/08/09/10/11。专项整体缺口见 [T02 交接审查](T02-HANDOFF-REVIEW.md)。
+
 ## 7. 独立验收 EVO-01–14
 
 复用 INS/MAP/GEN/RT/PKG 的已验证实现与独立 oracle，实际走反馈→候选→独立回放→批准→安装→Runtime→Context；公开场景不作隐藏答案。未运行。
