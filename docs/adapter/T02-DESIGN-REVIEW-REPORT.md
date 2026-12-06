@@ -1,6 +1,6 @@
 # T02 智能 Adapter 专项设计评审报告
 
-2026-12-06 · 最终设计评审 · C01–08 Accepted design（归档退出待确认）
+2026-12-06 · 最终设计评审 · C01–08 Accepted design · Theory Complete（2026-12-06）
 
 本报告用于项目负责人确认关键设计节点，不是新增设计、生产实现或发布验收。权威依据：[GOV-002](../DEVELOPMENT-GOVERNANCE.md) blob 3303b7003af350fcc8a65413cec8d93f43a7be38；[统一工程契约](T02-INTEGRATION-CONTRACT.md) 最新 commit 9fa0cd531057d3b88f3609ee1e1c58b15810f2de / blob 3483ca097ac1cdbcf178f3819afb44394514eccf；[最终审查](T02-HANDOFF-REVIEW.md) §7/7.1 blob 2ad8ac0d69482a1f3478272116e60bbbd2ccbe8c；[图表索引](T02-DIAGRAM-INDEX.md) commit a908d28cc876d29192fbc61e459ec3fbac9b9f68。详细设计仍以各 ED 和统一契约为准；本报告不取代原规范。
 
@@ -181,3 +181,7 @@ flowchart TB
 ## 7. 用户评审结果（2026-12-06）
 
 用户明确回复“理论方面全部认可”。八项设计节点 C01–08 均已通过用户理论评审，见 [正式确认契约](T02-INTEGRATION-CONTRACT.md) commit 6f72cb27772f0814261412ffa7254f2272558993。无需重复确认理论或继续扩展。图表有效含义覆盖及专项正式退出为另一个归档确认项，尚未明确批准；未执行实际工程验收，不扩大工程授权。当前退出判定见 [交接审查](T02-HANDOFF-REVIEW.md) §8。
+
+## 8. 专项正式收尾确认
+
+用户明确确认图表归档及已披露限制，正式结束 T02 理论专项并要求保持现有工程授权不变。§6–7 的待确认事项已完成；最终证据与判定见 [交接审查](T02-HANDOFF-REVIEW.md) §9。报告保留原评审过程，不代表执行过真实工程验收；#4 原授权继续，#9–14 保持 proposed。
