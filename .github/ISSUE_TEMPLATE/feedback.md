@@ -12,4 +12,4 @@ Record the relevant source, observed timestamp and baseline commit or version. U
 ## Reproduction and impact / 复现与影响
 ## Candidate correction and human verification / 修正候选及人工核实
 ## Regression acceptance / 回归验收
-- [ ] 
+- [ ]

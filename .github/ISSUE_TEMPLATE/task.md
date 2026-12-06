@@ -17,7 +17,7 @@ Link the single authoritative entry point and record the baseline commit SHA.
 Link native dependencies and any confirmed executor. Use Unknown where evidence is unavailable.
 
 ## Acceptance and expected evidence / 验收及证据
-- [ ] 
+- [ ]
 
 ## Actual delivery evidence and handoff / 实际交付证据及交接
 Link the commits, PR, CI or reproducible test report and independent review when they exist. Record schedule decisions and lifecycle activities in the Issue.

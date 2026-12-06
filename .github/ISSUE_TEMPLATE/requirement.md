@@ -11,7 +11,7 @@ labels: enhancement
 Identify the authoritative specification, link any source decision, and record the baseline commit SHA.
 
 ## Acceptance criteria / 验收
-- [ ] 
+- [ ]
 ## Dependencies and schedule / 依赖与排期
 Use native links for approved task and dependency relationships. Leave unconfirmed schedule values Unknown.
 
