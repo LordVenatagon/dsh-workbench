@@ -176,14 +176,14 @@ Profile 是平台的版本化技术知识，API/字段结构与业务语义假�
 | --- | --- |
 | profileId, profileVersion, formatVersion | 非空稳定标识、不可变内容版本、格式版本 v0.1（候选）；变更操作/证据/规则版本重审 |
 | platformKey, applicability | 平台类型及适用部署/版本/企业配置范围，未知显式说明；无真实主机/个人账号 |
-| authProfiles[] | key、kind（documented-api / browser-session / unknown）、mode（direct-http / browser-read / manual-only / unknown）、bindingRef（配置契约）、evidenceRefs；秘密在 Broker；不将会话可观察等同可移植 |
+| authProfiles[] | key、kind（personal-api / browser-session / unknown）、mode（direct-http / browser-read / manual-only / unknown）、bindingRef（配置契约）、evidenceRefs；秘密在 Broker；不将会话可观察等同可移植 |
 | operations[] | operationKey、method、pathTemplate（仅相对绑定源，不允许任意 URL）、authProfileKey、parameterSchema（JSON Schema 或版本化引用）、responseSchema/selector、recordIdentityPaths、pagination（kind、请求位置、响应提取及终止条件、consistency、cursorContractVersion）、errorMappings、scopeContract、readSafety、evidenceRefs |
 | capabilities[] | key 与 ED01 CapabilityDeclaration 对齐、operationKeys、dependsOn、modes、coverageLimitations、status（observed/candidate/verified/conflict/unknown/unsupported）；不等于 rc.2 实际 access/health |
 | claims[] | id、subject、statement、state（observed/candidate/verified/conflict/unknown/unsupported）、evidenceRefs、reviewRef（核实结论如适用）、limitations |
 | questions[] | InspectionQuestion；关联 claim/能力；阻塞与可选分开 |
 | review | candidate / approved / rejected；独立外部审批凭证与精确内容 digest 由 Registry/ED04/06 校验；本轮只生成 candidate |
 
-readSafety 必须独立表示 unknown / confirmed-read / prohibited，附依据和人工或来源契约核实引用；confirmed-read 也不授权请求，真实运行还需允许自动化及当前个人许可、能力验收和精确制品审批。HTTP 方法不能代替只读判断。operationKey 在 Profile 范围内唯一；缺关键请求/响应/身份/范围/只读证据时不进入可执行操作列表，仅留观察/问题；已确认的其他能力不受影响。operation 允许 responseSchema 未知字段按明确策略忽略或诊断，不从单条样本推导 required；参数位置、字段、类型、上限明确，禁止额外参数、任意 URL、开放重定向；endpoint 和 selector 仅配置，不执行动态表达式。分页类型 none/offset/page/cursor/unknown；终止及一致性未知不能宣称完整；仅获证明的游标契约可以交 ED01 ReadRequest。errorMappings 结合源协议和业务 envelope，HTTP 200 不必然成功。核实 claims 需要证据及来源/人工核实记录；模型推断保持 candidate；负面证据不等同 unsupported，未观察到标 unknown。
+readSafety 必须独立表示 unknown / confirmed-read / prohibited，附依据和人工或来源契约核实引用；confirmed-read 也不授权请求，真实运行还需允许自动化及当前个人许可、能力验收和精确制品审批。HTTP 方法不能代替只读判断。operationKey 在 Profile 范围内唯一；缺关键请求/响应/身份/范围/只读证据时不进入可执行操作列表，仅留观察/问题；已确认的其他能力不受影响。operation 允许 responseSchema 未知字段按明确策略忽略或诊断，不从单条样本推导 required；参数位置、字段、类型、上限明确，禁止额外参数、任意 URL、开放重定向；endpoint 和 selector 仅配置，不执行动态表达式。分页类型 none/offset/page/cursor/unknown；终止及一致性未知不能宣称完整；仅获证明的游标契约可以交 ED01 ReadRequest。errorMappings 结合源协议和业务 envelope，HTTP 200 不必然成功；先按已核实错误 envelope 分类，再按成功 responseSchema 校验，未知错误不可当成功。核实 claims 需要证据及来源/人工核实记录；模型推断保持 candidate；负面证据不等同 unsupported，未观察到标 unknown。
 
 Builder 输入：profileRef + pinned version/digest、获准证据引用、目标能力、适用范围和问题。只生成可审查规则与候选 Connector；ED03 处理 Semantic Descriptor、映射、身份及关系，ED04 处理独立验证、批准和能力启用。Runtime ReadPort 只使用与已批准制品绑定的 operationKey、scope/params/schema/auth binding，拒绝候选、未知、冲突、未批准版本；平台 Profile 不包含原系统 ACL 的副本。制品升级、认证变化、API 漂移由 ED05/06/07 处理。直接 HTTP 优先须验证企业允许及认证可用；否则授权浏览器只读路径，最后用户手动证据/页面提取（仅支持已验证稳定定位的读路径）；无可靠运行途径即不可自动化该能力，不强制 DOM 通用抓取。
 
@@ -223,7 +223,7 @@ act-03 响应：
   "profileVersion":"1",
   "platformKey":"sim-demand",
   "applicability":{"deployment":"sim-a","platformVersion":"unknown","configuration":"mine-view-v1"},
-  "authProfiles":[{"key":"personal","kind":"documented-api","mode":"direct-http","bindingRef":"sim-personal-auth-v1","evidenceRefs":["E01","E05","E06"]}],
+  "authProfiles":[{"key":"personal","kind":"personal-api","mode":"direct-http","bindingRef":"sim-personal-auth-v1","evidenceRefs":["E01","E05","E06"]}],
   "operations":[
     {
       "operationKey":"identity.me",
@@ -263,7 +263,7 @@ act-03 响应：
   "review":"candidate"
 }
 ```
-示例中的 E05 包含模拟维护者对两个读取操作、错误 envelope 及认证绑定的合成说明；E06 仅表示已获准的开发验证。JSON Pointer 使用 RFC6901，空字符串表示根；items 中 identity path 相对记录；continueWhen 必须为布尔字段，非布尔即诊断；参数 schema 对应请求 body，GET 对应 query，示例 pageSize=1 只表示已验证配置不是源最大值。Profile status=verified 只表示当前观察结论已核实，不代表 ED04 通过。Q03 阻断权威完整基线/破坏性对账而不阻断候选生成或经 ED05 验证的独立正向观察。Q01/Q02 阻断相应正式语义能力，不阻断已核实身份。发布前补全 Schema/错误验证、证据引用、审批等。B 企业同一 status=30 语义不同，为 ED03 异构反例。开发样本可复制到测试开发 fixture；独立盲测由验收方维护另一套数据/规则/隐藏答案，禁止 Builder 读取其答案。
+示例中的 E05 包含模拟维护者对两个读取操作、错误 envelope 及认证绑定的合成说明；E06 仅表示已获准的开发验证。personal-api 包括有正式文档或经核实获准的个人 API，不表示无文档接口已有公开文档。JSON Pointer 使用 RFC6901，空字符串表示根；items 中 identity path 相对记录；continueWhen 必须为布尔字段，非布尔即诊断；参数 schema 对应请求 body，GET 对应 query，示例 pageSize=1 只表示已验证配置不是源最大值。Profile status=verified 只表示当前观察结论已核实，不代表 ED04 通过。Q03 阻断权威完整基线/破坏性对账而不阻断候选生成或经 ED05 验证的独立正向观察。Q01/Q02 阻断相应正式语义能力，不阻断已核实身份。发布前补全 Schema/错误验证、证据引用、审批等。B 企业同一 status=30 语义不同，为 ED03 异构反例。开发样本可复制到测试开发 fixture；独立盲测由验收方维护另一套数据/规则/隐藏答案，禁止 Builder 读取其答案。
 
 ## 7. 验收设计（INS-01–12，未执行）
 
