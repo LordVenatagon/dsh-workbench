@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="438" viewBox="0 0 960 438" role="img" aria-labelledby="title desc">
+<title id="title">11 · 当前工程重点与发布路线</title><desc id="desc">SIM-03 · 当前 — HTTP / Runtime / Context; SIM-04 — 异构平台与关系; SIM-05 — Builder / Evolution 独立验证; SIM-06 — 制品 / 控制平面; SIM-07 — Agent / 宿主融合; SIM-08 — 可靠性 / 压力 / 恢复; S8–S10 — 真实接入与第一代验收</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#8a98aa" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></marker></defs>
+<style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}.bg{fill:#f7f8fa;stroke:#e0e5ec}.card{fill:#fff;stroke:#dce2ea}.focus{fill:#edf4ff;stroke:#6387c1}.heading{fill:#202b3b;font-weight:600}.sub{fill:#5a687b;font-weight:400}.muted{fill:#68788b;font-weight:500}.edge{stroke:#8a98aa;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 5}.accent{fill:#527db9}.foundation{fill:#edf0f4;stroke:#dce2ea}@media(prefers-color-scheme:dark){.bg{fill:#151b24;stroke:#303b49}.card{fill:#202936;stroke:#3a4759}.focus{fill:#263b58;stroke:#7ca5e3}.heading{fill:#edf2fa}.sub{fill:#b0bed0}.muted{fill:#9eafc3}.foundation{fill:#27313e;stroke:#3a4759}.accent{fill:#8bb2ed}}</style>
+<rect x="1" y="1" width="958" height="436" rx="18" class="bg"/>
+<path class="edge" d="M176 104 L176 134" marker-end="url(#arrow)"/>
+<path class="edge" d="M316 171 L340 171" marker-end="url(#arrow)"/>
+<path class="edge" d="M620 171 L644 171" marker-end="url(#arrow)"/>
+<path class="edge" d="M36 67 L18 67 L18 273 L36 273" marker-end="url(#arrow)"/>
+<path class="edge" d="M784 208 L784 236" marker-end="url(#arrow)"/>
+<path class="edge" d="M316 273 L340 273" marker-end="url(#arrow)"/>
+<path class="edge" d="M632 310 L632 338" marker-end="url(#arrow)"/>
+<rect x="36" y="30" width="888" height="74" rx="12" class="focus" stroke-width="1.7"/>
+<rect x="37" y="43" width="4" height="48" rx="2" class="accent"/>
+<text x="480" y="65" class="heading" font-size="20" text-anchor="middle">SIM-03 · 当前</text>
+<text x="480" y="85" class="sub" font-size="16" text-anchor="middle">HTTP / Runtime / Context</text>
+<rect x="36" y="134" width="280" height="74" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="169" class="heading" font-size="20" text-anchor="middle">SIM-04</text>
+<text x="176" y="189" class="sub" font-size="16" text-anchor="middle">异构平台与关系</text>
+<rect x="340" y="134" width="280" height="74" rx="12" class="card" stroke-width="1.2"/>
+<text x="480" y="169" class="heading" font-size="20" text-anchor="middle">SIM-05</text>
+<text x="480" y="189" class="sub" font-size="16" text-anchor="middle">Builder / Evolution 独立验证</text>
+<rect x="644" y="134" width="280" height="74" rx="12" class="card" stroke-width="1.2"/>
+<text x="784" y="169" class="heading" font-size="20" text-anchor="middle">SIM-06</text>
+<text x="784" y="189" class="sub" font-size="16" text-anchor="middle">制品 / 控制平面</text>
+<rect x="36" y="236" width="280" height="74" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="271" class="heading" font-size="20" text-anchor="middle">SIM-07</text>
+<text x="176" y="291" class="sub" font-size="16" text-anchor="middle">Agent / 宿主融合</text>
+<rect x="340" y="236" width="584" height="74" rx="12" class="card" stroke-width="1.2"/>
+<text x="632" y="271" class="heading" font-size="20" text-anchor="middle">SIM-08</text>
+<text x="632" y="291" class="sub" font-size="16" text-anchor="middle">可靠性 / 压力 / 恢复</text>
+<rect x="340" y="338" width="584" height="74" rx="12" class="card" stroke-width="1.2"/>
+<text x="632" y="373" class="heading" font-size="20" text-anchor="middle">S8–S10</text>
+<text x="632" y="393" class="sub" font-size="16" text-anchor="middle">真实接入与第一代验收</text>
+</svg>

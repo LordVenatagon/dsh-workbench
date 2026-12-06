@@ -88,27 +88,81 @@ python run_trace.py
 
 ## 架构
 
-```mermaid
-flowchart TD
-    Sources[企业业务系统] --> Public[公共平台 Adapter]
-    Public --> Enterprise[企业专属扩展]
-    Sources --> Enterprise
-    Enterprise --> Runtime[Adapter SDK / Runtime]
-    Skills[Builder / Evolution Skills] -. 审查、生成、人工核实 .-> Enterprise
-    Runtime --> Protocol[Canonical Business Model]
-    Local[本地辅助记录] --> Protocol
-    Host[DSH 宿主活动] --> Protocol
-    Protocol --> Context[Business Context]
-    Context --> Perception[Perception Engine]
-    Perception --> UI[Workbench 多层工作空间]
-    UI --> Req[需求]
-    UI --> Task[任务]
-    UI --> Session[会话与子任务]
-    Context --> Agent[DSH Agent / 授权插件]
-    UI -. 问题反馈 .-> Skills
-```
+以下图示描述已确认的目标架构，不代表全部实现。每张图只回答一个问题；箭头按各图分别表示数据流、导航、关联或生命周期，不是一套通用依赖方向。具体约束以链接的架构文档为准。
 
-这是已确认的目标逻辑架构，不代表图中所有模块均已实现。Adapter 不依赖 Workbench UI；企业正式状态与排期由企业系统确认，Agent 执行完成不代表业务完成。
+架构图采用固定布局、统一卡片式 SVG 视觉语言。[可编辑 SVG 源文件与 Mermaid 原图](docs/architecture/README.md)。
+
+**阅读顺序：** 01–03 产品与架构总览 · 04–07 核心模块 · 08–10 运行闭环 · 11 工程路线。
+
+### 01 · 七层逻辑架构
+
+![01 · 七层逻辑架构](docs/architecture/zh/01-logical-layers.svg)
+
+先理解职责分层。蓝色节点是当前核心建设方向；基础设施横切各层，不是第七个调用步骤。
+
+### 02 · 端到端业务数据流
+
+![02 · 端到端业务数据流](docs/architecture/zh/02-data-flow.svg)
+
+实线表示事实或数据流向。企业平台经 Adapter 接入；宿主与本地来源独立接入标准数据层，不强制通过企业 Adapter。Protocol 是无宿主、平台、UI 或模型依赖的标准契约。
+
+### 03 · 需求到执行的工作空间闭环
+
+![03 · 需求到执行的工作空间闭环](docs/architecture/zh/03-workspace-loop.svg)
+
+向下定位，向上回流证据；不代表固定父子树或自动修改企业状态。真实业务完成仍由权威来源确认。Atlas 4.5.6 是需求视图冻结基线；完整任务、会话与子任务 UI 留待后续设计。
+
+### 04 · Adaptive Adapter 四平面
+
+![04 · Adaptive Adapter 四平面](docs/architecture/zh/04-adapter-planes.svg)
+
+控制平面协调生命周期但不授予业务权限；认知生成候选，知识保存经核实的规则，执行平面确定性运行。正式语义与代码须经过独立验证和人工审核。
+
+### 05 · Adapter 制品与实例模型
+
+![05 · Adapter 制品与实例模型](docs/architecture/zh/05-adapter-instances.svg)
+
+同一制品可被多个环境安装，同一安装可配置多个运行实例；来源身份不随升级或账号变化。授权上下文和 Runtime 状态按来源、用户及授权范围隔离。图为逻辑关系，非数据库基数约束。
+
+### 06 · Canonical Data 内部模块
+
+![06 · Canonical Data 内部模块](docs/architecture/zh/06-canonical-data.svg)
+
+标准层将来源陈述与解析结果分离，使用证据与受信任的属性级权威策略协调冲突。实体等价不等于业务关联；修正与回填不得伪造实时业务事件。以下是目标职责，rc.2 仍是候选标准。
+
+### 07 · Business Context 消费边界
+
+![07 · Business Context 消费边界](docs/architecture/zh/07-business-context.svg)
+
+所有消费均经过授权检查；包括查询、计数、关系、证据、订阅与模型上下文。撤权独立于同步，拒绝旧 epoch 的在途结果。接口传输方式待工程及宿主验证。
+
+### 08 · 企业接入与团队使用
+
+![08 · 企业接入与团队使用](docs/architecture/zh/08-enterprise-onboarding.svg)
+
+企业适配工程独立维护。已有企业制品的成员直接安装并独立授权，不必重复生成 Adapter。共享适配能力不等于共享业务权限；首次失败、部分能力、更新失败和回滚必须有明确状态。
+
+### 09 · 智能 Adapter 持续演进
+
+![09 · 智能 Adapter 持续演进](docs/architecture/zh/09-adapter-evolution.svg)
+
+反馈不是事实写入，也不是自动批准。指定未知平台的 Builder 验证需采用独立 oracle、反例及真实运行证据；证据不足保持未知。发布后验证并支持安全回滚。
+
+### 10 · 跨平台业务关系示例
+
+![10 · 跨平台业务关系示例](docs/architecture/zh/10-cross-platform-relations.svg)
+
+示例均为合成业务对象。显式关系或经核实的标识规则优先；文本匹配和 Agent 建议只能在证据与规则允许时形成候选关系。关联不代表身份合并，部署或 Agent 成功不代表需求完成。
+
+### 11 · 当前工程重点与发布路线
+
+![11 · 当前工程重点与发布路线](docs/architecture/zh/11-engineering-roadmap.svg)
+
+SIM-03 是当前正式工程入口，其余为依赖导向的后续验证，不是固定串行承诺。真实企业接入需独立授权，完整未来 UI 不进入当前任务。
+
+[产品愿景](docs/PRODUCT-VISION.md) · [Adapter 架构](docs/ADAPTER-ARCHITECTURE.md) · [Business Context](docs/BUSINESS-CONTEXT.md) · [接入生命周期](docs/INTEGRATION-LIFECYCLE.md) · [产品路线](docs/PRODUCT-ROADMAP.md) · [第一代发布验收](docs/FIRST-RELEASE-GATES.md)。
+
+### 仓库结构
 
 | 目录 | 内容 |
 | --- | --- |
@@ -121,10 +175,6 @@ flowchart TD
 | [`archives/`](archives/) | 八份历史原始归档，仅用于追溯及审计 |
 
 `reference/` 是可运行的验证资产，不是生产模块目录。生产技术栈和 Monorepo 结构需通过首轮工程任务及 ADR 确认。
-
-### 七层逻辑架构
-
-Experience → Intelligence & Collaboration → Business Context → Canonical Data → Adaptive Adapter → Source & Host Integration；Engineering Foundation 横切各层。不是固定调用链或独立服务。Adapter 四平面（认知、知识、执行、控制）支撑实例管理、跨平台关系解析、持续生成与治理。详见 [产品愿景](docs/PRODUCT-VISION.md)、[Adapter 架构](docs/ADAPTER-ARCHITECTURE.md)、[Business Context](docs/BUSINESS-CONTEXT.md)、[接入生命周期](docs/INTEGRATION-LIFECYCLE.md)、[第一代发布验收](docs/FIRST-RELEASE-GATES.md)。
 
 ## 当前进展
 

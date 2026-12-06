@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="444" viewBox="0 0 960 444" role="img" aria-labelledby="title desc">
+<title id="title">07 · Business Context consumption boundary</title><desc id="desc">Workbench / Perception; DSH Agent; Other authorized plugins; Business Context — Authorization · Scope · Epoch · Budget; Query / Resolve / Traverse; Subscribe / Evidence / Capability; Context / Feedback; Canonical Store / Resolution; Feedback governance</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#8a98aa" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></marker></defs>
+<style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}.bg{fill:#f7f8fa;stroke:#e0e5ec}.card{fill:#fff;stroke:#dce2ea}.focus{fill:#edf4ff;stroke:#6387c1}.heading{fill:#202b3b;font-weight:600}.sub{fill:#5a687b;font-weight:400}.muted{fill:#68788b;font-weight:500}.edge{stroke:#8a98aa;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 5}.accent{fill:#527db9}.foundation{fill:#edf0f4;stroke:#dce2ea}@media(prefers-color-scheme:dark){.bg{fill:#151b24;stroke:#303b49}.card{fill:#202936;stroke:#3a4759}.focus{fill:#263b58;stroke:#7ca5e3}.heading{fill:#edf2fa}.sub{fill:#b0bed0}.muted{fill:#9eafc3}.foundation{fill:#27313e;stroke:#3a4759}.accent{fill:#8bb2ed}}</style>
+<rect x="1" y="1" width="958" height="442" rx="18" class="bg"/>
+<path class="edge" d="M176 92 L176 130" marker-end="url(#arrow)"/>
+<path class="edge" d="M480 92 L480 130" marker-end="url(#arrow)"/>
+<path class="edge" d="M784 92 L784 130" marker-end="url(#arrow)"/>
+<path class="edge" d="M176 202 L176 240" marker-end="url(#arrow)"/>
+<path class="edge" d="M480 202 L480 240" marker-end="url(#arrow)"/>
+<path class="edge" d="M784 202 L784 240" marker-end="url(#arrow)"/>
+<path class="edge" d="M176 312 L176 356" marker-end="url(#arrow)"/>
+<path class="edge" d="M480 312 L480 356" marker-end="url(#arrow)"/>
+<path class="edge" d="M784 312 L784 387 L620 387" marker-end="url(#arrow)"/>
+<path class="edge dash" d="M784 312 L784 356" marker-end="url(#arrow)"/>
+<rect x="36" y="30" width="280" height="62" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="69" class="heading" font-size="20" text-anchor="middle">Workbench / Perception</text>
+<rect x="340" y="30" width="280" height="62" rx="12" class="card" stroke-width="1.2"/>
+<text x="480" y="69" class="heading" font-size="20" text-anchor="middle">DSH Agent</text>
+<rect x="644" y="30" width="280" height="62" rx="12" class="card" stroke-width="1.2"/>
+<text x="784" y="57" class="heading" font-size="20" text-anchor="middle">Other authorized</text>
+<text x="784" y="81" class="heading" font-size="20" text-anchor="middle">plugins</text>
+<rect x="36" y="130" width="888" height="72" rx="12" class="focus" stroke-width="1.7"/>
+<rect x="37" y="143" width="4" height="46" rx="2" class="accent"/>
+<text x="480" y="164" class="heading" font-size="20" text-anchor="middle">Business Context</text>
+<text x="480" y="184" class="sub" font-size="16" text-anchor="middle">Authorization · Scope · Epoch · Budget</text>
+<rect x="36" y="240" width="280" height="72" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="272" class="heading" font-size="20" text-anchor="middle">Query / Resolve /</text>
+<text x="176" y="296" class="heading" font-size="20" text-anchor="middle">Traverse</text>
+<rect x="340" y="240" width="280" height="72" rx="12" class="card" stroke-width="1.2"/>
+<text x="480" y="272" class="heading" font-size="20" text-anchor="middle">Subscribe / Evidence /</text>
+<text x="480" y="296" class="heading" font-size="20" text-anchor="middle">Capability</text>
+<rect x="644" y="240" width="280" height="72" rx="12" class="card" stroke-width="1.2"/>
+<text x="784" y="284" class="heading" font-size="20" text-anchor="middle">Context / Feedback</text>
+<rect x="36" y="356" width="584" height="62" rx="12" class="card" stroke-width="1.2"/>
+<text x="328" y="395" class="heading" font-size="20" text-anchor="middle">Canonical Store / Resolution</text>
+<rect x="644" y="356" width="280" height="62" rx="12" class="card" stroke-width="1.2"/>
+<text x="784" y="395" class="heading" font-size="20" text-anchor="middle">Feedback governance</text>
+</svg>

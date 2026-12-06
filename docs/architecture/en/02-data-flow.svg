@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="662" viewBox="0 0 960 662" role="img" aria-labelledby="title desc">
+<title id="title">02 · End-to-end business data flow</title><desc id="desc">Enterprise systems — Requirements / QA / Git / Jenkins; Public adapter + Enterprise extension; SDK / Runtime — Acquire · Normalize · Validate · Sync; DSH host; Agent Activity Bridge; Local auxiliary records; Local Source; Canonical Protocol — Standard contract; Canonical Store / Resolution — Trusted facts and relations; Business Context — Authorized consumption boundary; Perception Engine; Workbench; DSH agents / Authorized plugins</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#8a98aa" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></marker></defs>
+<style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}.bg{fill:#f7f8fa;stroke:#e0e5ec}.card{fill:#fff;stroke:#dce2ea}.focus{fill:#edf4ff;stroke:#6387c1}.heading{fill:#202b3b;font-weight:600}.sub{fill:#5a687b;font-weight:400}.muted{fill:#68788b;font-weight:500}.edge{stroke:#8a98aa;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 5}.accent{fill:#527db9}.foundation{fill:#edf0f4;stroke:#dce2ea}@media(prefers-color-scheme:dark){.bg{fill:#151b24;stroke:#303b49}.card{fill:#202936;stroke:#3a4759}.focus{fill:#263b58;stroke:#7ca5e3}.heading{fill:#edf2fa}.sub{fill:#b0bed0}.muted{fill:#9eafc3}.foundation{fill:#27313e;stroke:#3a4759}.accent{fill:#8bb2ed}}</style>
+<rect x="1" y="1" width="958" height="660" rx="18" class="bg"/>
+<path class="edge" d="M176 108 L176 138" marker-end="url(#arrow)"/>
+<path class="edge" d="M176 214 L176 246" marker-end="url(#arrow)"/>
+<path class="edge" d="M176 330 L176 407 L340 407" marker-end="url(#arrow)"/>
+<path class="edge" d="M480 108 L480 138" marker-end="url(#arrow)"/>
+<path class="edge" d="M480 214 L480 368" marker-end="url(#arrow)"/>
+<path class="edge" d="M784 108 L784 138" marker-end="url(#arrow)"/>
+<path class="edge" d="M784 214 L784 407 L620 407" marker-end="url(#arrow)"/>
+<path class="edge dash" d="M644 288 L316 288"/>
+<path class="edge dash" d="M784 330 L784 348 L480 348 L480 368"/>
+<path class="edge" d="M480 446 L480 478" marker-end="url(#arrow)"/>
+<path class="edge" d="M340 516 L316 516" marker-end="url(#arrow)"/>
+<path class="edge" d="M176 554 L176 588" marker-end="url(#arrow)"/>
+<path class="edge" d="M620 516 L644 516" marker-end="url(#arrow)"/>
+<rect x="36" y="30" width="280" height="78" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="57" class="heading" font-size="20" text-anchor="middle">Enterprise systems</text>
+<text x="176" y="77" class="sub" font-size="16" text-anchor="middle">Requirements / QA / Git /</text>
+<text x="176" y="97" class="sub" font-size="16" text-anchor="middle">Jenkins</text>
+<rect x="340" y="30" width="280" height="78" rx="12" class="card" stroke-width="1.2"/>
+<text x="480" y="77" class="heading" font-size="20" text-anchor="middle">DSH host</text>
+<rect x="644" y="30" width="280" height="78" rx="12" class="card" stroke-width="1.2"/>
+<text x="784" y="77" class="heading" font-size="20" text-anchor="middle">Local auxiliary records</text>
+<rect x="36" y="138" width="280" height="76" rx="12" class="focus" stroke-width="1.7"/>
+<rect x="37" y="151" width="4" height="50" rx="2" class="accent"/>
+<text x="176" y="172" class="heading" font-size="20" text-anchor="middle">Public adapter +</text>
+<text x="176" y="196" class="heading" font-size="20" text-anchor="middle">Enterprise extension</text>
+<rect x="340" y="138" width="280" height="76" rx="12" class="card" stroke-width="1.2"/>
+<text x="480" y="184" class="heading" font-size="20" text-anchor="middle">Agent Activity Bridge</text>
+<rect x="644" y="138" width="280" height="76" rx="12" class="card" stroke-width="1.2"/>
+<text x="784" y="184" class="heading" font-size="20" text-anchor="middle">Local Source</text>
+<rect x="36" y="246" width="280" height="84" rx="12" class="focus" stroke-width="1.7"/>
+<rect x="37" y="259" width="4" height="58" rx="2" class="accent"/>
+<text x="176" y="276" class="heading" font-size="20" text-anchor="middle">SDK / Runtime</text>
+<text x="176" y="296" class="sub" font-size="16" text-anchor="middle">Acquire · Normalize ·</text>
+<text x="176" y="316" class="sub" font-size="16" text-anchor="middle">Validate · Sync</text>
+<rect x="644" y="246" width="280" height="84" rx="12" class="card" stroke-width="1.2"/>
+<text x="784" y="286" class="heading" font-size="20" text-anchor="middle">Canonical Protocol</text>
+<text x="784" y="306" class="sub" font-size="16" text-anchor="middle">Standard contract</text>
+<rect x="340" y="368" width="280" height="78" rx="12" class="card" stroke-width="1.2"/>
+<text x="480" y="393.5" class="heading" font-size="19" text-anchor="middle">Canonical Store /</text>
+<text x="480" y="416.5" class="heading" font-size="19" text-anchor="middle">Resolution</text>
+<text x="480" y="435.5" class="sub" font-size="15" text-anchor="middle">Trusted facts and relations</text>
+<rect x="340" y="478" width="280" height="76" rx="12" class="focus" stroke-width="1.7"/>
+<rect x="341" y="491" width="4" height="50" rx="2" class="accent"/>
+<text x="480" y="504" class="heading" font-size="20" text-anchor="middle">Business Context</text>
+<text x="480" y="524" class="sub" font-size="16" text-anchor="middle">Authorized consumption</text>
+<text x="480" y="544" class="sub" font-size="16" text-anchor="middle">boundary</text>
+<rect x="36" y="478" width="280" height="76" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="524" class="heading" font-size="20" text-anchor="middle">Perception Engine</text>
+<rect x="36" y="588" width="280" height="50" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="621" class="heading" font-size="20" text-anchor="middle">Workbench</text>
+<rect x="644" y="478" width="280" height="76" rx="12" class="card" stroke-width="1.2"/>
+<text x="784" y="512" class="heading" font-size="20" text-anchor="middle">DSH agents / Authorized</text>
+<text x="784" y="536" class="heading" font-size="20" text-anchor="middle">plugins</text>
+</svg>

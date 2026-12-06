@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="512" viewBox="0 0 960 512" role="img" aria-labelledby="title desc">
+<title id="title">06 · Canonical Data 内部模块</title><desc id="desc">Canonical Protocol — Core · Domain Pack · 企业扩展; 来源陈述 / Evidence; Identity Resolution — EntityRef · ExternalIdentity · Binding; Relationship Resolution — 有类型关系 · 证据 · 纠错; Fact Resolution — 属性权威 · 冲突 · 未知; Event &amp; History — 版本 · 时间 · 回填; Canonical Store — 实体 · 关系 · 事实 · 事件</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#8a98aa" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></marker></defs>
+<style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}.bg{fill:#f7f8fa;stroke:#e0e5ec}.card{fill:#fff;stroke:#dce2ea}.focus{fill:#edf4ff;stroke:#6387c1}.heading{fill:#202b3b;font-weight:600}.sub{fill:#5a687b;font-weight:400}.muted{fill:#68788b;font-weight:500}.edge{stroke:#8a98aa;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 5}.accent{fill:#527db9}.foundation{fill:#edf0f4;stroke:#dce2ea}@media(prefers-color-scheme:dark){.bg{fill:#151b24;stroke:#303b49}.card{fill:#202936;stroke:#3a4759}.focus{fill:#263b58;stroke:#7ca5e3}.heading{fill:#edf2fa}.sub{fill:#b0bed0}.muted{fill:#9eafc3}.foundation{fill:#27313e;stroke:#3a4759}.accent{fill:#8bb2ed}}</style>
+<rect x="1" y="1" width="958" height="510" rx="18" class="bg"/>
+<path class="edge dash" d="M252 110 L252 140 L176 140 L176 164"/>
+<path class="edge dash" d="M252 110 L252 140 L480 140 L480 164"/>
+<path class="edge dash" d="M36 70 L18 70 L18 343 L36 343"/>
+<path class="edge" d="M708 110 L708 125 L176 125 L176 164" marker-end="url(#arrow)"/>
+<path class="edge" d="M708 110 L708 125 L480 125 L480 164" marker-end="url(#arrow)"/>
+<path class="edge" d="M708 110 L708 125 L784 125 L784 164" marker-end="url(#arrow)"/>
+<path class="edge" d="M176 254 L176 298" marker-end="url(#arrow)"/>
+<path class="edge" d="M316 209 L340 209" marker-end="url(#arrow)"/>
+<path class="edge" d="M176 388 L176 453 L340 453" marker-end="url(#arrow)"/>
+<path class="edge" d="M480 254 L480 400 L632 400 L632 420" marker-end="url(#arrow)"/>
+<path class="edge" d="M784 254 L784 400 L632 400 L632 420" marker-end="url(#arrow)"/>
+<rect x="36" y="30" width="432" height="80" rx="12" class="card" stroke-width="1.2"/>
+<text x="252" y="68" class="heading" font-size="20" text-anchor="middle">Canonical Protocol</text>
+<text x="252" y="88" class="sub" font-size="16" text-anchor="middle">Core · Domain Pack · 企业扩展</text>
+<rect x="492" y="30" width="432" height="80" rx="12" class="card" stroke-width="1.2"/>
+<text x="708" y="78" class="heading" font-size="20" text-anchor="middle">来源陈述 / Evidence</text>
+<rect x="36" y="164" width="280" height="90" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="197" class="heading" font-size="20" text-anchor="middle">Identity Resolution</text>
+<text x="176" y="217" class="sub" font-size="16" text-anchor="middle">EntityRef · ExternalIdentity</text>
+<text x="176" y="237" class="sub" font-size="16" text-anchor="middle">· Binding</text>
+<rect x="340" y="164" width="280" height="90" rx="12" class="card" stroke-width="1.2"/>
+<text x="480" y="207" class="heading" font-size="20" text-anchor="middle">Fact Resolution</text>
+<text x="480" y="227" class="sub" font-size="16" text-anchor="middle">属性权威 · 冲突 · 未知</text>
+<rect x="644" y="164" width="280" height="90" rx="12" class="card" stroke-width="1.2"/>
+<text x="784" y="207" class="heading" font-size="20" text-anchor="middle">Event &amp; History</text>
+<text x="784" y="227" class="sub" font-size="16" text-anchor="middle">版本 · 时间 · 回填</text>
+<rect x="36" y="298" width="280" height="90" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="341" class="heading" font-size="20" text-anchor="middle">Relationship Resolution</text>
+<text x="176" y="361" class="sub" font-size="16" text-anchor="middle">有类型关系 · 证据 · 纠错</text>
+<rect x="340" y="420" width="584" height="66" rx="12" class="focus" stroke-width="1.7"/>
+<rect x="341" y="433" width="4" height="40" rx="2" class="accent"/>
+<text x="632" y="451" class="heading" font-size="20" text-anchor="middle">Canonical Store</text>
+<text x="632" y="471" class="sub" font-size="16" text-anchor="middle">实体 · 关系 · 事实 · 事件</text>
+</svg>

@@ -83,27 +83,81 @@ Generates 12 business checkpoints and a final canonical snapshot, updating corre
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    Sources[Enterprise systems] --> Public[Public platform adapter]
-    Public --> Enterprise[Enterprise extension]
-    Sources --> Enterprise
-    Enterprise --> Runtime[Adapter SDK / Runtime]
-    Skills[Builder / Evolution Skills] -. review, generation, human verification .-> Enterprise
-    Runtime --> Protocol[Canonical Business Model]
-    Local[Local auxiliary records] --> Protocol
-    Host[DSH host activity] --> Protocol
-    Protocol --> Context[Business Context]
-    Context --> Perception[Perception Engine]
-    Perception --> UI[Multi-level Workbench]
-    UI --> Req[Requirements]
-    UI --> Task[Tasks]
-    UI --> Session[Sessions and subtasks]
-    Context --> Agent[DSH agents / authorized plugins]
-    UI -. feedback .-> Skills
-```
+These diagrams show the confirmed target architecture, not implementation status. Each answers one question; arrows are local to each diagram (data flow, navigation, association, or lifecycle), not a universal dependency graph. For normative details, read the linked architecture documents.
 
-Target logical architecture, not a claim of implementation. Adapters are UI-independent; enterprise systems remain authoritative for formal status and schedules.
+Diagrams use fixed, card-based SVG layouts. [Editable SVG assets and Mermaid source](docs/architecture/README.en.md).
+
+**Reading order:** 01–03 product overview · 04–07 core modules · 08–10 operational loops · 11 engineering roadmap.
+
+### 01 · Seven logical layers
+
+![01 · Seven logical layers](docs/architecture/en/01-logical-layers.svg)
+
+Start with responsibilities. Blue highlights the current engineering focus; foundation services are cross-cutting, not another call step.
+
+### 02 · End-to-end business data flow
+
+![02 · End-to-end business data flow](docs/architecture/en/02-data-flow.svg)
+
+Solid arrows show fact/data flow. Enterprise platforms use adapters; host activity and local sources enter the canonical layer independently. Protocol is a contract independent of hosts, platforms, UI and models.
+
+### 03 · Requirement-to-execution workspace loop
+
+![03 · Requirement-to-execution workspace loop](docs/architecture/en/03-workspace-loop.svg)
+
+Navigate down and surface evidence back up; this is not a rigid ownership tree or automatic mutation of enterprise status. Authoritative sources determine formal completion. Atlas 4.5.6 is the frozen requirement-view baseline; full task/session/subtask UIs remain future designs.
+
+### 04 · Adaptive Adapter — four planes
+
+![04 · Adaptive Adapter — four planes](docs/architecture/en/04-adapter-planes.svg)
+
+The control plane coordinates lifecycle without granting business access. Cognition generates candidates, knowledge retains reviewed rules, and execution runs deterministically. Formal semantics and code require independent verification and human review.
+
+### 05 · Adapter package and instance model
+
+![05 · Adapter package and instance model](docs/architecture/en/05-adapter-instances.svg)
+
+A package may be installed in multiple environments; an installation can configure multiple instances. Source identity survives upgrades and account changes. Authorization and runtime state are isolated by source, user and scope. The graph is logical, not database cardinality.
+
+### 06 · Canonical Data modules
+
+![06 · Canonical Data modules](docs/architecture/en/06-canonical-data.svg)
+
+Separate source assertions from resolved facts; reconcile using evidence and trusted attribute-level authority. Entity equivalence is not a business relation. Corrections and backfill must not fabricate live events. These are target responsibilities; rc.2 remains a candidate.
+
+### 07 · Business Context consumption boundary
+
+![07 · Business Context consumption boundary](docs/architecture/en/07-business-context.svg)
+
+All consumption is authorization-filtered, including queries, counts, relations, evidence, subscriptions and model context. Revocation is independent of sync and rejects stale in-flight epochs. Transport awaits engineering and host validation.
+
+### 08 · Enterprise onboarding and team usage
+
+![08 · Enterprise onboarding and team usage](docs/architecture/en/08-enterprise-onboarding.svg)
+
+Enterprise adaptation projects are maintained separately. Members can install approved packages directly and authorize individually rather than regenerate adapters. Shared adaptation does not imply shared access; failures, partial capabilities and rollback have explicit states.
+
+### 09 · Adaptive adapter evolution loop
+
+![09 · Adaptive adapter evolution loop](docs/architecture/en/09-adapter-evolution.svg)
+
+Feedback is neither a fact write nor automatic approval. Builder validation on a designated unknown platform requires an independent oracle, counterexamples and actual execution evidence. Insufficient evidence remains unknown. Verify releases and support safe rollback.
+
+### 10 · Cross-platform business relationship example
+
+![10 · Cross-platform business relationship example](docs/architecture/en/10-cross-platform-relations.svg)
+
+All objects are synthetic examples. Prefer explicit relationships and verified identifier rules. Text matching and agent suggestions may form candidates only under evidence-based rules. Association is not identity merging; successful deployment or agent execution is not requirement completion.
+
+### 11 · Current engineering focus and release path
+
+![11 · Current engineering focus and release path](docs/architecture/en/11-engineering-roadmap.svg)
+
+SIM-03 is the current authorized engineering entry point; later slices express dependencies rather than a mandatory serial schedule. Real enterprise access requires separate authorization; full future UIs are outside the current task.
+
+[Product vision](docs/PRODUCT-VISION.md) · [Adapter architecture](docs/ADAPTER-ARCHITECTURE.md) · [Business Context](docs/BUSINESS-CONTEXT.md) · [Integration lifecycle](docs/INTEGRATION-LIFECYCLE.md) · [Roadmap](docs/PRODUCT-ROADMAP.md) · [First-release gates](docs/FIRST-RELEASE-GATES.md) (Chinese technical documents).
+
+### Repository layout
 
 | Directory | Contents |
 | --- | --- |
@@ -116,10 +170,6 @@ Target logical architecture, not a claim of implementation. Adapters are UI-inde
 | [archives/](archives/) | Eight historical archives for traceability and audit |
 
 Reference implementations are verification assets, not production modules. Production stack and monorepo structure require initial engineering work and ADRs.
-
-### Seven logical layers
-
-Experience → Intelligence & Collaboration → Business Context → Canonical Data → Adaptive Adapter → Source & Host Integration, with Engineering Foundation across all layers. This is not a fixed call chain or a set of separate services. The adapter's cognition, knowledge, execution and control planes support instance management, cross-platform relationship resolution, continuous generation and governance. See [product vision](docs/PRODUCT-VISION.md), [adapter architecture](docs/ADAPTER-ARCHITECTURE.md), [Business Context](docs/BUSINESS-CONTEXT.md), [integration lifecycle](docs/INTEGRATION-LIFECYCLE.md), and [first-release gates](docs/FIRST-RELEASE-GATES.md) (Chinese technical documents).
 
 ## Current progress
 
