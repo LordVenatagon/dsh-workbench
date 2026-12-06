@@ -209,6 +209,16 @@ SIM-03 是当前正式工程入口，其余为依赖导向的后续验证，不�
 
 Connected Perception → Connected Workspace → Intelligent Perception → Connected Action → Collaborative Workbench。分别建立可信连接、多层级工作空间、主动理解、授权行动及团队协作。后续阶段是方向规划，不是当前实施指令，详见 [产品路线](docs/PRODUCT-ROADMAP.md)。
 
+### 三类验证环境
+
+| 环境 | 验证重点 |
+| --- | --- |
+| SIM-01–SIM-08 | 可控、可复现的合成业务、故障与权限边界 |
+| GitHub 项目自举 | DSH Workbench 自身作为长期真实参考环境（Living Reference Environment），验证需求、任务、PR、CI、人工审查与验收的持续变化 |
+| 真实授权企业环境 | 异构平台、企业权限及正式业务语义，支撑实际接入验收 |
+
+这三类证据各有用途。GitHub 是本仓库研发事实的来源，Canonical Business Model 仍由项目协议定义，并适用于各类业务环境。稳定身份、关系、未知值和证据统一按协议表达。Adapter 独立于界面，按实际渠道能力及授权渐进启用感知。未来授权操作另行验证，Atlas 4.5.6 继续作为视觉交互基线。协作及项目配置见 [项目自举](docs/SELF-HOSTING.md)。
+
 ## 开发与贡献
 
 开始修改代码前，请阅读：
@@ -224,7 +234,7 @@ Connected Perception → Connected Workspace → Intelligent Perception → Conn
 
 ### 安全与许可
 
-当前仓库仅用于合成数据及公共工程开发。不得提交企业真实业务数据、内部接口地址、用户凭据、企业专属 Skill 或私有适配资产。企业适配工程独立维护，个人访问权限始终独立。
+私有仓库保存合成测试数据、公共工程资产及本项目经授权的真实研发记录。不得提交企业真实业务数据、内部接口地址、用户凭据、企业专属 Skill 或私有适配资产。企业适配工程独立维护，个人访问权限始终独立。
 
 项目目前尚未指定开源许可证；仓库保持私有。未经明确授权，不进行公开发布、企业系统写入或外部数据传输。
 

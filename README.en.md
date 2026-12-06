@@ -204,6 +204,16 @@ Automatic personal relevance, proactive exploration of unknown platforms, unstru
 
 Connected Perception → Connected Workspace → Intelligent Perception → Connected Action → Collaborative Workbench: reliable connections, multi-level workspaces, proactive understanding, authorized action and team collaboration. These are directional stages, not current implementation instructions or fixed release commitments. See [product roadmap](docs/PRODUCT-ROADMAP.md).
 
+### Three verification environments
+
+| Environment | Verification focus |
+| --- | --- |
+| SIM-01–SIM-08 | Controlled, reproducible synthetic business scenarios, faults and permission boundaries |
+| GitHub self-hosting | DSH Workbench is its own Living Reference Environment, tracking real changes in requirements, tasks, PRs, CI, independent review and human acceptance |
+| Authorized enterprise environments | Heterogeneous platforms, enterprise permissions and authoritative business semantics for real integration acceptance |
+
+Each environment provides distinct evidence. GitHub supplies the development facts for this repository, while the project protocol defines the Canonical Business Model across business environments. Stable identities, relationships, unknown values and evidence follow that protocol. The adapter is independent of the UI and enables perception incrementally based on verified channel capabilities and grants. Future authorized operations require separate verification. Atlas 4.5.6 remains the visual and interaction baseline. See [project self-hosting](docs/SELF-HOSTING.md) for collaboration and Project setup.
+
 ## Development and contributing
 
 Read [AGENTS.md](AGENTS.md), [product vision](docs/PRODUCT-VISION.md), [roadmap](docs/PRODUCT-ROADMAP.md), [adapter architecture](docs/ADAPTER-ARCHITECTURE.md), [Architecture Baseline 1.0](baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md), [frontend design language](baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md), [engineering handoff](baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md), [transition](docs/TRANSITION.md), [initial Codex task](docs/CODEX-TASK-01.md) and [original handoff](docs/ENGINEERING-HANDOFF.md) before changing code.
@@ -212,7 +222,7 @@ Iterate through small commits, reproducible tests and human review. Preserve ent
 
 ### Security and licensing
 
-This private repository is for synthetic data and common engineering assets only. Do not commit real business data, internal endpoints, credentials, enterprise-specific skills or private adaptation assets. Enterprise adaptation projects are maintained separately; individual access remains independent.
+This private repository contains synthetic test data, common engineering assets and authorized records of this project's real development. Do not commit real enterprise business data, internal endpoints, credentials, enterprise-specific skills or private adaptation assets. Enterprise adaptation projects are maintained separately and individual access remains independent.
 
 No open-source license has been selected. Do not publish publicly, write to enterprise systems or transfer data externally without explicit authorization.
 
