@@ -81,17 +81,21 @@ stateDiagram-v2
  Confirmed --> ImpactPlanned
  ImpactPlanned --> Revising
  Revising --> Validating: frozen new candidate
+ Revising --> Deferred: cancelled / budget exhausted
  Validating --> Revising: failed, bounded repair
  Validating --> Reviewing: independent report
- Reviewing --> Rejected: reject candidate
+ Validating --> Deferred: cancelled / budget exhausted
+ Reviewing --> Revising: candidate rejected; issue remains
+ Reviewing --> Rejected: issue rejected with reason
  Reviewing --> WaitingEvidence: unresolved semantics
  Reviewing --> Approved: exact approval
  Approved --> Released: authorized release
  Released --> VerifyingRuntime: installed in target scope
+ Released --> Deferred: installation not authorized or pending
  VerifyingRuntime --> Closed: correction and verification passed
  VerifyingRuntime --> Reopened: failed or incomplete
  Reopened --> Triaging
- Deferred --> Triaging: explicit resume
+ Deferred --> Triaging: explicit resume / recheck current versions
  Closed --> Reopened: new evidence / recurrence
  ResolvedOperational --> Closed
  Duplicate --> [*]
