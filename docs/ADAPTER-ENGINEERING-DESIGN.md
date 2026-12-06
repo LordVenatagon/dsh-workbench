@@ -79,3 +79,9 @@ rc.2 Manifest 仅有 id/version/protocolVersion/dependencies/capabilityKeys；Ca
 首选工程阅读入口：[统一工程交接契约与 C01–08 决策表](adapter/T02-INTEGRATION-CONTRACT.md)（commit 9b323764e48b854bd8de03cc46c378edc162ddf3）、[106 项验收矩阵](adapter/T02-ACCEPTANCE-MATRIX.md)（commit 5641c19b25440015e2d058a13266d925c3637a61）、[45 张 Mermaid 图源索引](adapter/T02-DIAGRAM-INDEX.md)（commit 94e59d9a33f674c2488b1f5e8fc86e9581db6e77）。保留各 ED 原详细设计、证据与反例；确认后的统一契约解释跨 ED 示例差异，不修改 Core rc.2/原 FR。
 
 [第二次 T-DoD 审查](adapter/T02-HANDOFF-REVIEW.md) §6（commit 8bbc4aa3563b3e48b049269ca4003b3401a7c16b）：TD01/03/04/05/06 静态设计证据 Pass，TD02/07/08 Open；须最终确认关键契约和图表归档完整性，实际 Mermaid 渲染及完整参考回归未验证。#4 原授权不变，#9–14 proposed，T03 暂停，不宣称 Theory Complete。
+
+## 最终退出候选（2026-12-06，待一次性确认）
+
+以 [最终退出审查 §7](adapter/T02-HANDOFF-REVIEW.md)（commit b83c61e1550dd76204eb227a0b9486d0df3db1f0）为当前审查结论；[完整图表索引](adapter/T02-DIAGRAM-INDEX.md) 最新 commit ea056e2560e1791772a4d02a802a3a235652efbe（48 专项 Mermaid、22 共享双语 Mermaid、23 SVG，含原有共享资产；非互异设计主题数）。公开 Snapshot 临时静态复核及 9 个错误变体已记录，未运行正式 reference validator、真实工程测试或图表渲染。
+
+TD01/03/04/05/06 静态设计证据 Pass；TD02/07/08 Open，待 C01–08 与有效图表含义完整性最终确认。无新理论轮次；在确认和 GOV-002 适用项复核前维持 Review Open。#4 原授权继续，#9–14 proposed，T03 暂停。
