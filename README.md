@@ -88,27 +88,266 @@ python run_trace.py
 
 ## 架构
 
+以下图示描述已确认的目标架构，不代表全部实现。每张图只回答一个问题；箭头按各图分别表示数据流、导航、关联或生命周期，不是一套通用依赖方向。具体约束以链接的架构文档为准。
+
+**阅读顺序：** 01–03 产品与架构总览 · 04–07 核心模块 · 08–10 运行闭环 · 11 工程路线。
+
+### 01 · 七层逻辑架构
+
 ```mermaid
-flowchart TD
-    Sources[企业业务系统] --> Public[公共平台 Adapter]
-    Public --> Enterprise[企业专属扩展]
-    Sources --> Enterprise
-    Enterprise --> Runtime[Adapter SDK / Runtime]
-    Skills[Builder / Evolution Skills] -. 审查、生成、人工核实 .-> Enterprise
-    Runtime --> Protocol[Canonical Business Model]
-    Local[本地辅助记录] --> Protocol
-    Host[DSH 宿主活动] --> Protocol
-    Protocol --> Context[Business Context]
-    Context --> Perception[Perception Engine]
-    Perception --> UI[Workbench 多层工作空间]
-    UI --> Req[需求]
-    UI --> Task[任务]
-    UI --> Session[会话与子任务]
-    Context --> Agent[DSH Agent / 授权插件]
-    UI -. 问题反馈 .-> Skills
+flowchart TB
+  subgraph Stack["逻辑层级（非调用顺序）"]
+    direction TB
+    L7["07 Experience<br/>需求 · 任务 · 会话 · 子任务"]
+    L6["06 Intelligence & Collaboration<br/>业务感知 · Agent 协作 · 未来授权行动"]
+    L5["05 Business Context<br/>授权查询 · 订阅 · 证据 · 上下文"]
+    L4["04 Canonical Data<br/>标准 · 身份 · 关系 · 事实 · 事件"]
+    L3["03 Adaptive Adapter<br/>认知 · 知识 · 执行 · 控制"]
+    L2["02 Source & Host Integration<br/>企业系统 · DSH 宿主 · 本地来源"]
+    L7 ~~~ L6 ~~~ L5 ~~~ L4 ~~~ L3 ~~~ L2
+  end
+  L1["01 Engineering Foundation<br/>安全 · 存储 · 调度 · 测试 · 供应链"]
+  Stack -.- L1
+  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
+  class L3,L5 focus
 ```
 
-这是已确认的目标逻辑架构，不代表图中所有模块均已实现。Adapter 不依赖 Workbench UI；企业正式状态与排期由企业系统确认，Agent 执行完成不代表业务完成。
+先理解职责分层。蓝色节点是当前核心建设方向；基础设施横切各层，不是第七个调用步骤。
+
+### 02 · 端到端业务数据流
+
+```mermaid
+flowchart TB
+  S["企业系统<br/>需求 / 测试 / Git / Jenkins"]
+  A["公共 Adapter + 企业扩展"]
+  R["SDK / Runtime<br/>采集 · 归一化 · 校验 · 同步"]
+  H["DSH 宿主"]
+  B["Agent Activity Bridge"]
+  L["本地辅助记录"]
+  LS["Local Source"]
+  P["Canonical Protocol<br/>标准契约"]
+  C["Canonical Store / Resolution<br/>可信事实与关系"]
+  X["Business Context<br/>授权消费边界"]
+  E["Perception Engine"]
+  W["Workbench"]
+  G["DSH Agent / 授权插件"]
+  S --> A --> R --> C
+  H --> B --> C
+  L --> LS --> C
+  P -.- R
+  P -.- C
+  C --> X --> E --> W
+  X --> G
+  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
+  class A,R,X focus
+```
+
+实线表示事实或数据流向。企业平台经 Adapter 接入；宿主与本地来源独立接入标准数据层，不强制通过企业 Adapter。Protocol 是无宿主、平台、UI 或模型依赖的标准契约。
+
+### 03 · 需求到执行的工作空间闭环
+
+```mermaid
+flowchart TB
+  Q["需求空间<br/>阶段 · 排期 · 风险 · 交付"]
+  T["任务空间<br/>责任 · 依赖 · 阻塞"]
+  S["会话空间<br/>目标 · 工作区 · 活动"]
+  U["执行与子任务<br/>计划 · 运行 · 验证"]
+  F["企业正式事实 / 交付证据"]
+  Q --> T --> S --> U
+  U -.-> S
+  S -.-> T
+  T -.-> Q
+  F --> Q
+  F --> T
+  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
+  class Q focus
+```
+
+向下定位，向上回流证据；不代表固定父子树或自动修改企业状态。真实业务完成仍由权威来源确认。Atlas 4.5.6 是需求视图冻结基线；完整任务、会话与子任务 UI 留待后续设计。
+
+### 04 · Adaptive Adapter 四平面
+
+```mermaid
+flowchart TB
+  CP["Control Plane<br/>Registry · Installation · Instance · Health<br/>权限引用 · 启停 · 升级回滚"]
+  CG["Cognition Plane<br/>Inspector · Builder · Evolution · Discovery"]
+  RV["独立测试 / 人工核实"]
+  KP["Knowledge Plane<br/>平台档案 · 企业语义 · 映射 · 证据与反例"]
+  EP["Execution Plane<br/>Connector · Authentication · Scheduler<br/>Normalization · Resolution · Validation · Sync"]
+  D["Diagnostics / Feedback"]
+  CG --> RV --> KP --> EP --> D
+  D -.-> CG
+  CP -.-> CG
+  CP -.-> KP
+  CP -.-> EP
+  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
+  class CP,EP focus
+```
+
+控制平面协调生命周期但不授予业务权限；认知生成候选，知识保存经核实的规则，执行平面确定性运行。正式语义与代码须经过独立验证和人工审核。
+
+### 05 · Adapter 制品与实例模型
+
+```mermaid
+flowchart TB
+  P["Adapter Package<br/>版本化制品"]
+  I["Adapter Installation<br/>宿主安装版本"]
+  A["Adapter Instance<br/>运行配置"]
+  S["Source Instance<br/>业务来源身份"]
+  U["Authorization Context<br/>用户 · 范围 · epoch"]
+  R["Runtime State<br/>水位 · 健康 · 诊断"]
+  P --> I --> A
+  A --> S
+  A --> U
+  S --> R
+  U --> R
+  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
+  class A focus
+```
+
+同一制品可被多个环境安装，同一安装可配置多个运行实例；来源身份不随升级或账号变化。授权上下文和 Runtime 状态按来源、用户及授权范围隔离。图为逻辑关系，非数据库基数约束。
+
+### 06 · Canonical Data 内部模块
+
+```mermaid
+flowchart TB
+  P["Canonical Protocol<br/>Core · Domain Pack · 企业扩展"]
+  S["来源陈述 / Evidence"]
+  I["Identity Resolution<br/>EntityRef · ExternalIdentity · Binding"]
+  R["Relationship Resolution<br/>有类型关系 · 证据 · 纠错"]
+  A["Fact Resolution<br/>属性权威 · 冲突 · 未知"]
+  E["Event & History<br/>版本 · 时间 · 回填"]
+  C["Canonical Store<br/>实体 · 关系 · 事实 · 事件"]
+  P -.- I
+  P -.- R
+  P -.- A
+  S --> I --> R --> C
+  S --> A --> C
+  S --> E --> C
+  I --> A
+  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
+  class C focus
+```
+
+标准层将来源陈述与解析结果分离，使用证据与受信任的属性级权威策略协调冲突。实体等价不等于业务关联；修正与回填不得伪造实时业务事件。以下是目标职责，rc.2 仍是候选标准。
+
+### 07 · Business Context 消费边界
+
+```mermaid
+flowchart TB
+  W["Workbench / Perception"]
+  A["DSH Agent"]
+  P["其他授权插件"]
+  G["Business Context<br/>授权 · 范围 · epoch · 预算"]
+  Q["Query / Resolve / Traverse"]
+  S["Subscribe / Evidence / Capability"]
+  C["Context / Feedback"]
+  D["Canonical Store / Resolution"]
+  F["反馈治理入口"]
+  W --> G
+  A --> G
+  P --> G
+  G --> Q
+  G --> S
+  G --> C
+  Q --> D
+  S --> D
+  C --> D
+  C -.-> F
+  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
+  class G focus
+```
+
+所有消费均经过授权检查；包括查询、计数、关系、证据、订阅与模型上下文。撤权独立于同步，拒绝旧 epoch 的在途结果。接口传输方式待工程及宿主验证。
+
+### 08 · 企业接入与团队使用
+
+```mermaid
+flowchart TB
+  D["指定授权平台 / 公共 Adapter"]
+  B["平台审查与企业扩展生成"]
+  V["独立测试 / 人工核实"]
+  P["企业可信制品仓库或离线包"]
+  I["成员安装 / 兼容检查"]
+  A["个人授权与观察范围"]
+  R["持续同步 / 健康与诊断"]
+  C["Workbench / Agent 消费"]
+  D --> B --> V --> P --> I --> A --> R --> C
+  V -.-> B
+  R -.-> A
+  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
+  class B,V focus
+```
+
+企业适配工程独立维护。已有企业制品的成员直接安装并独立授权，不必重复生成 Adapter。共享适配能力不等于共享业务权限；首次失败、部分能力、更新失败和回滚必须有明确状态。
+
+### 09 · 智能 Adapter 持续演进
+
+```mermaid
+flowchart TB
+  R["运行与消费"]
+  F["人工 / Runtime / Agent 发现问题"]
+  E["Evolution Skill<br/>分析证据 · 定位影响"]
+  C["版本化改进候选"]
+  T["独立回放 / 合规与反例测试"]
+  H["人工核实 / 安全与代码审查"]
+  P["发布 · 升级 · 运行验证"]
+  R --> F --> E --> C --> T --> H --> P --> R
+  T -.-> C
+  H -.-> C
+  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
+  class E,T,H focus
+```
+
+反馈不是事实写入，也不是自动批准。指定未知平台的 Builder 验证需采用独立 oracle、反例及真实运行证据；证据不足保持未知。发布后验证并支持安全回滚。
+
+### 10 · 跨平台业务关系示例
+
+```mermaid
+flowchart TB
+  Q["REQ-050<br/>企业需求"]
+  T["TASK-209<br/>开发任务"]
+  M["GitLab MR #831"]
+  J["Jenkins Build #156"]
+  V["测试 / 验收记录"]
+  S["DSH Session A21"]
+  U["执行子任务 / 交付物"]
+  Q --- T
+  Q --- V
+  T --- M
+  T --- S
+  M --- J
+  S --- U
+  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
+  class Q focus
+```
+
+示例均为合成业务对象。显式关系或经核实的标识规则优先；文本匹配和 Agent 建议只能在证据与规则允许时形成候选关系。关联不代表身份合并，部署或 Agent 成功不代表需求完成。
+
+### 11 · 当前工程重点与发布路线
+
+```mermaid
+flowchart TB
+  A["SIM-03 · 当前<br/>HTTP / Runtime / Context"]
+  B["SIM-04<br/>异构平台与关系"]
+  C["SIM-05<br/>Builder / Evolution 独立验证"]
+  D["SIM-06<br/>制品 / 控制平面"]
+  E["SIM-07<br/>Agent / 宿主融合"]
+  F["SIM-08<br/>可靠性 / 压力 / 恢复"]
+  G["S8–S10<br/>真实接入与第一代验收"]
+  A --> B --> C --> D
+  A --> E
+  D --> F
+  E --> F --> G
+  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
+  class A focus
+```
+
+SIM-03 是当前正式工程入口，其余为依赖导向的后续验证，不是固定串行承诺。真实企业接入需独立授权，完整未来 UI 不进入当前任务。
+
+[产品愿景](docs/PRODUCT-VISION.md) · [Adapter 架构](docs/ADAPTER-ARCHITECTURE.md) · [Business Context](docs/BUSINESS-CONTEXT.md) · [接入生命周期](docs/INTEGRATION-LIFECYCLE.md) · [产品路线](docs/PRODUCT-ROADMAP.md) · [第一代发布验收](docs/FIRST-RELEASE-GATES.md)。
+
+### 仓库结构
 
 | 目录 | 内容 |
 | --- | --- |
@@ -121,10 +360,6 @@ flowchart TD
 | [`archives/`](archives/) | 八份历史原始归档，仅用于追溯及审计 |
 
 `reference/` 是可运行的验证资产，不是生产模块目录。生产技术栈和 Monorepo 结构需通过首轮工程任务及 ADR 确认。
-
-### 七层逻辑架构
-
-Experience → Intelligence & Collaboration → Business Context → Canonical Data → Adaptive Adapter → Source & Host Integration；Engineering Foundation 横切各层。不是固定调用链或独立服务。Adapter 四平面（认知、知识、执行、控制）支撑实例管理、跨平台关系解析、持续生成与治理。详见 [产品愿景](docs/PRODUCT-VISION.md)、[Adapter 架构](docs/ADAPTER-ARCHITECTURE.md)、[Business Context](docs/BUSINESS-CONTEXT.md)、[接入生命周期](docs/INTEGRATION-LIFECYCLE.md)、[第一代发布验收](docs/FIRST-RELEASE-GATES.md)。
 
 ## 当前进展
 
