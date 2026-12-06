@@ -672,4 +672,161 @@ stateDiagram-v2
 
 待确认：三轴独立、四值条件、首代直接必要影响和分档优先级，以及 §4.1 时序影响候选；日历/门槛/质量证据不足的降级约束。个人偏好方向已确认，具体优先级与通知冲突策略待 PER-005/006；实际日历、语义、宿主与持久化由对应获准工程验证，未知时降级而不另立权限或扩张范围。TD-03/04/05/06 有候选证据，TD-07 Open；未正式通过或 Ready。无新增文件、协议、工程任务或授权。
 
-当前已推进 T03.1–4（PER-002 方向已确认）；下一步 T03.5 注意力与生命周期。原工程授权、协议、FR/P2 不变。
+## PER-005：注意力与生命周期（Proposed）
+
+基准 [40630f8](https://github.com/LordVenatagon/dsh-workbench/commit/40630f88ae358e75fa70061c50f6e0a5b44489e5)，复读 GOV-002 §8/8.7、PER-001–004（特别是 PER-004 §4.1 时序影响）、C05/C07/C08、Business Context、[Atlas 设计语言 §7/8](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、[P2 工程交接](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)。目标 TD-03/04/05/06/07，复用已确认个人策略方向；PER-004 时序影响仍待明确确认，不将“继续”解释为批准。#4 已验收关闭，#5/#9/#13/#14 仍 proposed；不改变工程授权。仅个人只读观察和现有 Atlas 提示，不建设独立消息中心、on-call 系统、组织广播、通用外部通知编排、全历史重放或 T04 执行能力。工作台时间线/对象原位为主，动态列表仅补充；常态不打扰。
+
+### 1. 三类独立生命周期和呈现
+
+| 类别 | 依据和逻辑身份 | 运行与退出 |
+| --- | --- | --- |
+| Activity 短暂活动 | 当前获准执行对象/attempt/目标；权威 execution、validity 与适用上下文 | 已确认 running 时运行态；结束则退出运行态；结果为历史或合格事件关注；失联为 stale/unknown，不假成功/失败/运行；恢复核实后重建 |
+| Event Attention 重要变化 | 获准 Canonical Event.id + 个人观察分区 | 实时资格由 PER-003，重要性与时机由 PER-004/个人策略；未查看强调、明确查看后停止；历史保留；无变化不反复播放 |
+| Condition Attention 持续条件 | PER-004 稳定 Signal key + 持续 episode + 个人观察分区 | 条件真值与时序资格独立；未满足提醒窗口可静默；可证解除/不适用后停止持续风险；未知单独降级；已查看不解除条件 |
+
+三类可共存，执行结束、事件被查看、当前条件消除、通知送达及用户策略切换不是同一状态。Activity 不是倒计时猜测；仅当来源确认执行结束时结束运行态，若缺证据不再显示已确认 running 动效，显示最后可信值和时效（仍获准时）。Activity 从运行到结束可以产生业务 Event，但只能由 T02 提交。部署成功不等于需求完成、结果失效不改写过去成功；重试按独立 attempt 表示，当前目标影响按 PER-004。通知是否显示不改变三类状态。
+
+```mermaid
+flowchart TD
+ B["Authorized Context / PER-003 event eligibility"] --> A["Activity: observed current execution"]
+ B --> E["Event: canonical occurrence"]
+ S["PER-004 condition + temporal impact"] --> C["Condition: ongoing episode"]
+ P["Confirmed personal profile and scope"] --> Q["Eligibility and priority"]
+ A --> Q
+ E --> Q
+ C --> Q
+ Q --> D["Deferred / eligible / suppressed / unknown"]
+ D --> L["Personal observation state + delivery receipt"]
+ L --> U["Atlas inline emphasis / transient notification / history"]
+ U --> R["Explicit read / dismiss / permitted profile feedback"]
+ R --> L
+ R -.-> P
+ G["Current auth / guard / coverage fences"] --> Q
+ G --> L
+ G --> U
+```
+
+### 2. 身份、状态与查看行为
+
+个人状态存于可信本地个人/工作区隔离的观察域（沿 P2 ObservationState 版本化存储、C08 授权投影；不改 rc.2，不放企业事实中）。身份用可信主体和工作区及必要授权分区、稳定对象/事件/信号逻辑键，不能用 UI 位置、标签、列表下标、DOM mount、时间戳、profileVersion 或 accessEpoch 制造新业务身份。所有缓存和读写仍绑定当前 epoch/guard；epoch 变化不是新提醒资格，旧 receipt 只能在仍获准、兼容和明确允许时核实复用。跨来源多级 UI 同一 Event 使用同一观察 ID，不能因父需求、任务、Inspector 多次出现而分别设为未读；不同 Event 即使同标签/时间仍独立。不同个人互不共享已读/通知/策略。多角色允许的最高及时性合并到同一实际目标关注，不按角色创建多条重复通知。不同业务目标/门槛保留独立影响理由或 episode，不因合并呈现抹去。
+
+持续条件 episode：同一信号/目标/必要关系的可证成立周期只开一个；首次当前基线发现 true 建立当前观察（不是新业务事件），true 重算、同目标 retry、规则/偏好更新、已读、聚合与 UI 重挂载不产生新 episode；只有明确解除后再次成立才新 episode。true→unknown 保留原 episode 追溯并暂停需要确定当前持续性的提醒，不将未知计入已证实持续时间，重新确认时若无法证明解除/重新发生，延续观察身份、持续起点标不确定，不重发初次提示；若有可信间隔历史证明解除/重发，可另开 episode，历史发生与实时资格仍分开。not-applicable/退出默认范围/明确排除/撤权/知识隔离是不同停止原因，不标业务 resolved；明确不适用结束观察，重新适用先重新核实，不把旧事件重放。已确认 false 才记录条件不成立，正式已解决仍由源/批准门槛证据决定。校正撤回沿 PER-003 lineage，不把错误历史更正当新 live。已发通知不可保证召回。
+
+```mermaid
+stateDiagram-v2
+ [*] --> Deferred
+ Deferred --> Eligible: verified trigger satisfied
+ Deferred --> Unknown: evidence insufficient
+ Unknown --> Deferred: current condition verified but window not met
+ Unknown --> Eligible: current verified trigger
+ Eligible --> Deferred: confirmed policy / need time changed
+ Eligible --> Unknown: current proof lost
+ Eligible --> Ended: verified condition no longer holds
+ Deferred --> Ended: verified recovery before due
+ Unknown --> Ended: verified recovery
+ Deferred --> Suppressed: exclusion / scope exit / revoke / guard
+ Eligible --> Suppressed: exclusion / scope exit / revoke / guard
+ Unknown --> Suppressed: exclusion / scope exit / revoke / guard
+ Suppressed --> Unknown: fresh authorized scope / evidence
+ Ended --> [*]
+```
+
+图仅是时序候选资格，不是正式业务状态或投递状态机；Ended 对事件通知也可因时效到期而结束提示，但不是业务解除。新 episode 独立创建，禁止循环复活已完成的旧通知。查看维度独立：event unseen/seen，condition 可记录已查看证据版本但不消除真值或持续风险；默认只在用户明确查看具体变化/节点/事件详情、或对明确列出对象执行批量查看时标记 seen。打开工作台、滚动经过、hover、计数展开、动画完成、关闭弹窗、后台推送成功均不隐式已读。打开聚合列表不自动读取全部成员，明确逐项或批准批量操作按已见具体 ID 和当前可见版本记录，新的并发事件保持未读。Inspector 已选中的变化焦点在标已查看后保留，跨层返回/恢复不丢失，沿 Atlas。证据修订保留原 seen 历史，纠偏不重放到达；确实独立的新 Event 单独未读。已查看的旧事件不因重新挂载、恢复、改变缩放/规则版本再播放首次动效。关闭动效/通知不变更观察状态；纯 +N 永远静态。
+
+### 3. 时机、静默与聚合
+
+沿 PER-004 §4.1 immediate/sustained/deadline-or-gate：每次变化、时间边界、当前门槛、恢复、角色/计划/个人规则更新、质量/授权变化重评资格。时间窗和阈值由获准业务语义及已确认个人策略定义，不硬编码30分钟或2小时。不为所有失败广播；一人多角色按有效匹配规则聚合；真正的业务门槛已受阻时不机械等待。已核实恢复在 due 前取消过时失败提示（历史保留，用户仍能按需查看）；时效截止后旧 Event 进入仅历史，不应以“新消息”轰炸，当前仍成立风险另评。时效依据批准类别/上下文/个人策略及可证时间；缺时效/连续性证据保守历史或当前静态观察，不用本地重启时刻制造新的发生时间。用户明确“仅历史”对相应事件无主动到达/通知；不删除历史或抹除在可见对象上已经成立的风险静态语义。用户关闭弹窗只取消该投递展示，不标 seen、不自动阻止其他已确认持续条件。显式用户排除遵 PER-002，撤权和 guard 总是优先。
+
+首代默认同一 Event 在同一人、允许的本地投递意图类型上只产生一次到达提示；同一持续 episode 首次满足已确认提醒条件生成一次候选，其后持续原位风险而非周期性弹窗。只有新 episode、已证实新的业务事件、或同 episode 有已确认的不同实质影响阶段（例如开始实际阻塞、明确交付影响）且当前有效时，才有新升级候选；不按固定时间重复提醒，不因为配置改动或已读再触发旧事件。已确认的再次提醒/暂缓策略可在上述同一 episode 上有界实现，不必首代提供独立 snooze UI；无确认策略不自行定时催促。未来提醒渠道/摘要不在本轮建设。区分主动通知与原位静态观察，已确认重要变化仍可在原位显示未查看标记，即使超过弹窗有效期；历史-only/初次基线没有实时未查看到达资格，既有合法 seen/unseen receipt 可恢复，当前事实仍可查。
+
+聚合仅是投影与交付降噪：Atlas 固定需求一行、一条次级事件轨迹，按授权后的可见对象及真实时间锚点聚合，保留所有成员 ID/实际日期；缩放/视野变化重新布局而非创造事件。+N 是额外隐藏条数而非新事件、未读计数或风险总数，须由获准投影计算，不泄露隐藏权限对象；用静态颜色和说明表达潜在风险，永不呼吸，展开完整获准成员。跨层同事件保留一份观察状态；一批近时同需求关联变化可用一条提示摘要，列明获准成员/原因，摘要关闭或查看其中一项不标全部已读；不同无关联目标不可仅按时间接近并为同一业务。聚合不得压过独立已成立关键风险，延迟聚合不阻塞 urgent 首次合格意图。实际窗口与上限配置有界，留工程按真实负载实证，不预造数值。UI 不强制跳转、增高行、重排用户观察位置或新建通用消息中心。
+
+### 4. 最小工程契约、持久化与异常恢复
+
+候选逻辑接口（非新增 rc.2、传输/存储实现自主）：
+
+```ts
+type AttentionRef = { kind: 'event'|'condition'; basisKey: string; episodeKey?: string };
+type AttentionRecord = {
+  ref: AttentionRef; // trusted personal/workspace isolation implicit
+  eligibility: 'deferred'|'eligible'|'unknown'|'suppressed'|'ended';
+  priority: 'urgent'|'attention'|'informational'|'none';
+  basisRefs: readonly string[];
+  viewVersion: string; // opaque provenance incl current authorized baseline and policy
+  seenEvidenceVersion?: string;
+  nextEvaluateAt?: string;
+  endReason?: 'cleared'|'not-applicable'|'scope-exit'|'excluded'|'revoked'|'corrected'|'expired';
+};
+type DeliveryReceipt = {
+  intentKey: string; // ref + approved semantic trigger/stage + intended local channel
+  status: 'pending'|'claimed'|'accepted'|'failed'|'uncertain'|'cancelled';
+  attemptCount: number; // bounded
+  version: string;
+};
+reconcileAttention(authorizedView, eligibilityCandidates, personalObservationState, clock)
+markSeen(attentionRef, displayedEvidenceVersion, currentAuthorization)
+dismissDelivery(intentKey, currentAuthorization)
+```
+
+viewVersion/receipt 只是逻辑不透明标记，不直接向外暴露内部 keys；输入明确授权分区/epoch、guard、事实及规则/profile 版本、已验证连续消费进度；输出当前授权投影、候选差异和必要 receipt，附覆盖/时效。basisKey 复用 PER-003 Event.id 或 PER-004 stable Signal key，episodeKey 可信协调器在可证新周期持久创建；intentKey 稳定、无歧义、每个人/工作区隔离，不含每次 retry 的随机 ID 或 UI 布局。多角色/多规则同语义升级阶段去重；实现可以等价键而非新增所有字段。重评基于一致获准视图，原子更新有效个人状态、候选及消费 cursor/commit receipt，或经独立验证可重放等价设计；失败不推进消费水位。禁止先推进水位后丢内部候选，或把外发成功作为业务提交条件。重复 commitId+摘要幂等、矛盾拒绝；baseRevision/epoch/guard 校验依 C08。活动与信号当前投影可以重建，不重复存企业事实；seen/episode/待发意图/投递 receipt/消费进度需可恢复，不依赖 DOM/浏览器 tab 生命。无已验证持久增量时以 Snapshot 当前观察为先，不保证连续提示；已知旧提示 receipt 仅在当前授权及兼容证据允许时用于去重；无法证明旧事件未提示，不重放到达。
+
+```mermaid
+sequenceDiagram
+ participant C as Business Context
+ participant P as Perception
+ participant J as Private personal journal
+ participant U as Atlas / permitted local delivery
+ C->>P: verified view / delta or clock and policy trigger
+ P->>P: validate fences and recompute eligibility
+ P->>J: atomic reconcile + cursor / receipts
+ alt commit fails
+  J-->>P: fail, do not advance cursor
+ else committed
+  J-->>P: ready / deferred
+  P->>P: at due recheck current truth / profile / access / expiry
+  alt recovered / excluded / stale / revoked
+   P->>J: cancel or defer, retain allowed history
+  else still eligible
+   P->>J: claim stable intent
+   P->>U: recheck authorization at output; dispatch once by intent key
+   U-->>P: accepted / known failure / ambiguous
+   P->>J: record outcome
+  end
+ end
+ Note over P,U: revoke invalidates in-flight unsent output immediately
+```
+
+投递 claim 与 receipt 持久化；单意图 CAS/等价单在途，不让并发 tab/重复调度产生多次逻辑投递。先 recheck 当前权限/guard、条件、profile、时效及是否已查看的事件，再生成最小获准内容；已查看可取消尚未发送的该 Event 主动提示，持续风险不因此解除，按当前已确认策略处理首次/升级候选。输出前再检栅栏，与授权失效有明确线性化次序；已知撤权立即阻断受影响缓存/计数/待发/在途输出，已合法外发不可保证召回。若宿主支持稳定幂等投递 key，则有限重试同一 key；明确未发送且仍有效才可有界重试；若外发已接受但 receipt 写入前崩溃、宿主无幂等或可靠查询，则记录 uncertain，首代优先不盲重发过期或可能已发送的弹窗；静态当前事实和未查看状态仍可用。accepted 只代表宿主接受，不证明用户看到/已读；不得宣称外部 exactly-once。没有许可/宿主能力时仅原位观察，不伪造成功，不自行启用系统通知、邮件或聊天外发。
+
+重启/休眠恢复：先重新验证当前授权/guard 与配置版本，读取可信 journal，按当前已核实视图重新评估 due，不逐个补播错过的通知和动画；连续历史有证据且未处理/仍有效的实时候选才恢复，其他历史-only。持久化不可用/损坏保留仍安全的当前观察，关闭可靠提示/已读恢复承诺，显式诊断，不把空 receipt 库当所有历史未读；恢复重新核实/迁移。已知撤权时先 fail closed，即使清理失败也不开放旧快照。日志和持久记录仅存最小引用及必要控制数据，授权隔离、按现有保留策略有界清理；去重 receipt 保留至少覆盖已声明的可重放/提示有效范围，否则旧基线只作历史，不承诺无限去重。基线不可用/超预算/资源不足合并重评并报告限制，不静默丢弃仍有效的关键候选或无界积压。T02 负责采集及持久 Delta、T03 负责个人消费事务，具体同库/事务实现、宿主幂等能力与性能由实际工程验证；不新建消息总线或中心通知服务。
+
+### 5. 贯穿业务与独立验收
+
+合成 REQ-050：已确认本人部署失败即时候选，测试角色持续30min且必要环境异常才提示（若当前已不能测试则立即），需求进度仅节点影响；t0 部署失败 Event F1，运行态退出；发起人收到一次到达意图。发起人关闭弹窗仍未查看，打开 F1 详情只清事件强调，不改环境异常。t+20 已核实目标恢复（分支A），测试延迟候选取消，进度不升级；F1 历史保留。分支B t+30 已证实异常持续且符合确认规则，测试人员获一条持续异常候选；需求仍无已证实交付影响则安静。t+60 证实节点冲突，需求负责人按自己的规则获得关注，不按层级广播；恢复后各当前影响解除而历史保留。断连跨阈值不假持续、休眠恢复不补播旧通知；与主线逾期同时存在时，查看 F1 不清除逾期。所有窗口仅合成配置，不是生产默认。新执行失败若只是同一未恢复目标的重试，独立 Event 可按已确认策略记录/聚合，但不重置持续影响 episode 或周期性弹窗。
+
+| ID | 独立输入/前置 | 期望与失败判据 |
+| --- | --- | --- |
+| P05-01 | running→success/failure；重复终态、断连 | 运行态退出或 unknown，历史保留；不伪终态或需求完成 |
+| P05-02 | 同一 Event 多层/多 tab/重投/缩放 | 单个人观察 ID、单到达意图；不重复播放 |
+| P05-03 | 关闭通知、打开工作台、hover、展开 +N | 不隐式 seen；明确查看对应事实才停止该事件强调 |
+| P05-04 | 已查看改期且持续逾期/阻塞 | 仅事件强调停止，持续条件静态及原基线动效保留 |
+| P05-05 | t+20 可证恢复 vs t+30 仍持续 | 前者取消未到期提示，后者按确认时序资格一次候选 |
+| P05-06 | 当前必要门槛提前受阻，后续节点无影响 | 合格目标及时提示，不机械等窗口或向所有人广播 |
+| P05-07 | 同一 episode 重试、时钟重评、已确认实质升级、新 episode | 同期不重复，独立有效升级或明确解除后复发才新意图 |
+| P05-08 | true→unknown→true，连续性不足 | 不假解除/重发/累加持续时间，保留获准最后可信依据 |
+| P05-09 | 批量查看期间新 Event 到达、聚合成员变化 | 只标已明确查看的 ID/版本，新变化仍未读，+N 静止且计数授权 |
+| P05-10 | cursor 写入失败、重复 commit/冲突、进程崩溃 | 个人候选及水位原子或等价可重放；不丢候选、不重复 |
+| P05-11 | 同意图两 worker claim、宿主明确未发送/模糊结果 | 单逻辑意图，有界幂等重试；不盲重发 uncertain，不假称已读 |
+| P05-12 | 首次接入、历史 backfill、重启/休眠、过期 live | 无批量新提示；恢复仅可证未处理有效项，当前风险独立重评 |
+| P05-13 | 计算/claim/发送之间撤权、guard、策略排除、角色改动 | 即时安全阻断/取消或重评；不泄露内容/存在性，不恢复旧权限 |
+| P05-14 | journal 不可用/损坏、无可靠 Delta、宿主不支持通知 | 安全静态观察及明确诊断，不伪可靠提示或批量历史未读 |
+| P05-15 | 大量同需求/无关需求变化、视野外、reduced-motion | 受控聚合、准确定位、纯 +N 静态、无需强跳/行高变化，风险静态保留 |
+| P05-16 | 两用户同授权事实，不同 Profile 与 seen；仅历史策略 | 个人隔离，不共享 receipt；事实/历史不改，未获授权对象不进入计数 |
+
+工程证据：现有 Atlas P2 源码导航 catalog44/changeEvents/markChange、syncAttention451、scopeCache 等为参考行为；P2 已明确多层共用 ID、已读不消除风险、持久观察状态及资源清理，但部分深层身份仍依赖原型对象；不可直接当生产 receipt/跨 tab 恢复已完成。SIM03 已验收 HTTP 当前 Snapshot，未验证持久订阅/个人通知 journal/真实宿主；复用 #13 Context、#14 恢复/预算、#9 事实及覆盖已提出的测试范围，不把 T03 新职责偷偷加入现有任务。对应 FR-01/03/04/08/09/11/13、原 P2 A/I/D/T 验收与 SIM04/07/08；T03.7 统一 oracle、任务依赖、命令及独立证据。未运行新增工程测试及图表渲染。
+
+官方对照（2026-12-06，文档而非平台实测）：[Linear Inbox](https://linear.app/docs/inbox) 区分 read/unread/snooze，[Notifications](https://linear.app/docs/notifications) 延迟摘要且已读可取消后续邮件；[GitHub notifications](https://docs.github.com/en/subscriptions-and-notifications/concepts/about-notifications) 区分 read/done/saved 与通知保留；[Prometheus Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/) 区分活跃条件、聚合、抑制和投递；[Microsoft transactional outbox](https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/transactional-outbox-pattern) 同一事务保存消息与状态、消费者幂等处理重复。借鉴状态独立、延迟重评、聚合及持久 receipt，不复制消息中心、跨人升级、邮件机制、基础设施或承诺端到端 exactly-once。
+
+待确认：三类生命周期、明确查看语义、默认一次到达+持续原位观察、可证实质升级、恢复取消及 uncertain 不盲重发策略。PER-004 §4.1 时间敏感性仍为候选，不把用户“继续”当正式接受全部。具体宿主能力、真实持久增量、投递幂等及资源限制待按既有工程依赖实证；若无能力采用本文静态安全降级。TD-03/04/05/06 有候选，TD-07 Open；不宣称 Theory Complete/Ready。下一步 PER-006 消费契约及 Atlas 映射，PER-007 独立交接。未新增文件、协议、任务或工程授权。
+
+当前已推进 T03.1–5（PER-002 方向已确认）；下一步 T03.6 感知消费与投影。原工程授权、协议、FR/P2 不变。
