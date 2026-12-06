@@ -426,3 +426,78 @@ M 使用 ED07 公开纠偏样例的 12-19 → 12-20 日期；ED06 原例 12-15 �
 2026-12-06：对新增 J–M 之前的 12 份权威文档逐份回读，统计 45 张（29 flowchart、9 sequenceDiagram、7 stateDiagram-v2），未发现 Mermaid fence 不闭合、未知图类型或 flowchart subgraph/end 数量不一致。前序对话检索未找到完整原图清单或可证实遗漏的特定节点，不能以检索结果证明逐张等同；J–M 从当前可回读的细节图补齐职责、独立提交、撤权及知识/业务/回滚路径。图源结构检查不等于完整语法或视觉验证。
 
 实际渲染尝试：本地已有 Gradio Mermaid bundle mermaid.core-nQedeAL4.js 与 Chromium，尝试对 ED04 第二张时序图、ED05 第三张流程图、ED06 第四张状态图运行 Mermaid parse/render；浏览器在加载本地页面时返回 ERR_BLOCKED_BY_ADMINISTRATOR，未进入 Mermaid parse/render。没有绕过访问限制或安装新依赖。全部图源实际渲染仍未验证；可在允许的 GitHub 原生 Mermaid 或本地受准 Mermaid CLI 中逐图查看，若发现语法/节点丢失按原源修复。无需新工程任务，不将渲染限制冒充功能验证。最终用户确认应针对保留的有效设计含义与上述明确限制；发现任何确实缺失的已确认设计图则先补档。
+
+
+## 12. 共享架构图原始资产补充索引（最终回查）
+
+此前专项目录 45 个 Mermaid 图源不包含 README 的固定布局架构图。回读 [中文架构图原始索引](../architecture/README.md)（blob 6027d13fcd32721e95d1f431eb782ce25628a3c5）、[英文原始索引](../architecture/README.en.md)（blob 0890d70288a972a8741cf5ebc66fb7f84a86c36b），每份包含 11 个原有 Mermaid 图源及对应 SVG。下表的 22 个 SVG 均已按路径回读、核对实际 blob、svg 开闭标签和简单脚本/远程图片检查；未进行完整 XML 安全审计或浏览器逐图视觉验收。不复制或覆盖原有固定布局源。
+
+| 主题 | 中文 SVG / blob | 英文 SVG / blob |
+| --- | --- | --- |
+| 七层逻辑架构 | [原始 SVG](../architecture/zh/01-logical-layers.svg) `90e545f4e27e902cda8eab9f2fb4075f7770511b` | [原始 SVG](../architecture/en/01-logical-layers.svg) `ceed4cbe4bfe952ad6557149ad487bafb5ff14c7` |
+| 端到端业务数据流 | [原始 SVG](../architecture/zh/02-data-flow.svg) `c21602e85509c8dd361a0cb899d6dcb031b8784a` | [原始 SVG](../architecture/en/02-data-flow.svg) `62e0059f6eff134a81d9f96f2e0ca156fc51411f` |
+| 工作空间闭环 | [原始 SVG](../architecture/zh/03-workspace-loop.svg) `7497261d793056b3b4acecfed92014dc85e42d7b` | [原始 SVG](../architecture/en/03-workspace-loop.svg) `9e810ac1cd9c91ee626902681c18f9f85a0e5fb5` |
+| Adapter 四平面 | [原始 SVG](../architecture/zh/04-adapter-planes.svg) `39860f65493b590034f2a5c30e670e176145cdd0` | [原始 SVG](../architecture/en/04-adapter-planes.svg) `dbe07a42149ce90bcc1dfa15faab8f9b0891d832` |
+| 制品与实例模型 | [原始 SVG](../architecture/zh/05-adapter-instances.svg) `0d6ea292e170c30342b082dce758c488aee0de32` | [原始 SVG](../architecture/en/05-adapter-instances.svg) `8c7bed1e52f89b1726e5152a901e6b04bb734dcc` |
+| Canonical Data 内部模块 | [原始 SVG](../architecture/zh/06-canonical-data.svg) `d82a638e0a969d073a6d3c5622a42147c7359648` | [原始 SVG](../architecture/en/06-canonical-data.svg) `8b7cf1885d51ec80c4673ea69f3e84e69ccc326f` |
+| Business Context 消费边界 | [原始 SVG](../architecture/zh/07-business-context.svg) `0c7fe4adb0b0742eb3fb4307620ef1ec83e58bc8` | [原始 SVG](../architecture/en/07-business-context.svg) `ab30d8b0aa438df09272a3824591cbff5a6d4fad` |
+| 企业接入及团队使用 | [原始 SVG](../architecture/zh/08-enterprise-onboarding.svg) `f156873da861a3a8231e8dfb0f72df87e733fca8` | [原始 SVG](../architecture/en/08-enterprise-onboarding.svg) `e871204b382360313c840a62ad8a03d5eb06d280` |
+| 持续演进 | [原始 SVG](../architecture/zh/09-adapter-evolution.svg) `5cd30c8c1dd7f0f7e5eba2836c560f0960f57940` | [原始 SVG](../architecture/en/09-adapter-evolution.svg) `83e42f6065948c404a9e92222e67c7e354987169` |
+| 跨平台业务关系 | [原始 SVG](../architecture/zh/10-cross-platform-relations.svg) `fb3a3ba1cb8ced6cb29b6349836cdb7bdfcbae93` | [原始 SVG](../architecture/en/10-cross-platform-relations.svg) `2a9705a3521b728322bd4aab887fcf2e1903e887` |
+| 历史路线概览 | [原始 SVG](../architecture/zh/11-engineering-roadmap.svg) `adfc31b5071f170fe2408486197c7bdf4adbf541` | [原始 SVG](../architecture/en/11-engineering-roadmap.svg) `992fcc1ceb641dd912488cfe145f670ce28a370a` |
+
+图 11 的旧路线图是发布阶段概览，不是当前任务 DAG；具体 #12 反馈任务及 #13 依赖以 T02-HANDOFF-REVIEW §4、#8–14 及验收矩阵为权威。保留原有图，避免静默覆盖历史资产。跨专项图示（Atlas、Agent 等）不提前冻结 T03/T04 或扩大 T02。
+
+## 13. 从 ED05–07 对话保留的具体示例图
+
+以下图表为前序对话中已有的细节展示，不新增产品设计或 UI。保留具体节点、前后值及时间/权限含义。
+
+### J · 动态采集频率
+
+![REQ-031 动态采集频率](ED-05-acquisition-frequency.svg)
+
+[可编辑 SVG](ED-05-acquisition-frequency.svg)（commit b1b393a1598a2522207f32b84c2a1c4bb65cb171）。需求状态常规线不变，部署活动仅在已观察运行至已核实终态间升频，之后低频发现；相对示意，不冻结数值。与 ED05 §3、补充 F 一致。
+
+### K · 授权撤销与迟到提交
+
+```mermaid
+sequenceDiagram
+ participant R as Runtime
+ participant A as Authorization
+ participant S as Store
+ participant C as Context
+ R->>A: 开始读取，epoch=7
+ A->>A: 已知撤权，epoch=8
+ A->>C: 阻断旧缓存、订阅及未发送结果
+ R->>S: 旧在途结果返回，尝试提交 epoch=7
+ S-->>R: 拒绝旧授权结果
+ Note over A,C: 旧权限不能由重启或回滚恢复
+```
+
+### L · 回滚制品不回滚真实事实
+
+```mermaid
+flowchart LR
+ A["v1.0 · 提测计划 12-15"] --> B["v1.1 · 观察到真实改期 12-20"]
+ B --> C{"旧制品仍可信、兼容且授权有效？"}
+ C -->|是| D["恢复 v1.0 代码 / fresh generation<br/>保留已核实 12-20"]
+ C -->|否| E["隔离或重新基线，不恢复错误/权限"]
+```
+
+### M · 知识修正与真实业务变化分离
+
+```mermaid
+flowchart TB
+ subgraph K["A · knowledge"]
+  A["相同 v2 原始观察 status=30"] --> B["旧错误解释：开发阶段"]
+  A --> C["新核实解释：测试阶段"]
+  B --> K1["纠偏：不产生实时业务阶段事件"]
+  C --> K1
+ end
+ subgraph BIZ["B · business"]
+  D["已核实 v2 排期 12-19"] --> E["来源实际改期 12-20"]
+  E --> F["独立证据成立时登记真实改期一次"]
+ end
+```
+
+本次库存区分：T02 专项原 45 + K/L/M 3 = 48 个 Mermaid 图源；共享项目架构中文/英文各 11 个 Mermaid 图源（11 个主题、两语言版本），共另 22 个；原有共享 22 个 SVG + J 1 个专项目录 SVG。数量不代表独立设计主题总数，也不代替实际渲染。当前从已可回读设计、现有双语源及前序对话检索未定位其他必需设计图；完整历史原稿仍无法逐张复核，需要最终用户确认设计含义覆盖。实际 Mermaid CLI/库不可用，尝试查询 npm registry 失败（EAI_AGAIN）；未执行 Mermaid 渲染。
