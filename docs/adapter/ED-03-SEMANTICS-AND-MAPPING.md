@@ -232,3 +232,49 @@ sequenceDiagram
 待用户确认：① Profile、Descriptor、Mapping、权威政策分离；② 复用 rc.2 Mapping + 有限转换表/受审纯函数，不建通用 DSL；③ 作用域严格匹配、冲突组隔离、未知属性按 rc.2 omission/Resolution；④ 真实运行证据和开发审批分离，身份由可信 Runtime 绑定；⑤ 私有原子 lineage 索引解决现有规则/语义版本关联缺口；⑥ 企业扩展以已注册类型和受控投影为边界。局部代码、索引物理存储、规则编译和测试框架由 Codex 选择。#4 实际接口待复核；ED04 解决生成/独立 oracle/审批凭证，ED05 执行事务和局部提交，ED06 版本/制品兼容与恢复，ED07 规则变更和纠偏传播；#13 必须验证严格旧消费者和授权投影，不假定已支持。若需 Core schema 变更，独立 ADR、用户批准和兼容测试；不在本轮变更。T01 的正式 TD 审查留已有交接路径，不用本轮替代。
 
 TD01 Open（范围明确但专项终审未完成）；TD02 Open（§2、§8 模块图/消费）；TD03 Open（§3–5、§8 契约候选）；TD04 Open（§5、§8 时序与错误边界，ED05/06/07 补齐）；TD05 Open（§1/6/7 样例与公开对照）；TD06 Open（§9 独立预期，实际用例未执行）；TD07 Open（本节待确认/实证路径）；TD08 Open（文档、fixture、索引与现有任务关联，专项终审尚未完成）。三张 Mermaid 源归档，实际渲染待核；不是 Theory Complete 或 Task Ready。
+
+
+## 11. ED-03A — 规则表达能力复审（Proposed，2026-12-06）
+
+用户质疑原有限规则机制是否过度克制，因为数据准确、可用是核心。原 §4 的最小表达仅是实现起点，不能作为最终第一代能力上限；下列增强为待确认候选，不撤销既有权限、证据、权威与确定性约束，不提前批准新工程范围。目标是提升已授权数据的正确解释能力，而非建设通用自动化平台。
+
+### 能力与成本
+
+| 逻辑能力 | 第一代候选边界 | 复用及主要增量成本 |
+| --- | --- | --- |
+| 字段/类型/字典/条件 | 严格类型、缺失/null、AND/OR/NOT、范围、枚举、条件表达式、时间精度 | 复用现有 Mapping/Schema；表达式及类型检查，中低 |
+| 结构转换 | 嵌套提取、数组过滤/映射、稳定 ID 拆分、一对多标准实体 | 复用成熟表达式/纯函数；输出类型及重复身份校验，中 |
+| 关联与聚合 | 获准的明确键连接、字典 lookup、分组/去重/计数/必要聚合、0/1/N 匹配 | Runtime 提供有界已授权输入，不由规则访问 Store/API；完整性、歧义、基数与资源校验，中高 |
+| 时态与复合业务判断 | 已核实多字段/多记录条件、上一可信观测比较、时间类型及跨属性一致性 | Runtime 提供同授权且版本固定的必要历史；缺证据保持未知；历史及业务规则独立验收，高 |
+| 权威及数据质量 | 属性级策略、证据追溯、矛盾隔离、未知传播、授权过滤 | 复用 SEM005/ED01/03，可信协调层独占，不由表达式自授权威 |
+| 企业特殊规则 | 经审核的有界确定性扩展函数 | 统一函数契约、依赖锁定、隔离及测试，高于声明式 |
+| 不纳入 | 任意网络/磁盘/系统调用、自动业务写入、任意 SQL/脚本、通用流程编排、实时模型判断 | 避免自研全功能 DSL、调度/状态/工作流引擎 |
+
+### 候选实现策略
+
+```mermaid
+flowchart TB
+  A["Inspector + Builder<br/>企业语义及证据"] --> B["版本化规则资产"]
+  B --> L1["L1 字段与字典映射<br/>复用 rc.2 Mapping"]
+  B --> L2["L2 强表达式<br/>条件、集合、结构转换"]
+  B --> L3["L3 领域函数<br/>身份、时间、关联、完整性"]
+  B --> L4["L4 企业受审纯函数"]
+  T["Runtime 授权输入<br/>原始观测、字典、必要关联、可信历史"] --> E
+  L1 --> E["确定性 Mapper<br/>统一类型、证据、预算与错误契约"]
+  L2 --> E
+  L3 --> E
+  L4 --> E
+  E --> C["候选事实/关系/诊断"]
+  C --> R["可信校验及权威协调"]
+  R --> S["Canonical Store + lineage"]
+```
+
+调研证据（2026-12-06）：[CEL 官方概览](https://cel.dev/overview/cel-overview) 与 [Apache-2.0 规范](https://github.com/cel-expr/cel-spec) 支持类型检查/非图灵完备表达式，适合条件；[JSONata](https://docs.jsonata.org/processing) 支持 JSON 结构及集合变换，[MIT license](https://github.com/jsonata-js/jsonata/blob/master/LICENSE)，但其扩展函数、递归及资源消耗必须限制，[公开代码执行安全通告](https://github.com/jsonata-js/jsonata/security/advisories/GHSA-66mm-25pp-rfff) 表明不能直接把表达式引擎当沙箱；[NiFi RecordPath](https://nifi.apache.org/nifi-docs/record-path-guide.html) / [QueryRecord](https://nifi.apache.org/components/org.apache.nifi.processors.standard.QueryRecord/) 展示嵌套数据处理；[Airbyte Record Parsing](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/record-processing) / [DeclarativeStream](https://docs.airbyte.com/platform/connector-development/config-based/understanding-the-yaml-file/reference/DeclarativeStream) 展示声明式及自定义转换。借鉴成熟执行能力，不引入 NiFi/Airbyte 全套系统，不预选最终依赖或要求同时引入 CEL/JSONata。若 SIM03 生产栈已有合适的可审计免费开源实现，优先复用；#9/#10 在同一独立样例集对比一个成熟表达式候选与受限原生纯函数方案，检查许可证、维护/安全版本、可离线分发、实际宿主兼容、确定性、类型/缺失语义、资源预算、trace、错误隔离与执行成本。通过才选型，否则回退到受审纯函数及标准映射资产；不降低上述已确认后能力验收。
+
+规则运行候选接口在 ED01 MappingInput 之上补充显式只读 bounded data views（字典/关联/必要历史，均由 Runtime 按当前授权与数据版本构造）。每条规则声明 inputRefs、适用范围、操作符或 engineRef/version、输出类型及一致性组、证据依赖、资源上限、缺失/冲突处理、规则版本；禁止直接调用 Store/网络、任意 eval、隐式时钟/随机或访问未声明输入。Runtime 提供经审查的类型化领域函数，输入输出均校验；规则异常/预算超限隔离影响范围，不当作空结果或删除。0/N 关联结果分别未知/歧义，除非来源契约明确其基数及缺失语义；聚合必须标明覆盖，对不完整集合不能推导全量完成。可信时间、历史、身份及权威由 Runtime 管理，不变成表达式引擎内置平台权限/状态系统。固定输入/版本/时间重复执行应产生语义等价输出，保留输入证据及规则引用。
+
+### 贯穿反例与验收增量
+
+合成企业 A：REQ-031 对应三个已核实必需子任务，2 个完成、1 个未完成；部署成功，但正式需求平台仍等待代码审核。只有经核实的 scope/关联/完整性成立时可形成“2/3 必需任务已完成”的辅助事实或受控投影；不得将部署成功或任务聚合升级为正式需求完成。若只读到其中两个完成任务、第三个因分页/权限未知不可见，禁止输出“全部完成”或泄漏不可见任务数量；输出获准可见的已完成观察及覆盖限制。若 1→N 拆分缺稳定子标识，不能以数组位置生成可变身份。映射历史与修订不制造业务事件。
+
+在原 MAP-01–14 基础上增加候选 MAP-15（嵌套数组拆分及稳定身份）、MAP-16（字典/关联 0/1/N、同名及跨授权）、MAP-17（组合条件和缺失传播）、MAP-18（不完整聚合/子任务与正式完成分离）、MAP-19（获准时态输入、固定时钟、修订与真实变化区分）、MAP-20（表达式预算、受审函数、恶意输入及错误隔离）。每项必须有独立预期及禁止输出断言；ED04 隐藏 oracle 包含这些代表性反例，ED05 明确有界输入及事务，ED06 验证依赖及隔离，ED07 验证规则修正。是否纳入增强能力和精确契约待用户确认；不以数量或理论支持度声称实际覆盖率，不估算未经实测工期。现有 #9/10/13 保持 proposed，#4 及 FR/rc.2 不变，T03 暂停。Mermaid 源已固化，未做实际渲染或引擎实测。
