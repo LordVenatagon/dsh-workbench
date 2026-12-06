@@ -54,6 +54,13 @@ GitHub 私有仓库是双方共享的、可版本化的项目事实来源。对�
 - 两侧同步前核对最新分支与提交；冲突不得强制覆盖。用户明确要求修改仓库文档时可按授权提交；工程发布、PR 合并与企业部署仍需独立授权。
 - GitHub 是协作媒介，不是自动调度系统。除非另行配置并授权自动化，否则由用户在两侧发起任务；未提交的本地状态不视为共享事实。
 
+## 3.1 Agent 工程能力治理
+
+- 以 [Agent Engineering Guide](docs/AGENT-ENGINEERING.md) 作为能力建设、Skills/Plugins/MCP、Hooks 和工程工作流的长期指导；普通任务按需查阅，不要求逐次执行完整审计。
+- 优先复用当前实际可用的模型与宿主原生能力；仅在明确缺口或可验证收益时扩展。第三方扩展须免费、开源、源码可审计，优先项目级隔离；不得擅自更改全局配置、扩大权限或向外部传输项目数据。
+- 重点增强项目知识、真实运行环境、可观测性与可执行验证；避免用固定提示词替代模型自主判断或用文档替代测试。按任务复杂度选择最小充分流程。
+- 能力采用、试验、升级及淘汰应可追溯；当前模型只是评估基准，不是永久依赖。指导不构成新增工程任务、安装授权或产品发布门槛。
+
 ## 4. 已确认的工程约束
 
 先阅读 `README.md`（英文镜像 `README.en.md`）、`docs/PRODUCT-VISION.md`、`docs/PRODUCT-ROADMAP.md`、`docs/ADAPTER-ARCHITECTURE.md`、`docs/BUSINESS-CONTEXT.md`、`docs/INTEGRATION-LIFECYCLE.md`、`docs/FIRST-RELEASE-GATES.md`、`docs/TRANSITION.md`、`docs/CODEX-TASK-01.md`、`baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md` 和冻结前端的两份规范；源资产只读。`reference/` 是参考实现，不是生产模块。`archives/` 是历史归档，不要将旧版本混合导入。模拟测试只使用合成数据。

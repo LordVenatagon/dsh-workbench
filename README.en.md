@@ -220,6 +220,10 @@ Read [AGENTS.md](AGENTS.md), [product vision](docs/PRODUCT-VISION.md), [roadmap]
 
 Iterate through small commits, reproducible tests and human review. Preserve enterprise authority and local auxiliary boundaries; unverified semantic mappings must not enter formal operation. Prefer free, open-source, auditable dependencies compatible with Windows and enterprise npm environments.
 
+### Agent engineering governance
+
+Use native model and host capabilities as the foundation of a minimal engineering harness. Prioritize project knowledge, runtime observability, operable environments and deterministic verification. Adopt, validate and retire community extensions based on demonstrated value rather than duplicating generic reasoning or orchestration. The existing ChatGPT, GitHub, Codex and user collaboration boundaries remain in force. See the [Agent Engineering Guide](docs/AGENT-ENGINEERING.md) (Chinese). This is long-term guidance, not an expansion of the current SIM-03 scope or a commitment to any specific model or plugin.
+
 ### Security and licensing
 
 This private repository contains synthetic test data, common engineering assets and authorized records of this project's real development. Do not commit real enterprise business data, internal endpoints, credentials, enterprise-specific skills or private adaptation assets. Enterprise adaptation projects are maintained separately and individual access remains independent.
