@@ -64,6 +64,7 @@ rc.2 Manifest 仅有 id/version/protocolVersion/dependencies/capabilityKeys；Ca
 | [ED-03A/03B 规则增强及技术选型](adapter/ED-03B-MAPPING-ENGINE-ADR.md) | Accepted direction（用户确认转向 TS）；工程实证未完成 | 结构化 TypeScript SDK、规则静态元数据、领域函数、Ajv2020、隔离/预算/追溯契约；MAP-15–20、更新 TECH-01–08、两张 Mermaid；#9/#10/#13/#14；commit b78bdb8834674f3f2a5d514b41acddc0d1ed3c11；历史 CEL 方案已替代 |
 | [ED-04 智能生成与独立验证](adapter/ED-04-BUILDER-AND-INDEPENDENT-VALIDATION.md) | Accepted direction（用户确认）；工程实证未完成 | TS 工程生成 Skill、候选制品/报告/审批契约、独立 oracle 分区与盲测、能力级启用、四张 Mermaid、GEN-01–12；#10 依赖 #9，衔接 #11/#12/#13；TD-02–08；确认 commit 90e09ba6af99ff18072429b5d1ccae96ca6f1f8c |
 | [ED-05 Runtime 调度与同步事务](adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md) | Proposed，待用户确认 | 调度/预算/范围、独立读单元、游标/局部提交、原子事务/撤权、恢复、资源与 RT-01–16、五张 Mermaid；#9/#14，衔接 #11–13；TD-02–08；commit 4375be1605d3a65b3d5a480b985644f2f8dd8c67 |
+| [ED-05A 首代性能优先级调整](adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md) §12 | Accepted（用户确认） | 基础可用、资源有界、FR11 代表性负载验收保留；深度性能优化后置；TECH07/RT16、#9/#14；commit 8685781144864a64327fbfe9270267a98b3b9b3d |
 | ED-06–07 | Open | 待逐轮细化并链接；T02 整体未退出 |
 
 已读治理及 SIM02 源码/协议，SIM03 实际交付待复核；已授权 #4 不受影响，T03 继续暂停。
