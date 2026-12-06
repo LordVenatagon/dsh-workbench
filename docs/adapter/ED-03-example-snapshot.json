@@ -1,0 +1,591 @@
+{
+  "protocolVersion": "1.0.0-rc.2",
+  "namespaceId": "sim-a",
+  "workspaceId": "synthetic-u1008",
+  "accessEpoch": "1",
+  "revision": 1,
+  "generatedAt": "2026-12-06T07:00:00Z",
+  "coverage": [
+    {
+      "sourceInstanceId": "sim-a-demand",
+      "scope": "mine",
+      "state": "partial"
+    }
+  ],
+  "entities": [
+    {
+      "ref": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "revision": "7",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "sim-a-demand",
+          "resourceType": "requirement",
+          "externalId": "REQ-031",
+          "revision": "7"
+        }
+      ],
+      "data": {
+        "title": "支付接口改造",
+        "displayId": "REQ-031",
+        "state": {
+          "phase": "implementation",
+          "completion": "not-complete",
+          "sourceState": "30"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-a",
+        "type": "core.person",
+        "id": "sim-a-demand:U1008"
+      },
+      "revision": "observed-1",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "sim-a-demand",
+          "resourceType": "person",
+          "externalId": "U1008"
+        }
+      ],
+      "data": {
+        "title": "测试用户A"
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-a",
+        "type": "schedule.milestone",
+        "id": "sim-a-demand:REQ-031:plan:test-submission"
+      },
+      "revision": "7",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "sim-a-demand",
+          "resourceType": "requirement",
+          "externalId": "REQ-031",
+          "revision": "7"
+        }
+      ],
+      "data": {
+        "subject": {
+          "namespaceId": "sim-a",
+          "type": "work.requirement",
+          "id": "sim-a-demand:REQ-031"
+        },
+        "semanticKey": "test-submission",
+        "currentPlan": {
+          "kind": "date",
+          "value": "2026-12-15",
+          "calendarRef": "sim-calendar"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel-owner-031",
+      "type": "responsible_for",
+      "from": {
+        "namespaceId": "sim-a",
+        "type": "core.person",
+        "id": "sim-a-demand:U1008"
+      },
+      "to": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "role": "owner",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "sim-a-demand",
+          "resourceType": "requirement",
+          "externalId": "REQ-031",
+          "revision": "7"
+        },
+        {
+          "sourceInstanceId": "sim-a-demand",
+          "resourceType": "person",
+          "externalId": "U1008"
+        }
+      ],
+      "evidenceRefs": [
+        "e-req-031-7",
+        "e-person-u1008"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "id": "bind-req-031",
+      "canonicalRef": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "sim-a-demand",
+        "resourceType": "requirement",
+        "externalId": "REQ-031",
+        "revision": "7"
+      },
+      "state": "active",
+      "evidenceRefs": [
+        "e-req-031-7"
+      ]
+    },
+    {
+      "id": "bind-u1008",
+      "canonicalRef": {
+        "namespaceId": "sim-a",
+        "type": "core.person",
+        "id": "sim-a-demand:U1008"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "sim-a-demand",
+        "resourceType": "person",
+        "externalId": "U1008"
+      },
+      "state": "active",
+      "evidenceRefs": [
+        "e-person-u1008"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e-req-031-7",
+      "source": {
+        "sourceInstanceId": "sim-a-demand",
+        "resourceType": "requirement",
+        "externalId": "REQ-031",
+        "revision": "7"
+      },
+      "observedAt": "2026-12-06T07:00:00Z",
+      "recordLocator": "requirements.search/REQ-031"
+    },
+    {
+      "id": "e-person-u1008",
+      "source": {
+        "sourceInstanceId": "sim-a-demand",
+        "resourceType": "person",
+        "externalId": "U1008"
+      },
+      "observedAt": "2026-12-06T07:00:00Z",
+      "recordLocator": "identity.me"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a-1",
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "property": "title",
+      "value": "支付接口改造",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "e-req-031-7"
+      ],
+      "observedAt": "2026-12-06T07:00:00Z",
+      "ruleRef": "sim-a:title",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "a-2",
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "property": "displayId",
+      "value": "REQ-031",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "e-req-031-7"
+      ],
+      "observedAt": "2026-12-06T07:00:00Z",
+      "ruleRef": "sim-a:display",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "a-3",
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "property": "state.phase",
+      "value": "implementation",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "e-req-031-7"
+      ],
+      "observedAt": "2026-12-06T07:00:00Z",
+      "ruleRef": "sim-a:requirement:status-30",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "a-4",
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "property": "state.completion",
+      "value": "not-complete",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "e-req-031-7"
+      ],
+      "observedAt": "2026-12-06T07:00:00Z",
+      "ruleRef": "sim-a:requirement:status-30",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "a-5",
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "property": "state.sourceState",
+      "value": "30",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "e-req-031-7"
+      ],
+      "observedAt": "2026-12-06T07:00:00Z",
+      "ruleRef": "sim-a:requirement:status-30",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "a-6",
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "core.person",
+        "id": "sim-a-demand:U1008"
+      },
+      "property": "title",
+      "value": "测试用户A",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "e-person-u1008"
+      ],
+      "observedAt": "2026-12-06T07:00:00Z",
+      "ruleRef": "sim-a:person-title",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "a-7",
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "schedule.milestone",
+        "id": "sim-a-demand:REQ-031:plan:test-submission"
+      },
+      "property": "subject",
+      "value": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "e-req-031-7"
+      ],
+      "observedAt": "2026-12-06T07:00:00Z",
+      "ruleRef": "sim-a:plan",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "a-8",
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "schedule.milestone",
+        "id": "sim-a-demand:REQ-031:plan:test-submission"
+      },
+      "property": "semanticKey",
+      "value": "test-submission",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "e-req-031-7"
+      ],
+      "observedAt": "2026-12-06T07:00:00Z",
+      "ruleRef": "sim-a:plan",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "a-9",
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "schedule.milestone",
+        "id": "sim-a-demand:REQ-031:plan:test-submission"
+      },
+      "property": "currentPlan",
+      "value": {
+        "kind": "date",
+        "value": "2026-12-15",
+        "calendarRef": "sim-calendar"
+      },
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "e-req-031-7"
+      ],
+      "observedAt": "2026-12-06T07:00:00Z",
+      "ruleRef": "sim-a:plan",
+      "ruleVersion": "1"
+    }
+  ],
+  "resolutions": [
+    {
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "property": "title",
+      "state": "resolved",
+      "value": "支付接口改造",
+      "selectedAssertions": [
+        "a-1"
+      ],
+      "policyRef": "sim-a:authoritative:title",
+      "policyVersion": "1",
+      "quality": {
+        "availability": "present",
+        "freshness": "fresh",
+        "consistency": "consistent",
+        "access": "allowed"
+      }
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "property": "displayId",
+      "state": "resolved",
+      "value": "REQ-031",
+      "selectedAssertions": [
+        "a-2"
+      ],
+      "policyRef": "sim-a:authoritative:displayId",
+      "policyVersion": "1",
+      "quality": {
+        "availability": "present",
+        "freshness": "fresh",
+        "consistency": "consistent",
+        "access": "allowed"
+      }
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "property": "state.phase",
+      "state": "resolved",
+      "value": "implementation",
+      "selectedAssertions": [
+        "a-3"
+      ],
+      "policyRef": "sim-a:authoritative:state.phase",
+      "policyVersion": "1",
+      "quality": {
+        "availability": "present",
+        "freshness": "fresh",
+        "consistency": "consistent",
+        "access": "allowed"
+      }
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "property": "state.completion",
+      "state": "resolved",
+      "value": "not-complete",
+      "selectedAssertions": [
+        "a-4"
+      ],
+      "policyRef": "sim-a:authoritative:state.completion",
+      "policyVersion": "1",
+      "quality": {
+        "availability": "present",
+        "freshness": "fresh",
+        "consistency": "consistent",
+        "access": "allowed"
+      }
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "30",
+      "selectedAssertions": [
+        "a-5"
+      ],
+      "policyRef": "sim-a:authoritative:state.sourceState",
+      "policyVersion": "1",
+      "quality": {
+        "availability": "present",
+        "freshness": "fresh",
+        "consistency": "consistent",
+        "access": "allowed"
+      }
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "core.person",
+        "id": "sim-a-demand:U1008"
+      },
+      "property": "title",
+      "state": "resolved",
+      "value": "测试用户A",
+      "selectedAssertions": [
+        "a-6"
+      ],
+      "policyRef": "sim-a:authoritative:title",
+      "policyVersion": "1",
+      "quality": {
+        "availability": "present",
+        "freshness": "fresh",
+        "consistency": "consistent",
+        "access": "allowed"
+      }
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "schedule.milestone",
+        "id": "sim-a-demand:REQ-031:plan:test-submission"
+      },
+      "property": "subject",
+      "state": "resolved",
+      "value": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "selectedAssertions": [
+        "a-7"
+      ],
+      "policyRef": "sim-a:authoritative:subject",
+      "policyVersion": "1",
+      "quality": {
+        "availability": "present",
+        "freshness": "fresh",
+        "consistency": "consistent",
+        "access": "allowed"
+      }
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "schedule.milestone",
+        "id": "sim-a-demand:REQ-031:plan:test-submission"
+      },
+      "property": "semanticKey",
+      "state": "resolved",
+      "value": "test-submission",
+      "selectedAssertions": [
+        "a-8"
+      ],
+      "policyRef": "sim-a:authoritative:semanticKey",
+      "policyVersion": "1",
+      "quality": {
+        "availability": "present",
+        "freshness": "fresh",
+        "consistency": "consistent",
+        "access": "allowed"
+      }
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "schedule.milestone",
+        "id": "sim-a-demand:REQ-031:plan:test-submission"
+      },
+      "property": "currentPlan",
+      "state": "resolved",
+      "value": {
+        "kind": "date",
+        "value": "2026-12-15",
+        "calendarRef": "sim-calendar"
+      },
+      "selectedAssertions": [
+        "a-9"
+      ],
+      "policyRef": "sim-a:authoritative:currentPlan",
+      "policyVersion": "1",
+      "quality": {
+        "availability": "present",
+        "freshness": "fresh",
+        "consistency": "consistent",
+        "access": "allowed"
+      }
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-a",
+        "type": "work.requirement",
+        "id": "sim-a-demand:REQ-031"
+      },
+      "property": "state.execution",
+      "state": "unknown",
+      "selectedAssertions": [],
+      "policyRef": "sim-a:authoritative:state.execution",
+      "policyVersion": "1",
+      "quality": {
+        "availability": "unknown",
+        "freshness": "unknown",
+        "consistency": "unchecked",
+        "access": "allowed"
+      }
+    }
+  ],
+  "events": [],
+  "capabilities": [
+    {
+      "key": "identity.read",
+      "platform": "supported",
+      "access": "allowed",
+      "implementation": "ready",
+      "health": "ready",
+      "coverage": "current-subject-only"
+    },
+    {
+      "key": "requirements.read",
+      "platform": "supported",
+      "access": "allowed",
+      "implementation": "partial",
+      "health": "ready",
+      "coverage": "mine-partial-no-consistent-snapshot"
+    }
+  ]
+}
