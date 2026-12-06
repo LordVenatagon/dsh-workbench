@@ -189,4 +189,107 @@ P01-01/03 复用冻结 Atlas 的倒计时和动效语义（模拟临期阈值 3 
 
 本轮待确认：PER-001 的对象中心、五类驱动、七类逻辑信息及单向权威边界；不将“继续”解释为重大决策 Accepted。TD-01/02 已补候选闭环，TD-07 等待确认；具体范围规则由 T03.2，事件语义 T03.3，信号规则 T03.4，关注及投递 T03.5，消费契约 T03.6，最终验证 T03.7 承担。当前工程授权不变；未复跑工程/图渲染。
 
-当前候选仅为 T03 启动与 T03.1；T03.2–7 顺序推进。沿用 SIM03/04/07/08 与原 FR/P2 验证；不改变现有工程任务、协议或发布门槛。待用户确认后固化 PER-001。
+PER-001 保持 Proposed，待明确确认。
+
+## PER-002：个人业务感知范围（Proposed）
+
+基准 [40ea9e1](https://github.com/LordVenatagon/dsh-workbench/commit/40ea9e10671f8540eb92eec36f5c989b6b56e089)。复读 GOV-002 §8/8.7、SEM-007A、ED03 个人身份规则、ED05 §3 与 C01/C05/C08、Business Context。目标 TD-02/03/04/05/06，补 TD-07 候选。PR #7 已合并，merge [bbf4e45](https://github.com/LordVenatagon/dsh-workbench/commit/bbf4e450d1898d5293f853741345b676b9f6cb95) 记载用户确认原 WB-TASK-002 范围及独立复审 6211308180，最终集成验证仍待核实；#4 仍 open，#9 proposed。并行 PR #6 合并后核对本页、GOV、SEM、C08 blob 未变；Project 原生登记仍待检查。旧启动记录的未合并为历史。无新增工程授权，本轮未复跑。
+
+### 范围及权威
+
+复用 A（源端及本地授权）、C（Runtime 采集计划及实际覆盖）、P（个人默认感知目标）、X（任务上下文）。C/P/X 均不得越 A，但不互相等价。P 目标可能尚未完整采集；实际展示只使用当前获准且通过质量/知识栅栏的事实。X 可在 P 之外按需访问授权事实，不自动扩大 P。A 不必可枚举，查询本身也须获准，未知许可 fail closed；源许可不等于模型外发许可。
+
+```mermaid
+flowchart TB
+  A["A · trusted authorization / fences"] --> C["C · acquisition plan / actual coverage"]
+  A --> P["P · personal perception intent"]
+  A --> X["X · bounded task context"]
+  C --> F["Authorized committed facts / relations / coverage"]
+  F --> P
+  F --> X
+  P --> V["Actual default view: supported authorized facts"]
+  P -.->|bounded scope / freshness hints| C
+  X -.->|authorized on-demand lookup| C
+  V --> U["Atlas"]
+  X --> AG["Existing authorized Agent consumer"]
+```
+
+### 相关性和身份规则
+
+| 类别 | 纳入依据 | 默认观察行为 |
+| --- | --- | --- |
+| L1 直接责任 | 当前经核实主体有有效、获准、语义明确的责任/参与角色，由批准的领域/企业策略定义 | 活跃需求持续观察；任务参与沿已验证归属定位需求，不声称负责整个需求 |
+| L2 业务影响 | 从活动 L1/L3 目标沿获准、有效、有方向的直接必要依赖，以及必要关联活动 | 最小事实及影响理由；在既有需求层/详情表达，不创建额外根层级 |
+| L3 主动关注 | 当前获准稳定对象的本地显式关注；源订阅仅在已批准映射下作为兴趣证据 | 持续观察；取消仅去相应理由，不覆盖 L1/L2 |
+| L4 按需发现 | 明确搜索/定位或当前获准任务需要；低频发现新分配/重开 | 不自动订阅；显式关注转 L3；不默认全量同步 |
+
+主体由可信认证取得，依稳定 SourceRef、IdentityBinding 及证据核实；禁止按同名/邮箱/部门字符串跨平台合并。角色依据责任关系 role/semanticKey、证据、有效期及批准语义；创建、评论、被提及、历史操作、同团队不默认当前职责。身份未核实不猜 L1，不全量兜底；合法显式关注/按需仍可用。角色缺失或部分覆盖不等于无责任，人工核实走现有反馈而非改写源事实。
+
+L2 首代建议仅直接必要影响，归属路径仅用于定位；depends_on/blocked_by 检查方向和适用语义，related_to、同项目/系统/人员不自动扩大范围，依赖的依赖不自动纳入。去重、防环，受 Context 深度/实体/时间预算约束。共享依赖保留多条获准理由而非复制实体。隐藏端点不得通过数量、路径、风险原因泄漏；可见目标已有获准正式阻塞事实可独立展示，不猜隐藏原因。复杂传播留后续。L1–L4 可重叠，不是优先级分数；重要性留 T03.4。
+
+### 逻辑工程契约
+
+候选接口（非 SDK 定稿，不改 rc.2）：
+
+```ts
+type ScopeDecision = {
+  subject: EntityRef;
+  reasons: readonly { kind: 'L1'|'L2'|'L3'|'L4'; basisRefs: readonly string[] }[];
+  relevance: 'included'|'not-in-default'|'unknown';
+  observation: 'active'|'history'|'pending-coverage'|'on-demand';
+};
+evaluateScope(authorizedView, verifiedPrincipal, personalFollows,
+              approvedRoleRelationPolicy, coverage, evaluationTime): ScopeDecision[]
+```
+
+basisRefs 为授权依据，区分源证据与本地关注记录，不伪造 rc.2 evidence。按 Canonical EntityRef 逻辑键去重，输出仅获准对象及理由。无权对象不返回占位或数量。未知相关性不能断言不相关；获准目标未采全可标 pending-coverage；无可验证身份或授权时只显示获准范围级限制，不造实体。策略、个人配置、质量、事实及安全栅栏变化均触发重评，不仅依 revision。完成/取消依 SEM-004 与 Atlas 归档，未知终态不自动隐藏；L3 关注不强制已完成需求常驻高频。
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unknown
+  Unknown --> Active: verified reason and active target
+  Unknown --> OnDemand: verified no default reason
+  OnDemand --> Active: assignment / dependency / follow
+  Active --> OnDemand: last reason removed
+  Active --> History: authoritative terminal
+  History --> Active: verified reopen with current reason
+  Active --> Unknown: relevance evidence insufficient
+  OnDemand --> Unknown: coverage lost
+  History --> OnDemand: no remaining default reason
+  Active --> Suppressed: revoked / quarantined
+  OnDemand --> Suppressed: revoked / quarantined
+  History --> Suppressed: revoked / quarantined
+  Unknown --> Suppressed: revoked / quarantined
+  Suppressed --> Unknown: fresh authorized baseline
+```
+
+图仅观察状态，不改变正式状态机。History 可按需查询，归档与理由独立。若权限独立有效且旧证据未隔离，暂时未知可显示最后可信对象及 stale/unknown，不将旧角色当已确认现状。最后理由移除仅退出默认；取消关注/交接/范围缩小不产生业务删除或完成。实际撤权立即阻断对象、关系、计数、索引、待发提示及在途结果；旧关注记录按保留策略隔离，恢复重新验证，不恢复旧许可。新分配/重开可呈现当前事实及经证据验证的事件；扩大采集/首次发现不批量生成实时提示。
+
+### 与 T02 采集协同
+
+P 只提供范围及新鲜度提示，不能直接源调用、自由查询、改变授权或推进游标。Runtime 按 ED05/C08 的 ReadUnitKey、许可、覆盖、预算、公平调度决定：支持过滤则下推获准主体/角色/状态/范围；不支持则获准有界列表、局部查找或人工关注，明确 partial/unknown 与成本，不盲目全量。最小身份/职责发现 → L1/L3 种子 → 必要依赖 → 有界低频发现新分配/重开/关联变化，防止仅轮询已知对象永远漏掉新需求。一次按需访问不自动订阅；无可靠发现能力时报告限制并保留按需路径。cadence/并发/预算归 ED05，不冻结数值。范围变更重评基准及当前个人配置，旧计算不得覆盖新结果；重叠采集只按 C08 证明等价才共享，禁止跨身份共享水位。
+
+### 独立预期与工程证据
+
+合成用户甲：REQ-A 当前开发责任，B 为 A 的直接依赖且主动关注，C 主动关注，D 获准无关，E 未授权，F 同名异人责任。默认 A/B/C 各一次（B 两理由）；D 按需，E 不暴露，F 不误纳。B 未采全仅展示授权可证部分及覆盖限制。取消 B 关注仍有 L2；A 交接且无其他理由则 A 及仅由 A 引出的 B 退出默认；重新分配或重开且理由恢复经低频发现进入。源缺失不能证明退出，撤权独立阻断。合成样例非真实数据。
+
+| ID | 独立输入 | 期望 / 失败判据 |
+| --- | --- | --- |
+| P02-01 | 同名异人；一人多已核实账号 | 仅明确证据绑定，误合并失败 |
+| P02-02 | A L1、B L2+L3、C L3、D L4 | 去重且保留双理由，D 不自动订阅 |
+| P02-03 | B 取消关注、A 交接且无其他理由 | 最后理由消失退出默认，不造业务删除 |
+| P02-04 | 新分配、重开未在旧活跃列表 | 获准发现纳入；无能力诚实限制，虚报完整失败 |
+| P02-05 | A→B→C、循环 B→A、普通关联及隐藏端点 | 只必要直接影响、去重有界，无隐藏计数/路径泄露 |
+| P02-06 | 缺角色、部分页、身份未核实 | unknown/partial，不推定无责任或全量兜底 |
+| P02-07 | 已计算后撤权/隔离、旧请求在途 | 受影响投影及发送即时阻断，恢复重新验证 |
+| P02-08 | 任务绑定获准 D，D 不在 P | 按需最小 Context，P 不自动扩大 |
+| P02-09 | 异构企业分别支持/不支持过滤 | 前者批准过滤下推，后者有界降级与诚实覆盖；超预算/跨源游标失败 |
+| P02-10 | 完成、取消、未知终态及已完成 L3 | 原 Atlas 归档，未知不隐藏、历史可查，不强制高频 |
+
+验收复用 #9 已有 MAP/RT 身份、角色、过滤、覆盖、调度测试；T03 仅补感知逻辑，不重复建任务。映射 SIM04/07/08、FR-01/02/03/04/08/09/13，T03.7 补独立 oracle/运行路径。合并后 [runtime.ts](https://github.com/LordVenatagon/dsh-workbench/blob/bbf4e450d1898d5293f853741345b676b9f6cb95/src/sim03/runtime.ts) Access 仅 epoch/source set，存储 workspace/scope/source；未实现完整个人角色、字段 ACL 或 L1–L4 投影。rc.2 已有 Relation 的 responsible_for/depends_on/blocked_by、role/semanticKey、可选有效期/证据及 IdentityBinding active/retired；不能假设可选证据齐全。不扩 schema，证据不足保持未知/合法手动关注。
+
+公开对照（2026-12-06，官方文档、非实测）：[Linear My Issues](https://linear.app/docs/my-issues) 区分 assigned/created/subscribed，[Notifications](https://linear.app/docs/notifications) 自动订阅可因创建、分配、提及产生；订阅不是职责。[Jira JQL](https://support.atlassian.com/jira-software-cloud/docs/jql-functions/) currentUser/关注查询与 [优化](https://support.atlassian.com/jira-software-cloud/docs/jql-optimization-recommendations/) 支持源端收窄，不要求所有平台同语法。[GitHub issue search](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests) involves 合并作者、指派、提及、评论，[REST issues](https://docs.github.com/en/rest/issues/issues) 分别支持 assigned/created/mentioned/subscribed；involvement 不等于当前责任。借鉴实际语义，不引入权限系统或通知中心。
+
+待确认：L1–L4 纳入规则、直接必要依赖边界、观察/采集/上下文独立、关注退出及低频发现。TD-02/03/04/05/06 获得候选证据，未正式 Pass，TD-07 Open。优先级 T03.4、生命周期 T03.5、事件可靠性 T03.3、最终验证 T03.7。未复跑工程或图渲染；不提前 T04。
+
+当前已推进 T03.1–2 候选；下一步 T03.3 事件与变化体系。原工程授权、协议、FR/P2 不变。
