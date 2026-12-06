@@ -1,6 +1,6 @@
 # ED-07 — 反馈、语义修订及端到端纠偏详细设计
 
-状态：Proposed，2026-12-06。基准：[GOV-002](../DEVELOPMENT-GOVERNANCE.md) blob 3303b7003af350fcc8a65413cec8d93f43a7be38、[ADP-007](../ADAPTER-ARCHITECTURE.md) blob fee48b99f22c4c85426ea215a4e361c53e977fd9、[ED03 §8](ED-03-SEMANTICS-AND-MAPPING.md) blob 4852edb9993bc9627151801d88876f0ac5fd8df6、[ED03B](ED-03B-MAPPING-ENGINE-ADR.md)、[ED04](ED-04-BUILDER-AND-INDEPENDENT-VALIDATION.md) blob 6a1d24fe0b4b35757fca48244fdc1531a13219f3、[ED05/05A](ED-05-RUNTIME-AND-SYNCHRONIZATION.md) blob 95293113569d8382ab45c85debdb19c30dfa9214、[ED06](ED-06-PACKAGE-AND-LIFECYCLE.md) blob 1082afff943d3cdb6e721c9802b132c941de183a。前序未确认的具体契约仍为工作候选。主任务 #12，依赖 #10/#11；#13 验证消费传播，#14 复验可靠性。TD02–08；#4 不变，T03 暂停。
+状态：Accepted direction，2026-12-06（用户确认 ED07 方向并同意进入最终工程交接收敛；跨模块统一契约仍待最终确认，非工程验收）。基准：[GOV-002](../DEVELOPMENT-GOVERNANCE.md) blob 3303b7003af350fcc8a65413cec8d93f43a7be38、[ADP-007](../ADAPTER-ARCHITECTURE.md) blob fee48b99f22c4c85426ea215a4e361c53e977fd9、[ED03 §8](ED-03-SEMANTICS-AND-MAPPING.md) blob 4852edb9993bc9627151801d88876f0ac5fd8df6、[ED03B](ED-03B-MAPPING-ENGINE-ADR.md)、[ED04](ED-04-BUILDER-AND-INDEPENDENT-VALIDATION.md) blob 6a1d24fe0b4b35757fca48244fdc1531a13219f3、[ED05/05A](ED-05-RUNTIME-AND-SYNCHRONIZATION.md) blob 95293113569d8382ab45c85debdb19c30dfa9214、[ED06](ED-06-PACKAGE-AND-LIFECYCLE.md) blob 1082afff943d3cdb6e721c9802b132c941de183a。前序未确认的具体契约仍为工作候选。主任务 #12，依赖 #10/#11；#13 验证消费传播，#14 复验可靠性。TD02–08；#4 不变，T03 暂停。
 
 ## 1. 范围与复用
 
@@ -226,6 +226,6 @@ flowchart LR
 
 ## 8. 决策与 T-DoD
 
-候选：① 反馈是建议/诊断而非正式事实；② 本地优先、授权最小化及独立维护审批；③ 基于静态 metadata 与 lineage 的保守影响分析；④ 复用 ED04/06 生成、验证、发布；⑤ correction 事务与真实业务变化分离，证据不足 unknown；⑥ 按明确安装验证范围关闭，不假设全企业已修复。具体反馈存储/队列、索引、UI、工具、测试实现由 Codex 在约束内决定。宿主/独立 oracle/信任与隔离仍须前置任务实证，若不满足则受影响任务 blocked/proposed，不降门槛。T01/03/04 的业务语义及消费者完整设计不在此扩展。
+已确认方向：① 反馈是建议/诊断而非正式事实；② 本地优先、授权最小化及独立维护审批；③ 基于静态 metadata 与 lineage 的保守影响分析；④ 复用 ED04/06 生成、验证、发布；⑤ correction 事务与真实业务变化分离，证据不足 unknown；⑥ 按明确安装验证范围关闭，不假设全企业已修复。具体反馈存储/队列、索引、UI、工具、测试实现由 Codex 在约束内决定。宿主/独立 oracle/信任与隔离仍须前置任务实证，若不满足则受影响任务 blocked/proposed，不降门槛。T01/03/04 的业务语义及消费者完整设计不在此扩展。
 
-TD01 Open（终审）；TD02 Open（§2/4/6）；TD03 Open（§3/4/5 私有契约）；TD04 Open（§3/5/6 时序、状态、失败、竞态）；TD05 Open（§1/6 对照及样例）；TD06 Open（§7 EVO01–14 未执行）；TD07 Open（候选决策及前置实证）；TD08 Open（五张 Mermaid 源及索引/任务，专项交接审查另记）。未验证实际渲染；未达到 Theory Complete，不激活 #9–14，不进入 T03。
+TD01 Open（终审）；TD02 Open（§2/4/6）；TD03 Open（§3/4/5 私有契约）；TD04 Open（§3/5/6 时序、状态、失败、竞态）；TD05 Open（§1/6 对照及样例）；TD06 Open（§7 EVO01–14 未执行）；TD07 Open（候选决策及前置实证）；TD08 Open（五张 Mermaid 源及索引/任务，专项交接审查另记）。未验证实际渲染；未达到 Theory Complete，不激活 #9–14，不进入 T03。统一的跨模块纠偏栅栏候选见 [T02 统一工程交接契约](T02-INTEGRATION-CONTRACT.md) §5；与本文件配合实施，不替代独立验证。
