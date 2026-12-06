@@ -1,6 +1,6 @@
 # T02 工程交接静态审查 — ED01–07 / T-DoD
 
-日期：2026-12-06。状态：Accepted design / Review Open（理论决策已全部认可；归档退出待确认，非 Theory Complete / Task Ready）。按 [GOV-002 §8](../DEVELOPMENT-GOVERNANCE.md) blob 3303b7003af350fcc8a65413cec8d93f43a7be38，作者从未参与讨论的实施者视角进行仓库静态复核；没有独立 Agent 实际审查、编译、真实宿主测试或 Mermaid 渲染。原 #4 授权继续，#9–14 proposed，T03 暂停。
+日期：2026-12-06。状态：Theory Complete（2026-12-06，用户已确认理论、图表归档及正式退出；不是 Task Ready 或工程验收）。现行判定以 §9 为准，§1–8 为历史审查过程。按 [GOV-002 §8](../DEVELOPMENT-GOVERNANCE.md) blob 3303b7003af350fcc8a65413cec8d93f43a7be38，作者从未参与讨论的实施者视角进行仓库静态复核；没有独立 Agent 实际审查、编译、真实宿主测试或 Mermaid 渲染。原 #4 授权继续，#9–14 proposed；T03 的前置理论暂停解除，尚未启动新专项或实施授权。
 
 ## 1. 基准与可定位证据
 
@@ -152,7 +152,7 @@ flowchart TD
 | TD-04 | Pass（静态设计） | 统一契约 §5，ED05/06/07 状态、失败、授权及恢复；实证在 #9–14 |
 | TD-05 | Pass | ED02/03/05/06/07 合成样例、异构和异常反例；本轮公开 Snapshot 静态反例核查；不以模拟代替真实接入 |
 | TD-06 | Pass（验收设计） | [验收矩阵](T02-ACCEPTANCE-MATRIX.md) 106 ID，独立预期、验收路径、责任及失败判据；实际 oracle/测试待授权 |
-| TD-07 | Open（待批准） | [C01–08](T02-INTEGRATION-CONTRACT.md#6-主要决策一次确认表) 为统一确认对象；§7 限定实证与 blocked/ADR 分支；需要用户明确批准，不能以继续代替 |
+| TD-07 | Open（待批准） | [C01–08](T02-INTEGRATION-CONTRACT.md#6-已确认主要决策c0108) 为统一确认对象；§7 限定实证与 blocked/ADR 分支；需要用户明确批准，不能以继续代替 |
 | TD-08 | Open（待最终退出确认） | [统一索引](../ADAPTER-ENGINEERING-DESIGN.md)、版本、任务、图表和验收均可定位；TD02/07 需通过及用户明确收尾；不宣称独立 Agent 已实证 |
 
 不再安排新的理论轮次。最终确认的范围：C01–08 作为已确认详细行为契约；按现有图索引确认有效设计图含义覆盖（未渲染/不可恢复原视觉稿的限制明确，发现必要遗漏时补档）；T02 理论退出不等于 Task Ready 或 FR 工程验收，#4 原授权继续，#9–14 不自动激活，T03 在正式退出前不开始。若用户仅要求继续、未明确批准，则维持 Review Open。用户确认后依据 GOV-002 复核是否所有适用退出条件满足，更新权威状态、版本基准及 #8，不能在缺失证据时写 Theory Complete。
@@ -183,3 +183,56 @@ flowchart TD
 | TD-08 | Open，仅待归档覆盖和正式退出确认，其他交接资产已定位；静态接手审查非独立 Agent 实测 |
 
 理论内容收敛，不再要求用户重新确认 C01–08。用户本次明确认可理论方面，但未明确确认此前单独列出的图表归档覆盖/正式退出，不能代替其决定。按 GOV-002 保持 Review Open，待该项确认及核对最新成果后正式收尾；不将渲染限制误称验证通过。不启动 #9–14，不进入 T03，#4 原授权保持。
+
+## 9. 正式理论退出记录（Final / Theory Complete）
+
+日期：2026-12-06。用户已明确认可 C01–08 全部理论设计，并再次明确：“确认图表归档及已披露限制，正式结束 T02 理论专项，完成 GitHub 最终固化，保持现有工程授权不变。”
+
+按本轮先回读的 GOV-002（blob 22b671b7d3e7ee5f5223a31271e73bca59600687）§8.1–8.6 复核前序静态交接证据及最新仓库资产。§8 的剩余确认已完成；未发现仍缺失的具体必要设计图或重大未决共享行为。已知原视觉稿、渲染及工程实证限制明确保留；不以用户确认替代技术验证。此结论为理论设计退出，不是工程验收、发布或新实施授权。
+
+### 9.1 冻结设计资产基准（本轮实际回读）
+
+| 权威资产 | blob SHA / 版本 |
+| --- | --- |
+| [统一工程契约 C01–08](T02-INTEGRATION-CONTRACT.md) | 27519f0c42f432087e9246358a3d503b30913cb8；commit 75727747b6dae8ea544034922724d8fd0ed58aa6 |
+| [ED01](ED-01-SDK-AND-MODULES.md) | bcfd3d81e4d77d0e5338478285bef14302b3da24 |
+| [ED02](ED-02-PLATFORM-INSPECTION.md) | f16b1cbd118c9ea3dffcfe06d6d5ab122339a3ca |
+| [ED03/03A](ED-03-SEMANTICS-AND-MAPPING.md) | 80ee61f48c636379ed2affc801c26cf87adc4751 |
+| [ED03B TS ADR](ED-03B-MAPPING-ENGINE-ADR.md) | e1fe008c36947a3a80190e8792fd2ddd3a682e4b |
+| [ED04](ED-04-BUILDER-AND-INDEPENDENT-VALIDATION.md) | 84170599808ece4fedffbcdbdf16bf6a9ec3f00a |
+| [ED05/05A](ED-05-RUNTIME-AND-SYNCHRONIZATION.md) | e87a56534c04434f98e532fbf015e44dbee60853 |
+| [ED06](ED-06-PACKAGE-AND-LIFECYCLE.md) | 169d1a4fd14a52d0f585db3b81e56b5a21f3ecb4 |
+| [ED07](ED-07-FEEDBACK-AND-EVOLUTION.md) | 1a6aa6f01106894172211d6f5df20f243a0d8232 |
+| [106 项验收矩阵](T02-ACCEPTANCE-MATRIX.md) | a5bb6fc4fef065ce53af4ce01e94385d7d63240b；commit cd56e290f8f1035278cd71ea9c12906c2248e899 |
+| [图表索引 A–Q / 原图](T02-DIAGRAM-INDEX.md) | 04717b41f51e7c207119d4d4055e47e937d851fb；commit ed1f61c83f2dc78939ceb83d857d33086baa775b |
+| [设计评审报告](T02-DESIGN-REVIEW-REPORT.md) | 2ca98dbb0876814b2051f34ed1283d5820c20c51；commit 045838a7a4a892b9275a27a97d0bc9e1b1d55b26 |
+| [ED03 Snapshot](ED-03-example-snapshot.json) | 41f09267b2b5d2688a20bc2f1ff03eeb4fcfe33b |
+| [ED07 correction fixture](ED-07-example-correction.json) | 331d07d3f2b6d13e31ae214cf548e61e716fe32d |
+| [ED05 动态采集 SVG](ED-05-acquisition-frequency.svg) | c56727e539a5eb4a5d269485b329dc28ca68d76e |
+| [rc.2 协议](../../reference/S2-SIM02/schemas/protocol.json) | 943f53f97df6ddc1e965c9e77eeba790d4eeab0b（前序核查基准，未修改） |
+| [原 FR](../FIRST-RELEASE-GATES.md) | dc7bb29d3320673eb4699f015e187fc67ce37e1b（本轮回读，未修改） |
+
+工程阅读入口为 [专项成果索引](../ADAPTER-ENGINEERING-DESIGN.md)。详细 ED 的历史 Proposed/Open/T03 暂停表述不覆盖本节现行判定；C01–08 与统一契约解释共享行为，不冻结局部实现或添加 FR。以上为资产 blob 版本，不是生产代码 SHA；本次收尾提交及后续索引提交可由 Git 历史追溯。
+
+### 9.2 最终 T-DoD 逐项判定
+
+| TD | 结论 | 退出证据及范围 |
+| --- | --- | --- |
+| TD-01 | Pass | 统一契约 §1、评审报告 §1/5；指定平台、个人授权、感知优先、首代范围和非目标 |
+| TD-02 | Pass（设计与归档） | ED01–07 架构/职责/依赖、统一契约 §2–5、图表索引 A–Q、原共享 SVG；用户明确接受有效图表覆盖及限制，未定位具体必要图遗漏 |
+| TD-03 | Pass | 已批准统一契约 §2–4；ED SDK/Profile/TS/制品/反馈契约及原 rc.2；实际 SDK/codec 在 #9 优先复用验证 |
+| TD-04 | Pass | ED05/06/07 与统一契约 §5 的事务、授权、generation、guard、纠偏、失败及恢复行为；工程实证在 #9–14 |
+| TD-05 | Pass（设计） | ED02/03/05/06/07、两份合成样例与反例及成熟机制对照；公开例不充当盲测或真实企业证据 |
+| TD-06 | Pass（验收设计） | 106 个唯一 ID、四条跨模块路径、独立预期/失败判据/证据格式；尚未运行实际验收 |
+| TD-07 | Pass | C01–08 全部用户批准；统一契约 §7 明确实证分支、责任、失败阻断及重大冲突 ADR，局部可逆实现由 Codex 自主 |
+| TD-08 | Pass（静态独立接手视角） | 本节版本基准、统一索引、详细设计、图表、样例、验收矩阵、#8–14 依赖及授权、用户两次明确确认；没有独立 Agent 实际测试证据 |
+
+最终结论：8 项适用理论退出标准 Pass；T02 Theory Complete。原 52 专项 Mermaid（含详细设计、收敛图及索引补充）+ 22 共享双语 Mermaid、23 SVG 已归档；评审报告的引用性概览图另计。不是互异主题数，也不是渲染成功数。历史视觉稿不能逐张复核，实际 Mermaid/SVG 渲染未验证；已说明的受限环境、未运行原 reference validator、独立 Agent、实际工程测试及 SIM03 交付未验收不变。发现必要图遗漏或错误则补档；实证失败按原契约阻断受影响任务，重大架构/安全变更重新 ADR 并由用户确认，不进行无限理论扩展。
+
+### 9.3 现有工程授权及下一阶段
+
+- #4/CODEX-TASK-01 原授权及 Ready 状态不变；不认定已交付或已验收。
+- #8 为工程化需求，保持 open；#9–14 仍 proposed/open，依赖、实施范围、验收及责任不变，不因理论退出而自动 Ready、启动、关闭或分配。
+- #5 真实 GitHub 来源、真实企业接入、生产发布及宿主验证仍遵循既有独立授权和 FR；未修改生产代码、Core rc.2、Atlas 4.5.6 或 FR。
+- T03 的理论前置暂停条件已经解除，可作为下一独立理论专项按 GOV-002 启动；本次仅完成 T02 收尾，不启动 T03 新设计或工程任务。
+- 后续 Codex 先读最新 HEAD、此资产索引与实际 #4 成果，再按用户授权的任务和既有依赖实施；反馈有据时重开相关决策，不重新决定 C01–08。
