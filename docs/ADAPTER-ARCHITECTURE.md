@@ -183,7 +183,7 @@ Independent Validator 是逻辑职责，非必须独立模型/服务。独立 or
 公开对照（2026-12-06）：[Airbyte connector testing](https://docs.airbyte.com/platform/connector-development/testing-connectors) 及 [acceptance reference](https://docs.airbyte.com/platform/connector-development/testing-connectors/connector-acceptance-tests-reference) 提供通用连接器读取、发现及增量测试；[Pact consumer tests](https://docs.pact.io/consumer) 区分契约测试与提供方功能测试；[Google SRE canarying](https://sre.google/workbook/canarying-releases/) 说明实际运行的渐进验证价值。仅借鉴机制，不引入额外服务或依赖；这些机制不证明企业业务语义正确。当前为静态研究与候选设计，未运行测试、未修改协议/代码/FR/SIM03。
 
 
-### ADP-005：确定性运行、采集范围与同步（Proposed，2026-12-06）
+### ADP-005：确定性运行、采集范围与同步（Accepted direction，2026-12-06）
 
 遵循 SEM-007A、ADP-001–004、INTEGRATION-LIFECYCLE、FR-03/04/08/09/11。统一 Runtime 负责调度、预算、超时取消、认证引用、同步状态与提交协调；Adapter 声明来源能力、采集依赖、必要查询、增量契约及建议时效，不各自无限制常驻轮询。Perception 提供个人关注及业务活动优先级提示，Runtime 在来源许可、配额、数据时效、公平性及本地资源边界内决策；不依赖 UI 打开或逐次模型调用。统一为逻辑调度，不强制中央服务器、多进程或独立服务，宿主实际常驻能力需验证。
 
@@ -198,3 +198,18 @@ Independent Validator 是逻辑职责，非必须独立模型/服务。独立 or
 公开对照（2026-12-06）：[GitHub REST best practices](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api)（webhook、条件请求、限流）；[Microsoft Graph delta](https://learn.microsoft.com/en-us/graph/delta-query-overview)（推送与拉取组合、不透明分页/增量令牌、范围与有效期限制）；[subscription lifecycle](https://learn.microsoft.com/graph/change-notifications-lifecycle-events)（通知缺失及恢复）；[GitLab REST](https://docs.gitlab.com/api/rest/)（offset/keyset 依端点支持，不能假定快照一致）；[Jenkins Remote API](https://www.jenkins.io/doc/book/using/remote-access-api/)（查询深度、避免返回过量数据）。借鉴行为，不强制第三方依赖。
 
 验证入口：SIM03 既有最小 HTTP/授权同步，SIM04 异构能力/覆盖，SIM06 生命周期，SIM08 多源并发、故障及负载；候选反例包括分页失败、同时间更新、游标过期、429/限流型403、重开、两次轮询间部署完成、范围调整、宿主休眠、多 Adapter 同一来源、UI 关闭时消费。当前只完成文档对照和理论设计，未运行测试、未改变 Schema、FR 或 CODEX-TASK-01 授权。
+
+
+### ADP-006：企业制品与生命周期（Proposed，2026-12-06）
+
+用户确认按 T02 现有路线依次收敛，优先本专项闭环，不横向扩展新的产品模块。遵循 ADP-001–005、SEM-006/006A/007A、INTEGRATION-LIFECYCLE、FR-06/07/08/11。企业 Adapter 为独立私有工程，依赖公共 SDK/协议及必要公共 Adapter，不修改 Workbench 主工程。开发工程含连接与映射源码、Semantic Descriptor、Platform Profile、企业认知/演进 Skill、证据与独立测试、构建与依赖锁；发布制品只含运行需要且获准分发的代码/规则/语义、配置 schema、能力与依赖清单、版本及兼容说明、完整性/发布者证明、必要迁移及验证记录。认知 Skill 可按企业授权随包或单独分发，不要求普通成员运行 Builder。真实凭据、用户配置/缓存、私有原始样本、未获准内部知识不得默认入包或公共仓库。共享制品不共享授权；个人配置与运行状态独立，稳定来源及业务身份不随版本变化。
+
+分发优先复用企业已有 npm 私有 registry、Git/制品库或经批准的离线包，具体格式待 ADR；候选为可审计版本化 npm tarball 与可完全离线安装的制品（依赖闭包或可用本地依赖库须验证，单个 tgz 不保证离线）。允许安装指定版本、检查可用更新、明确执行升级与停用卸载；不强制自动更新，不建设独立市场/中心服务。版本不可变，禁止同 ID 同版本替换内容；依赖解析锁定并验证，制品完整性与可信发布者分别验证，哈希不等于来源真实性。避免安装时执行未审核脚本、非批准网络访问及不必要依赖，先检查后执行；兼容与执行权限变化须审查，不能静默扩大权限。公共依赖更新不自动改变已安装企业 Adapter 行为；企业制品声明适用范围、依赖/锁定解析结果、协议/Runtime/语义兼容、能力覆盖与权限需求；新组合经回归后发布。第一代支持实际已验证的版本组合，不引入完整通用转换网络或预先选择 TUF/Sigstore 等体系。
+
+升级建议采用 prepare→verify→quiesce→migrate/rebaseline→activate→health check→commit/rollback 的事务式逻辑流程：独立下载/暂存新版本，校验发布者、完整性、依赖、权限及兼容，预检迁移/回放及当前授权；受影响实例停止旧调度并排空或取消在途工作，使用 generation/epoch 拒绝旧执行提交；保持旧制品及受控恢复点，必要时迁移状态或建立新的同步基线；切换有效制品和匹配语义版本，验证健康/基本能力后确认，否则回到仍可信且兼容现行授权的旧制品。旧版本已撤销信任、状态不可逆或安全修复不允许回退时，停用受影响能力并给出恢复诊断，不虚假承诺回滚。Runtime 状态、源游标、个人身份与偏好、Canonical 事实、已批准语义的版本/保留须分别评估；不得直接用旧快照覆盖升级后新事实或恢复撤权数据；回滚代码不等于回滚企业业务历史。若不能证明迁移可逆，优先保留旧版兼容读取或安全重新同步，明确历史和覆盖损失，审批后实施。映射/版本变化产生解释修正，不伪装实时业务事件。
+
+安装、启用、认证、同步健康、能力覆盖、更新和知识版本各自独立。普通成员安装已批准制品、配置自己的连接与关注即可使用；不因分发共享原系统账号、权限或本地数据。安装失败不损坏旧版；更新失败隔离于其他 Adapter；进程中断/宿主重启能恢复一致状态；卸载停止调度、按保留策略清理个人状态与凭据，不产生业务删除；个人关注、显式业务绑定和稳定实体引用不因正常升级丢失。最小管理体验可沿用宿主机制/CLI/轻量配置，暂不定义新管理 UI。
+
+公开对照（2026-12-06）：[npm ci](https://docs.npmjs.com/cli/commands/npm-ci/)（锁文件一致性与可复现依赖安装，非完整运行隔离保证）、[npm package locks](https://docs.npmjs.com/files/package-locks/)（依赖解析与完整性）、[VS Code extension marketplace](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace) 与 [CLI](https://code.visualstudio.com/docs/configure/command-line)（离线制品、指定版本、更新控制）、[TUF metadata](https://theupdateframework.org/docs/metadata/) 与 [spec](https://theupdateframework.github.io/specification/v1.0.36/)（发布者信任、元数据及防未授权回退/冻结；不照搬完整设施，区分人工批准的可用旧版恢复与恶意降级）。仅借鉴机制，尚未选定依赖或验证企业 registry/离线安装。
+
+SIM06 候选验证：独立企业工程生成制品→两成员独立安装/认证→部分能力运行→公共依赖及企业版本升级→兼容预检→失败恢复；反例含离线缺依赖、错误发布者/篡改、同版本不同内容、权限扩大、语义版本错配、游标不兼容、迁移中断、旧执行在途、撤权后回退、旧版不再可信、卸载/重装、不同账号与来源隔离。复用 SIM04/05/08 与原 FR 验证，不改变 SIM03、协议或工程任务。当前仅理论及公开文档研究，未实际打包、安装或测试。T02.7 将收尾反馈演进与端到端反向验证。
