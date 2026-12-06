@@ -66,6 +66,10 @@ rc.2 Manifest 仅有 id/version/protocolVersion/dependencies/capabilityKeys；Ca
 | [ED-05 Runtime 调度与同步事务](adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md) | Proposed，待用户确认 | 调度/预算/范围、独立读单元、游标/局部提交、原子事务/撤权、恢复、资源与 RT-01–16、五张 Mermaid；#9/#14，衔接 #11–13；TD-02–08；commit 4375be1605d3a65b3d5a480b985644f2f8dd8c67 |
 | [ED-05A 首代性能优先级调整](adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md) §12 | Accepted（用户确认） | 基础可用、资源有界、FR11 代表性负载验收保留；深度性能优化后置；TECH07/RT16、#9/#14；commit 8685781144864a64327fbfe9270267a98b3b9b3d |
 | [ED-06 企业制品及生命周期](adapter/ED-06-PACKAGE-AND-LIFECYCLE.md) | Proposed，待用户确认 | 不可变已编译 npm 风格制品、离线依赖、可信发布与审批、个人实例、兼容/隔离、升级/回滚 journal、四张 Mermaid、PKG-01–14；#11 依赖 #10/#9，衔接 #12–14；TD-02–08；commit 29116ac37cc5ba8ca260f57e23e5c03bea7c549a |
-| [ED-07 反馈及语义纠偏](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) | Proposed，待用户确认 | 反馈/影响/修订/纠偏契约、同结构语义漂移、消费者失效、五张 Mermaid、EVO-01–14；#12/#13/#14；TD-02–08；commit d2a5d06551fa3448d4aabdac3b1c08fc06f66b7c |
+| [ED-07 反馈及语义纠偏](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) | Proposed，待用户确认 | 反馈/影响/修订/纠偏契约、同结构语义漂移、消费者失效、五张 Mermaid、EVO-01–14；#12/#13/#14；TD-02–08；commit 4dede7640abd0298931b30c8d3d0761dad8560ad |
 
 已读治理及 SIM02 源码/协议，SIM03 实际交付待复核；已授权 #4 不受影响，T03 继续暂停。
+
+## 首次整体交接审查（Review Open）
+
+[ED07 纠偏合成样例](adapter/ED-07-example-correction.json)；[T02 工程交接静态审查](adapter/T02-HANDOFF-REVIEW.md)（commit d921aac4d2ad6aec91726c96dfc95da464deceaa）：ED01–07 文档已归档，TD01/05 静态 Pass，TD02/03/04/06/07/08 Open；H01–08 明确决策/契约、验收、图表完整性和实证路径。不进入 T03，不激活 #9–14。
