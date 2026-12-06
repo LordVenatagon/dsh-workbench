@@ -1,0 +1,39 @@
+name: SIM-03 HTTP verification
+
+on:
+  push:
+    branches:
+      - engineering/sim03-http
+
+permissions:
+  contents: read
+
+jobs:
+  sim03:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node 24.16.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.16.0
+          package-manager-cache: false
+      - name: Install pnpm 12.18.0
+        run: npm install --prefix "$env:RUNNER_TEMP/sim03-toolchain" --no-save --no-package-lock --ignore-scripts pnpm@12.18.0
+      - name: Install locked dependencies
+        run: |
+          $pnpm = Join-Path $env:RUNNER_TEMP 'sim03-toolchain/node_modules/pnpm/bin/pnpm.mjs'
+          if ((node $pnpm --version) -ne '12.18.0') { throw 'Unexpected pnpm version' }
+          node $pnpm install --frozen-lockfile --ignore-scripts
+      - name: Check types
+        run: |
+          $pnpm = Join-Path $env:RUNNER_TEMP 'sim03-toolchain/node_modules/pnpm/bin/pnpm.mjs'
+          node $pnpm typecheck
+      - name: Test HTTP and SQLite behavior
+        run: |
+          $pnpm = Join-Path $env:RUNNER_TEMP 'sim03-toolchain/node_modules/pnpm/bin/pnpm.mjs'
+          node $pnpm test
