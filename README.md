@@ -158,6 +158,11 @@ Workbench 设计可扩展的 Canonical Protocol：用稳定身份、实体、关
 
 [产品及工程路线](docs/PRODUCT-ROADMAP.md) · [第一代发布验收](docs/FIRST-RELEASE-GATES.md) · [测试证据](evidence/) · [协议未完成项](reference/S1-RC02-05/OPEN-GATES.md)
 
+
+## 市场与产品研究
+
+[市场与产品研究区](docs/research/market/README.md) 持续归档用户痛点、同类产品、行业演进、商业潜力及验证证据。首份报告：[MR-001 市场价值、竞品与潜力研究（2026-12-06）](docs/research/market/2026-12-06-market-landscape.md)。研究结论与正式产品路线、架构决策及工程授权分离。
+
 ## 快速开始
 
 目前可体验原型和参考工程，而非安装正式 DSH 插件。先在已授权环境克隆私有仓库：
