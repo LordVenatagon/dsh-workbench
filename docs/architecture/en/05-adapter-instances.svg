@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="412" viewBox="0 0 960 412" role="img" aria-labelledby="title desc">
+<title id="title">05 · Adapter package and instance model</title><desc id="desc">Adapter Package — Versioned artifact; Adapter Installation — Installed version; Adapter Instance — Runtime configuration; Source Instance — Business source identity; Authorization Context — User · Scope · Epoch; Runtime State — Cursor · Health · Diagnostics</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#8a98aa" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></marker></defs>
+<style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}.bg{fill:#f7f8fa;stroke:#e0e5ec}.card{fill:#fff;stroke:#dce2ea}.focus{fill:#edf4ff;stroke:#6387c1}.heading{fill:#202b3b;font-weight:600}.sub{fill:#5a687b;font-weight:400}.muted{fill:#68788b;font-weight:500}.edge{stroke:#8a98aa;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 5}.accent{fill:#527db9}.foundation{fill:#edf0f4;stroke:#dce2ea}@media(prefers-color-scheme:dark){.bg{fill:#151b24;stroke:#303b49}.card{fill:#202936;stroke:#3a4759}.focus{fill:#263b58;stroke:#7ca5e3}.heading{fill:#edf2fa}.sub{fill:#b0bed0}.muted{fill:#9eafc3}.foundation{fill:#27313e;stroke:#3a4759}.accent{fill:#8bb2ed}}</style>
+<rect x="1" y="1" width="958" height="410" rx="18" class="bg"/>
+<path class="edge" d="M316 71 L340 71" marker-end="url(#arrow)"/>
+<path class="edge" d="M620 71 L644 71" marker-end="url(#arrow)"/>
+<path class="edge" d="M784 112 L784 137 L320 137 L320 162" marker-end="url(#arrow)"/>
+<path class="edge" d="M784 112 L784 137 L640 137 L640 162" marker-end="url(#arrow)"/>
+<path class="edge" d="M320 242 L320 270 L480 270 L480 300" marker-end="url(#arrow)"/>
+<path class="edge" d="M640 242 L640 270 L480 270 L480 300" marker-end="url(#arrow)"/>
+<rect x="36" y="30" width="280" height="82" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="69" class="heading" font-size="20" text-anchor="middle">Adapter Package</text>
+<text x="176" y="89" class="sub" font-size="16" text-anchor="middle">Versioned artifact</text>
+<rect x="340" y="30" width="280" height="82" rx="12" class="card" stroke-width="1.2"/>
+<text x="480" y="69" class="heading" font-size="20" text-anchor="middle">Adapter Installation</text>
+<text x="480" y="89" class="sub" font-size="16" text-anchor="middle">Installed version</text>
+<rect x="644" y="30" width="280" height="82" rx="12" class="focus" stroke-width="1.7"/>
+<rect x="645" y="43" width="4" height="56" rx="2" class="accent"/>
+<text x="784" y="69" class="heading" font-size="20" text-anchor="middle">Adapter Instance</text>
+<text x="784" y="89" class="sub" font-size="16" text-anchor="middle">Runtime configuration</text>
+<rect x="180" y="162" width="280" height="80" rx="12" class="card" stroke-width="1.2"/>
+<text x="320" y="200" class="heading" font-size="20" text-anchor="middle">Source Instance</text>
+<text x="320" y="220" class="sub" font-size="16" text-anchor="middle">Business source identity</text>
+<rect x="500" y="162" width="280" height="80" rx="12" class="card" stroke-width="1.2"/>
+<text x="640" y="200" class="heading" font-size="20" text-anchor="middle">Authorization Context</text>
+<text x="640" y="220" class="sub" font-size="16" text-anchor="middle">User · Scope · Epoch</text>
+<rect x="340" y="300" width="280" height="82" rx="12" class="card" stroke-width="1.2"/>
+<text x="480" y="329" class="heading" font-size="20" text-anchor="middle">Runtime State</text>
+<text x="480" y="349" class="sub" font-size="16" text-anchor="middle">Cursor · Health ·</text>
+<text x="480" y="369" class="sub" font-size="16" text-anchor="middle">Diagnostics</text>
+</svg>

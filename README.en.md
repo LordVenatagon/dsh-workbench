@@ -85,258 +85,73 @@ Generates 12 business checkpoints and a final canonical snapshot, updating corre
 
 These diagrams show the confirmed target architecture, not implementation status. Each answers one question; arrows are local to each diagram (data flow, navigation, association, or lifecycle), not a universal dependency graph. For normative details, read the linked architecture documents.
 
+Diagrams use fixed, card-based SVG layouts. [Editable SVG assets and Mermaid source](docs/architecture/README.en.md).
+
 **Reading order:** 01–03 product overview · 04–07 core modules · 08–10 operational loops · 11 engineering roadmap.
 
 ### 01 · Seven logical layers
 
-```mermaid
-flowchart TB
-  subgraph Stack["Logical layers — not call order"]
-    direction TB
-    L7["07 Experience<br/>Requirements · Tasks · Sessions · Subtasks"]
-    L6["06 Intelligence & Collaboration<br/>Perception · Agent collaboration · Future actions"]
-    L5["05 Business Context<br/>Authorized query · Subscription · Evidence · Context"]
-    L4["04 Canonical Data<br/>Protocol · Identity · Relations · Facts · Events"]
-    L3["03 Adaptive Adapter<br/>Cognition · Knowledge · Execution · Control"]
-    L2["02 Source & Host Integration<br/>Enterprise systems · DSH host · Local sources"]
-    L7 ~~~ L6 ~~~ L5 ~~~ L4 ~~~ L3 ~~~ L2
-  end
-  L1["01 Engineering Foundation<br/>Security · Storage · Scheduling · Tests · Supply chain"]
-  Stack -.- L1
-  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
-  class L3,L5 focus
-```
+![01 · Seven logical layers](docs/architecture/en/01-logical-layers.svg)
 
 Start with responsibilities. Blue highlights the current engineering focus; foundation services are cross-cutting, not another call step.
 
 ### 02 · End-to-end business data flow
 
-```mermaid
-flowchart TB
-  S["Enterprise systems<br/>Requirements / QA / Git / Jenkins"]
-  A["Public adapter + Enterprise extension"]
-  R["SDK / Runtime<br/>Acquire · Normalize · Validate · Sync"]
-  H["DSH host"]
-  B["Agent Activity Bridge"]
-  L["Local auxiliary records"]
-  LS["Local Source"]
-  P["Canonical Protocol<br/>Standard contract"]
-  C["Canonical Store / Resolution<br/>Trusted facts and relations"]
-  X["Business Context<br/>Authorized consumption boundary"]
-  E["Perception Engine"]
-  W["Workbench"]
-  G["DSH agents / Authorized plugins"]
-  S --> A --> R --> C
-  H --> B --> C
-  L --> LS --> C
-  P -.- R
-  P -.- C
-  C --> X --> E --> W
-  X --> G
-  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
-  class A,R,X focus
-```
+![02 · End-to-end business data flow](docs/architecture/en/02-data-flow.svg)
 
 Solid arrows show fact/data flow. Enterprise platforms use adapters; host activity and local sources enter the canonical layer independently. Protocol is a contract independent of hosts, platforms, UI and models.
 
 ### 03 · Requirement-to-execution workspace loop
 
-```mermaid
-flowchart TB
-  Q["Requirement workspace<br/>Stages · Schedule · Risks · Delivery"]
-  T["Task workspace<br/>Ownership · Dependencies · Blockers"]
-  S["Session workspace<br/>Goals · Workspace · Activity"]
-  U["Execution and subtasks<br/>Plan · Run · Verification"]
-  F["Authoritative enterprise facts / Delivery evidence"]
-  Q --> T --> S --> U
-  U -.-> S
-  S -.-> T
-  T -.-> Q
-  F --> Q
-  F --> T
-  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
-  class Q focus
-```
+![03 · Requirement-to-execution workspace loop](docs/architecture/en/03-workspace-loop.svg)
 
 Navigate down and surface evidence back up; this is not a rigid ownership tree or automatic mutation of enterprise status. Authoritative sources determine formal completion. Atlas 4.5.6 is the frozen requirement-view baseline; full task/session/subtask UIs remain future designs.
 
 ### 04 · Adaptive Adapter — four planes
 
-```mermaid
-flowchart TB
-  CP["Control Plane<br/>Registry · Installation · Instance · Health<br/>Auth references · Start/stop · Upgrade/rollback"]
-  CG["Cognition Plane<br/>Inspector · Builder · Evolution · Discovery"]
-  RV["Independent tests / Human review"]
-  KP["Knowledge Plane<br/>Platform profile · Enterprise semantics · Mappings · Evidence"]
-  EP["Execution Plane<br/>Connector · Authentication · Scheduler<br/>Normalization · Resolution · Validation · Sync"]
-  D["Diagnostics / Feedback"]
-  CG --> RV --> KP --> EP --> D
-  D -.-> CG
-  CP -.-> CG
-  CP -.-> KP
-  CP -.-> EP
-  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
-  class CP,EP focus
-```
+![04 · Adaptive Adapter — four planes](docs/architecture/en/04-adapter-planes.svg)
 
 The control plane coordinates lifecycle without granting business access. Cognition generates candidates, knowledge retains reviewed rules, and execution runs deterministically. Formal semantics and code require independent verification and human review.
 
 ### 05 · Adapter package and instance model
 
-```mermaid
-flowchart TB
-  P["Adapter Package<br/>Versioned artifact"]
-  I["Adapter Installation<br/>Installed version"]
-  A["Adapter Instance<br/>Runtime configuration"]
-  S["Source Instance<br/>Business source identity"]
-  U["Authorization Context<br/>User · Scope · Epoch"]
-  R["Runtime State<br/>Cursor · Health · Diagnostics"]
-  P --> I --> A
-  A --> S
-  A --> U
-  S --> R
-  U --> R
-  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
-  class A focus
-```
+![05 · Adapter package and instance model](docs/architecture/en/05-adapter-instances.svg)
 
 A package may be installed in multiple environments; an installation can configure multiple instances. Source identity survives upgrades and account changes. Authorization and runtime state are isolated by source, user and scope. The graph is logical, not database cardinality.
 
 ### 06 · Canonical Data modules
 
-```mermaid
-flowchart TB
-  P["Canonical Protocol<br/>Core · Domain Pack · Enterprise extensions"]
-  S["Source assertions / Evidence"]
-  I["Identity Resolution<br/>EntityRef · ExternalIdentity · Binding"]
-  R["Relationship Resolution<br/>Typed relations · Evidence · Correction"]
-  A["Fact Resolution<br/>Attribute authority · Conflict · Unknown"]
-  E["Event & History<br/>Versions · Time · Backfill"]
-  C["Canonical Store<br/>Entities · Relations · Facts · Events"]
-  P -.- I
-  P -.- R
-  P -.- A
-  S --> I --> R --> C
-  S --> A --> C
-  S --> E --> C
-  I --> A
-  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
-  class C focus
-```
+![06 · Canonical Data modules](docs/architecture/en/06-canonical-data.svg)
 
 Separate source assertions from resolved facts; reconcile using evidence and trusted attribute-level authority. Entity equivalence is not a business relation. Corrections and backfill must not fabricate live events. These are target responsibilities; rc.2 remains a candidate.
 
 ### 07 · Business Context consumption boundary
 
-```mermaid
-flowchart TB
-  W["Workbench / Perception"]
-  A["DSH Agent"]
-  P["Other authorized plugins"]
-  G["Business Context<br/>Authorization · Scope · Epoch · Budget"]
-  Q["Query / Resolve / Traverse"]
-  S["Subscribe / Evidence / Capability"]
-  C["Context / Feedback"]
-  D["Canonical Store / Resolution"]
-  F["Feedback governance"]
-  W --> G
-  A --> G
-  P --> G
-  G --> Q
-  G --> S
-  G --> C
-  Q --> D
-  S --> D
-  C --> D
-  C -.-> F
-  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
-  class G focus
-```
+![07 · Business Context consumption boundary](docs/architecture/en/07-business-context.svg)
 
 All consumption is authorization-filtered, including queries, counts, relations, evidence, subscriptions and model context. Revocation is independent of sync and rejects stale in-flight epochs. Transport awaits engineering and host validation.
 
 ### 08 · Enterprise onboarding and team usage
 
-```mermaid
-flowchart TB
-  D["Designated authorized platform / Public adapter"]
-  B["Platform inspection and enterprise extension"]
-  V["Independent tests / Human review"]
-  P["Trusted enterprise repository or offline package"]
-  I["Member installation / Compatibility check"]
-  A["Individual authorization and observation scope"]
-  R["Continuous sync / Health and diagnostics"]
-  C["Workbench / Agent consumption"]
-  D --> B --> V --> P --> I --> A --> R --> C
-  V -.-> B
-  R -.-> A
-  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
-  class B,V focus
-```
+![08 · Enterprise onboarding and team usage](docs/architecture/en/08-enterprise-onboarding.svg)
 
 Enterprise adaptation projects are maintained separately. Members can install approved packages directly and authorize individually rather than regenerate adapters. Shared adaptation does not imply shared access; failures, partial capabilities and rollback have explicit states.
 
 ### 09 · Adaptive adapter evolution loop
 
-```mermaid
-flowchart TB
-  R["Runtime and consumers"]
-  F["Human / Runtime / Agent feedback"]
-  E["Evolution Skill<br/>Analyze evidence · Assess impact"]
-  C["Versioned improvement candidate"]
-  T["Independent replay / Conformance and counterexamples"]
-  H["Human verification / Security and code review"]
-  P["Release · Upgrade · Runtime verification"]
-  R --> F --> E --> C --> T --> H --> P --> R
-  T -.-> C
-  H -.-> C
-  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
-  class E,T,H focus
-```
+![09 · Adaptive adapter evolution loop](docs/architecture/en/09-adapter-evolution.svg)
 
 Feedback is neither a fact write nor automatic approval. Builder validation on a designated unknown platform requires an independent oracle, counterexamples and actual execution evidence. Insufficient evidence remains unknown. Verify releases and support safe rollback.
 
 ### 10 · Cross-platform business relationship example
 
-```mermaid
-flowchart TB
-  Q["REQ-050<br/>Enterprise requirement"]
-  T["TASK-209<br/>Development task"]
-  M["GitLab MR #831"]
-  J["Jenkins Build #156"]
-  V["Test / Acceptance record"]
-  S["DSH Session A21"]
-  U["Execution subtasks / Artifacts"]
-  Q --- T
-  Q --- V
-  T --- M
-  T --- S
-  M --- J
-  S --- U
-  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
-  class Q focus
-```
+![10 · Cross-platform business relationship example](docs/architecture/en/10-cross-platform-relations.svg)
 
 All objects are synthetic examples. Prefer explicit relationships and verified identifier rules. Text matching and agent suggestions may form candidates only under evidence-based rules. Association is not identity merging; successful deployment or agent execution is not requirement completion.
 
 ### 11 · Current engineering focus and release path
 
-```mermaid
-flowchart TB
-  A["SIM-03 · Current<br/>HTTP / Runtime / Context"]
-  B["SIM-04<br/>Heterogeneous platforms and relations"]
-  C["SIM-05<br/>Independent Builder / Evolution validation"]
-  D["SIM-06<br/>Packages / Control plane"]
-  E["SIM-07<br/>Agent / Host integration"]
-  F["SIM-08<br/>Reliability / Load / Recovery"]
-  G["S8–S10<br/>Real integration and first-release acceptance"]
-  A --> B --> C --> D
-  A --> E
-  D --> F
-  E --> F --> G
-  classDef focus fill:#e5efff,stroke:#5279b5,color:#17365c,stroke-width:2px
-  class A focus
-```
+![11 · Current engineering focus and release path](docs/architecture/en/11-engineering-roadmap.svg)
 
 SIM-03 is the current authorized engineering entry point; later slices express dependencies rather than a mandatory serial schedule. Real enterprise access requires separate authorization; full future UIs are outside the current task.
 

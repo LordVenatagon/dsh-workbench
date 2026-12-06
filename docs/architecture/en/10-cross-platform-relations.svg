@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="338" viewBox="0 0 960 338" role="img" aria-labelledby="title desc">
+<title id="title">10 · Cross-platform business relationship example</title><desc id="desc">REQ-050 — Enterprise requirement; TASK-209 — Development task; GitLab MR #831; Jenkins Build #156; Test / Acceptance record; DSH Session A21; Execution subtasks / Artifacts</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#8a98aa" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></marker></defs>
+<style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}.bg{fill:#f7f8fa;stroke:#e0e5ec}.card{fill:#fff;stroke:#dce2ea}.focus{fill:#edf4ff;stroke:#6387c1}.heading{fill:#202b3b;font-weight:600}.sub{fill:#5a687b;font-weight:400}.muted{fill:#68788b;font-weight:500}.edge{stroke:#8a98aa;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 5}.accent{fill:#527db9}.foundation{fill:#edf0f4;stroke:#dce2ea}@media(prefers-color-scheme:dark){.bg{fill:#151b24;stroke:#303b49}.card{fill:#202936;stroke:#3a4759}.focus{fill:#263b58;stroke:#7ca5e3}.heading{fill:#edf2fa}.sub{fill:#b0bed0}.muted{fill:#9eafc3}.foundation{fill:#27313e;stroke:#3a4759}.accent{fill:#8bb2ed}}</style>
+<rect x="1" y="1" width="958" height="336" rx="18" class="bg"/>
+<path class="edge" d="M480 98 L480 128"/>
+<path class="edge" d="M620 64 L644 64"/>
+<path class="edge" d="M480 196 L480 212 L176 212 L176 226"/>
+<path class="edge" d="M480 196 L480 226"/>
+<path class="edge" d="M176 226 L176 196"/>
+<path class="edge" d="M620 266 L644 266"/>
+<rect x="340" y="30" width="280" height="68" rx="12" class="focus" stroke-width="1.7"/>
+<rect x="341" y="43" width="4" height="42" rx="2" class="accent"/>
+<text x="480" y="62" class="heading" font-size="20" text-anchor="middle">REQ-050</text>
+<text x="480" y="82" class="sub" font-size="16" text-anchor="middle">Enterprise requirement</text>
+<rect x="340" y="128" width="280" height="68" rx="12" class="card" stroke-width="1.2"/>
+<text x="480" y="160" class="heading" font-size="20" text-anchor="middle">TASK-209</text>
+<text x="480" y="180" class="sub" font-size="16" text-anchor="middle">Development task</text>
+<rect x="644" y="30" width="280" height="68" rx="12" class="card" stroke-width="1.2"/>
+<text x="784" y="60" class="heading" font-size="20" text-anchor="middle">Test / Acceptance</text>
+<text x="784" y="84" class="heading" font-size="20" text-anchor="middle">record</text>
+<rect x="36" y="226" width="280" height="80" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="274" class="heading" font-size="20" text-anchor="middle">GitLab MR #831</text>
+<rect x="340" y="226" width="280" height="80" rx="12" class="card" stroke-width="1.2"/>
+<text x="480" y="274" class="heading" font-size="20" text-anchor="middle">DSH Session A21</text>
+<rect x="36" y="128" width="280" height="68" rx="12" class="card" stroke-width="1.2"/>
+<text x="176" y="170" class="heading" font-size="20" text-anchor="middle">Jenkins Build #156</text>
+<rect x="644" y="226" width="280" height="80" rx="12" class="card" stroke-width="1.2"/>
+<text x="784" y="262" class="heading" font-size="20" text-anchor="middle">Execution subtasks /</text>
+<text x="784" y="286" class="heading" font-size="20" text-anchor="middle">Artifacts</text>
+</svg>
