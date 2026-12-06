@@ -1,5 +1,7 @@
 # ED-03 — 业务语义、映射与授权消费详细设计
 
+**现行确认状态（2026-12-06）：Accepted design。** 用户审阅 [关键设计报告](T02-DESIGN-REVIEW-REPORT.md) 后明确“理论方面全部认可”，C01–08 已批准；本文件按 [已确认统一契约](T02-INTEGRATION-CONTRACT.md) 实施，以下原轮次 Proposed/待确认及 TD Open 表述保留为历史过程记录，当前专项状态以 [交接审查](T02-HANDOFF-REVIEW.md) 最新结论为准。实际依赖、宿主、隔离与测试仍待实证；非 Task Ready，不扩大 #4 或授权 #9–14。
+
 状态：Proposed，2026-12-06。用户要求继续，ED01/02 为工作候选基线，未将此视为全部接口冻结或工程授权。适用 #9 SIM04、#10 SIM05、#13 SIM07，衔接 #12 纠偏；#4 不变，T03 暂停。依据 [GOV-002](../DEVELOPMENT-GOVERNANCE.md)（blob 3303b7003af350fcc8a65413cec8d93f43a7be38）、[SEM-001–007A](../BUSINESS-SEMANTICS.md)（da615a6076b295de78391ffa44f0191e83c2646f）、[ADP](../ADAPTER-ARCHITECTURE.md)、[ED01](ED-01-SDK-AND-MODULES.md)（80bd4af9c7d0bb4d7eb45c756a3fdf71b39f6bf0）、[ED02](ED-02-PLATFORM-INSPECTION.md)（6b97700b73b1cbd322cd16ccf7a12f3d37e9416a）。主要推进 TD02–06，并记录 TD07/08。
 
 ## 1. 复用与非目标
