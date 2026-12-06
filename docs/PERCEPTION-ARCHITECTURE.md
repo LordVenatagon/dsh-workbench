@@ -292,4 +292,121 @@ P 只提供范围及新鲜度提示，不能直接源调用、自由查询、改
 
 待确认：L1–L4 纳入规则、直接必要依赖边界、观察/采集/上下文独立、关注退出及低频发现。TD-02/03/04/05/06 获得候选证据，未正式 Pass，TD-07 Open。优先级 T03.4、生命周期 T03.5、事件可靠性 T03.3、最终验证 T03.7。未复跑工程或图渲染；不提前 T04。
 
-当前已推进 T03.1–2 候选；下一步 T03.3 事件与变化体系。原工程授权、协议、FR/P2 不变。
+## PER-003：业务事件与变化体系（Proposed）
+
+基准 [1c4b126](https://github.com/LordVenatagon/dsh-workbench/commit/1c4b1268bd4857ae1a3014a1ec035069d5069642)，复读 GOV-002 §8/8.7、SEM-004/005/006、ED05、C05/C07/C08、Business Context 与 rc.2 schema。目标 TD-03/04/05/06/07。最新 [#4](https://github.com/LordVenatagon/dsh-workbench/issues/4) 已关闭 Accepted，最终集成 [CI](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47664730620) 通过；#9 仍 proposed，未新增工程授权。此轮静态审查，不复跑。先复用既有提交及事件登记，不建第二事件库、通用消息总线或 Event Sourcing 权威模型。
+
+### 1. 语义边界与产生条件
+
+Source Observation → Canonical Event → Perception eligibility → Atlas presentation。原始交付、业务发生、授权提交、个人提示各自独立。Webhook 默认是受控同步 hint，只有来源契约批准且证据充分时才为权威增量；接收次数不是事件次数。T01/T02 负责验证、去重、权威协调及原子登记；T03 只分类当前获准已提交 Event、重评信号、决定提示资格。禁止 UI 从两次渲染差分创造正式 Event。
+
+| Delta.cause | 正式业务历史 | 实时业务提示资格 |
+| --- | --- | --- |
+| business | 已验证真实变化，可含多个或零 Event | 仅新增、符合实时条件的 Event |
+| backfill | 可信历史或缺口恢复 | 不作为刚发生；仍重评当前风险 |
+| knowledge | 修订/撤回旧解释，可更正历史 | 不冒充新业务变化 |
+| operational | 运行、覆盖、健康变化 | 非业务提醒；可独立诊断关注 |
+| scope | 授权/采集范围或投影基线改变 | 不伪造创建、删除或业务完成 |
+| migration | 协议及存储迁移 | 不冒充新业务变化 |
+
+cause 是提交原因而非单条事件身份/发生时间。混合原因按 ED05 可独立解释的提交分隔；不可分则保守 operational，不由整体 cause 推导实时业务变化。历史中真实 Event 与实时资格分离。已有 live Event 随 Snapshot、重放或 correction 再出现，不等于重新 live。
+
+原生事件优先使用获准审计/事件证据及批准语义。快照差分仅在同稳定对象、同获准属性权威及可比较语义、源前后态可信、非初次/扩范围/映射改变/不可靠缺口、读序或版本经证明时，允许登记观测到的净业务变化；不推断中间路径、次数或精确时刻。首次看到 DONE 只记录当前完成，不生成刚完成事件；A→B→A 若仅观察首尾 A，不声称中间没有变化。源不提供稳定顺序或前态时以当前事实/unknown 降级，不勉强生成 Event。部分覆盖不能产生负向删除结论。回填与纠偏仍遵循 T02 原子提交/guard。
+
+```mermaid
+flowchart TD
+ O["Authorized observation"] --> V{"Evidence / identity / ordering valid?"}
+ V -->|no| Q["Quarantine or unknown / safe current view"]
+ V -->|yes| K{"Change cause and semantic comparability"}
+ K -->|first baseline / gap recovery| B["Current fact + verified history only"]
+ K -->|knowledge / scope / operational / migration| C["Correct / invalidate / reproject; no synthetic live"]
+ K -->|verified business change| E["Native occurrence or comparable net diff"]
+ E --> I["Trusted canonical identity / dedup"]
+ I --> T["Atomic facts + evidence + events + checkpoint + receipt"]
+ B --> T
+ C --> T
+ T --> A["Authorized Context"]
+ A --> P{"New eligible live event with proven continuity?"}
+ P -->|yes| L["Candidate attention; PER-004/005"]
+ P -->|no| H["Current observation / history / diagnostics"]
+```
+
+### 2. 事件身份、时间与顺序
+
+复用 C08 events collection [id] 及既有无歧义 codec。下列是逻辑键材料而非新 schema/冻结字节格式：
+- Native: 经核实 sourceInstanceId + 源事件唯一性作用域（如 audit stream/resource/incarnation）+ 源 occurrence id + 稳定语义事件类型及必要稳定子项区分键。一条源记录可能含多个独立语义变化；同一发生的多次投递、重复读取、别名/凭据轮换不是新事件。只有源明确保证 delivery id 等价 occurrence 才可作为材料。
+- Snapshot-diff: 稳定源对象身份 + 可信前后 observation identity/version + 属性或原子属性组的稳定语义键。无源版本时仅使用已验证、持久化且可重试复用的观察身份/串行读取契约，不能用当前时间、runId、随机数替代发生身份。A→B、B→A、再次 A→B 是不同发生，不按值对去重。
+- 同一 occurrence 经 native 与 diff 观察，只有证据证明等价才合并，优先复用已登记 Canonical ID，保留证据及 correction lineage；同时间同文本/相关 ID 不足。等价不明时不把两个候选都当独立实时提醒：保留可证事实、标不确定历史或隔离候选，核实后更正；不误合并确实不同的事件。跨来源同一业务影响可以在 T03.5 聚合，但不消灭独立事实。
+- 同 ID 同语义内容重试幂等；同 ID 矛盾核心内容拒绝/隔离并诊断，不 LWW；新增获准证据、观察元数据和已批准 correction 可更新同一身份，区分于矛盾源事件。映射版本、epoch、generation、观察时间、个人配置不是 occurrence identity；真正语义替换须兼容/纠偏 ADR，不能借升级重新通知。授权分区隔离索引、缓存和通知资格，不能借共同 ID 跨主体查证或透露事件。
+
+四种时间/顺序互不替代：
+| 概念 | 表达 / 用途 |
+| --- | --- |
+| occurredAt | rc.2 TimeFact，真实发生时刻/日期/不确定区间/unknown；无证据不填 observedAt |
+| observedAt | 可信首次观测时间；重复读取不刷新原事件为新 |
+| 源序/版本 | 仅按已核实源作用域比较，确定前后态/水位；不能跨源比较或按接收时间猜 |
+| commit revision / consumer cursor | 授权投影连续性和消费进度，不表示实际业务发生先后 |
+
+原生事件可迟到且发生时间早于已知事实；按源契约验证历史，不能用旧事件覆盖当前权威状态。快照差分可在严格顺序且观察边界足以限定时用 uncertain earliest/latest；否则 TimeFact unknown。日期精度保持 calendarRef，不将日期转成伪造秒级时间。跨来源部分有序；相同时间、重叠不确定区间、无可比较序不声明因果，展示可用稳定 ID 作平局排序（仅 UI 排列，未知时间不造时间轴锚）。保留原始计划、首次观察、历次可信改期、当前/实际独立，回滚不重写历史。
+
+### 3. 消费契约与恢复
+
+复用 C08 的 Snapshot/Delta 校验、原子 apply、commitId+摘要、baseRevision、namespace/workspace/accessEpoch、引用闭合及 guard；不读取私有原始缓存。Perception 的逻辑输入除授权已提交视图外，还需消费模式（baseline/continuous/recovery/reprojection）、覆盖与当前栅栏、可靠进度证据及个人观察策略。候选接口，不是协议新增：
+
+```ts
+type EventEligibility = 'live-candidate' | 'history-only' | 'uncertain';
+classifyCommittedEvent(event: Event, deliveryContext, priorConsumerReceipt): EventEligibility
+```
+
+只有当前获准、兼容、经验证且未处理的业务事件，属于该消费者的已证明连续实时观察（可用已核实 Delta/commit provenance 或等价可信差分证据），且 arrival=live 或有等价批准实时证据时，才可成为 live-candidate；不是实际发送承诺。arrival 在 rc.2 可选，缺失/legacy-fixture/来源历史不明时默认 history-only 或 uncertain，不按 observedAt 猜实时。Snapshot 仅有 live 标记不证明此消费者新到达。首次启动/新关注/重新授权/历史回填/纠偏/迁移一律不批量生成历史实时提示；当前成立的风险和运行活动仍可重新评估。连续恢复若有持久 receipt、原授权基线、完整可验证 Delta 及明确未处理项，可恢复候选；不重发已处理，超时效资格由 PER-005 确定。若证据不足，重取授权 Snapshot，历史可查但不承诺补齐遗漏通知。无可靠订阅时，轮询 Snapshot 仍可观察当前状态；只有受验证的消费者基线和可信提交/事件连续性足够时才升级 live 候选。不可凭两份 Snapshot 差异在 T03 新造正式 Event。历史不完整与当前态可用可并存。
+
+```mermaid
+sequenceDiagram
+ participant R as Trusted Runtime / Store
+ participant C as Business Context
+ participant P as Perception
+ R->>R: verify occurrence, dedup, atomic commit
+ R->>C: publish committed authorized view
+ C->>P: Snapshot or verified Delta
+ P->>P: check epoch / guard / base / receipt
+ alt duplicate
+   P->>P: no new eligibility
+ else gap / incompatible / unknown continuity
+   P->>C: current authorized Snapshot
+   C-->>P: baseline with coverage
+   P->>P: rebuild current state and history; no live replay
+ else new verified continuous business event
+   P->>P: candidate once, reconcile current facts and relevance
+ end
+ Note over C,P: revoke / quarantine invalidates pending output and old baseline
+```
+
+消费进度与个人关注/提示恢复必须具幂等关联，不能先推进进度后丢失应有内部候选；可原子存储或可重放等价机制，具体 receipt/持久化和外部交付不确定性在 PER-005 收敛。T02 事务机制保持不变。已知撤权/guard 失效即时抑制事件、关系、计数、详情、派生和未发提示；重新授权重新建基线，不把旧历史变实时。历史保留受权限、许可与预算；淘汰/截断必须声明，不假定完整永久历史；保留时效和回放能力边界由 T02/后续验收实证。事件撤回/correct/retract/evict/invalidate 等沿 rc.2 mutation reason，不能把移出投影当源业务删除。
+
+### 4. 贯穿样例与独立验收候选
+
+合成源 A 需求 R1：首轮获准观察 due=12-10、开发中（历史不明）；连续审计 e11 改为12-12，e12 改为12-10，e13 改为12-12；e13 重投三次。源 B 部署先 running 再 success；迟到的旧 running 历史不回退已验证 success。随后 A 断连且审计留存缺口，恢复发现当前 due=12-14；合法可证历史标 backfill，缺失历史不补造。之后规则修正把原字段错误解释改正为12-15，cause=knowledge（同原观测），不冒充第四次真实改期。若后续独立证据显示真实改期，按 business 验证。上述日期仅样例，非真实项目。
+
+| ID | 前置 / 输入 | 独立期望及失败判据 |
+| --- | --- | --- |
+| P03-01 | 初见 DONE / 已有排期，无可靠历史 | 当前事实可用，无实时创建/完成，原始计划未知 |
+| P03-02 | e11/e12/e13 三次改期，e13 重投 | 三个独立历史发生，e13 仅一候选，当前12-12；按值对误合并失败 |
+| P03-03 | 一原生记录多属性变化；两个源相同 event id | 正确语义子键与源作用域；碰撞、跨授权泄漏失败 |
+| P03-04 | 同发生 native 与 diff 有等价证据；另组无证据 | 等价复用身份；不确定不双重实时，也不误删独立事件 |
+| P03-05 | 同身份同内容重试/矛盾前态 | 幂等/拒绝，旧已提交状态、水位及事件一致 |
+| P03-06 | 已知顺序的旧事件迟到；跨源时间冲突 | 可信历史保留，旧态不覆盖当前，不假因果 |
+| P03-07 | 仅可靠快照 A→B 或 A→A | 仅可证净变化、时间区间或 unknown，不造中间事件 |
+| P03-08 | 审计缺口：四矛盾 before + 两合法路径 | 复用 SIM03 实际反例；前者拒绝，后者 backfill/historyIncomplete |
+| P03-09 | 映射纠偏、范围扩大、迁移、断连 | 当前重评，不生成实时业务变化；guard 不绕过 |
+| P03-10 | 同 commit 重放、baseRevision 不匹配、首次 Snapshot 含 live | 连续校验/重取基线；不重放旧通知 |
+| P03-11 | 撤权发生于计算/发送间；重新授权 | 立即隔离受影响记录、计数、意图；恢复不复活旧提醒 |
+| P03-12 | 消费中断/重启；有或无持久连续证据 | 已处理不重候选；有证据恢复未处理，无证据历史安全降级 |
+| P03-13 | 事件日期/时刻/区间/unknown、历史截断 | 保持精度与覆盖；不以 observedAt 替代或宣称全历史 |
+
+已有 [SIM03 adapter](https://github.com/LordVenatagon/dsh-workbench/blob/1c4b1268bd4857ae1a3014a1ec035069d5069642/src/sim03/adapter.ts#L190-L209) 用 source.id+seq+type 生成 Event（native）；[connector](https://github.com/LordVenatagon/dsh-workbench/blob/1c4b1268bd4857ae1a3014a1ec035069d5069642/src/sim03/connector.ts#L157-L201) 验证源审计序及 before/after，首次/缺口 backfill。此为特定合成源严格契约，不推广其全局序号、时间单调或审计可用假设。已有 schedule.revision 保存 previous/next，rc.2 Event 不含通用 before/after payload；展示优先引用获准 revision/evidence，不从 label 猜，无法取证时只显示支持的摘要。Event arrival/evidenceRefs 可选，新增严谨消费不能冒称所有旧事件具有证据；legacy-fixture 不可当实时。实际 Runtime 仅 Snapshot query，未实现通用持久 Delta/订阅或个人通知 receipt。沿 FR-01/02/03/04/07/08/09/11/13 与 SIM03/04/07/08，既有 T02 MAP/RT/EVO 负责源验证、身份、原子提交、纠偏，本节测试补消费/历史与误提示边界；不重复创建任务，不降低验收。具体 oracle 与工程任务待 T03.7；未运行新增测试。
+
+公开证据（2026-12-06，官方文档，非实测）：[CloudEvents spec](https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md) 的 source+id 唯一，[primer](https://github.com/cloudevents/spec/blob/main/cloudevents/primer.md) 一次发生可产生多事件；借鉴身份作用域，不替换 rc.2，且不采用其在发生时间未知时可用当前时间的选择。[GitHub webhook](https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks) 重投递共享 delivery ID；不可把交付 ID 普遍等同发生 ID。[Kubernetes API concepts](https://kubernetes.io/docs/reference/using-api/api-concepts/) watch 历史失效 410 后重取 list/get，初始 synthetic Added 并非真实创建；借鉴基线恢复，不照搬删除缓存或 k8s 资源版本。[Azure Event Sourcing](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing) 提醒顺序、幂等与复杂度；DSH 不采用以事件重放为唯一事实源。按来源实际契约审查反例。
+
+待确认：稳定发生身份、可信净变化、时间精度、实时资格及无连续证据的安全降级。TD-03/04/05/06 获候选，TD-07 Open，未正式 Pass；投递时效、持久 receipt、聚合留 PER-005，影响/状态推导 PER-004，投影 PER-006，最终验证/交接 PER-007。没有新增协议、任务或工程授权，未实际渲染图。
+
+当前已推进 T03.1–3 候选；下一步 T03.4 业务影响与状态推导。原工程授权、协议、FR/P2 不变。
