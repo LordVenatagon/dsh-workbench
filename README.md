@@ -2,212 +2,193 @@
 
 # DSH Workbench
 
-**感知业务，连接任务与执行。**
+**让人和 Agent 在同一个真实业务上下文中工作。**
 
 中文 | [English](README.en.md)
 
-A unified business perception, task collaboration and execution workspace for people and DSH agents.
+连接企业已有系统，以需求为入口感知业务进展，向下连接任务、Agent 会话和执行过程，让执行证据回到业务视角。
 
-连接企业已有系统，让人和 Agent 共享可信业务上下文，逐步贯通需求、任务、会话与执行。
-
-[产品定位](#产品定位) · [快速开始](#快速开始) · [架构](#架构) · [开发路线](#开发路线) · [开发与贡献](#开发与贡献)
-
-`Engineering Transition 1.0` · `Canonical Protocol 1.0.0-rc.2` · `Atlas 4.5.6`
+[为什么做](#为什么做) · [使用场景](#一个需求如何贯穿工作台) · [实现方式](#它是如何实现的) · [愿景](#从感知走向协作) · [体验原型](#快速开始)
 
 </div>
 
-![DSH Workbench — Atlas 4.5.6 需求时间轴](baseline/DSH-Handoff-4.5.6/references/DSH-Atlas456-Baseline.png)
+> **当前状态：工程迁移与验证阶段。** 已有 Atlas 4.5.6 交互原型、Canonical Protocol 1.0.0-rc.2 候选协议和可运行模拟参考工程。以下产品场景展示目标能力，不是已上线功能；真实企业接入、生产 Runtime 和 DSH 宿主集成仍待验证。
 
-<p align="center"><sub>Atlas 4.5.6 · 冻结视觉与交互原型 · 图中均为合成业务数据</sub></p>
+## 为什么做
 
-> **开发状态：工程迁移阶段。** 当前仓库包含冻结 UI、协议候选及模拟运行参考实现，不是可直接部署的正式 DSH 插件。真实企业系统接入、生产 Runtime 与宿主集成仍待验证。
+一个企业研发需求从提出到上线，可能经过需求管理、开发、代码评审、构建部署、测试和验收。每个环节都有自己的系统，但开发者每天需要回答的却是跨系统的问题：
 
-## 产品定位
+- 我负责的需求现在进展到哪里？排期有没有变，哪些工作被阻塞？
+- 哪些任务仍未完成？刚才的测试环境部署成功了吗？
+- 我让 Agent 处理的工作属于哪个需求？它实际完成了什么，有什么证据？
 
-企业业务事实往往散落在需求管理、测试、代码、部署和文档平台中。DSH Workbench 不要求企业改变既有流程，也不试图重新建设一套需求管理系统。它通过可扩展的数据标准和智能 Adapter 理解企业的真实业务语义，并将这些事实汇聚为统一观察空间。
+传统企业系统各自管理自己的业务事实。开发者需要反复切换页面、核对状态，并在 Agent 会话中重复解释需求、技术系统、任务和企业流程。即使 Agent 已经产出代码，也未必知道这份工作对需求交付意味着什么。
 
-项目面向完整多层级工作空间演进，当前优先建设智能 Adapter：
+DSH Workbench 希望补上这层连接：**不替代现有业务系统，而是让分散的业务事实可感知、可关联、可供人和 Agent 共同理解。**
 
-| 能力 | 设计目标 |
+| 原有工作方式 | Workbench 的目标体验 |
 | --- | --- |
-| **Workbench** | 需求、任务、会话及会话内子任务的多层级观察与未来授权协作。 |
-| **Adaptive Adapter** | 复用公共平台适配能力，生成企业专属扩展；持续发现问题，人工核实后演进。 |
-| **Business Context** | 提供独立于 UI 的业务上下文，让授权 Agent 和插件按需消费、关联活动。 |
+| 分别打开需求、代码、部署、测试平台 | 在需求视角看到相关事实与变化，必要时定位原系统 |
+| 手动追踪排期、进度和阻塞 | 持续观察变化，突出真正影响当前工作的内容 |
+| 每次开启 Agent 会话都重新介绍业务背景 | 将会话显式关联到业务对象，按授权获取相关事实及企业语义 |
+| Agent 完成后手动寻找会话、提交和测试证据 | 执行活动与交付物可关联回任务及需求，但不代替正式业务验收 |
+| 企业流程不同，逐个修改应用代码 | 通过可复用 Adapter 与企业语义扩展适配差异 |
 
-设计原则：企业正式事实优先；未知保持未知；保留来源与证据；智能理解与确定性执行分离；企业适配资产私有，成员独立授权。
+## 一个需求如何贯穿工作台
 
-### 完整业务闭环
+假设你正在开发一个“订单查询性能优化”需求。需求来自企业需求系统，代码在 GitLab，测试环境由 Jenkins 部署，测试结果由测试平台维护；具体工作由人和多个 DSH Agent 会话完成。
 
-需求 → 任务 → DSH 会话 → 会话内子任务；执行证据、交付物和企业正式状态反向回流。观察层级不是固定数据树，允许多对多关联。Agent 执行完成不等于业务完成。Atlas 4.5.6 是需求维度的视觉交互基线，其他维度的具体 UI 尚待设计。
+![Atlas 4.5.6 需求时间线原型](baseline/DSH-Handoff-4.5.6/references/DSH-Atlas456-Baseline.png)
 
-[产品愿景](docs/PRODUCT-VISION.md) · [产品路线](docs/PRODUCT-ROADMAP.md) · [Adapter 架构](docs/ADAPTER-ARCHITECTURE.md)
+*Atlas 4.5.6：已冻结的需求视角视觉与交互基线。图中为合成业务数据，与下方说明案例不必逐项对应。*
+
+| 示例业务过程（合成） | Workbench 希望如何呈现或理解 |
+| --- | --- |
+| 需求排期从周三改到周五 | 显示已知排期变化；若来源缺少原始计划，不伪造历史 |
+| 需求关联开发任务、数据库脚本审核和测试任务 | 以任务、关系及详情呈现相关工作；审核是否是正式阶段取决于企业语义 |
+| 开发者将 DSH 会话绑定到数据库查询优化任务 | Agent 按权限获取需求目标、任务范围、相关规则及证据，不必每次从零介绍 |
+| Agent 完成修改，产生代码与测试证据 | 关联到会话及任务；支持向下定位执行细节、向上观察交付证据 |
+| Jenkins 正在部署测试环境 | 在相关需求开发阶段呈现短暂活动；部署成功可提示，不擅自推进需求正式阶段 |
+| 测试通过并由需求系统确认完成 | 以相应权威来源更新业务观察；已完成需求默认退出当前工作视野，可主动查询 |
+
+### 人和 Agent 的共同工作空间
+
+```mermaid
+flowchart TB
+    R[需求：进展、排期、风险] --> T[任务：责任、依赖、阻塞]
+    T --> S[DSH 会话：目标、活动、交付物]
+    S --> U[会话内子任务：执行、验证、失败]
+    U -. 执行证据 .-> S
+    S -. 交付物与活动 .-> T
+    T -. 相关事实 .-> R
+    F[企业正式业务事实] --> R
+    F --> T
+```
+
+这不是强制的四级数据树：任务和会话可多对多关联，会话也可以直接绑定需求或其他有意义的业务对象。需求是当前大版本最高业务观察维度；第一代不引入需求之上的项目管理层。完整任务、会话和子任务专属界面属于后续工作空间建设，当前仅 Atlas 需求视角已有冻结设计。
+
+## 它是什么，又不是什么
+
+Workbench 是面向企业既有系统、人和 DSH Agent 的**业务感知与协作基础设施，加上统一的工作空间**。
+
+| 对象 | 与 Workbench 的关系 |
+| --- | --- |
+| Jira、禅道、自研需求系统 | 原有业务管理与正式状态的来源，不要求迁移或替换 |
+| GitLab、GitHub、Jenkins、测试系统 | 提供代码、构建、部署、测试等不同业务事实，不将单一成功状态等同于需求完成 |
+| DSH Agent 与会话 | 实际执行与活动来源，同时也是业务上下文消费者 |
+| Workbench | 理解并连接这些事实，按业务层级组织观察、上下文和未来授权协作 |
+
+它不是另一个需要重复维护的需求管理系统，也不只是把接口数据放进一个看板；它不替代 DSH 执行能力，不自动取得企业系统权限。第一代以可信感知为主，未来可以在明确授权、审批与审计下逐步加入行动能力。
+
+## 它是如何实现的
+
+### 1. 用统一业务语义连接不同系统
+
+同一个“测试完成”，在不同企业可能意味着测试人员已提交结果、验收已通过，或仅仅是某次测试任务结束。不能仅凭字段名称或状态颜色把它们当成同一事实。
+
+Workbench 设计可扩展的 Canonical Protocol：用稳定身份、实体、关系、事实、时间、事件和证据描述业务，保留原始语义、来源、权威和未知状态。核心标准、领域扩展和企业扩展分别演进，不强制所有平台具有相同字段和流程。
+
+### 2. 智能 Adapter：理解企业，而不仅是连接 API
+
+公共 Adapter 复用通用平台连接和默认语义；企业扩展处理本组织真实字段、状态、流程、关系及业务约束。对于指定且获授权的未知平台，Builder Skill 通过文档、API 和样本审查生成可运行的候选适配资产，并接受独立测试及人工核实。
+
+![Adaptive Adapter 四平面](docs/architecture/zh/04-adapter-planes.svg)
+
+认知负责理解与生成候选；知识负责版本化规则和证据；执行负责确定性同步；控制负责制品、实例及生命周期。模型不必参与每次数据采集，也不能自行批准它生成的业务解释。
+
+例如某家企业新增“数据库脚本审核”流程：Adapter 可以发现其语义，交付经核实的映射及语义描述。只有来源确认它是正式阶段时才进入需求主时间线；否则作为相关活动或详情。Agent 也可以按授权获知审核规则、结果及其业务影响。新能力优先使用现有受控 UI 投影，不允许 Adapter 注入任意 UI 代码；语义契约的具体实现仍待验证。
+
+![智能 Adapter 持续演进](docs/architecture/zh/09-adapter-evolution.svg)
+
+运行或人工发现问题后，Evolution Skill 提出修正候选，经独立回归、人工核实及版本化发布再投入运行。允许部分能力 Adapter 先投入使用；企业适配工程独立维护、分发、升级和回滚。同一企业成员可以复用批准的适配制品，但每个人独立认证，仅访问实际获准的数据。
+
+### 3. 一份可信业务事实，多种消费方式
+
+![端到端业务数据流](docs/architecture/zh/02-data-flow.svg)
+
+| 核心模块 | 为什么存在 |
+| --- | --- |
+| Adaptive Adapter / Runtime | 将异构企业平台的数据和语义持续转换为可验证的标准事实 |
+| Canonical Protocol / Store | 统一身份、关系、事实、事件与证据，按权威规则协调来源冲突 |
+| Business Context | 独立于 UI，为授权消费者提供查询、关联、定位、订阅、证据及上下文 |
+| Perception Engine | 从可信事实提取对当前工作有意义的变化，形成时间线与业务视图 |
+| Agent Activity Bridge | 基于真实宿主能力关联会话、活动和交付物；能力缺失则明确标识 |
+| Workbench | 为人提供需求观察入口，逐步延展到任务、会话和执行细节 |
+
+企业数据通过 Adapter 接入；DSH 宿主活动与本地辅助记录是独立来源。UI 和 Agent 消费同一业务事实及适用语义，但采用不同投影。Agent 不必依赖 UI 打开才能消费上下文（实际宿主能力仍待验证）。企业源系统仍保有自身业务访问权限与事实权威；Workbench 不提升权限，并在缓存、查询、关系及上下文等新增消费边界防止泄露和撤权数据复用。
+
+### 4. 更深入的架构
+
+上面的图解释产品核心机制，而不是已实现范围或部署拓扑。全部 11 张原有架构图仍保留，按需深入：
+
+| 想了解什么 | 架构图 |
+| --- | --- |
+| 全局职责与工作空间 | [七层逻辑架构](docs/architecture/zh/01-logical-layers.svg) · [业务闭环](docs/architecture/zh/03-workspace-loop.svg) |
+| Adapter 如何安装及运行 | [制品与实例](docs/architecture/zh/05-adapter-instances.svg) · [企业接入与团队使用](docs/architecture/zh/08-enterprise-onboarding.svg) |
+| 事实如何组织与消费 | [Canonical Data](docs/architecture/zh/06-canonical-data.svg) · [Business Context](docs/architecture/zh/07-business-context.svg) · [跨平台关系](docs/architecture/zh/10-cross-platform-relations.svg) |
+| 工程如何推进 | [工程与发布路线](docs/architecture/zh/11-engineering-roadmap.svg) |
+
+[全部图示与可编辑源文件](docs/architecture/README.md) · [产品愿景](docs/PRODUCT-VISION.md) · [业务语义](docs/BUSINESS-SEMANTICS.md) · [Adapter 架构](docs/ADAPTER-ARCHITECTURE.md) · [Context 契约](docs/BUSINESS-CONTEXT.md) · [接入生命周期](docs/INTEGRATION-LIFECYCLE.md)
+
+## 从感知走向协作
+
+最终愿景是：企业继续在原有系统中工作，而人和 Agent 可以在共享的业务认知上理解目标、定位工作、感知变化、执行授权任务并追溯结果。业务执行证据回流，但正式业务结果始终由具有相应权威的来源确认。
+
+| 产品阶段（方向，非固定发行承诺） | 用户价值 |
+| --- | --- |
+| **Connected Perception（第一代）** | 持续获得可信的业务事实，观察需求变化，建立基础任务感知与 Agent 关联 |
+| Connected Workspace | 完整贯通需求、任务、会话、子任务的观察与双向定位 |
+| Intelligent Perception | 更主动理解相关性、风险、依赖及业务变化 |
+| Connected Action | 在授权、审批及审计下连接协作执行与结果验证 |
+| Collaborative Workbench | 团队观察、知识共享、多 Agent 协作及企业能力生态 |
+
+第一代优先完成智能 Adapter、可信数据和业务上下文、需求 UI 工程化及 Agent 基础融合；目标是在至少一个真实授权企业环境完成验证。完整 L2–L4 UI、企业写入、自动 Agent 调度、主动探索未指定平台及需求上层管理不属于第一代当前发布门槛。所有后续能力须独立设计确认。
+
+## 当前进展
+
+| 已有参考资产 | 已记录验证 |
+| --- | --- |
+| Atlas 4.5.6 | 冻结视觉交互基线；原始交接 10 个文件完整性校验通过 |
+| Canonical Protocol 1.0.0-rc.2 | 60 个 Schema 定义、31 种标准实体、180 条候选字段注册 |
+| Atlas 核心投影 | 516 项需求及 3,096 项阶段期限对照，所测核心结果无差异 |
+| SIM-02 | 五个独立模拟来源、12 个生命周期检查点、SQLite 事务参考 |
+| Engineering Transition 1.0 | 526 项领域测试 + 55 项协议测试 + 40 项模拟测试通过 |
+
+上述为历史回归记录，不是实时 CI 状态或生产验收；测试包含参数化及跨层回归。当前正式工程入口为 [SIM-03 HTTP 最小端到端切片](docs/CODEX-TASK-01.md)。后续沿异构模拟、Builder/Evolution、制品治理、宿主融合及可靠性验证推进，最终进行真实授权接入和第一代验收。
+
+[产品及工程路线](docs/PRODUCT-ROADMAP.md) · [第一代发布验收](docs/FIRST-RELEASE-GATES.md) · [测试证据](evidence/) · [协议未完成项](reference/S1-RC02-05/OPEN-GATES.md)
+
+
+## 市场与产品研究
+
+[市场与产品研究区](docs/research/market/README.md) 持续归档用户痛点、同类产品、行业演进、商业潜力及验证证据。首份报告：[MR-001 市场价值、竞品与潜力研究（2026-12-06）](docs/research/market/2026-12-06-market-landscape.md)。研究结论与正式产品路线、架构决策及工程授权分离。
 
 ## 快速开始
 
-### 1. 体验冻结 UI
+目前可体验原型和参考工程，而非安装正式 DSH 插件。先在已授权环境克隆私有仓库：
 
 ```sh
 git clone https://github.com/LordVenatagon/dsh-workbench.git
 cd dsh-workbench
 ```
 
-在已授权的本地工作区中，用浏览器打开：
+**体验界面：** 用浏览器打开独立的 [Atlas HTML 原型](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html)。无需企业凭据，不修改冻结原件；GitHub 文件预览不等于浏览器运行。
 
-[`baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html`](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html)
-
-该文件为独立 HTML 参考原型，无需连接企业平台；请勿直接修改冻结原件。GitHub 文件预览不等同于浏览器运行 HTML。
-
-### 2. 运行参考工程回归
-
-已验证环境：Node.js 22.16.0、Python 3.13.5、jsonschema 4.26.0。以下命令从仓库根目录开始，使用现有 Python 环境或按组织规则从允许的镜像安装 `jsonschema`。不需要真实企业凭据。
+**运行参考回归：** 已验证环境为 Node.js 22.16.0、Python 3.13.5、jsonschema 4.26.0。使用现有 Python 环境或从组织允许的镜像安装 jsonschema。以下命令从根目录开始：
 
 ```sh
 cd reference/P2.1
 node --test tests/*.test.mjs
 cd ../..
-
 cd reference/S1-RC02-05
 python -m unittest discover -s tests -v
 cd ../..
-
 cd reference/S2-SIM02
 python -m unittest discover -s tests -v
 cd ../..
 ```
 
-参考工程详细复现说明见 [P2.1](reference/P2.1/README.md)、[S1](reference/S1-RC02-05/README.md) 与 [SIM-02](reference/S2-SIM02/README.md)。如需重新提取浏览器数据，另需 Playwright、Chromium，并按本地环境配置路径。
-
-### 3. 运行模拟业务时间线
-
-```sh
-# 在 SIM-02 的临时副本目录内执行
-python run_trace.py
-```
-
-请先将 `reference/S2-SIM02` 复制到临时工作目录，再在该副本内执行上述 Python 命令，避免覆盖仓库历史证据。该命令运行合成企业业务场景，生成 12 个业务检查点及最终标准快照（会更新本目录的对应输出文件）。独立期望定义位于 [oracle.json](reference/S2-SIM02/fixtures/oracle.json)。
-
-## 架构
-
-以下图示描述已确认的目标架构，不代表全部实现。每张图只回答一个问题；箭头按各图分别表示数据流、导航、关联或生命周期，不是一套通用依赖方向。具体约束以链接的架构文档为准。
-
-架构图采用固定布局、统一卡片式 SVG 视觉语言。[可编辑 SVG 源文件与 Mermaid 原图](docs/architecture/README.md)。
-
-**阅读顺序：** 01–03 产品与架构总览 · 04–07 核心模块 · 08–10 运行闭环 · 11 工程路线。
-
-### 01 · 七层逻辑架构
-
-![01 · 七层逻辑架构](docs/architecture/zh/01-logical-layers.svg)
-
-先理解职责分层。蓝色节点是当前核心建设方向；基础设施横切各层，不是第七个调用步骤。
-
-### 02 · 端到端业务数据流
-
-![02 · 端到端业务数据流](docs/architecture/zh/02-data-flow.svg)
-
-实线表示事实或数据流向。企业平台经 Adapter 接入；宿主与本地来源独立接入标准数据层，不强制通过企业 Adapter。Protocol 是无宿主、平台、UI 或模型依赖的标准契约。
-
-### 03 · 需求到执行的工作空间闭环
-
-![03 · 需求到执行的工作空间闭环](docs/architecture/zh/03-workspace-loop.svg)
-
-向下定位，向上回流证据；不代表固定父子树或自动修改企业状态。真实业务完成仍由权威来源确认。Atlas 4.5.6 是需求视图冻结基线；完整任务、会话与子任务 UI 留待后续设计。
-
-### 04 · Adaptive Adapter 四平面
-
-![04 · Adaptive Adapter 四平面](docs/architecture/zh/04-adapter-planes.svg)
-
-控制平面协调生命周期但不授予业务权限；认知生成候选，知识保存经核实的规则，执行平面确定性运行。正式语义与代码须经过独立验证和人工审核。
-
-### 05 · Adapter 制品与实例模型
-
-![05 · Adapter 制品与实例模型](docs/architecture/zh/05-adapter-instances.svg)
-
-同一制品可被多个环境安装，同一安装可配置多个运行实例；来源身份不随升级或账号变化。授权上下文和 Runtime 状态按来源、用户及授权范围隔离。图为逻辑关系，非数据库基数约束。
-
-### 06 · Canonical Data 内部模块
-
-![06 · Canonical Data 内部模块](docs/architecture/zh/06-canonical-data.svg)
-
-标准层将来源陈述与解析结果分离，使用证据与受信任的属性级权威策略协调冲突。实体等价不等于业务关联；修正与回填不得伪造实时业务事件。以下是目标职责，rc.2 仍是候选标准。
-
-### 07 · Business Context 消费边界
-
-![07 · Business Context 消费边界](docs/architecture/zh/07-business-context.svg)
-
-所有消费均经过授权检查；包括查询、计数、关系、证据、订阅与模型上下文。撤权独立于同步，拒绝旧 epoch 的在途结果。接口传输方式待工程及宿主验证。
-
-### 08 · 企业接入与团队使用
-
-![08 · 企业接入与团队使用](docs/architecture/zh/08-enterprise-onboarding.svg)
-
-企业适配工程独立维护。已有企业制品的成员直接安装并独立授权，不必重复生成 Adapter。共享适配能力不等于共享业务权限；首次失败、部分能力、更新失败和回滚必须有明确状态。
-
-### 09 · 智能 Adapter 持续演进
-
-![09 · 智能 Adapter 持续演进](docs/architecture/zh/09-adapter-evolution.svg)
-
-反馈不是事实写入，也不是自动批准。指定未知平台的 Builder 验证需采用独立 oracle、反例及真实运行证据；证据不足保持未知。发布后验证并支持安全回滚。
-
-### 10 · 跨平台业务关系示例
-
-![10 · 跨平台业务关系示例](docs/architecture/zh/10-cross-platform-relations.svg)
-
-示例均为合成业务对象。显式关系或经核实的标识规则优先；文本匹配和 Agent 建议只能在证据与规则允许时形成候选关系。关联不代表身份合并，部署或 Agent 成功不代表需求完成。
-
-### 11 · 当前工程重点与发布路线
-
-![11 · 当前工程重点与发布路线](docs/architecture/zh/11-engineering-roadmap.svg)
-
-SIM-03 是当前正式工程入口，其余为依赖导向的后续验证，不是固定串行承诺。真实企业接入需独立授权，完整未来 UI 不进入当前任务。
-
-[产品愿景](docs/PRODUCT-VISION.md) · [Adapter 架构](docs/ADAPTER-ARCHITECTURE.md) · [Business Context](docs/BUSINESS-CONTEXT.md) · [接入生命周期](docs/INTEGRATION-LIFECYCLE.md) · [产品路线](docs/PRODUCT-ROADMAP.md) · [第一代发布验收](docs/FIRST-RELEASE-GATES.md)。
-
-### 仓库结构
-
-| 目录 | 内容 |
-| --- | --- |
-| [`baseline/`](baseline/) | 架构基准、冻结 Atlas 及前端设计规范 |
-| [`reference/P2.1/`](reference/P2.1/) | 领域逻辑、原型对照及 R01 修复候选 |
-| [`reference/S1-RC02-05/`](reference/S1-RC02-05/) | 当前协议候选、字段字典、数据迁移及合规验证 |
-| [`reference/S2-SIM02/`](reference/S2-SIM02/) | 动态模拟平台、SDK/Runtime 与 SQLite 检查点参考 |
-| [`docs/`](docs/) | 工程迁移、开发任务、原始交接记录 |
-| [`evidence/`](evidence/) | 迁移前统一回归的实际运行日志 |
-| [`archives/`](archives/) | 八份历史原始归档，仅用于追溯及审计 |
-
-`reference/` 是可运行的验证资产，不是生产模块目录。生产技术栈和 Monorepo 结构需通过首轮工程任务及 ADR 确认。
-
-## 当前进展
-
-| 已有资产 | 验证状态 |
-| --- | --- |
-| Atlas 4.5.6 | 视觉交互基线已冻结；原始交接 10 个文件完整性校验通过 |
-| Canonical Protocol | `1.0.0-rc.2`，60 个 Schema 定义、31 种标准实体、180 条候选字段注册 |
-| Atlas 核心投影 | 516 项需求及 3,096 项阶段期限对照，所测核心结果无差异 |
-| SIM-02 | 五个独立模拟来源、12 个生命周期检查点、SQLite 事务参考实现 |
-| 工程迁移回归 | 526 项领域测试 + 55 项协议测试 + 40 项模拟测试，全部通过 |
-
-[查看测试证据](evidence/) · [协议未完成项](reference/S1-RC02-05/OPEN-GATES.md) · [SIM-02 限制](reference/S2-SIM02/README.md)
-
-上述结果为 Engineering Transition 1.0 的实际回归记录，不是实时 CI 状态，也不代表生产验收或全部 UI 等价。测试包含参数化场景及跨层回归。
-
-## 开发路线
-
-第一代聚焦 **Connected Perception**：统一业务感知、企业智能 Adapter、业务上下文与 Agent 双向融合。需求 UI 工程化、任务基础感知及显式会话关联属于第一代；完整任务/会话/子任务专属 UI 不作为当前发布门槛。当前主要建设 Adapter。
-
-| 阶段 | 状态 |
-| --- | --- |
-| 架构基准、协议候选、动态模拟 SIM-01 / SIM-02 | 已形成参考成果 |
-| 工程初始化与 SIM-03 HTTP 端到端切片 | 下一项任务 |
-| 异构平台模拟、公共 Adapter 与企业扩展 | 待建设 |
-| Builder / Evolution Skill、人工反馈与发布治理 | 待建设 |
-| 企业 Adapter 分发、升级及 Agent Bridge | 待建设 |
-| Workbench 工程化、宿主集成及第一代验收 | 待建设 |
-
-自动理解个人业务范围、主动探索未知平台、非结构化消息理解、完整历史回溯与团队观察协作属于后续版本，不进入第一代发布门槛。
-
-### 长期产品路线
-
-Connected Perception → Connected Workspace → Intelligent Perception → Connected Action → Collaborative Workbench。分别建立可信连接、多层级工作空间、主动理解、授权行动及团队协作。后续阶段是方向规划，不是当前实施指令，详见 [产品路线](docs/PRODUCT-ROADMAP.md)。
+**体验模拟业务：** 将 `reference/S2-SIM02` 复制到临时工作目录，在副本中执行 `python run_trace.py`，生成 12 个业务检查点和最终标准快照（会更新输出文件）。独立预期见 [oracle.json](reference/S2-SIM02/fixtures/oracle.json)。重新提取浏览器数据另需 Playwright、Chromium 与本地路径配置。
 
 ### 三类验证环境
 
@@ -221,27 +202,22 @@ Connected Perception → Connected Workspace → Intelligent Perception → Conn
 
 ## 开发与贡献
 
-开始修改代码前，请阅读：
+| 目录 | 内容 |
+| --- | --- |
+| [baseline/](baseline/) | 架构基准、冻结 Atlas 与前端规范 |
+| [reference/P2.1/](reference/P2.1/) | 领域逻辑、原型对照及 R01 修复候选 |
+| [reference/S1-RC02-05/](reference/S1-RC02-05/) | 协议候选、字段字典、迁移与合规验证 |
+| [reference/S2-SIM02/](reference/S2-SIM02/) | 动态模拟平台、SDK/Runtime 与 SQLite 参考 |
+| [docs/](docs/) · [evidence/](evidence/) · [archives/](archives/) | 规范、任务、历史测试证据与归档 |
 
-- [产品愿景](docs/PRODUCT-VISION.md)、[产品路线](docs/PRODUCT-ROADMAP.md)、[Adapter 架构](docs/ADAPTER-ARCHITECTURE.md)：总体方向及当前优先级。
-- [AGENTS.md](AGENTS.md)：开发及 Agent 约束。
-- [Architecture Baseline 1.0](baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)：产品边界与架构权威基准。
-- [前端设计语言](baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) 与 [工程交接规范](baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)：冻结视觉及交互约束。
-- [工程迁移规范](docs/TRANSITION.md) 与 [首轮 Codex 任务](docs/CODEX-TASK-01.md)：正式工程入口。
-- [原始交接说明](docs/ENGINEERING-HANDOFF.md)：历史资产优先级及回归环境。
+`reference/` 是验证资产，不是生产模块。生产技术栈与 Monorepo 结构经工程任务及 ADR 确认。ChatGPT 负责产品、理论、规范、任务及独立审计，Codex 负责已授权工程、测试及反馈，用户确认重大决策和验收；以 GitHub 作为共享事实来源，遵循 [开发治理](docs/DEVELOPMENT-GOVERNANCE.md)。
 
-通过小步提交、可复现测试与人工评审迭代。保持企业正式事实与本地辅助记录的权威边界，未经核实的语义映射不得用于正式运行。优先采用免费、开源、可审计依赖，兼顾 Windows 与企业内网 npm 环境。
-
-### Agent 工程能力治理
-
-以模型与宿主原生能力为底座，采用最小工程 Harness：优先增强项目知识、真实运行感知、可操作环境及确定性验证；社区能力按实际收益选择、验证和淘汰，不重复建设通用推理与编排。ChatGPT、GitHub、Codex 与用户沿用现有协作边界。详见 [Agent Engineering Guide](docs/AGENT-ENGINEERING.md)。这是一项长期工程指导，不是当前 SIM-03 的新增范围，也不绑定具体模型或插件。
+开发前阅读 [AGENTS.md](AGENTS.md)、[Architecture Baseline 1.0](baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)、[前端设计语言](baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、[前端工程交接](baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)、[工程迁移](docs/TRANSITION.md)、[首轮 Codex 任务](docs/CODEX-TASK-01.md)、[原始交接](docs/ENGINEERING-HANDOFF.md) 与 [Agent 工程指导](docs/AGENT-ENGINEERING.md)。优先免费、开源、可审计依赖，兼顾 Windows 和企业内网 npm；小步实施、可复现测试和人工评审。优先复用模型与宿主原生能力，按实际收益增强最小工程 Harness，不重复建设通用推理与编排。
 
 ### 安全与许可
 
-私有仓库保存合成测试数据、公共工程资产及本项目经授权的真实研发记录。不得提交企业真实业务数据、内部接口地址、用户凭据、企业专属 Skill 或私有适配资产。企业适配工程独立维护，个人访问权限始终独立。
-
-项目目前尚未指定开源许可证；仓库保持私有。未经明确授权，不进行公开发布、企业系统写入或外部数据传输。
+仓库保持私有，尚未指定开源许可证。仓库保存合成测试数据、公共工程资产及本项目经授权的真实研发记录。不得提交真实企业数据、内部接口地址、用户凭据、企业专属 Skill 或私有适配资产。企业适配工程独立维护，个人访问权限始终独立。未经明确授权，不公开发布、访问真实企业平台、写入企业系统或向外部传输数据。
 
 ---
 
-<sub>冻结基线与当前参考资产完整性见 <a href="SHA256SUMS.txt">SHA256SUMS.txt</a>；原交接清单保存在 <a href="docs/engineering-transition-1.0.SHA256SUMS.txt">docs/engineering-transition-1.0.SHA256SUMS.txt</a>。原始交接清单保留历史校验值。</sub>
+[完整性清单](SHA256SUMS.txt) · [历史交接校验清单](docs/engineering-transition-1.0.SHA256SUMS.txt)
