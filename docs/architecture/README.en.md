@@ -240,6 +240,8 @@ flowchart TB
 
 [SVG](en/11-engineering-roadmap.svg)
 
+This is the preserved historical phase overview, not the current task dependency graph or execution authorization. See the [T02 handoff review](../adapter/T02-HANDOFF-REVIEW.md) for #4 and #9–14 (including #12 feedback), and the [T02 diagram index](../adapter/T02-DIAGRAM-INDEX.md) for the full design inventory.
+
 ```mermaid
 flowchart TB
   A["SIM-03 · Current<br/>HTTP / Runtime / Context"]
