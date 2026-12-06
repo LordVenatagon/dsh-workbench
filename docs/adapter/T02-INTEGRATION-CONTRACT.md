@@ -142,7 +142,7 @@ sequenceDiagram
  end
 ```
 
-Guard invalidation 由可信协调器线性化，立即阻断受影响读取/提交/Context 发送，不等待普通事务；采用实例 generation bump 或等价细粒度 fence（不降低行为）。若使用实例级 generation，其他独立能力重新调度，不被错误长期阻断。隔离状态持久化失败须持续 fail closed；重启在确认有效 guard、当前授权、制品信任前不开放旧投影。旧规则仍可用于经核实不受影响的历史/独立组，不能继续解释当前已知错误范围。D2 已批准/安装不等于 guard cleared。纠偏计划绑定 current epoch/generation/guardVersion、base revision、exact digest、授权输入和 group；普通同步不得绕过 quarantine；可信纠偏写入可在隔离中进行但结果未验证不对外作为可靠事实。修正事务仅在授权及 CAS 成立时原子更新事实/引用/lineage/receipt/必要 Delta，保留 guard，验证受影响组的当前输出及依赖完整后以 CAS 解禁并发布；可采用同事务验证+解禁或两阶段可信提交，禁止出现“已解禁但仍读旧投影”的窗口。未验证组保持 unknown/隔离；必要时输出合法 unknown Resolution 或抑制必填不合法实体。已生成未发送 Context/订阅在发送边界再次检查 epoch/generation/guard；旧版本缓存无权复用。知悉撤权时授权优先，任何修正或回滚均不能解除它。已送达外部 Context 无法保证召回。
+Guard invalidation 由可信协调器线性化，立即阻断受影响读取/提交/Context 发送，不等待普通事务；采用实例 generation bump 或等价细粒度 fence（不降低行为）。若使用实例级 generation，其他独立能力重新调度，不被错误长期阻断。generation 是在途执行/投影句柄栅栏而非所有历史事实的统一有效期；旧 generation 产生的已提交事实在当前权限、知识 guard、精确语义 lineage 及兼容性仍通过时可重新投影，不机械清空独立可信历史。所有旧缓存/订阅句柄仍需当前 fence 检查。隔离状态持久化失败须持续 fail closed；重启在确认有效 guard、当前授权、制品信任前不开放旧投影。旧规则仍可用于经核实不受影响的历史/独立组，不能继续解释当前已知错误范围。D2 已批准/安装不等于 guard cleared。纠偏计划绑定 current epoch/generation/guardVersion、base revision、exact digest、授权输入和 group；普通同步不得绕过 quarantine；可信纠偏写入可在隔离中进行但结果未验证不对外作为可靠事实。修正事务仅在授权及 CAS 成立时原子更新事实/引用/lineage/receipt/必要 Delta，保留 guard，验证受影响组的当前输出及依赖完整后以 CAS 解禁并发布；可采用同事务验证+解禁或两阶段可信提交，禁止出现“已解禁但仍读旧投影”的窗口。未验证组保持 unknown/隔离；必要时输出合法 unknown Resolution 或抑制必填不合法实体。已生成未发送 Context/订阅在发送边界再次检查 epoch/generation/guard；旧版本缓存无权复用。知悉撤权时授权优先，任何修正或回滚均不能解除它。已送达外部 Context 无法保证召回。
 
 业务变化与修订：同源观测重新解释为 knowledge；可信同语义源前后变化才是 business；不可分离不制造事件。纠偏不推进父水位，不覆盖更新真实业务事实。D2 失败不能回滚到已知错误解释，只有仍受信任且兼容的旧版独立组/经验证替代可恢复，否则停用或 unknown。详见 ED07 §5–6 与公开 fixture。
 
