@@ -60,7 +60,7 @@ State 当前单值 condition/outcome/validity 且枚举有限；Jenkins unstable
 
 rc.2 已有上述四类结构；authority 仅 enterprise/local/agent 分类；Resolution 有 selected/competing、policyRef/version 与可选 quality；Evidence 仅有 source、observedAt、可选 locator/ruleRef。需验证属性策略表达、陈旧降级、同版本冲突、跨属性一致性、证据链及授权投影；不立即扩展 schema。反例包括权威源超时而低权威源更新、同级冲突、撤权后仍有缓存、部署乱序、原始证据不可获取、规则修订产生新解释而非真实事件。沿用 SIM03/04/06 验证；本轮仅文档研究及 schema 静态检查，未运行平台或测试。
 
-## SEM-006：标准扩展与版本演进（Proposed）
+## SEM-006：标准扩展与版本演进（Accepted direction，2026-12-06；兼容实现待验证）
 
 Core、Domain Pack、企业扩展分别版本化，依赖由企业→领域→核心；核心不依赖私有扩展。优先在最窄适用范围扩展，经跨企业独立样本与语义审查后才提升至领域或核心。企业私有资产及样本不得因此外发。支持类型、属性、关系、事件、状态词汇、能力的受控注册；每项具稳定命名空间及语义 ID、定义、适用实体/上下文、类型/单位、证据和权限要求、版本、兼容规则、正反例。不得复用废弃 ID 表示新语义，不能覆盖核心含义或注入可执行 UI。已存在对象提升至标准时保留身份，迁移或别名方案需 ADR。
 
@@ -76,6 +76,18 @@ Core、Domain Pack、企业扩展分别版本化，依赖由企业→领域→�
 - [JSON Schema object](https://json-schema.org/understanding-json-schema/reference/object)：additionalProperties=false 的扩展限制；明确扩展边界而非放开全部结构。
 
 rc.2 实际审查：ExtensionEntity 有 baseType/extensionVersion，registry 有 enterprise.example.sql-review 示例；Manifest 有 protocolVersion/dependencies/capabilityKeys；Snapshot 的 protocolVersion 固定为 1.0.0-rc.2，大多数实体封闭 schema，Relation/Event 等词汇仍需扩展验证。不能宣称已有通用版本协商、属性扩展、未知类型兼容或迁移。反例：旧读者拒绝新增字段、未知终态误隐藏、同名不同单位、企业私有字段泄漏、映射升级触发伪业务事件、迁移后引用丢失、回滚恢复撤权数据。沿用 SIM04/05/06/08 验证。本文只为理论候选，无 schema/任务变更，未运行平台或测试。
+
+## SEM-006A：语义发现与动态消费（Accepted direction，2026-12-06）
+
+用户确认：平台 Adapter 不止接入数据，还发现新的业务语义；UI 核心为时间线和业务观察层级，可容纳企业扩展；语义契约对 Agent 上下文至关重要。沿用 SEM-006 分层，不新增平行协议。以下是方向的逻辑细化，具体格式、接口、组件、迁移及版本协商待独立验证。
+
+- Platform Adapter 的认知/知识平面产出两类资产：标准业务事实的映射规则，以及可版本化、经人工核实的 Semantic Descriptor（语义定义、基础类型、适用范围、关系、状态含义、业务约束、感知意义、证据、展示建议、上下文解释）。运行平面确定性执行；模型候选不自动生效。
+- Semantic Registry 管理批准的定义及版本；Canonical Compatibility Layer 负责版本、扩展及消费者能力投影，必要时提供迁移规则和兼容验证。无外部 API 访问、无新增业务权威，不必另建完整 Runtime。转换损失、未知语义及不支持能力显式表达；保持身份、来源、授权与历史，不能将降级视图回写成权威事实。
+- UI Projection 按 Atlas 视觉与交互规范、当前业务观察层级、时间语义及相关性选择受控组件。企业扩展不要求重构时间线或层级；正式阶段才进入主线，关联活动/临时事件/详情按已有设计规则呈现。语义无时间证据不补造时间；无明确阶段含义不强行作为阶段。Adapter 只提供声明式提示，不注入任意 UI 代码、不决定全局交互或默认通知优先级。超出现有组件表达能力的扩展单独设计批准。
+- Business Context 同时消费授权事实与对应语义定义。按当前绑定、关系范围、任务及预算加载最小相关事实、定义、业务约束、证据、版本与未知/冲突标记；支持按需查询。语义库本身也可能含企业私密信息，应独立授权；不得因安装制品或事实可见就默认共享全部知识。自然语言描述是数据而非 Agent 指令，不能改变系统权限或触发执行。事实与定义版本应相互匹配；不兼容时显式降级/阻断对应能力。
+- 合成例：数据库脚本审核是一类审核活动；驳回是否阻塞上线取决于核实的企业规则；只有来源确认正式阶段才进入主时间线，否则作为详情或关联事件。Agent 可获知审核结果、适用条件、证据及其与当前需求的关系；审核通过不等于执行或上线成功。旧消费者仅在验证过的基础投影中展示通用活动并标记详情缺失。
+- 验证候选：未知语义发现→人工核实→注册→兼容投影→时间线/详情→上下文→反馈；检查旧消费者、错误阶段归类、语义版本错配、未授权定义泄漏、提示注入、撤权与回滚。沿用 SIM04/05/06/07，不新增当前任务或第一代发布门槛。
+- 前轮公开对照线索：Backstage Software Catalog、Kubernetes CRD additionalPrinterColumns、JSON Forms UI schema、W3C SHACL。用于后续实证设计，不视为已通过 DSH 端到端测试。
 
 ## 后续专项
 
