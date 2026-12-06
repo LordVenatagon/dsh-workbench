@@ -57,8 +57,8 @@ bb9bc604f05560d5024715b3a5462c82daae3c30eb029e6df9f8ac07b74b98f2  ./docs/PRODUCT
 2fa6421dc132a32a2e38b672a4a2e9a461a913032204416b5cdaa9dd10e69edf  ./evidence/p21.tap
 130daaf873f2de51a34a59aabf553d6855c47f5e336cdedb1313acd56c21e0ab  ./evidence/s1.txt
 0216d063e44442d54d7ea94fb824fb0f0be025e1af57b07a6e8e263a68ffc6a0  ./evidence/sim02.txt
-ce3fafbf49c34437561a6d3a0d2f06a1b76fe8f28f27880f14c98ec4a3a3f4d4  ./README.en.md
-d6e348d7d776caf4b2941fae660518796722dd41821308b4310e63f29afd1b77  ./README.md
+1359c454deecfde39a65fdcb0efc2a675a34afc051abfc01924c49588cd27137  ./README.en.md
+79cfbb7a810c5a0c86131e2f4c186ffce6b34caa1388b520170562cebd508b7e  ./README.md
 012d62017f54354c75bfca008239584a881f6ef05f3f6425d1c322a6f918f39a  ./reference/P2.1/candidate/Atlas-4.5.6-R01-preview.html
 87430420573680d372986b092316b32e09f40e55097f37a57f8235b260ab6738  ./reference/P2.1/candidate/R01.diff
 27de2506dc774a089c8f6336f091137725d80cd4cedcb9f27d8444274e193d77  ./reference/P2.1/evidence/node-test.tap
@@ -144,3 +144,5 @@ df5893086b1dd04ad141c1a070031f4dcfa06fe5eb8fc9a4c19bb4c2066813c9  ./reference/S2
 bc13ceb4fb9e343f51113883eaa92928fd93faddf74d1cbfa7b2ce0c35e8abd7  ./reference/S2-SIM02/tests/test_sim.py
 d01a355dd622169cc70b563e785b24f371aa74da4d542f92e521787eab8cd128  ./reference/S2-SIM02/validate.py
 8ebe43341d92435fb2761fd7b67a4f54f8b0ef88347e512b1d2953df295ab236  ./docs/AGENT-ENGINEERING.md
+c592be41f6fa196a207a0c623e6801606c2a1a291537a49c9f5933e20eea32ee  ./docs/research/market/README.md
+6d2356e0d4218f68101b8fb7d39fb56e55abe611470bd876c3b01075c7793ba3  ./docs/research/market/2026-12-06-market-landscape.md
