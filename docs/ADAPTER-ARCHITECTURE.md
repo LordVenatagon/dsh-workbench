@@ -115,3 +115,7 @@ Builder/Evolution 的核心验收是实际产生可运行且可审查的适配�
 - 崩溃恢复、迁移回滚、备份/恢复、日志增长与资源泄漏须有可复现测试。优先轻量本地模块化；不预设中心服务、容器或消息中间件。
 
 集中验收见 [第一代发布门槛](FIRST-RELEASE-GATES.md)；消费边界见 [Business Context](BUSINESS-CONTEXT.md)。
+
+## 语义发现与兼容消费
+
+遵循 [SEM-006A](BUSINESS-SEMANTICS.md#sem-006a语义发现与动态消费accepted-direction2026-12-06)：平台 Adapter 发现并交付业务映射及经核实的语义描述契约。Semantic Registry 与 Canonical Compatibility Layer 负责批准定义、版本及消费者投影，不新增业务权威，不要求第二套 Runtime。UI 时间线/业务层级及 Agent 上下文共享语义定义；具体契约、实现与验证仍待设计，不扩大 SIM-03。
