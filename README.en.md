@@ -190,6 +190,16 @@ cd ../..
 
 **Run the business simulation:** Copy `reference/S2-SIM02` to a temporary directory and run `python run_trace.py` inside the copy to generate 12 business checkpoints and a final canonical snapshot (the corresponding output files will be updated). See [oracle.json](reference/S2-SIM02/fixtures/oracle.json) for independent expectations. Browser data extraction additionally requires Playwright, Chromium and local path configuration.
 
+### Three verification environments
+
+| Environment | Verification focus |
+| --- | --- |
+| SIM-01–SIM-08 | Controlled, reproducible synthetic business scenarios, faults and permission boundaries |
+| GitHub self-hosting | DSH Workbench is its own Living Reference Environment, tracking real changes in requirements, tasks, PRs, CI, independent review and human acceptance |
+| Authorized enterprise environments | Heterogeneous platforms, enterprise permissions and authoritative business semantics for real integration acceptance |
+
+Each environment provides distinct evidence. GitHub supplies the development facts for this repository, while the project protocol defines the Canonical Business Model across business environments. Stable identities, relationships, unknown values and evidence follow that protocol. The adapter is independent of the UI and enables perception incrementally based on verified channel capabilities and grants. Future authorized operations require separate verification. Atlas 4.5.6 remains the visual and interaction baseline. See [project self-hosting](docs/SELF-HOSTING.md) for collaboration and Project setup.
+
 ## Development and contributing
 
 | Directory | Contents |
@@ -206,7 +216,7 @@ Before development, read [AGENTS.md](AGENTS.md), [Architecture Baseline 1.0](bas
 
 ### Security and licensing
 
-The repository remains private and no open-source license has been selected. It contains synthetic data and common engineering assets only; do not commit real enterprise data, internal endpoints, credentials, enterprise-specific skills or private adaptation assets. Public release, real enterprise access, enterprise writes and external data transfer require explicit authorization.
+The repository remains private and no open-source license has been selected. It contains synthetic test data, common engineering assets and authorized records of this project's real development. Do not commit real enterprise data, internal endpoints, credentials, enterprise-specific skills or private adaptation assets. Enterprise adaptation projects are maintained separately and individual access remains independent. Public release, real enterprise access, enterprise writes and external data transfer require explicit authorization.
 
 ---
 

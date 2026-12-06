@@ -37,7 +37,7 @@ GitHub 私有仓库是双方共享的、可版本化的项目事实来源。对�
 ### 任务入口
 
 - 当前正式工程入口：`docs/CODEX-TASK-01.md`（Engineering Transition + SIM-03 HTTP 最小垂直切片）。当前仍以 Adapter 为重点。
-- 后续任务使用仓库内版本化任务文档或 GitHub Issue（如已启用）；同一任务只设一个权威入口，其余位置链接引用。任务应包含 ID、基准 commit、目标、允许范围、禁止事项、依赖、验收条件与预期证据。
+- 后续任务使用仓库内版本化任务文档或 GitHub Issue。同一任务只设一个权威入口，其余位置链接引用。任务应包含稳定 ID、上级业务及关联任务、基准 commit、目标、允许范围、禁止事项、依赖、执行者、验收条件和交付证据。只有需要独立管理、分责或验收的子任务才建 Issue。
 - 不把整个 roadmap 当作本次开发指令，不因看到未来设计自动扩展实施。未获批准的架构审计建议仅为候选。
 - 新会话以仓库内容恢复项目状态；先确认任务是否已有实现分支/PR、是否已完成或被替代，避免重复开发。若只有本地修改，明确说明对话侧不可见。
 
@@ -49,6 +49,7 @@ GitHub 私有仓库是双方共享的、可版本化的项目事实来源。对�
 - 任务交付优先记录在对应 PR/Issue；若无法使用则采用版本化工程报告（例如 docs/reports/<任务ID>.md），记录并链接到任务。报告不得包含企业私有数据或凭据。
 - 交付报告最少包含：任务 ID、起始/交付 commit 与分支、变更清单、设计/ADR、实际测试命令及通过/失败/跳过结果、可复现证据位置、验收项状态、已知缺口、阻塞/待确认决策、下一轮建议。
 - 推荐统一状态：proposed / ready / in-progress / blocked / review-ready / accepted / superseded。Codex 可报告 review-ready 或 blocked；用户确认最终 accepted。测试通过不等同于用户验收。
+- 将有业务价值的活动记在关联 Issue，记录 Task ID、Actor、Activity Type、Observed At、Session Reference、Evidence Reference、Result 及 Next Action。不能取得会话标识或地址时填 Unknown。会话可关联多个任务。交付 PR 使用 `Refs #N`，发布、代码合并、CI 结果和业务验收分别记录。
 - ChatGPT 复审时区分真实运行证据、模拟证据、静态审查与未验证声明；对照任务范围及基准，记录问题优先级和需要回到产品讨论的事项。
 - 两侧同步前核对最新分支与提交；冲突不得强制覆盖。用户明确要求修改仓库文档时可按授权提交；工程发布、PR 合并与企业部署仍需独立授权。
 - GitHub 是协作媒介，不是自动调度系统。除非另行配置并授权自动化，否则由用户在两侧发起任务；未提交的本地状态不视为共享事实。
@@ -72,7 +73,7 @@ GitHub 私有仓库是双方共享的、可版本化的项目事实来源。对�
 
 ## 4. 已确认的工程约束
 
-先阅读 `README.md`（英文镜像 `README.en.md`）、`docs/PRODUCT-VISION.md`、`docs/PRODUCT-ROADMAP.md`、`docs/ADAPTER-ARCHITECTURE.md`、`docs/BUSINESS-CONTEXT.md`、`docs/INTEGRATION-LIFECYCLE.md`、`docs/FIRST-RELEASE-GATES.md`、`docs/TRANSITION.md`、`docs/CODEX-TASK-01.md`、`baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md` 和冻结前端的两份规范；源资产只读。`reference/` 是参考实现，不是生产模块。`archives/` 是历史归档，不要将旧版本混合导入。所有业务样本均为合成数据。
+先阅读 `README.md`（英文镜像 `README.en.md`）、`docs/PRODUCT-VISION.md`、`docs/PRODUCT-ROADMAP.md`、`docs/ADAPTER-ARCHITECTURE.md`、`docs/BUSINESS-CONTEXT.md`、`docs/INTEGRATION-LIFECYCLE.md`、`docs/FIRST-RELEASE-GATES.md`、`docs/TRANSITION.md`、`docs/CODEX-TASK-01.md`、`baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md` 和冻结前端的两份规范；源资产只读。`reference/` 是参考实现，不是生产模块。`archives/` 是历史归档，不要将旧版本混合导入。模拟测试只使用合成数据。
 
 - 产品愿景与路线补充总体能力和阶段边界；Architecture Baseline 1.0 管已确认架构原则和第一代约束，Atlas 4.5.6 管视觉交互；原 P2 验收仍有效，Chrome 119 专项已取消。不得静默修改冻结 HTML。
 - 当前主要建设 Adapter；继续 CODEX-TASK-01 与 S0–S10，不因长期路线自行扩大实施范围。需求、任务、会话、会话内子任务是观察维度，不是固定数据树。完整 L2–L4 UI 与授权业务操作尚待独立设计，不属于当前任务；宿主能力必须实证。中英文 README 同步维护。
@@ -80,6 +81,7 @@ GitHub 私有仓库是双方共享的、可版本化的项目事实来源。对�
 - 协议 rc.2 尚未正式冻结；变更须记录 ADR、兼容性及回归。保留原始语义、事实证据、稳定身份、未知状态、正式时间线；本地辅助不得覆盖企业事实。模型不得逐次参与确定性同步。
 - 企业适配工程独立；公共 Adapter 组合扩展；凭据、企业私有样本、内部地址不进入公共仓库或外部模型。正式语义变更须人工核实，用户和系统均可反馈；不得伪造批准。
 - Adapter 和 Business Context 独立于 UI。Agent 显式绑定任意业务层级，授权最小上下文；Agent 完成不是需求完成。所有访问边界应 fail closed；撤权不能等待普通同步恢复。
-- 当前仅模拟环境；不得尝试企业内网、扫描外部平台或虚构宿主 API。正式宿主与企业接入待本地验证。
+- 当前产品接入仅在模拟环境验证。不得尝试企业内网、扫描外部平台或虚构宿主 API。正式宿主与企业接入待本地验证。
+- 本私有仓库是持续演进的真实研发参考环境。在用户授权范围内按 [项目自举流程](docs/SELF-HOSTING.md) 使用 GitHub 原生工作项、关系及审查记录。GitHub 的字段通过标准协议映射，自举不引入特殊业务语义。记录渠道可见能力、实际授权和未知范围。真实研发记录、可复现合成验证和真实授权企业验收应分别保留证据。
 - 优先免费开源可审计依赖，兼顾 Windows、pnpm、内网 npm。优先评估 TypeScript/Node 生产切片，Python 保留为独立参考验证，不强制技术选型。依据实际仓库和依赖能力写 ADR。
 - 每次改动提交可复现测试、实际命令和结果、已知缺口；不得用测试数量冒充全面验收，不降低断言迁就实现。不自动发布、不推送、不修改真实系统，除非明确授权。若工作区已有代码，先审计并保留用户变更。

@@ -1,0 +1,118 @@
+# Self-hosting / 项目自举与真实研发流程
+
+This guide defines the operating rules for the private **DSH Workbench Development** Project. [Issue #3](https://github.com/LordVenatagon/dsh-workbench/issues/3) records the actual Project URL, verification evidence, capability limits, review and acceptance.
+
+## 1. Authority / 权威边界
+
+- DSH Workbench uses its own private GitHub development activity as a Living Reference Environment. GitHub supplies repository-specific facts. The project protocol defines the Canonical Business Model uniformly across sources, including identities, relations, times, evidence and unknowns.
+- SIM-01–SIM-08 cover controlled synthetic business scenarios, reproducible faults and recovery. GitHub captures real development and collaboration over time. Separately authorized enterprise environments verify heterogeneous platforms, enterprise permissions and authoritative semantics for real integration acceptance.
+- Adapters operate independently of the UI and enable verified perception capabilities incrementally under the current channel's grants. Keep unavailable capabilities, data and history unknown. Future authorized operations require explicit grants, approvals and audit. Atlas 4.5.6 governs visual and interaction acceptance, while product capabilities follow the roadmap.
+- [CODEX-TASK-01](CODEX-TASK-01.md) remains the authoritative specification for #4. ChatGPT defines and archives requirements, architecture and task boundaries, then reviews engineering evidence independently. Codex implements, tests and reports within the approved scope. The user decides scope changes, merges and acceptance. GitHub is shared evidence. Each side starts its work separately and links authorized session references when available.
+- Keep this Project private, restrict it to the named repository, and keep credentials and enterprise data out of its code, logs and comments. Real enterprise integrations remain separately authorized.
+
+## 2. Setup / 初始化
+
+Use the authenticated owner account and Python 3.10+. If GitHub CLI is available, check its credentials and user-level access. Refresh scopes only when GitHub reports missing authorization. [GitHub CLI project commands](https://cli.github.com/manual/gh_project)
+
+```sh
+gh auth status
+gh project list --owner @me
+# Run only when GitHub reports missing Projects OAuth scope.
+gh auth refresh -h github.com -s project
+```
+
+Preview the proposed configuration on the branch containing the provisioning script, inspect the live target, then apply after reviewing the proposed changes. The script uses GitHub CLI credentials when available, an existing Git Credential Manager credential, or `GH_TOKEN` injected directly by an approved local credential store. Project operations require the repository grant and the necessary Projects grant. Keep credential values out of commands, configuration, logs and chat.
+
+```sh
+python -B scripts/bootstrap_project.py
+python -B scripts/bootstrap_project.py --inspect
+python -B scripts/bootstrap_project.py --apply
+```
+
+Use a single writer. The setup verifies the owner, private repository, private open Project and seed Issues, links the repository, creates missing fields or items, preserves populated values and verifies native relationships. Use `--project-number N` to reuse an already verified match explicitly. If several Projects share the title, resolve the ambiguity with the owner. After partial failure, inspect live state, resolve the specific error and rerun against the same Project. Keep unconfirmed dates, responsibilities and health unknown. For #3 and #4, provide `--actual-start YYYY-MM-DD` only when the confirmed date matches the recorded start evidence. For native Issue relationships independent of Project permission, use `--inspect --relations-only` and `--apply --relations-only`.
+
+### Fields and native relationships
+
+| Field | Type and options |
+| --- | --- |
+| Business Type | Single select: Requirement, Task, Defect, Research |
+| Stage | Single select: Intake, Analysis, Design, Review, Planning, Development, Verification, Delivery, Acceptance |
+| Execution | Single select: Proposed, Ready, In Progress, Blocked, Review Ready, Accepted, Superseded |
+| Health | Single select: Normal, At Risk, Blocked, Unknown |
+| Priority | Single select: P0, P1, P2, P3 |
+| Module | Single select: Governance, Adapter, Core, UI, Skill, Agent |
+| Executor | Single select: Human, ChatGPT, Codex, DSH, Multiple |
+| Planned Start / Planned End | Two date fields for confirmed planned bounds |
+| Actual Start / Actual End | Two date fields for evidenced actual bounds. Record the underlying event's timestamp and timezone in its activity. |
+
+Use GitHub's native assignees, milestones, sub-issues and dependencies. `Executor` describes the work role and grants no privileges. The approved graph is #1 → #3, #5 and #2 → #4, with #5 blocked by #3 and #4. Before correcting a difference, confirm the latest business decision and record the reason on the affected Issue. [Sub-issues API](https://docs.github.com/en/rest/issues/sub-issues) · [Dependencies API](https://docs.github.com/en/rest/issues/issue-dependencies)
+
+### Native views
+
+Open the Project link from #3 and check that it is Private. Reuse views created by provisioning. For each missing or incomplete view, select **New view** or the existing tab, then **View** → **Layout**. Configure its fields and filter, then select **Save** by the filter or **View** → **Save view**, then confirm the prompt. Choose custom field names via filter autocomplete. Commas separate alternative values of one field. Inspect completed work by temporarily clearing the active-work filter without saving. [Managing views](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/managing-your-views) · [Filtering Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/filtering-projects)
+
+| View | Layout and filter | Configuration |
+| --- | --- | --- |
+| Requirements | Table. `business-type:Requirement -execution:Accepted,Superseded` | Show Stage, Execution, Health, Priority, all four date fields, Assignees and Milestone. |
+| Execution | Board. `business-type:Task,Defect -execution:Accepted,Superseded` | Set **Column by** to Execution. Show Stage, Health, Priority, Executor and Assignees on cards. |
+| Roadmap | Roadmap. `business-type:Requirement -execution:Accepted,Superseded` | Set **Date fields** → **Start date** to Planned Start and **Target date** to Planned End. Leave unknown dates blank. |
+| Agent Queue | Table. `executor:ChatGPT,Codex,DSH,Multiple execution:Ready,"In Progress",Blocked,"Review Ready"` | Show Executor, Stage, Execution, Health and Priority. The queue gives visibility. Work still requires approval under the task's scope. |
+| Acceptance | Table. `execution:"Review Ready",Accepted` | Group by Execution. Show Stage, Actual End and linked PRs where available. The Issue holds evidence and the final decision. |
+| Attention | Table. `label:attention -execution:Accepted,Superseded` | Show Health, Execution, Stage, Priority and Assignees. Mark an actual risk, pending decision or blocker with the repo's `attention` label and an evidence comment. |
+
+The Attention label provides one shared filter because GitHub Projects supports OR within a field. Keep Health and Execution independent. Clear the label when the actual attention condition resolves. Hide native Status in the six views. Use the Acceptance view, a temporary `execution:Accepted,Superseded` filter, or supported API queries to find historical work. [Board column settings](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-board-layout) · [Roadmap date settings](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-roadmap-layout)
+
+### Native workflows and audit
+
+1. Open the Project's top-right menu → **Workflows** → **Default workflows**. Open **Auto-add to project**, select **Edit**, choose only `LordVenatagon/dsh-workbench`, enter `is:issue`, then **Save and turn on workflow**. Provision existing Issues explicitly. Verify the next genuine new Issue enters the Project. [Auto-add configuration](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/adding-items-automatically)
+2. Use **Item added to project** → **Status: Todo** if a technical intake default is needed. The task template declares **Proposed**. During triage set empty custom Execution to **Proposed** and record who classified it. Only an authorized decision advances it to **Ready**. Create new Issues from the repository templates or an unfiltered view. Adding from a filtered view can populate fields implicitly. [Built-in workflows](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-built-in-automations) · [Filter behavior](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/filtering-projects)
+3. Turn off **Item closed**, **Pull request merged**, **Auto-close issue**, and any rule that accepts, closes or archives work based on a merge or CI. In **Statuses** → **Sync with issue status**, verify that the toggle is off. Inspect **Pull request linked to issue** and **Item reopened** before enabling either. Keep automated archival disabled until the user approves an explicit acceptance-based rule. Disable **Auto-add sub-issues to project** so related items never import from another repository through this rule. [Workflow defaults and status sync](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-built-in-automations)
+4. Link delivery PRs and Issues both ways. Use `Refs #N` and omit auto-closing keywords from delivery PRs. Record Actions run URL, head SHA and result on the task. Reproducible local evidence may carry **CI Not Run**. For schedule changes record old and new dates, decision, reason and observed time on the affected Issue.
+5. Reopen each view and workflow to confirm saved state. Read back exposed configuration via supported APIs. Record remaining settings, unobserved trigger behavior and unavailable history on #3. Configuration, capability discovery and observed execution each require their own evidence.
+
+Keep custom automation in versioned scripts or GitHub Actions. CI should run tests and expose run evidence with only the repository permissions it needs. Projects mutations require a separately scoped authorized credential. Keep custom automation out of acceptance, closure, publication and merge decisions.
+
+## 3. Business model / 业务结构
+
+- Business Type, Stage, Execution and Health describe independent dimensions. A development-stage requirement can have failed CI, a blocked child or unknown health.
+- Stage follows Intake → Analysis → Design → Review → Planning → Development → Verification → Delivery → Acceptance. Record the reason and evidence for rework, redesign or retest. Execution follows Proposed → Ready → In Progress → Review Ready → Accepted, with explicit Blocked and resumption transitions. The user confirms acceptance and supersession. Record a replacement or reason for Superseded.
+- Planned and actual bounds come from approved plans and observed work. A missing value or missing history is Unknown. Track Agent execution, code commit, PR merge, CI conclusion, task acceptance and requirement completion as distinct activities or decisions.
+
+## 4. Operating loop / 执行闭环
+
+1. ChatGPT records the requirement or task with its stable ID, parent and related work, authoritative specification, baseline commit, objective, allowed scope and exclusions, dependencies, executor and acceptance criteria. Keep one authoritative specification and link to it from tracking records. Record Ready and Stage after the user confirms scope.
+2. Codex checks the latest Issue, AGENTS, task specification and existing branches and PRs. Record observed start and In Progress, then work on an authorized branch. Link the authorized session ID or URL if available, otherwise use Unknown. A session can serve multiple tasks and a task can span sessions.
+3. Codex records substantive checkpoints, blockers, local test results and delivery links. Use a new Issue for independently managed, assigned or accepted work. Leave individual tool calls and session steps in their session.
+4. Codex sets Review Ready after the task's delivery conditions are evidenced. ChatGPT independently reviews the actual diff and evidence. Record the review recommendation or requested rework, including failed checks, open blockers and checks marked Not Run.
+5. The user decides merge and acceptance separately. Record the explicit decision before setting Execution=Accepted, filling an observed end date or closing the approved Issue. Obtain separate acceptance for the parent requirement.
+6. The future read-only GitHub Adapter in #5 captures available fields, relationships, PR/CI and supported history after separate authorization. Preserve source IDs, evidence and unknowns. File a defect with raw evidence, intended semantics and an independently verified correction when needed.
+
+### Activity comment format
+
+```text
+Task ID: WB-TASK-002 / #4
+Actor: ChatGPT | Codex | Human | DSH
+Activity Type: started | checkpoint | blocked | review-ready | review | acceptance | schedule-change | semantic-feedback
+Observed At: ISO-8601 timestamp or Unknown
+Session Reference: authorized stable ID/link or Unknown
+Evidence Reference: commit / PR / CI / report URL or Unknown
+Result: factual summary and actual test result
+Next Action: responsible actor and next step
+```
+
+Record the actor and time of the observed event. GitHub separately records the comment author and creation time. For schedule changes add old date, new date, reason and affected item. Comments provide explicit operational evidence alongside whatever native history the channel supports.
+
+## 5. Capability discovery
+
+Record host, channel, identity, grant, operation, observed response and prerequisites. Distinguish platform gaps, channel gaps, missing grants, available but unverified operations, and operations verified by actual input and readback. Record historical coverage limits separately. Repository administration and user Project grants are checked independently. Schema discovery establishes operation availability, with successful live readback establishing execution for the tested scope. Capture these findings for #5 in the governance record.
+
+## 6. Acceptance / 验证
+
+- [ ] Private Project and repository association are readable. All 11 fields, imported Issues and native parent and dependency links match the approved state.
+- [ ] Six views and workflow settings are saved and inspected. New item intake is verified on a real Issue when observed.
+- [ ] Re-run bootstrap and verify counts and existing non-empty values. Check safe failure when authorization is insufficient.
+- [ ] Verify that supported APIs return Project state and available activity evidence, and record partial history coverage.
+- [ ] Use #3 as the first real governance lifecycle record. Link start, execution, delivery, independent review and the user's eventual acceptance decision to the actual Project, verified configuration, commits and PR.
+- [ ] Use #4 for the real SIM-03 execution and evidence. Label controlled failures as synthetic. Reserve #5 for separately authorized reference Adapter testing.
+
+Seed records: [#1](https://github.com/LordVenatagon/dsh-workbench/issues/1), [#2](https://github.com/LordVenatagon/dsh-workbench/issues/2), [#3](https://github.com/LordVenatagon/dsh-workbench/issues/3), [#4](https://github.com/LordVenatagon/dsh-workbench/issues/4), [#5](https://github.com/LordVenatagon/dsh-workbench/issues/5).
