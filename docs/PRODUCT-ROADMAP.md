@@ -18,6 +18,10 @@
 
 不要求全部平台同时适配；允许部分能力 Adapter。企业写入、自动 Agent 调度、完整历史回溯、主动理解未知平台及团队共享观察不作为第一代门槛。
 
+需求为当前大版本最高业务观察维度。Adapter 领域理论可研究外部平台的多业务作用域，当前接入仅正确识别和映射必要事实；不引入需求上层管理、通用作用域化事实协议或 Membership 模型。该领域能力保留为下一大版本候选，具体范围另行确认；不改变既有组织/团队归属、来源与授权作用域、业务关系或 Agent 绑定能力。
+
+第一代个人感知方向遵循 [SEM-007A](BUSINESS-SEMANTICS.md)：继承原系统权限，识别个人身份与职责、必要关联及手动关注，确定性收敛采集、展示与任务上下文。感知范围不等于权限，不默认全量同步；复杂角色推断与智能相关性留给 Intelligent Perception。具体实施与原验收映射待独立授权，不新增发布门槛。
+
 ## 产品演进
 
 | 阶段 | 方向 |
@@ -60,3 +64,13 @@
 | S8–S10 | 真实授权企业与宿主验证、Atlas 工程化、第一代端到端发布验收 |
 
 依赖非机械串行；尽早用最小场景暴露身份、关系、授权及宿主限制，禁止为未来能力提前创建大量空模块。先模拟的当前决策优先；真实企业接入需单独授权。各切片以 [第一代发布验收矩阵](FIRST-RELEASE-GATES.md) 追踪，不将全部发布要求强加于当前任务。
+
+## 并行研发与持续决策
+
+遵循 [双轨研发与决策治理](DEVELOPMENT-GOVERNANCE.md)（GOV-001）：理论专项与已授权工程切片并行，工程反馈驱动理论修订。T01 总体架构方向已确认；T02 智能 Adapter 于 2026-12-06 Theory Complete（工程验证开放）。[T03 感知事件体系](PERCEPTION-ARCHITECTURE.md) 前置理论暂停已解除，保留草案，下一专项另行启动；GitHub 自用验证为候选场景。此机制不改变 SIM-03 当前任务、S0–S10、原 P2 或发布门槛；新增实施范围须独立确认并归档。
+
+理论专项统一遵循 [GOV-002 / T-DoD](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)。现行理论入口与资产归属见 [项目文档导航](README.md)，具体退出证据见各专项最终审查，不在产品路线重复维护历史状态、图表数量或验收清单。T02 权威交接见 [专项成果入口](ADAPTER-ENGINEERING-DESIGN.md)；工程授权及真实验收不因理论退出改变。
+
+## T02 工程化需求及任务
+
+[WB-REQ-003 / #8](https://github.com/LordVenatagon/dsh-workbench/issues/8) 为 T02 工程化需求，关联第一代目标 #2；不是新增需求上层业务模型。权威设计见 [ADP-001–007 与架构图](ADAPTER-ARCHITECTURE.md)。任务为 GitHub Issues：[#9 SIM04](https://github.com/LordVenatagon/dsh-workbench/issues/9)、[#10 SIM05](https://github.com/LordVenatagon/dsh-workbench/issues/10)、[#11 SIM06](https://github.com/LordVenatagon/dsh-workbench/issues/11)、[#12 SIM05/06 反馈](https://github.com/LordVenatagon/dsh-workbench/issues/12)、[#13 SIM07](https://github.com/LordVenatagon/dsh-workbench/issues/13)、[#14 SIM08](https://github.com/LordVenatagon/dsh-workbench/issues/14)。以 Issue 内验收和依赖为权威，不重复建立任务文档。#4/CODEX-TASK-01 仍是当前工程入口；后续按依赖逐项授权，真实来源 #5 单独授权。原生 Project/子任务及依赖关系待 #3 工程环境补齐，目前使用 Issue 互链和清单。

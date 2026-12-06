@@ -53,6 +53,23 @@ GitHub 私有仓库是双方共享的、可版本化的项目事实来源。对�
 - 两侧同步前核对最新分支与提交；冲突不得强制覆盖。用户明确要求修改仓库文档时可按授权提交；工程发布、PR 合并与企业部署仍需独立授权。
 - GitHub 是协作媒介，不是自动调度系统。除非另行配置并授权自动化，否则由用户在两侧发起任务；未提交的本地状态不视为共享事实。
 
+## 3.1 双轨研发与重要决策归档
+
+- 遵循 [双轨研发与决策治理](docs/DEVELOPMENT-GOVERNANCE.md)（GOV-001）。理论专项与已授权工程并行，工程证据反向驱动理论；不改变当前任务入口和发布门槛。
+- 用户明确确认的重要决策必须在当前交接中归档至仓库权威规范及必要 ADR/RFC，不等待再次要求；记录状态、理由、影响、证据和替代关系。未确认候选不得作为正式实施依据，写入失败须明确报告。
+- 新会话及任务接续时查阅治理规范和相关决策；协调共享契约、分支与写入范围。GitHub 自用验证是候选场景，不自动授权真实接入或扩大当前任务。
+
+- 所有理论专项及重大架构修订遵循 [GOV-002 / T-DoD](docs/DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)：以未参与讨论的工程 Agent 可仅凭仓库独立实施和验证为退出目标。总体方向 Accepted 不等于 Theory Complete 或任务 Ready。逐项 TD-01–08 证据复核，未决重大契约、权限或验收问题不得自行冻结；局部可逆实现由 Codex 自主决定。已授权独立切片不受阻塞，理论设计不自动授予工程权限。
+
+- 理论及设计资产先从 [项目文档导航](docs/README.md) 定位，并遵循 [GOV-002 §8.7](docs/DEVELOPMENT-GOVERNANCE.md#87-理论资产组织与增量维护)：现行权威优先，复用原所有者文件，历史通过固定 Git 版本追溯；不得按轮次增加重复报告/索引或擅自重开已结束专项。
+
+## 3.2 Agent 工程能力治理
+
+- 以 [Agent Engineering Guide](docs/AGENT-ENGINEERING.md) 作为能力建设、Skills/Plugins/MCP、Hooks 和工程工作流的长期指导；普通任务按需查阅，不要求逐次执行完整审计。
+- 优先复用当前实际可用的模型与宿主原生能力；仅在明确缺口或可验证收益时扩展。第三方扩展须免费、开源、源码可审计，优先项目级隔离；不得擅自更改全局配置、扩大权限或向外部传输项目数据。
+- 重点增强项目知识、真实运行环境、可观测性与可执行验证；避免用固定提示词替代模型自主判断或用文档替代测试。按任务复杂度选择最小充分流程。
+- 能力采用、试验、升级及淘汰应可追溯；当前模型只是评估基准，不是永久依赖。指导不构成新增工程任务、安装授权或产品发布门槛。
+
 ## 4. 已确认的工程约束
 
 先阅读 `README.md`（英文镜像 `README.en.md`）、`docs/PRODUCT-VISION.md`、`docs/PRODUCT-ROADMAP.md`、`docs/ADAPTER-ARCHITECTURE.md`、`docs/BUSINESS-CONTEXT.md`、`docs/INTEGRATION-LIFECYCLE.md`、`docs/FIRST-RELEASE-GATES.md`、`docs/TRANSITION.md`、`docs/CODEX-TASK-01.md`、`baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md` 和冻结前端的两份规范；源资产只读。`reference/` 是参考实现，不是生产模块。`archives/` 是历史归档，不要将旧版本混合导入。所有业务样本均为合成数据。

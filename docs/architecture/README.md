@@ -236,9 +236,11 @@ flowchart TB
   class Q focus
 ```
 
-## 11 · 当前工程重点与发布路线
+## 11 · 工程重点与发布阶段概览（历史图）
 
 [SVG](zh/11-engineering-roadmap.svg)
+
+此图保留原始阶段概览，并非当前工程任务依赖或授权。现行 #4/#9–14 依赖及 #12 反馈任务详见 [T02 工程交接审查](../adapter/T02-HANDOFF-REVIEW.md#4-工程依赖与独立交接)；[T02 图表索引](../adapter/T02-DIAGRAM-INDEX.md) 统一保留共享图及详细设计。
 
 ```mermaid
 flowchart TB

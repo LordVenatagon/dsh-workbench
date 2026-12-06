@@ -21,6 +21,10 @@
 
 不要求创建空包。第一阶段只建立实际使用的模块。建议评估 pnpm workspace + TypeScript/Node；不将 Python 整体移植或一开始重写所有组件。Schema 保留为语言中立资产。Python 测试保留独立 oracle；生产实现必须与其做差分对照。所有依赖锁定并检查开源许可及供应链。无需中心服务器、微服务或复杂工作流引擎。
 
+## Agent 工程能力与迁移
+
+遵循 [Agent Engineering Guide](AGENT-ENGINEERING.md)：先审计已有工程与宿主实际能力，再做最小必要增量；原生浏览器、工作树、子 Agent、审查等能力按可用性选用，不默认安装重复工具。项目自动化测试与 Agent 临时操作是不同职责，原 P2、G、FR 验收不变。长期 Harness 优化应作为独立授权任务，不能阻塞或扩大现有 CODEX-TASK-01；项目研发 Skills 与面向产品的 Builder/Evolution Skills 不混用。真实 GitHub 研发数据可作为后续授权的感知验证场景，不替代独立模拟 oracle 或真实企业发布验收。
+
 ## 回归命令（从各参考目录运行）
 - reference/P2.1: `node --test tests/domain.test.mjs`
 - reference/S1-RC02-05: `python -B -m unittest discover -s tests -v`

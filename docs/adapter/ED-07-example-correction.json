@@ -1,0 +1,156 @@
+{
+  "formatVersion": "0.1",
+  "kind": "synthetic-development-expectation",
+  "notHiddenOracle": true,
+  "scenario": "ED07-A: same-shape source semantics changed; first correct a stale interpretation, then observe actual plan change",
+  "sourceInstanceId": "sim-a-demand",
+  "authorizedPrincipal": "U1008",
+  "subject": {
+    "namespaceId": "sim-a",
+    "type": "work.requirement",
+    "id": "sim-a-demand:REQ-031"
+  },
+  "inputs": [
+    {
+      "observationId": "obs-v1",
+      "observedAt": "2026-12-06T07:00:00Z",
+      "verifiedLifecycleVersion": "flow-a-v1",
+      "record": {
+        "reqId": "REQ-031",
+        "status": 30,
+        "ownerId": "U1008",
+        "planDate": "2026-12-15",
+        "revision": "7"
+      }
+    },
+    {
+      "observationId": "obs-v2",
+      "observedAt": "2026-12-18T07:00:00Z",
+      "verifiedLifecycleVersion": "flow-a-v2",
+      "record": {
+        "reqId": "REQ-031",
+        "status": 30,
+        "ownerId": "U1008",
+        "planDate": "2026-12-19",
+        "revision": "8"
+      }
+    },
+    {
+      "observationId": "obs-v2-replan",
+      "observedAt": "2026-12-19T07:00:00Z",
+      "verifiedLifecycleVersion": "flow-a-v2",
+      "record": {
+        "reqId": "REQ-031",
+        "status": 30,
+        "ownerId": "U1008",
+        "planDate": "2026-12-20",
+        "revision": "9"
+      }
+    }
+  ],
+  "independentBusinessDefinitions": [
+    {
+      "id": "M01/M02",
+      "scope": "flow-a-v1",
+      "status30": {
+        "phase": "implementation",
+        "completion": "not-complete"
+      },
+      "planDateMeaning": "test-submission"
+    },
+    {
+      "id": "M07",
+      "scope": "flow-a-v2",
+      "effectiveFrom": "2026-12-18",
+      "status30": {
+        "phase": "verification",
+        "completion": "not-complete"
+      },
+      "planDateMeaning": "test-environment-verification"
+    }
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "action": "observe obs-v1 under approved D1",
+      "expected": {
+        "phase": "implementation",
+        "completion": "not-complete",
+        "milestone": {
+          "semanticKey": "test-submission",
+          "currentPlan": "2026-12-15"
+        },
+        "newLiveBusinessEvents": 0
+      }
+    },
+    {
+      "id": "S2",
+      "action": "obs-v2 arrives; flow version known but new mapping unapproved",
+      "expected": {
+        "phaseResolution": "unknown",
+        "currentPlanResolution": "unknown",
+        "oldValidHistoryPreserved": true,
+        "newLiveBusinessEvents": 0
+      }
+    },
+    {
+      "id": "S3",
+      "action": "confirm M07; approve D2; replay same obs-v2",
+      "expected": {
+        "cause": "knowledge",
+        "phase": "verification",
+        "completion": "not-complete",
+        "milestone": {
+          "semanticKey": "test-environment-verification",
+          "currentPlan": "2026-12-19",
+          "originalPlanOmitted": true,
+          "actualOmitted": true
+        },
+        "stableRequirementIdentity": true,
+        "distinctMilestoneIdentityFromV1": true,
+        "oldValidHistoryPreserved": true,
+        "observationTimePreserved": true,
+        "newLiveBusinessEvents": 0,
+        "parentCursorAdvancedByCorrection": false
+      }
+    },
+    {
+      "id": "S4",
+      "action": "observe obs-v2-replan with reliable version/order and same verified semantic mapping",
+      "expected": {
+        "cause": "business",
+        "milestone": {
+          "semanticKey": "test-environment-verification",
+          "previousPlan": "2026-12-19",
+          "currentPlan": "2026-12-20"
+        },
+        "newVerifiedRescheduleEvents": 1,
+        "exactOccurredAtMustNotBeInvented": true
+      }
+    },
+    {
+      "id": "S5",
+      "action": "retry committed S3/S4 attempts after crash",
+      "expected": {
+        "noDuplicateEvents": true,
+        "noOldValueOverwrite": true
+      }
+    },
+    {
+      "id": "S6",
+      "action": "revoke U1008 access before a delayed correction commit",
+      "expected": {
+        "oldEpochCommitRejected": true,
+        "contextBlocked": true,
+        "noRestoreByRollback": true,
+        "otherPrincipalNoLeak": true
+      }
+    }
+  ],
+  "notes": [
+    "This is a private test-design fixture, not a canonical Snapshot or Delta.",
+    "The v2 milestone semantic key requires registry approval; no actual deployment or history is asserted.",
+    "S2 assumes no approved v2 rule; any still-authorized valid historical v1 fact remains distinct from current interpretation.",
+    "Independent acceptance team creates hidden samples and asserts actual SDK/HTTP/store/context behavior."
+  ]
+}
