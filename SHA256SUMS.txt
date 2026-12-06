@@ -152,6 +152,6 @@ b2cb2f40ac05aea96f512c7e01eb0d709434e1bab335f5d8677fc35f4df03827  ./docs/researc
 9d306be30014359354bc335e65867b6f84bb6d8828e909e4658aa5f119d83adf  ./.github/ISSUE_TEMPLATE/task.md
 e93b26a02bfdf3d7948133ff6debc1230db870a74d8ee4652075bc9f8b21d7a6  ./.github/pull_request_template.md
 cf9c0e08803b7a49a7b576d8746f5594f841b4cfa510d9c0b5e542effee3d026  ./docs/SELF-HOSTING.md
-86da92591df551e18aa3b5ec21c16eef8a36bad95d032c119edbaebb1d93c57c  ./docs/reports/WB-TASK-001.md
+40cdbd17c990ae493769459c65859d87edb0fe49dcaf7e8c8992b35e77287244  ./docs/reports/WB-TASK-001.md
 13b9196b41fa39243563c81e628c0df1f3e43a209f4d2fbcc4b373da46d0532b  ./scripts/bootstrap_project.py
 4789b8e3f8c61cc3fa31e8d5f42ce7cbebef260d6d5ad716318b4712d76c767a  ./scripts/tests/test_bootstrap_project.py
