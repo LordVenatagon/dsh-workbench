@@ -84,7 +84,20 @@ SDK 采用严格 TS（strict、noImplicitAny、strictNullChecks；建议 exactOp
 
 ## 4. 公共领域函数
 
+| 功能 | 逻辑输入 → 输出 | 关键语义 |
+| --- | --- | --- |
+| field/read | record, pointer → Field | 区分 missing/null/false/0；schema 校验 |
+| enumMap | typed value, approved dictionary → Decision | 未匹配 unknown，不默认完成 |
+| lookupOne | authorized indexed view, typed key → Decision<row> | 0 unknown/已证实缺失，1 唯一，N conflict；无越权信息 |
+| joinByKey / groupByKey | bounded rows, stable keys, declared cardinality → groups + coverage | 1:1/1:N/N:M 显式，限制输出大小，不按名称猜身份 |
+| distinctStable | rows, verified identity → rows/conflict | 同 identity/version 不同内容冲突；数组顺序不是 ID |
+| summarize | authorized collection + completeness contract, predicate → counts + quality | 不完整不推导全量结论或隐藏总数，空集需业务规则 |
+| asDate / asInstant | typed source, calendar/timezone rule → TimeFact/Decision | 无可靠时区/精度则未知；不补造历史 |
+| compareObservation | previous/current authorized fixed-version facts → difference/unknown | 规则版本/epoch 变化非业务变化 |
+| identityCandidate / relationCandidate | verified key + authorized identity view + approved rule → candidate | 仅候选，不赋权、不按文本相似合并 |
+| validateStateGroup | candidate group + approved constraints → valid/conflict | 状态维度及跨属性一致性 |
 
+所有公共函数采用版本化纯函数契约，优先有界索引连接而非无界嵌套扫描；函数名称/内部算法由 Codex 自主选择。领域函数独立测试，企业规则仅组合获准输入及公共函数。企业特殊函数经同一制品审查、版本锁定及隔离。权威和正式提交仍由可信 Runtime 承担。
 
 ## 5. 贯穿规则样例（合成，逻辑 TS 示例，未编译）
 
