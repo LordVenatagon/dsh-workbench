@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" role="img" aria-labelledby="title desc">
+<title id="title">REQ-031 动态采集频率示意</title>
+<desc id="desc">需求状态保持常规采集，部署活动仅在观察到开始和核实终态之间升为高频；未标定数值或时间比例。</desc>
+<rect width="680" height="400" rx="12" fill="#ffffff"/>
+<g font-family="system-ui, sans-serif" fill="#334155" font-size="20">
+<text x="24" y="28" font-size="21" font-weight="600">REQ-031 · 支付接口改造</text>
+<rect x="238" y="62" width="222" height="252" rx="8" fill="#e8f0fc"/>
+<text x="349" y="54" text-anchor="middle" fill="#3567a5" font-size="18">测试环境部署期间</text>
+<g stroke="#e2e8f0" stroke-width="1"><path d="M92 100 H660 M92 160 H660 M92 220 H660 M92 300 H660"/></g>
+<text x="80" y="109" text-anchor="end">高频</text>
+<text x="80" y="209" text-anchor="end">常规</text>
+<text x="80" y="305" text-anchor="end">低频</text>
+<path d="M92 280 H238 V100 H460 V280 H660" stroke="#5288cf" stroke-width="5" stroke-linejoin="round" fill="none"/>
+<path d="M92 200 H660" stroke="#29966c" stroke-width="4" stroke-dasharray="10 8" fill="none"/>
+<path d="M238 62 V322 M460 62 V322" stroke="#8ab0dc" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="94" y="342" font-size="18">开发中</text><text x="238" y="342" font-size="18" text-anchor="middle">部署开始</text>
+<text x="460" y="342" font-size="18" text-anchor="middle">部署完成</text><text x="660" y="342" font-size="18" text-anchor="end">继续开发</text>
+<path d="M94 370 H126" stroke="#5288cf" stroke-width="5"/><text x="136" y="377" font-size="18">部署活动</text>
+<path d="M300 370 H332" stroke="#29966c" stroke-width="4" stroke-dasharray="10 8"/><text x="342" y="377" font-size="18">需求状态</text>
+</g>
+</svg>
