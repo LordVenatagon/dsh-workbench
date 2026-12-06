@@ -1,0 +1,90 @@
+{
+  "default": {
+    "entityCount": 403,
+    "relationCount": 388,
+    "eventCount": 153,
+    "types": {
+      "work.requirement": 16,
+      "work.stage-instance": 57,
+      "schedule.milestone": 99,
+      "governance.risk": 3,
+      "schedule.revision": 3,
+      "core.person": 18,
+      "core.system": 3,
+      "artifact.document": 13,
+      "artifact.version": 16,
+      "work.scope": 33,
+      "work.defect": 8,
+      "work.status-period": 86,
+      "work.activity": 48
+    },
+    "relationTypes": {
+      "responsible_for": 283,
+      "version_of": 16,
+      "contains": 89
+    },
+    "sourceRows": 100,
+    "sourcePeriods": 131,
+    "leafPeriods": 86,
+    "parentRowPeriodsNotIndependentlyMigrated": 45,
+    "eventLocations": 139,
+    "unlinkedLocations": [],
+    "checks": {
+      "root_count": true,
+      "scopes": true,
+      "people": true,
+      "docs": true,
+      "doc_versions": true,
+      "events_id_set": true,
+      "all_rows_have_target": true,
+      "all_event_location_refs_resolvable": true,
+      "leaf_periods": true,
+      "plan_revisions": true,
+      "risk_flags": true
+    }
+  },
+  "stress500": {
+    "entityCount": 4588,
+    "relationCount": 1989,
+    "eventCount": 2753,
+    "types": {
+      "work.requirement": 500,
+      "work.stage-instance": 57,
+      "schedule.milestone": 3003,
+      "governance.risk": 43,
+      "schedule.revision": 197,
+      "core.person": 18,
+      "core.system": 11,
+      "artifact.document": 13,
+      "artifact.version": 16,
+      "work.scope": 60,
+      "work.defect": 8,
+      "work.status-period": 350,
+      "work.activity": 312
+    },
+    "relationTypes": {
+      "responsible_for": 1593,
+      "version_of": 16,
+      "contains": 380
+    },
+    "sourceRows": 388,
+    "sourcePeriods": 419,
+    "leafPeriods": 350,
+    "parentRowPeriodsNotIndependentlyMigrated": 69,
+    "eventLocations": 614,
+    "unlinkedLocations": [],
+    "checks": {
+      "root_count": true,
+      "scopes": true,
+      "people": true,
+      "docs": true,
+      "doc_versions": true,
+      "events_id_set": true,
+      "all_rows_have_target": true,
+      "all_event_location_refs_resolvable": true,
+      "leaf_periods": true,
+      "plan_revisions": true,
+      "risk_flags": true
+    }
+  }
+}

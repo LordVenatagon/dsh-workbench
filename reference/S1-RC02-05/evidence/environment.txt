@@ -1,0 +1,5 @@
+Python 3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]
+jsonschema 4.26.0
+playwright 1.57.0
+Chromium 144.0.7559.96
+Extraction: page.set_content (isolated document, not actual DSH origin)

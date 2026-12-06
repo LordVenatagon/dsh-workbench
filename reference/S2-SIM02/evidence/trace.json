@@ -1,0 +1,182 @@
+[
+  {
+    "step": 0,
+    "time": "2026-12-01T09:00:00Z",
+    "state": {
+      "sourceState": "DESIGN",
+      "phase": "design",
+      "execution": "active",
+      "completion": "not-complete"
+    },
+    "entities": 10,
+    "relations": 1,
+    "events": 7,
+    "native": 7,
+    "diff": 0
+  },
+  {
+    "step": 1,
+    "time": "2026-12-02T09:00:00Z",
+    "state": {
+      "sourceState": "BUILD",
+      "phase": "implementation",
+      "execution": "active",
+      "completion": "not-complete"
+    },
+    "entities": 12,
+    "relations": 1,
+    "events": 10,
+    "native": 10,
+    "diff": 0
+  },
+  {
+    "step": 2,
+    "time": "2026-12-03T09:00:00Z",
+    "state": {
+      "sourceState": "BUILD",
+      "phase": "implementation",
+      "execution": "active",
+      "completion": "not-complete"
+    },
+    "entities": 14,
+    "relations": 2,
+    "events": 14,
+    "native": 13,
+    "diff": 1
+  },
+  {
+    "step": 3,
+    "time": "2026-12-04T09:00:00Z",
+    "state": {
+      "sourceState": "BUILD",
+      "phase": "implementation",
+      "execution": "active",
+      "completion": "not-complete"
+    },
+    "entities": 14,
+    "relations": 2,
+    "events": 16,
+    "native": 15,
+    "diff": 1
+  },
+  {
+    "step": 4,
+    "time": "2026-12-05T09:00:00Z",
+    "state": {
+      "sourceState": "QA",
+      "phase": "verification",
+      "execution": "active",
+      "completion": "not-complete"
+    },
+    "entities": 15,
+    "relations": 2,
+    "events": 19,
+    "native": 18,
+    "diff": 1
+  },
+  {
+    "step": 5,
+    "time": "2026-12-06T09:00:00Z",
+    "state": {
+      "sourceState": "BUILD",
+      "phase": "implementation",
+      "execution": "active",
+      "completion": "not-complete"
+    },
+    "entities": 18,
+    "relations": 3,
+    "events": 24,
+    "native": 23,
+    "diff": 1
+  },
+  {
+    "step": 6,
+    "time": "2026-12-07T09:00:00Z",
+    "state": {
+      "sourceState": "QA",
+      "phase": "verification",
+      "execution": "active",
+      "completion": "not-complete"
+    },
+    "entities": 19,
+    "relations": 4,
+    "events": 28,
+    "native": 27,
+    "diff": 1
+  },
+  {
+    "step": 7,
+    "time": "2026-12-08T09:00:00Z",
+    "state": {
+      "sourceState": "SHIP",
+      "phase": "release",
+      "execution": "active",
+      "completion": "not-complete"
+    },
+    "entities": 20,
+    "relations": 5,
+    "events": 31,
+    "native": 30,
+    "diff": 1
+  },
+  {
+    "step": 8,
+    "time": "2026-12-09T09:00:00Z",
+    "state": {
+      "sourceState": "SHIP",
+      "phase": "release",
+      "execution": "active",
+      "completion": "not-complete"
+    },
+    "entities": 21,
+    "relations": 6,
+    "events": 33,
+    "native": 32,
+    "diff": 1
+  },
+  {
+    "step": 9,
+    "time": "2026-12-10T09:00:00Z",
+    "state": {
+      "sourceState": "SHIP",
+      "phase": "release",
+      "execution": "active",
+      "completion": "not-complete"
+    },
+    "entities": 22,
+    "relations": 8,
+    "events": 36,
+    "native": 35,
+    "diff": 1
+  },
+  {
+    "step": 10,
+    "time": "2026-12-11T09:00:00Z",
+    "state": {
+      "sourceState": "ACCEPT",
+      "phase": "acceptance",
+      "execution": "active",
+      "completion": "not-complete"
+    },
+    "entities": 23,
+    "relations": 10,
+    "events": 38,
+    "native": 37,
+    "diff": 1
+  },
+  {
+    "step": 11,
+    "time": "2026-12-12T09:00:00Z",
+    "state": {
+      "sourceState": "DONE",
+      "phase": "closure",
+      "execution": "ended",
+      "completion": "complete"
+    },
+    "entities": 24,
+    "relations": 10,
+    "events": 40,
+    "native": 39,
+    "diff": 1
+  }
+]

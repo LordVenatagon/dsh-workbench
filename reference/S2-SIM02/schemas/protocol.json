@@ -1,0 +1,3573 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/Snapshot",
+  "$defs": {
+    "EntityRef": {
+      "type": "object",
+      "properties": {
+        "namespaceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "namespaceId",
+        "type",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "SourceRef": {
+      "type": "object",
+      "properties": {
+        "sourceInstanceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resourceType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resourceScope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "externalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "incarnation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sourceInstanceId",
+        "resourceType",
+        "externalId"
+      ],
+      "additionalProperties": false
+    },
+    "TimePoint": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "date"
+            },
+            "value": {
+              "type": "string",
+              "format": "date"
+            },
+            "calendarRef": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "value",
+            "calendarRef"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "instant"
+            },
+            "value": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "TimeFact": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/TimePoint"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "interval"
+            },
+            "start": {
+              "$ref": "#/$defs/TimePoint"
+            },
+            "end": {
+              "$ref": "#/$defs/TimePoint"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "open-interval"
+            },
+            "start": {
+              "$ref": "#/$defs/TimePoint"
+            }
+          },
+          "required": [
+            "kind",
+            "start"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "uncertain"
+            },
+            "earliest": {
+              "$ref": "#/$defs/TimePoint"
+            },
+            "latest": {
+              "$ref": "#/$defs/TimePoint"
+            }
+          },
+          "required": [
+            "kind",
+            "earliest",
+            "latest"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "unknown"
+            },
+            "reason": {
+              "enum": [
+                "not-provided",
+                "not-synced",
+                "unsupported",
+                "unavailable",
+                "insufficient-precision",
+                "not-applicable"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "State": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "type": "string",
+          "minLength": 1
+        },
+        "execution": {
+          "enum": [
+            "pending",
+            "active",
+            "paused",
+            "ended",
+            "unknown"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "success",
+            "failure",
+            "returned",
+            "cancelled",
+            "skipped",
+            "rejected",
+            "duplicate",
+            "unknown"
+          ]
+        },
+        "condition": {
+          "enum": [
+            "normal",
+            "blocked",
+            "risk",
+            "unknown"
+          ]
+        },
+        "completion": {
+          "enum": [
+            "not-complete",
+            "partial",
+            "complete",
+            "unknown"
+          ]
+        },
+        "validity": {
+          "enum": [
+            "valid",
+            "revoked",
+            "expired",
+            "unknown"
+          ]
+        },
+        "sourceState": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "work.requirement": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "displayId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "groupLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lifecycleRef": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "completedAt": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "work.defect": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "displayId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reproduction": {
+          "type": "string"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "systemRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "work.incident": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "displayId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "impact": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "work.improvement": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "displayId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "work.change": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "displayId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "work.task": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "displayId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "work.stage-definition": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "semanticKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definitionVersion": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title",
+        "semanticKey",
+        "definitionVersion"
+      ],
+      "additionalProperties": false
+    },
+    "work.lifecycle": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "definitionVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stageRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "mode": {
+          "enum": [
+            "defined",
+            "observed",
+            "hybrid"
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "definitionVersion",
+        "stageRefs",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "work.stage-instance": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "definitionRef": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "semanticKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "startedAt": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "subject",
+        "semanticKey",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "schedule.milestone": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "semanticKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "originalPlan": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "currentPlan": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "actual": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "forecast": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "subject",
+        "semanticKey"
+      ],
+      "additionalProperties": false
+    },
+    "schedule.revision": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "previous": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "next": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "effectiveAt": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "subject",
+        "previous",
+        "next"
+      ],
+      "additionalProperties": false
+    },
+    "core.organization": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "core.team": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "core.project": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "core.person": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "avatarRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "teamLabel": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "core.system": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "core.component": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "work.activity": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "systemRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "startedAt": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "title",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "quality.verification": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "title",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "delivery.build": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "title",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "delivery.deployment": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "environmentRef": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "title",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "delivery.environment": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "delivery.release": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "title",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "artifact.document": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "semanticKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "systemRef": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "audience": {
+          "enum": [
+            "system",
+            "shared"
+          ]
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "artifact.version": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "artifactRef": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "versionLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "artifactRef",
+        "versionLabel"
+      ],
+      "additionalProperties": false
+    },
+    "governance.risk": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "riskType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "attention",
+            "critical"
+          ]
+        },
+        "raisedAt": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "resolvedAt": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "subject",
+        "severity"
+      ],
+      "additionalProperties": false
+    },
+    "governance.approval": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        }
+      },
+      "required": [
+        "title",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "agent.activity": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "sessionRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "startedAt": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "subject",
+        "sessionRef",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "work.scope": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "scopeKind": {
+          "enum": [
+            "stage",
+            "system",
+            "activity"
+          ]
+        },
+        "semanticKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "systemRef": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "windowStart": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "windowEnd": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "title",
+        "subject",
+        "scopeKind"
+      ],
+      "additionalProperties": false
+    },
+    "work.status-period": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "interval": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "planned": {
+          "type": "boolean"
+        },
+        "sourceCategory": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "subject",
+        "interval",
+        "planned",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "local.note": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "scope": {
+          "const": "personal"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "subject",
+        "scope",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "Entity": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.requirement"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.requirement"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.defect"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.defect"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.incident"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.incident"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.improvement"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.improvement"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.change"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.change"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.task"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.task"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.stage-definition"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.stage-definition"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.lifecycle"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.lifecycle"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.stage-instance"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.stage-instance"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "schedule.milestone"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/schedule.milestone"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "schedule.revision"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/schedule.revision"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "core.organization"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/core.organization"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "core.team"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/core.team"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "core.project"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/core.project"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "core.person"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/core.person"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "core.system"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/core.system"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "core.component"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/core.component"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.activity"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.activity"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "quality.verification"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/quality.verification"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "delivery.build"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/delivery.build"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "delivery.deployment"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/delivery.deployment"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "delivery.environment"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/delivery.environment"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "delivery.release"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/delivery.release"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "artifact.document"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/artifact.document"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "artifact.version"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/artifact.version"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "governance.risk"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/governance.risk"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "governance.approval"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/governance.approval"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "agent.activity"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/agent.activity"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.scope"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.scope"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "work.status-period"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/work.status-period"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EntityRef"
+                },
+                {
+                  "properties": {
+                    "type": {
+                      "const": "local.note"
+                    }
+                  }
+                }
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/SourceRef"
+              }
+            },
+            "data": {
+              "$ref": "#/$defs/local.note"
+            }
+          },
+          "required": [
+            "ref",
+            "revision",
+            "sourceRefs",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/ExtensionEntity"
+        }
+      ]
+    },
+    "Relation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "contains",
+            "belongs_to",
+            "responsible_for",
+            "implements",
+            "verifies",
+            "produces",
+            "depends_on",
+            "blocked_by",
+            "retries",
+            "reverts",
+            "related_to",
+            "version_of"
+          ]
+        },
+        "from": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "to": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "contextRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "semanticKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validFrom": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "validTo": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "from",
+        "to",
+        "sourceRefs"
+      ],
+      "additionalProperties": false
+    },
+    "IdentityBinding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonicalRef": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "externalIdentity": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "retired"
+          ]
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "canonicalRef",
+        "externalIdentity",
+        "state",
+        "evidenceRefs"
+      ],
+      "additionalProperties": false
+    },
+    "Evidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "recordLocator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruleRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "observedAt"
+      ],
+      "additionalProperties": false
+    },
+    "Assertion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {},
+        "formation": {
+          "enum": [
+            "observed",
+            "mapped",
+            "derived",
+            "inferred"
+          ]
+        },
+        "authority": {
+          "enum": [
+            "enterprise",
+            "local",
+            "agent"
+          ]
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ruleRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruleVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validTime": {
+          "$ref": "#/$defs/TimeFact"
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "property",
+        "value",
+        "formation",
+        "authority",
+        "evidenceRefs",
+        "observedAt"
+      ],
+      "additionalProperties": false
+    },
+    "Resolution": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "resolved",
+            "unknown",
+            "absent",
+            "conflicting"
+          ]
+        },
+        "value": {},
+        "selectedAssertions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "competingAssertions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "policyRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policyVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quality": {
+          "$ref": "#/$defs/FactQuality"
+        }
+      },
+      "required": [
+        "subject",
+        "property",
+        "state",
+        "selectedAssertions",
+        "policyRef",
+        "policyVersion"
+      ],
+      "additionalProperties": false
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/TimeFact"
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "detection": {
+          "enum": [
+            "native",
+            "snapshot-diff",
+            "legacy-fixture"
+          ]
+        },
+        "arrival": {
+          "enum": [
+            "live",
+            "backfill"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "attention",
+            "critical"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "subject",
+        "occurredAt",
+        "observedAt",
+        "sourceRefs",
+        "detection",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Capability": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "enum": [
+            "supported",
+            "unsupported",
+            "unknown"
+          ]
+        },
+        "access": {
+          "enum": [
+            "allowed",
+            "partial",
+            "denied",
+            "unknown"
+          ]
+        },
+        "implementation": {
+          "enum": [
+            "ready",
+            "partial",
+            "missing"
+          ]
+        },
+        "health": {
+          "enum": [
+            "ready",
+            "stale",
+            "error",
+            "unknown"
+          ]
+        },
+        "coverage": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "key",
+        "platform",
+        "access",
+        "implementation",
+        "health",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "Coverage": {
+      "type": "object",
+      "properties": {
+        "sourceInstanceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "complete",
+            "partial",
+            "error",
+            "forbidden",
+            "unknown"
+          ]
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sourceInstanceId",
+        "scope",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "Snapshot": {
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "const": "1.0.0-rc.2"
+        },
+        "namespaceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accessEpoch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Coverage"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Entity"
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relation"
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IdentityBinding"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Assertion"
+          }
+        },
+        "resolutions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Resolution"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Event"
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Capability"
+          }
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "namespaceId",
+        "workspaceId",
+        "accessEpoch",
+        "revision",
+        "generatedAt",
+        "coverage",
+        "entities",
+        "relations",
+        "bindings",
+        "evidence",
+        "assertions",
+        "resolutions",
+        "events",
+        "capabilities"
+      ],
+      "additionalProperties": false
+    },
+    "Delta": {
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "const": "1.0.0-rc.2"
+        },
+        "namespaceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accessEpoch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "commitId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cause": {
+          "enum": [
+            "business",
+            "backfill",
+            "knowledge",
+            "operational",
+            "scope",
+            "migration"
+          ]
+        },
+        "mutations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "enum": [
+                  "put",
+                  "remove"
+                ]
+              },
+              "collection": {
+                "enum": [
+                  "entities",
+                  "relations",
+                  "bindings",
+                  "evidence",
+                  "assertions",
+                  "resolutions",
+                  "events",
+                  "capabilities",
+                  "coverage"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "enum": [
+                  "upsert",
+                  "retire",
+                  "retract",
+                  "evict",
+                  "correct",
+                  "backfill",
+                  "invalidate"
+                ]
+              },
+              "value": {}
+            },
+            "required": [
+              "op",
+              "collection",
+              "key",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "namespaceId",
+        "workspaceId",
+        "accessEpoch",
+        "baseRevision",
+        "revision",
+        "commitId",
+        "cause",
+        "mutations"
+      ],
+      "additionalProperties": false
+    },
+    "AgentBinding": {
+      "type": "object",
+      "properties": {
+        "sessionRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primarySubject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "contextRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "relatedSubjects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "contextPolicyRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sessionRef",
+        "primarySubject",
+        "contextRefs",
+        "contextPolicyRef"
+      ],
+      "additionalProperties": false
+    },
+    "Feedback": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "runtime",
+            "agent"
+          ]
+        },
+        "adapterRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adapterVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "category": {
+          "enum": [
+            "semantic-error",
+            "missing-capability",
+            "incorrect-relation",
+            "stale-data",
+            "runtime-error",
+            "enhancement"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "origin",
+        "adapterRef",
+        "adapterVersion",
+        "subjects",
+        "category",
+        "description",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "Mapping": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "sourceInstanceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "workItemType": {
+              "type": "string",
+              "minLength": 1
+            },
+            "lifecycleVersion": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "sourceInstanceId",
+            "workItemType",
+            "lifecycleVersion"
+          ],
+          "additionalProperties": false
+        },
+        "match": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "review": {
+          "enum": [
+            "candidate",
+            "approved",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "scope",
+        "match",
+        "state",
+        "evidenceRefs",
+        "review"
+      ],
+      "additionalProperties": false
+    },
+    "Manifest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "protocolVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dependencies": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "capabilityKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "protocolVersion",
+        "dependencies",
+        "capabilityKeys"
+      ],
+      "additionalProperties": false
+    },
+    "ExtensionEntity": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        },
+        "data": {
+          "type": "object"
+        },
+        "baseType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extensionVersion": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "ref",
+        "revision",
+        "sourceRefs",
+        "data",
+        "baseType",
+        "extensionVersion"
+      ],
+      "additionalProperties": false
+    },
+    "ObservationPolicy": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopeRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "focusTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "attentionTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "scopeRefs"
+      ],
+      "additionalProperties": false
+    },
+    "AcquisitionPolicy": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capabilityKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "enum": [
+            "event",
+            "poll",
+            "on-demand"
+          ]
+        },
+        "activeIntervalSeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idleIntervalSeconds": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "capabilityKey",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "EvolutionPolicy": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "requiresHumanReview": {
+          "const": true
+        }
+      },
+      "required": [
+        "id",
+        "triggers",
+        "requiresHumanReview"
+      ],
+      "additionalProperties": false
+    },
+    "Diagnostic": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "unknown-state",
+            "conflict",
+            "source-error",
+            "capability-gap",
+            "schema-drift"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "description",
+        "observedAt"
+      ],
+      "additionalProperties": false
+    },
+    "Locator": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        }
+      },
+      "required": [
+        "subject",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "KnowledgeRevision": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "previousVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feedbackRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "review": {
+          "enum": [
+            "candidate",
+            "approved",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "previousVersion",
+        "nextVersion",
+        "review"
+      ],
+      "additionalProperties": false
+    },
+    "AgentContextRequest": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/AgentBinding"
+        },
+        "requestedProperties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "maxEntities": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "binding",
+        "maxEntities"
+      ],
+      "additionalProperties": false
+    },
+    "FactQuality": {
+      "type": "object",
+      "properties": {
+        "availability": {
+          "enum": [
+            "present",
+            "absent",
+            "unknown",
+            "not-applicable",
+            "unavailable",
+            "unsupported",
+            "not-connected"
+          ]
+        },
+        "freshness": {
+          "enum": [
+            "fresh",
+            "stale",
+            "unknown"
+          ]
+        },
+        "consistency": {
+          "enum": [
+            "consistent",
+            "conflicting",
+            "unchecked"
+          ]
+        },
+        "access": {
+          "enum": [
+            "allowed",
+            "partial",
+            "denied",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "availability",
+        "freshness",
+        "consistency",
+        "access"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

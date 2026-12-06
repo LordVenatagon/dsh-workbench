@@ -1,0 +1,9 @@
+{
+  "enterprise.example.sql-review": {
+    "baseType": "work.activity",
+    "version": "1.0.0",
+    "semanticDefinition": "企业数据库脚本审核活动，继承通用活动语义；脚本版本为审核目标，不代表部署成功。",
+    "properties": {"scriptVersion": {"type":"string","minLength":1}},
+    "required": ["scriptVersion"]
+  }
+}

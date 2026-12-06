@@ -1,0 +1,14 @@
+{
+  "default": {
+    "requirements": 16,
+    "stageDueComparisons": 96,
+    "mismatches": [],
+    "countMatch": true
+  },
+  "stress500": {
+    "requirements": 500,
+    "stageDueComparisons": 3000,
+    "mismatches": [],
+    "countMatch": true
+  }
+}

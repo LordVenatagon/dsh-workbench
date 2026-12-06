@@ -1,0 +1,10 @@
+e3319eaa94cbbfc67f85ab599584bd9561183af6ebe88c3180432a037bd84f2a  ./01-Frontend-Design-Language.md
+decb5562fa2b5b11f3bd5f0da0f9c4ac5cca25b540ec3b04fc3e8204a08e647d  ./02-Phase-2-Engineering-Handoff.md
+3dce24f37082b4c2e38b795dea30bea021af0d713421f3d57905adbe5d982f44  ./baseline/DSH-Workbench-Scope-Atlas-4.5.6.html
+408039c103d7b78b6fc4e2553c50a39c14d6ec30975894eafc160915613c97ad  ./references/DSH-Atlas45-500.png
+c53684f58d77a4207f7cf1670b348bc8cc69b342d1d83219fb55bf6b55b246aa  ./references/DSH-Atlas45-Complex.png
+1a5bdba111db035a12b08c8d7115fcb318b45de9656b5a518f01a48696116915  ./references/DSH-Atlas45-Dark.png
+51103af121f3851f979e397b9f04deaf078acfe150712012d2879bc97b9023ab  ./references/DSH-Atlas45-Narrow.png
+512bd7db59b5f337637a666a78e214dae4b270b60ab446aada716493b24f347a  ./references/DSH-Atlas455-Pulse-Comparison.png
+7255abb655e5c36db65e5041863476787c25cd2333c222882c54db7759c19da9  ./references/DSH-Atlas456-Aggregation.png
+69c40ccfe6a371f90fa7adf0db9368f0b683d5b33088d5e820c8baacebc03718  ./references/DSH-Atlas456-Baseline.png

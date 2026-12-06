@@ -1,0 +1,18 @@
+import {stableId} from './domain.mjs';
+const kinds=new Set(['requirement','stage','milestone','activity','scope','system','person','responsibility','artifact','version','event','source']);
+const availability=new Set(['ready','empty','partial','stale','forbidden','unsupported','error','conflict']);
+const copy=x=>structuredClone(x);
+const str=x=>typeof x==='string'&&x.trim().length>0;
+function refKey(r){if(!r||!kinds.has(r.kind)||!str(r.id))throw Error('invalid ref');return stableId(r.kind,r.id);}
+function validateEntity(e){refKey(e);if(!str(e.sourceId))throw Error('missing source');if(e.availability&&!availability.has(e.availability))throw Error('invalid availability');if(e.availability==='forbidden')throw Error('forbidden payload');if(e.kind==='event'){refKey(e.subject);if(!str(e.requirementId)||!str(e.type))throw Error('invalid event');}return e;}
+function validateGraph(map){for(const e of map.values()){if(e.kind==='event'&&(!map.has(refKey(e.subject))||!map.has(refKey({kind:'requirement',id:e.requirementId}))))throw Error('dangling event');if(e.kind==='scope'){let p=e;const seen=new Set();while(p){if(seen.has(p.id))throw Error('scope cycle');seen.add(p.id);if(p.parentId==null)break;p=map.get(refKey({kind:'scope',id:p.parentId}));if(!p)throw Error('missing parent');}}}}
+export class DomainStore{
+ #map;#revision;#workspace;#listeners=new Set();
+ constructor(s){if(s.schemaVersion!==1||!str(s.workspaceId)||!Number.isSafeInteger(s.revision)||s.revision<0||!Array.isArray(s.entities))throw Error('invalid snapshot');this.#workspace=s.workspaceId;this.#revision=s.revision;this.#map=new Map();for(const raw of s.entities){const e=validateEntity(copy(raw)),k=refKey(e);if(this.#map.has(k))throw Error('duplicate entity');this.#map.set(k,e);}validateGraph(this.#map);}
+ get revision(){return this.#revision} get(ref){return copy(this.#map.get(refKey(ref)))} list(kind){return [...this.#map.values()].filter(e=>e.kind===kind).map(copy)}
+ snapshot(){return {schemaVersion:1,workspaceId:this.#workspace,revision:this.#revision,entities:[...this.#map.values()].map(copy)}}
+ subscribe(fn){this.#listeners.add(fn);return ()=>this.#listeners.delete(fn)}
+ apply(d){if(d.workspaceId!==this.#workspace||!Number.isSafeInteger(d.revision)||!Number.isSafeInteger(d.baseRevision)||d.baseRevision<0||d.revision!==d.baseRevision+1||!Array.isArray(d.upserts)||!Array.isArray(d.deletes))throw Error('invalid delta');if(d.revision<=this.#revision)return 'stale';if(d.baseRevision!==this.#revision)return 'resync';const next=new Map(this.#map),touched=new Set();for(const r of d.deletes){const k=refKey(r);if(touched.has(k))throw Error('duplicate mutation');touched.add(k);next.delete(k);}for(const raw of d.upserts){const e=validateEntity(copy(raw)),k=refKey(e);if(touched.has(k))throw Error('duplicate mutation');touched.add(k);next.set(k,e);}validateGraph(next);this.#map=next;this.#revision=d.revision;for(const fn of this.#listeners){try{fn(this.snapshot())}catch{/* listener cannot undo commit */}}return 'applied';}
+}
+export class ReadState{#seen=new Set();constructor(userId,workspaceId){this.partition=stableId(userId,workspaceId)} mark(id){if(!str(id))throw Error('invalid event');this.#seen.add(id)} has(id){return this.#seen.has(id)} unread(events,predicate=()=>true){return [...new Set(events.filter(e=>predicate(e)&&!this.has(e.id)).map(e=>e.id))]} }
+export class MockProvider{#store;constructor(snapshot){this.#store=new DomainStore(snapshot)} async getSnapshot(signal){signal?.throwIfAborted();return this.#store.snapshot()} subscribe(fn){return this.#store.subscribe(fn)} apply(delta){return this.#store.apply(delta)}}

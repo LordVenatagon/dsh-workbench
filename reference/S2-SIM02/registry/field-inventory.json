@@ -1,0 +1,1523 @@
+[
+  {
+    "entityType": "work.requirement",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "category",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "groupLabel",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "lifecycleRef",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "createdAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "completedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "work.defect",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.defect",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.defect",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.defect",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.defect",
+    "property": "severity",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.defect",
+    "property": "reproduction",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.defect",
+    "property": "subject",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "work.defect",
+    "property": "systemRefs",
+    "required": false,
+    "valueSchema": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EntityRef"
+      }
+    }
+  },
+  {
+    "entityType": "work.incident",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.incident",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.incident",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.incident",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.incident",
+    "property": "impact",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.improvement",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.improvement",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.improvement",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.improvement",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.change",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.change",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.change",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.change",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.task",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.task",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.task",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.task",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.stage-definition",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.stage-definition",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.stage-definition",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.stage-definition",
+    "property": "semanticKey",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.stage-definition",
+    "property": "definitionVersion",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "definitionVersion",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "stageRefs",
+    "required": true,
+    "valueSchema": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EntityRef"
+      }
+    }
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "mode",
+    "required": true,
+    "valueSchema": {
+      "enum": [
+        "defined",
+        "observed",
+        "hybrid"
+      ]
+    }
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "state",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "definitionRef",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "semanticKey",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "sequence",
+    "required": false,
+    "valueSchema": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "semanticKey",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "originalPlan",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "currentPlan",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "actual",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "forecast",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "previous",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "next",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "effectiveAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "core.organization",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "core.organization",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "core.organization",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "core.team",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "core.team",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "core.team",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "core.project",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "core.project",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "core.project",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "core.person",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "core.person",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "core.person",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "core.person",
+    "property": "avatarRef",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "core.person",
+    "property": "teamLabel",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "core.system",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "core.system",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "core.system",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "core.component",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "core.component",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "core.component",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.activity",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.activity",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.activity",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.activity",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "work.activity",
+    "property": "systemRefs",
+    "required": false,
+    "valueSchema": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EntityRef"
+      }
+    }
+  },
+  {
+    "entityType": "work.activity",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "work.activity",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "environmentRef",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "delivery.environment",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "delivery.environment",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "delivery.environment",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "semanticKey",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "systemRef",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "audience",
+    "required": false,
+    "valueSchema": {
+      "enum": [
+        "system",
+        "shared"
+      ]
+    }
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "mediaType",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "artifactRef",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "versionLabel",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "occurredAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "riskType",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "severity",
+    "required": true,
+    "valueSchema": {
+      "enum": [
+        "info",
+        "attention",
+        "critical"
+      ]
+    }
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "raisedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "resolvedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "governance.approval",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "governance.approval",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "governance.approval",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "governance.approval",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "state",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "sessionRef",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "work.scope",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.scope",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.scope",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.scope",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "work.scope",
+    "property": "scopeKind",
+    "required": true,
+    "valueSchema": {
+      "enum": [
+        "stage",
+        "system",
+        "activity"
+      ]
+    }
+  },
+  {
+    "entityType": "work.scope",
+    "property": "semanticKey",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.scope",
+    "property": "systemRef",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "work.scope",
+    "property": "windowStart",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "work.scope",
+    "property": "windowEnd",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "interval",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    }
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "planned",
+    "required": true,
+    "valueSchema": {
+      "type": "boolean"
+    }
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "sourceCategory",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "local.note",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  {
+    "entityType": "local.note",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    }
+  },
+  {
+    "entityType": "local.note",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    }
+  },
+  {
+    "entityType": "local.note",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    }
+  },
+  {
+    "entityType": "local.note",
+    "property": "scope",
+    "required": true,
+    "valueSchema": {
+      "const": "personal"
+    }
+  },
+  {
+    "entityType": "local.note",
+    "property": "text",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+]

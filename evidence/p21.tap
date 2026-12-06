@@ -1,0 +1,3166 @@
+TAP version 13
+# Subtest: default 050 legacy parity
+ok 1 - default 050 legacy parity
+  ---
+  duration_ms: 16.723006
+  type: 'test'
+  ...
+# Subtest: default 056 legacy parity
+ok 2 - default 056 legacy parity
+  ---
+  duration_ms: 0.597802
+  type: 'test'
+  ...
+# Subtest: default 051 legacy parity
+ok 3 - default 051 legacy parity
+  ---
+  duration_ms: 0.185811
+  type: 'test'
+  ...
+# Subtest: default 057 legacy parity
+ok 4 - default 057 legacy parity
+  ---
+  duration_ms: 0.485532
+  type: 'test'
+  ...
+# Subtest: default 055 legacy parity
+ok 5 - default 055 legacy parity
+  ---
+  duration_ms: 0.198419
+  type: 'test'
+  ...
+# Subtest: default 054 legacy parity
+ok 6 - default 054 legacy parity
+  ---
+  duration_ms: 0.153151
+  type: 'test'
+  ...
+# Subtest: default 058 legacy parity
+ok 7 - default 058 legacy parity
+  ---
+  duration_ms: 0.330959
+  type: 'test'
+  ...
+# Subtest: default 052 legacy parity
+ok 8 - default 052 legacy parity
+  ---
+  duration_ms: 0.184168
+  type: 'test'
+  ...
+# Subtest: default 053 legacy parity
+ok 9 - default 053 legacy parity
+  ---
+  duration_ms: 0.65005
+  type: 'test'
+  ...
+# Subtest: default 042 legacy parity
+ok 10 - default 042 legacy parity
+  ---
+  duration_ms: 0.708098
+  type: 'test'
+  ...
+# Subtest: default 012 legacy parity
+ok 11 - default 012 legacy parity
+  ---
+  duration_ms: 0.317809
+  type: 'test'
+  ...
+# Subtest: default 021 legacy parity
+ok 12 - default 021 legacy parity
+  ---
+  duration_ms: 0.120702
+  type: 'test'
+  ...
+# Subtest: default 022 legacy parity
+ok 13 - default 022 legacy parity
+  ---
+  duration_ms: 0.095014
+  type: 'test'
+  ...
+# Subtest: default 031 legacy parity
+ok 14 - default 031 legacy parity
+  ---
+  duration_ms: 0.095494
+  type: 'test'
+  ...
+# Subtest: default 033 legacy parity
+ok 15 - default 033 legacy parity
+  ---
+  duration_ms: 0.093261
+  type: 'test'
+  ...
+# Subtest: default 036 legacy parity
+ok 16 - default 036 legacy parity
+  ---
+  duration_ms: 0.088684
+  type: 'test'
+  ...
+# Subtest: default normalize and retain events
+ok 17 - default normalize and retain events
+  ---
+  duration_ms: 19.587857
+  type: 'test'
+  ...
+# Subtest: 500 050 legacy parity
+ok 18 - 500 050 legacy parity
+  ---
+  duration_ms: 0.192781
+  type: 'test'
+  ...
+# Subtest: 500 056 legacy parity
+ok 19 - 500 056 legacy parity
+  ---
+  duration_ms: 0.128994
+  type: 'test'
+  ...
+# Subtest: 500 051 legacy parity
+ok 20 - 500 051 legacy parity
+  ---
+  duration_ms: 0.22576
+  type: 'test'
+  ...
+# Subtest: 500 057 legacy parity
+ok 21 - 500 057 legacy parity
+  ---
+  duration_ms: 0.132801
+  type: 'test'
+  ...
+# Subtest: 500 055 legacy parity
+ok 22 - 500 055 legacy parity
+  ---
+  duration_ms: 0.112961
+  type: 'test'
+  ...
+# Subtest: 500 054 legacy parity
+ok 23 - 500 054 legacy parity
+  ---
+  duration_ms: 0.104928
+  type: 'test'
+  ...
+# Subtest: 500 058 legacy parity
+ok 24 - 500 058 legacy parity
+  ---
+  duration_ms: 0.11263
+  type: 'test'
+  ...
+# Subtest: 500 052 legacy parity
+ok 25 - 500 052 legacy parity
+  ---
+  duration_ms: 0.116005
+  type: 'test'
+  ...
+# Subtest: 500 053 legacy parity
+ok 26 - 500 053 legacy parity
+  ---
+  duration_ms: 0.103806
+  type: 'test'
+  ...
+# Subtest: 500 042 legacy parity
+ok 27 - 500 042 legacy parity
+  ---
+  duration_ms: 0.126
+  type: 'test'
+  ...
+# Subtest: 500 012 legacy parity
+ok 28 - 500 012 legacy parity
+  ---
+  duration_ms: 0.087021
+  type: 'test'
+  ...
+# Subtest: 500 021 legacy parity
+ok 29 - 500 021 legacy parity
+  ---
+  duration_ms: 0.083877
+  type: 'test'
+  ...
+# Subtest: 500 022 legacy parity
+ok 30 - 500 022 legacy parity
+  ---
+  duration_ms: 0.336297
+  type: 'test'
+  ...
+# Subtest: 500 031 legacy parity
+ok 31 - 500 031 legacy parity
+  ---
+  duration_ms: 0.118229
+  type: 'test'
+  ...
+# Subtest: 500 033 legacy parity
+ok 32 - 500 033 legacy parity
+  ---
+  duration_ms: 0.092068
+  type: 'test'
+  ...
+# Subtest: 500 036 legacy parity
+ok 33 - 500 036 legacy parity
+  ---
+  duration_ms: 0.116696
+  type: 'test'
+  ...
+# Subtest: 500 116 legacy parity
+ok 34 - 500 116 legacy parity
+  ---
+  duration_ms: 0.094903
+  type: 'test'
+  ...
+# Subtest: 500 117 legacy parity
+ok 35 - 500 117 legacy parity
+  ---
+  duration_ms: 0.089074
+  type: 'test'
+  ...
+# Subtest: 500 118 legacy parity
+ok 36 - 500 118 legacy parity
+  ---
+  duration_ms: 0.08611
+  type: 'test'
+  ...
+# Subtest: 500 119 legacy parity
+ok 37 - 500 119 legacy parity
+  ---
+  duration_ms: 0.086281
+  type: 'test'
+  ...
+# Subtest: 500 120 legacy parity
+ok 38 - 500 120 legacy parity
+  ---
+  duration_ms: 0.088183
+  type: 'test'
+  ...
+# Subtest: 500 121 legacy parity
+ok 39 - 500 121 legacy parity
+  ---
+  duration_ms: 0.087222
+  type: 'test'
+  ...
+# Subtest: 500 122 legacy parity
+ok 40 - 500 122 legacy parity
+  ---
+  duration_ms: 0.11219
+  type: 'test'
+  ...
+# Subtest: 500 123 legacy parity
+ok 41 - 500 123 legacy parity
+  ---
+  duration_ms: 0.105919
+  type: 'test'
+  ...
+# Subtest: 500 124 legacy parity
+ok 42 - 500 124 legacy parity
+  ---
+  duration_ms: 0.116596
+  type: 'test'
+  ...
+# Subtest: 500 125 legacy parity
+ok 43 - 500 125 legacy parity
+  ---
+  duration_ms: 0.089045
+  type: 'test'
+  ...
+# Subtest: 500 126 legacy parity
+ok 44 - 500 126 legacy parity
+  ---
+  duration_ms: 0.107151
+  type: 'test'
+  ...
+# Subtest: 500 127 legacy parity
+ok 45 - 500 127 legacy parity
+  ---
+  duration_ms: 0.088223
+  type: 'test'
+  ...
+# Subtest: 500 128 legacy parity
+ok 46 - 500 128 legacy parity
+  ---
+  duration_ms: 0.083396
+  type: 'test'
+  ...
+# Subtest: 500 129 legacy parity
+ok 47 - 500 129 legacy parity
+  ---
+  duration_ms: 0.088573
+  type: 'test'
+  ...
+# Subtest: 500 130 legacy parity
+ok 48 - 500 130 legacy parity
+  ---
+  duration_ms: 0.083706
+  type: 'test'
+  ...
+# Subtest: 500 131 legacy parity
+ok 49 - 500 131 legacy parity
+  ---
+  duration_ms: 0.110667
+  type: 'test'
+  ...
+# Subtest: 500 132 legacy parity
+ok 50 - 500 132 legacy parity
+  ---
+  duration_ms: 0.085499
+  type: 'test'
+  ...
+# Subtest: 500 133 legacy parity
+ok 51 - 500 133 legacy parity
+  ---
+  duration_ms: 0.083847
+  type: 'test'
+  ...
+# Subtest: 500 134 legacy parity
+ok 52 - 500 134 legacy parity
+  ---
+  duration_ms: 0.083306
+  type: 'test'
+  ...
+# Subtest: 500 135 legacy parity
+ok 53 - 500 135 legacy parity
+  ---
+  duration_ms: 0.086791
+  type: 'test'
+  ...
+# Subtest: 500 136 legacy parity
+ok 54 - 500 136 legacy parity
+  ---
+  duration_ms: 0.077557
+  type: 'test'
+  ...
+# Subtest: 500 137 legacy parity
+ok 55 - 500 137 legacy parity
+  ---
+  duration_ms: 0.083155
+  type: 'test'
+  ...
+# Subtest: 500 138 legacy parity
+ok 56 - 500 138 legacy parity
+  ---
+  duration_ms: 0.083606
+  type: 'test'
+  ...
+# Subtest: 500 139 legacy parity
+ok 57 - 500 139 legacy parity
+  ---
+  duration_ms: 0.121153
+  type: 'test'
+  ...
+# Subtest: 500 140 legacy parity
+ok 58 - 500 140 legacy parity
+  ---
+  duration_ms: 0.089374
+  type: 'test'
+  ...
+# Subtest: 500 141 legacy parity
+ok 59 - 500 141 legacy parity
+  ---
+  duration_ms: 0.075975
+  type: 'test'
+  ...
+# Subtest: 500 142 legacy parity
+ok 60 - 500 142 legacy parity
+  ---
+  duration_ms: 0.083446
+  type: 'test'
+  ...
+# Subtest: 500 143 legacy parity
+ok 61 - 500 143 legacy parity
+  ---
+  duration_ms: 0.078679
+  type: 'test'
+  ...
+# Subtest: 500 144 legacy parity
+ok 62 - 500 144 legacy parity
+  ---
+  duration_ms: 0.075014
+  type: 'test'
+  ...
+# Subtest: 500 145 legacy parity
+ok 63 - 500 145 legacy parity
+  ---
+  duration_ms: 0.083376
+  type: 'test'
+  ...
+# Subtest: 500 146 legacy parity
+ok 64 - 500 146 legacy parity
+  ---
+  duration_ms: 0.081844
+  type: 'test'
+  ...
+# Subtest: 500 147 legacy parity
+ok 65 - 500 147 legacy parity
+  ---
+  duration_ms: 0.080402
+  type: 'test'
+  ...
+# Subtest: 500 148 legacy parity
+ok 66 - 500 148 legacy parity
+  ---
+  duration_ms: 0.108414
+  type: 'test'
+  ...
+# Subtest: 500 149 legacy parity
+ok 67 - 500 149 legacy parity
+  ---
+  duration_ms: 0.08596
+  type: 'test'
+  ...
+# Subtest: 500 150 legacy parity
+ok 68 - 500 150 legacy parity
+  ---
+  duration_ms: 0.086631
+  type: 'test'
+  ...
+# Subtest: 500 151 legacy parity
+ok 69 - 500 151 legacy parity
+  ---
+  duration_ms: 0.082655
+  type: 'test'
+  ...
+# Subtest: 500 152 legacy parity
+ok 70 - 500 152 legacy parity
+  ---
+  duration_ms: 0.084047
+  type: 'test'
+  ...
+# Subtest: 500 153 legacy parity
+ok 71 - 500 153 legacy parity
+  ---
+  duration_ms: 0.083536
+  type: 'test'
+  ...
+# Subtest: 500 154 legacy parity
+ok 72 - 500 154 legacy parity
+  ---
+  duration_ms: 0.077627
+  type: 'test'
+  ...
+# Subtest: 500 155 legacy parity
+ok 73 - 500 155 legacy parity
+  ---
+  duration_ms: 0.084277
+  type: 'test'
+  ...
+# Subtest: 500 156 legacy parity
+ok 74 - 500 156 legacy parity
+  ---
+  duration_ms: 0.087252
+  type: 'test'
+  ...
+# Subtest: 500 157 legacy parity
+ok 75 - 500 157 legacy parity
+  ---
+  duration_ms: 0.117087
+  type: 'test'
+  ...
+# Subtest: 500 158 legacy parity
+ok 76 - 500 158 legacy parity
+  ---
+  duration_ms: 0.133161
+  type: 'test'
+  ...
+# Subtest: 500 159 legacy parity
+ok 77 - 500 159 legacy parity
+  ---
+  duration_ms: 0.08619
+  type: 'test'
+  ...
+# Subtest: 500 160 legacy parity
+ok 78 - 500 160 legacy parity
+  ---
+  duration_ms: 0.079931
+  type: 'test'
+  ...
+# Subtest: 500 161 legacy parity
+ok 79 - 500 161 legacy parity
+  ---
+  duration_ms: 0.078298
+  type: 'test'
+  ...
+# Subtest: 500 162 legacy parity
+ok 80 - 500 162 legacy parity
+  ---
+  duration_ms: 0.079159
+  type: 'test'
+  ...
+# Subtest: 500 163 legacy parity
+ok 81 - 500 163 legacy parity
+  ---
+  duration_ms: 0.076435
+  type: 'test'
+  ...
+# Subtest: 500 164 legacy parity
+ok 82 - 500 164 legacy parity
+  ---
+  duration_ms: 0.076775
+  type: 'test'
+  ...
+# Subtest: 500 165 legacy parity
+ok 83 - 500 165 legacy parity
+  ---
+  duration_ms: 0.078298
+  type: 'test'
+  ...
+# Subtest: 500 166 legacy parity
+ok 84 - 500 166 legacy parity
+  ---
+  duration_ms: 0.315525
+  type: 'test'
+  ...
+# Subtest: 500 167 legacy parity
+ok 85 - 500 167 legacy parity
+  ---
+  duration_ms: 0.101253
+  type: 'test'
+  ...
+# Subtest: 500 168 legacy parity
+ok 86 - 500 168 legacy parity
+  ---
+  duration_ms: 0.081863
+  type: 'test'
+  ...
+# Subtest: 500 169 legacy parity
+ok 87 - 500 169 legacy parity
+  ---
+  duration_ms: 0.075755
+  type: 'test'
+  ...
+# Subtest: 500 170 legacy parity
+ok 88 - 500 170 legacy parity
+  ---
+  duration_ms: 0.080842
+  type: 'test'
+  ...
+# Subtest: 500 171 legacy parity
+ok 89 - 500 171 legacy parity
+  ---
+  duration_ms: 0.075423
+  type: 'test'
+  ...
+# Subtest: 500 172 legacy parity
+ok 90 - 500 172 legacy parity
+  ---
+  duration_ms: 0.094653
+  type: 'test'
+  ...
+# Subtest: 500 173 legacy parity
+ok 91 - 500 173 legacy parity
+  ---
+  duration_ms: 0.102474
+  type: 'test'
+  ...
+# Subtest: 500 174 legacy parity
+ok 92 - 500 174 legacy parity
+  ---
+  duration_ms: 0.081753
+  type: 'test'
+  ...
+# Subtest: 500 175 legacy parity
+ok 93 - 500 175 legacy parity
+  ---
+  duration_ms: 0.071388
+  type: 'test'
+  ...
+# Subtest: 500 176 legacy parity
+ok 94 - 500 176 legacy parity
+  ---
+  duration_ms: 0.072309
+  type: 'test'
+  ...
+# Subtest: 500 177 legacy parity
+ok 95 - 500 177 legacy parity
+  ---
+  duration_ms: 0.080031
+  type: 'test'
+  ...
+# Subtest: 500 178 legacy parity
+ok 96 - 500 178 legacy parity
+  ---
+  duration_ms: 0.074212
+  type: 'test'
+  ...
+# Subtest: 500 179 legacy parity
+ok 97 - 500 179 legacy parity
+  ---
+  duration_ms: 0.075243
+  type: 'test'
+  ...
+# Subtest: 500 180 legacy parity
+ok 98 - 500 180 legacy parity
+  ---
+  duration_ms: 0.067021
+  type: 'test'
+  ...
+# Subtest: 500 181 legacy parity
+ok 99 - 500 181 legacy parity
+  ---
+  duration_ms: 0.07934
+  type: 'test'
+  ...
+# Subtest: 500 182 legacy parity
+ok 100 - 500 182 legacy parity
+  ---
+  duration_ms: 0.081442
+  type: 'test'
+  ...
+# Subtest: 500 183 legacy parity
+ok 101 - 500 183 legacy parity
+  ---
+  duration_ms: 0.110026
+  type: 'test'
+  ...
+# Subtest: 500 184 legacy parity
+ok 102 - 500 184 legacy parity
+  ---
+  duration_ms: 0.076365
+  type: 'test'
+  ...
+# Subtest: 500 185 legacy parity
+ok 103 - 500 185 legacy parity
+  ---
+  duration_ms: 0.076686
+  type: 'test'
+  ...
+# Subtest: 500 186 legacy parity
+ok 104 - 500 186 legacy parity
+  ---
+  duration_ms: 0.074262
+  type: 'test'
+  ...
+# Subtest: 500 187 legacy parity
+ok 105 - 500 187 legacy parity
+  ---
+  duration_ms: 0.071398
+  type: 'test'
+  ...
+# Subtest: 500 188 legacy parity
+ok 106 - 500 188 legacy parity
+  ---
+  duration_ms: 0.072349
+  type: 'test'
+  ...
+# Subtest: 500 189 legacy parity
+ok 107 - 500 189 legacy parity
+  ---
+  duration_ms: 0.0725
+  type: 'test'
+  ...
+# Subtest: 500 190 legacy parity
+ok 108 - 500 190 legacy parity
+  ---
+  duration_ms: 0.075674
+  type: 'test'
+  ...
+# Subtest: 500 191 legacy parity
+ok 109 - 500 191 legacy parity
+  ---
+  duration_ms: 0.081553
+  type: 'test'
+  ...
+# Subtest: 500 192 legacy parity
+ok 110 - 500 192 legacy parity
+  ---
+  duration_ms: 0.079961
+  type: 'test'
+  ...
+# Subtest: 500 193 legacy parity
+ok 111 - 500 193 legacy parity
+  ---
+  duration_ms: 0.083256
+  type: 'test'
+  ...
+# Subtest: 500 194 legacy parity
+ok 112 - 500 194 legacy parity
+  ---
+  duration_ms: 0.122886
+  type: 'test'
+  ...
+# Subtest: 500 195 legacy parity
+ok 113 - 500 195 legacy parity
+  ---
+  duration_ms: 0.187463
+  type: 'test'
+  ...
+# Subtest: 500 196 legacy parity
+ok 114 - 500 196 legacy parity
+  ---
+  duration_ms: 0.098448
+  type: 'test'
+  ...
+# Subtest: 500 197 legacy parity
+ok 115 - 500 197 legacy parity
+  ---
+  duration_ms: 0.08584
+  type: 'test'
+  ...
+# Subtest: 500 198 legacy parity
+ok 116 - 500 198 legacy parity
+  ---
+  duration_ms: 0.081462
+  type: 'test'
+  ...
+# Subtest: 500 199 legacy parity
+ok 117 - 500 199 legacy parity
+  ---
+  duration_ms: 0.077096
+  type: 'test'
+  ...
+# Subtest: 500 200 legacy parity
+ok 118 - 500 200 legacy parity
+  ---
+  duration_ms: 0.104648
+  type: 'test'
+  ...
+# Subtest: 500 201 legacy parity
+ok 119 - 500 201 legacy parity
+  ---
+  duration_ms: 0.07998
+  type: 'test'
+  ...
+# Subtest: 500 202 legacy parity
+ok 120 - 500 202 legacy parity
+  ---
+  duration_ms: 0.080191
+  type: 'test'
+  ...
+# Subtest: 500 203 legacy parity
+ok 121 - 500 203 legacy parity
+  ---
+  duration_ms: 0.072389
+  type: 'test'
+  ...
+# Subtest: 500 204 legacy parity
+ok 122 - 500 204 legacy parity
+  ---
+  duration_ms: 0.073311
+  type: 'test'
+  ...
+# Subtest: 500 205 legacy parity
+ok 123 - 500 205 legacy parity
+  ---
+  duration_ms: 0.074482
+  type: 'test'
+  ...
+# Subtest: 500 206 legacy parity
+ok 124 - 500 206 legacy parity
+  ---
+  duration_ms: 0.077376
+  type: 'test'
+  ...
+# Subtest: 500 207 legacy parity
+ok 125 - 500 207 legacy parity
+  ---
+  duration_ms: 0.076325
+  type: 'test'
+  ...
+# Subtest: 500 208 legacy parity
+ok 126 - 500 208 legacy parity
+  ---
+  duration_ms: 0.073631
+  type: 'test'
+  ...
+# Subtest: 500 209 legacy parity
+ok 127 - 500 209 legacy parity
+  ---
+  duration_ms: 0.081423
+  type: 'test'
+  ...
+# Subtest: 500 210 legacy parity
+ok 128 - 500 210 legacy parity
+  ---
+  duration_ms: 0.101323
+  type: 'test'
+  ...
+# Subtest: 500 211 legacy parity
+ok 129 - 500 211 legacy parity
+  ---
+  duration_ms: 0.076916
+  type: 'test'
+  ...
+# Subtest: 500 212 legacy parity
+ok 130 - 500 212 legacy parity
+  ---
+  duration_ms: 0.079029
+  type: 'test'
+  ...
+# Subtest: 500 213 legacy parity
+ok 131 - 500 213 legacy parity
+  ---
+  duration_ms: 0.083366
+  type: 'test'
+  ...
+# Subtest: 500 214 legacy parity
+ok 132 - 500 214 legacy parity
+  ---
+  duration_ms: 0.078469
+  type: 'test'
+  ...
+# Subtest: 500 215 legacy parity
+ok 133 - 500 215 legacy parity
+  ---
+  duration_ms: 0.089756
+  type: 'test'
+  ...
+# Subtest: 500 216 legacy parity
+ok 134 - 500 216 legacy parity
+  ---
+  duration_ms: 0.082255
+  type: 'test'
+  ...
+# Subtest: 500 217 legacy parity
+ok 135 - 500 217 legacy parity
+  ---
+  duration_ms: 0.080011
+  type: 'test'
+  ...
+# Subtest: 500 218 legacy parity
+ok 136 - 500 218 legacy parity
+  ---
+  duration_ms: 0.095794
+  type: 'test'
+  ...
+# Subtest: 500 219 legacy parity
+ok 137 - 500 219 legacy parity
+  ---
+  duration_ms: 0.108464
+  type: 'test'
+  ...
+# Subtest: 500 220 legacy parity
+ok 138 - 500 220 legacy parity
+  ---
+  duration_ms: 0.079941
+  type: 'test'
+  ...
+# Subtest: 500 221 legacy parity
+ok 139 - 500 221 legacy parity
+  ---
+  duration_ms: 0.080442
+  type: 'test'
+  ...
+# Subtest: 500 222 legacy parity
+ok 140 - 500 222 legacy parity
+  ---
+  duration_ms: 0.078669
+  type: 'test'
+  ...
+# Subtest: 500 223 legacy parity
+ok 141 - 500 223 legacy parity
+  ---
+  duration_ms: 0.081162
+  type: 'test'
+  ...
+# Subtest: 500 224 legacy parity
+ok 142 - 500 224 legacy parity
+  ---
+  duration_ms: 0.076595
+  type: 'test'
+  ...
+# Subtest: 500 225 legacy parity
+ok 143 - 500 225 legacy parity
+  ---
+  duration_ms: 2.85668
+  type: 'test'
+  ...
+# Subtest: 500 226 legacy parity
+ok 144 - 500 226 legacy parity
+  ---
+  duration_ms: 0.094673
+  type: 'test'
+  ...
+# Subtest: 500 227 legacy parity
+ok 145 - 500 227 legacy parity
+  ---
+  duration_ms: 0.077697
+  type: 'test'
+  ...
+# Subtest: 500 228 legacy parity
+ok 146 - 500 228 legacy parity
+  ---
+  duration_ms: 0.051959
+  type: 'test'
+  ...
+# Subtest: 500 229 legacy parity
+ok 147 - 500 229 legacy parity
+  ---
+  duration_ms: 0.043926
+  type: 'test'
+  ...
+# Subtest: 500 230 legacy parity
+ok 148 - 500 230 legacy parity
+  ---
+  duration_ms: 0.042854
+  type: 'test'
+  ...
+# Subtest: 500 231 legacy parity
+ok 149 - 500 231 legacy parity
+  ---
+  duration_ms: 0.043616
+  type: 'test'
+  ...
+# Subtest: 500 232 legacy parity
+ok 150 - 500 232 legacy parity
+  ---
+  duration_ms: 0.070706
+  type: 'test'
+  ...
+# Subtest: 500 233 legacy parity
+ok 151 - 500 233 legacy parity
+  ---
+  duration_ms: 0.049765
+  type: 'test'
+  ...
+# Subtest: 500 234 legacy parity
+ok 152 - 500 234 legacy parity
+  ---
+  duration_ms: 0.043746
+  type: 'test'
+  ...
+# Subtest: 500 235 legacy parity
+ok 153 - 500 235 legacy parity
+  ---
+  duration_ms: 0.042524
+  type: 'test'
+  ...
+# Subtest: 500 236 legacy parity
+ok 154 - 500 236 legacy parity
+  ---
+  duration_ms: 0.042404
+  type: 'test'
+  ...
+# Subtest: 500 237 legacy parity
+ok 155 - 500 237 legacy parity
+  ---
+  duration_ms: 0.054122
+  type: 'test'
+  ...
+# Subtest: 500 238 legacy parity
+ok 156 - 500 238 legacy parity
+  ---
+  duration_ms: 0.048543
+  type: 'test'
+  ...
+# Subtest: 500 239 legacy parity
+ok 157 - 500 239 legacy parity
+  ---
+  duration_ms: 0.04638
+  type: 'test'
+  ...
+# Subtest: 500 240 legacy parity
+ok 158 - 500 240 legacy parity
+  ---
+  duration_ms: 0.04641
+  type: 'test'
+  ...
+# Subtest: 500 241 legacy parity
+ok 159 - 500 241 legacy parity
+  ---
+  duration_ms: 0.089676
+  type: 'test'
+  ...
+# Subtest: 500 242 legacy parity
+ok 160 - 500 242 legacy parity
+  ---
+  duration_ms: 0.056716
+  type: 'test'
+  ...
+# Subtest: 500 243 legacy parity
+ok 161 - 500 243 legacy parity
+  ---
+  duration_ms: 0.051047
+  type: 'test'
+  ...
+# Subtest: 500 244 legacy parity
+ok 162 - 500 244 legacy parity
+  ---
+  duration_ms: 0.055293
+  type: 'test'
+  ...
+# Subtest: 500 245 legacy parity
+ok 163 - 500 245 legacy parity
+  ---
+  duration_ms: 0.056506
+  type: 'test'
+  ...
+# Subtest: 500 246 legacy parity
+ok 164 - 500 246 legacy parity
+  ---
+  duration_ms: 0.053791
+  type: 'test'
+  ...
+# Subtest: 500 247 legacy parity
+ok 165 - 500 247 legacy parity
+  ---
+  duration_ms: 0.063235
+  type: 'test'
+  ...
+# Subtest: 500 248 legacy parity
+ok 166 - 500 248 legacy parity
+  ---
+  duration_ms: 0.103306
+  type: 'test'
+  ...
+# Subtest: 500 249 legacy parity
+ok 167 - 500 249 legacy parity
+  ---
+  duration_ms: 0.05939
+  type: 'test'
+  ...
+# Subtest: 500 250 legacy parity
+ok 168 - 500 250 legacy parity
+  ---
+  duration_ms: 0.055213
+  type: 'test'
+  ...
+# Subtest: 500 251 legacy parity
+ok 169 - 500 251 legacy parity
+  ---
+  duration_ms: 0.056325
+  type: 'test'
+  ...
+# Subtest: 500 252 legacy parity
+ok 170 - 500 252 legacy parity
+  ---
+  duration_ms: 0.049805
+  type: 'test'
+  ...
+# Subtest: 500 253 legacy parity
+ok 171 - 500 253 legacy parity
+  ---
+  duration_ms: 0.05298
+  type: 'test'
+  ...
+# Subtest: 500 254 legacy parity
+ok 172 - 500 254 legacy parity
+  ---
+  duration_ms: 0.080741
+  type: 'test'
+  ...
+# Subtest: 500 255 legacy parity
+ok 173 - 500 255 legacy parity
+  ---
+  duration_ms: 0.080702
+  type: 'test'
+  ...
+# Subtest: 500 256 legacy parity
+ok 174 - 500 256 legacy parity
+  ---
+  duration_ms: 0.078158
+  type: 'test'
+  ...
+# Subtest: 500 257 legacy parity
+ok 175 - 500 257 legacy parity
+  ---
+  duration_ms: 0.107552
+  type: 'test'
+  ...
+# Subtest: 500 258 legacy parity
+ok 176 - 500 258 legacy parity
+  ---
+  duration_ms: 0.084318
+  type: 'test'
+  ...
+# Subtest: 500 259 legacy parity
+ok 177 - 500 259 legacy parity
+  ---
+  duration_ms: 0.07998
+  type: 'test'
+  ...
+# Subtest: 500 260 legacy parity
+ok 178 - 500 260 legacy parity
+  ---
+  duration_ms: 0.074312
+  type: 'test'
+  ...
+# Subtest: 500 261 legacy parity
+ok 179 - 500 261 legacy parity
+  ---
+  duration_ms: 0.109265
+  type: 'test'
+  ...
+# Subtest: 500 262 legacy parity
+ok 180 - 500 262 legacy parity
+  ---
+  duration_ms: 0.080922
+  type: 'test'
+  ...
+# Subtest: 500 263 legacy parity
+ok 181 - 500 263 legacy parity
+  ---
+  duration_ms: 0.084667
+  type: 'test'
+  ...
+# Subtest: 500 264 legacy parity
+ok 182 - 500 264 legacy parity
+  ---
+  duration_ms: 0.077697
+  type: 'test'
+  ...
+# Subtest: 500 265 legacy parity
+ok 183 - 500 265 legacy parity
+  ---
+  duration_ms: 0.089535
+  type: 'test'
+  ...
+# Subtest: 500 266 legacy parity
+ok 184 - 500 266 legacy parity
+  ---
+  duration_ms: 0.076466
+  type: 'test'
+  ...
+# Subtest: 500 267 legacy parity
+ok 185 - 500 267 legacy parity
+  ---
+  duration_ms: 0.084567
+  type: 'test'
+  ...
+# Subtest: 500 268 legacy parity
+ok 186 - 500 268 legacy parity
+  ---
+  duration_ms: 0.074413
+  type: 'test'
+  ...
+# Subtest: 500 269 legacy parity
+ok 187 - 500 269 legacy parity
+  ---
+  duration_ms: 0.07896
+  type: 'test'
+  ...
+# Subtest: 500 270 legacy parity
+ok 188 - 500 270 legacy parity
+  ---
+  duration_ms: 0.076595
+  type: 'test'
+  ...
+# Subtest: 500 271 legacy parity
+ok 189 - 500 271 legacy parity
+  ---
+  duration_ms: 0.077267
+  type: 'test'
+  ...
+# Subtest: 500 272 legacy parity
+ok 190 - 500 272 legacy parity
+  ---
+  duration_ms: 0.073271
+  type: 'test'
+  ...
+# Subtest: 500 273 legacy parity
+ok 191 - 500 273 legacy parity
+  ---
+  duration_ms: 0.074843
+  type: 'test'
+  ...
+# Subtest: 500 274 legacy parity
+ok 192 - 500 274 legacy parity
+  ---
+  duration_ms: 0.071778
+  type: 'test'
+  ...
+# Subtest: 500 275 legacy parity
+ok 193 - 500 275 legacy parity
+  ---
+  duration_ms: 0.082635
+  type: 'test'
+  ...
+# Subtest: 500 276 legacy parity
+ok 194 - 500 276 legacy parity
+  ---
+  duration_ms: 0.100862
+  type: 'test'
+  ...
+# Subtest: 500 277 legacy parity
+ok 195 - 500 277 legacy parity
+  ---
+  duration_ms: 0.081112
+  type: 'test'
+  ...
+# Subtest: 500 278 legacy parity
+ok 196 - 500 278 legacy parity
+  ---
+  duration_ms: 0.076506
+  type: 'test'
+  ...
+# Subtest: 500 279 legacy parity
+ok 197 - 500 279 legacy parity
+  ---
+  duration_ms: 0.07294
+  type: 'test'
+  ...
+# Subtest: 500 280 legacy parity
+ok 198 - 500 280 legacy parity
+  ---
+  duration_ms: 0.075244
+  type: 'test'
+  ...
+# Subtest: 500 281 legacy parity
+ok 199 - 500 281 legacy parity
+  ---
+  duration_ms: 0.075284
+  type: 'test'
+  ...
+# Subtest: 500 282 legacy parity
+ok 200 - 500 282 legacy parity
+  ---
+  duration_ms: 0.068553
+  type: 'test'
+  ...
+# Subtest: 500 283 legacy parity
+ok 201 - 500 283 legacy parity
+  ---
+  duration_ms: 0.074903
+  type: 'test'
+  ...
+# Subtest: 500 284 legacy parity
+ok 202 - 500 284 legacy parity
+  ---
+  duration_ms: 0.069815
+  type: 'test'
+  ...
+# Subtest: 500 285 legacy parity
+ok 203 - 500 285 legacy parity
+  ---
+  duration_ms: 0.076255
+  type: 'test'
+  ...
+# Subtest: 500 286 legacy parity
+ok 204 - 500 286 legacy parity
+  ---
+  duration_ms: 0.09313
+  type: 'test'
+  ...
+# Subtest: 500 287 legacy parity
+ok 205 - 500 287 legacy parity
+  ---
+  duration_ms: 0.081513
+  type: 'test'
+  ...
+# Subtest: 500 288 legacy parity
+ok 206 - 500 288 legacy parity
+  ---
+  duration_ms: 0.109445
+  type: 'test'
+  ...
+# Subtest: 500 289 legacy parity
+ok 207 - 500 289 legacy parity
+  ---
+  duration_ms: 0.075334
+  type: 'test'
+  ...
+# Subtest: 500 290 legacy parity
+ok 208 - 500 290 legacy parity
+  ---
+  duration_ms: 0.074813
+  type: 'test'
+  ...
+# Subtest: 500 291 legacy parity
+ok 209 - 500 291 legacy parity
+  ---
+  duration_ms: 0.070597
+  type: 'test'
+  ...
+# Subtest: 500 292 legacy parity
+ok 210 - 500 292 legacy parity
+  ---
+  duration_ms: 0.071668
+  type: 'test'
+  ...
+# Subtest: 500 293 legacy parity
+ok 211 - 500 293 legacy parity
+  ---
+  duration_ms: 0.06585
+  type: 'test'
+  ...
+# Subtest: 500 294 legacy parity
+ok 212 - 500 294 legacy parity
+  ---
+  duration_ms: 0.07288
+  type: 'test'
+  ...
+# Subtest: 500 295 legacy parity
+ok 213 - 500 295 legacy parity
+  ---
+  duration_ms: 0.116115
+  type: 'test'
+  ...
+# Subtest: 500 296 legacy parity
+ok 214 - 500 296 legacy parity
+  ---
+  duration_ms: 0.106621
+  type: 'test'
+  ...
+# Subtest: 500 297 legacy parity
+ok 215 - 500 297 legacy parity
+  ---
+  duration_ms: 0.07934
+  type: 'test'
+  ...
+# Subtest: 500 298 legacy parity
+ok 216 - 500 298 legacy parity
+  ---
+  duration_ms: 0.077097
+  type: 'test'
+  ...
+# Subtest: 500 299 legacy parity
+ok 217 - 500 299 legacy parity
+  ---
+  duration_ms: 0.064988
+  type: 'test'
+  ...
+# Subtest: 500 300 legacy parity
+ok 218 - 500 300 legacy parity
+  ---
+  duration_ms: 0.157057
+  type: 'test'
+  ...
+# Subtest: 500 301 legacy parity
+ok 219 - 500 301 legacy parity
+  ---
+  duration_ms: 0.084297
+  type: 'test'
+  ...
+# Subtest: 500 302 legacy parity
+ok 220 - 500 302 legacy parity
+  ---
+  duration_ms: 0.076946
+  type: 'test'
+  ...
+# Subtest: 500 303 legacy parity
+ok 221 - 500 303 legacy parity
+  ---
+  duration_ms: 0.085479
+  type: 'test'
+  ...
+# Subtest: 500 304 legacy parity
+ok 222 - 500 304 legacy parity
+  ---
+  duration_ms: 0.071157
+  type: 'test'
+  ...
+# Subtest: 500 305 legacy parity
+ok 223 - 500 305 legacy parity
+  ---
+  duration_ms: 0.10594
+  type: 'test'
+  ...
+# Subtest: 500 306 legacy parity
+ok 224 - 500 306 legacy parity
+  ---
+  duration_ms: 0.075383
+  type: 'test'
+  ...
+# Subtest: 500 307 legacy parity
+ok 225 - 500 307 legacy parity
+  ---
+  duration_ms: 0.074402
+  type: 'test'
+  ...
+# Subtest: 500 308 legacy parity
+ok 226 - 500 308 legacy parity
+  ---
+  duration_ms: 0.074392
+  type: 'test'
+  ...
+# Subtest: 500 309 legacy parity
+ok 227 - 500 309 legacy parity
+  ---
+  duration_ms: 0.124008
+  type: 'test'
+  ...
+# Subtest: 500 310 legacy parity
+ok 228 - 500 310 legacy parity
+  ---
+  duration_ms: 0.075223
+  type: 'test'
+  ...
+# Subtest: 500 311 legacy parity
+ok 229 - 500 311 legacy parity
+  ---
+  duration_ms: 0.065108
+  type: 'test'
+  ...
+# Subtest: 500 312 legacy parity
+ok 230 - 500 312 legacy parity
+  ---
+  duration_ms: 0.066821
+  type: 'test'
+  ...
+# Subtest: 500 313 legacy parity
+ok 231 - 500 313 legacy parity
+  ---
+  duration_ms: 0.063676
+  type: 'test'
+  ...
+# Subtest: 500 314 legacy parity
+ok 232 - 500 314 legacy parity
+  ---
+  duration_ms: 0.074252
+  type: 'test'
+  ...
+# Subtest: 500 315 legacy parity
+ok 233 - 500 315 legacy parity
+  ---
+  duration_ms: 0.076906
+  type: 'test'
+  ...
+# Subtest: 500 316 legacy parity
+ok 234 - 500 316 legacy parity
+  ---
+  duration_ms: 0.092089
+  type: 'test'
+  ...
+# Subtest: 500 317 legacy parity
+ok 235 - 500 317 legacy parity
+  ---
+  duration_ms: 0.070467
+  type: 'test'
+  ...
+# Subtest: 500 318 legacy parity
+ok 236 - 500 318 legacy parity
+  ---
+  duration_ms: 0.063996
+  type: 'test'
+  ...
+# Subtest: 500 319 legacy parity
+ok 237 - 500 319 legacy parity
+  ---
+  duration_ms: 0.069234
+  type: 'test'
+  ...
+# Subtest: 500 320 legacy parity
+ok 238 - 500 320 legacy parity
+  ---
+  duration_ms: 0.105789
+  type: 'test'
+  ...
+# Subtest: 500 321 legacy parity
+ok 239 - 500 321 legacy parity
+  ---
+  duration_ms: 0.068063
+  type: 'test'
+  ...
+# Subtest: 500 322 legacy parity
+ok 240 - 500 322 legacy parity
+  ---
+  duration_ms: 0.064768
+  type: 'test'
+  ...
+# Subtest: 500 323 legacy parity
+ok 241 - 500 323 legacy parity
+  ---
+  duration_ms: 0.063235
+  type: 'test'
+  ...
+# Subtest: 500 324 legacy parity
+ok 242 - 500 324 legacy parity
+  ---
+  duration_ms: 0.070626
+  type: 'test'
+  ...
+# Subtest: 500 325 legacy parity
+ok 243 - 500 325 legacy parity
+  ---
+  duration_ms: 0.100972
+  type: 'test'
+  ...
+# Subtest: 500 326 legacy parity
+ok 244 - 500 326 legacy parity
+  ---
+  duration_ms: 0.100982
+  type: 'test'
+  ...
+# Subtest: 500 327 legacy parity
+ok 245 - 500 327 legacy parity
+  ---
+  duration_ms: 0.096836
+  type: 'test'
+  ...
+# Subtest: 500 328 legacy parity
+ok 246 - 500 328 legacy parity
+  ---
+  duration_ms: 0.066571
+  type: 'test'
+  ...
+# Subtest: 500 329 legacy parity
+ok 247 - 500 329 legacy parity
+  ---
+  duration_ms: 0.075364
+  type: 'test'
+  ...
+# Subtest: 500 330 legacy parity
+ok 248 - 500 330 legacy parity
+  ---
+  duration_ms: 0.057967
+  type: 'test'
+  ...
+# Subtest: 500 331 legacy parity
+ok 249 - 500 331 legacy parity
+  ---
+  duration_ms: 0.067562
+  type: 'test'
+  ...
+# Subtest: 500 332 legacy parity
+ok 250 - 500 332 legacy parity
+  ---
+  duration_ms: 0.058508
+  type: 'test'
+  ...
+# Subtest: 500 333 legacy parity
+ok 251 - 500 333 legacy parity
+  ---
+  duration_ms: 0.057266
+  type: 'test'
+  ...
+# Subtest: 500 334 legacy parity
+ok 252 - 500 334 legacy parity
+  ---
+  duration_ms: 0.068403
+  type: 'test'
+  ...
+# Subtest: 500 335 legacy parity
+ok 253 - 500 335 legacy parity
+  ---
+  duration_ms: 0.147532
+  type: 'test'
+  ...
+# Subtest: 500 336 legacy parity
+ok 254 - 500 336 legacy parity
+  ---
+  duration_ms: 0.068624
+  type: 'test'
+  ...
+# Subtest: 500 337 legacy parity
+ok 255 - 500 337 legacy parity
+  ---
+  duration_ms: 0.058348
+  type: 'test'
+  ...
+# Subtest: 500 338 legacy parity
+ok 256 - 500 338 legacy parity
+  ---
+  duration_ms: 0.060771
+  type: 'test'
+  ...
+# Subtest: 500 339 legacy parity
+ok 257 - 500 339 legacy parity
+  ---
+  duration_ms: 0.055484
+  type: 'test'
+  ...
+# Subtest: 500 340 legacy parity
+ok 258 - 500 340 legacy parity
+  ---
+  duration_ms: 0.053851
+  type: 'test'
+  ...
+# Subtest: 500 341 legacy parity
+ok 259 - 500 341 legacy parity
+  ---
+  duration_ms: 0.056415
+  type: 'test'
+  ...
+# Subtest: 500 342 legacy parity
+ok 260 - 500 342 legacy parity
+  ---
+  duration_ms: 0.063496
+  type: 'test'
+  ...
+# Subtest: 500 343 legacy parity
+ok 261 - 500 343 legacy parity
+  ---
+  duration_ms: 0.062805
+  type: 'test'
+  ...
+# Subtest: 500 344 legacy parity
+ok 262 - 500 344 legacy parity
+  ---
+  duration_ms: 0.057767
+  type: 'test'
+  ...
+# Subtest: 500 345 legacy parity
+ok 263 - 500 345 legacy parity
+  ---
+  duration_ms: 0.063205
+  type: 'test'
+  ...
+# Subtest: 500 346 legacy parity
+ok 264 - 500 346 legacy parity
+  ---
+  duration_ms: 0.085719
+  type: 'test'
+  ...
+# Subtest: 500 347 legacy parity
+ok 265 - 500 347 legacy parity
+  ---
+  duration_ms: 0.055453
+  type: 'test'
+  ...
+# Subtest: 500 348 legacy parity
+ok 266 - 500 348 legacy parity
+  ---
+  duration_ms: 0.057647
+  type: 'test'
+  ...
+# Subtest: 500 349 legacy parity
+ok 267 - 500 349 legacy parity
+  ---
+  duration_ms: 0.061863
+  type: 'test'
+  ...
+# Subtest: 500 350 legacy parity
+ok 268 - 500 350 legacy parity
+  ---
+  duration_ms: 0.064157
+  type: 'test'
+  ...
+# Subtest: 500 351 legacy parity
+ok 269 - 500 351 legacy parity
+  ---
+  duration_ms: 0.062104
+  type: 'test'
+  ...
+# Subtest: 500 352 legacy parity
+ok 270 - 500 352 legacy parity
+  ---
+  duration_ms: 0.056235
+  type: 'test'
+  ...
+# Subtest: 500 353 legacy parity
+ok 271 - 500 353 legacy parity
+  ---
+  duration_ms: 0.058498
+  type: 'test'
+  ...
+# Subtest: 500 354 legacy parity
+ok 272 - 500 354 legacy parity
+  ---
+  duration_ms: 0.054583
+  type: 'test'
+  ...
+# Subtest: 500 355 legacy parity
+ok 273 - 500 355 legacy parity
+  ---
+  duration_ms: 0.054973
+  type: 'test'
+  ...
+# Subtest: 500 356 legacy parity
+ok 274 - 500 356 legacy parity
+  ---
+  duration_ms: 0.094162
+  type: 'test'
+  ...
+# Subtest: 500 357 legacy parity
+ok 275 - 500 357 legacy parity
+  ---
+  duration_ms: 0.058639
+  type: 'test'
+  ...
+# Subtest: 500 358 legacy parity
+ok 276 - 500 358 legacy parity
+  ---
+  duration_ms: 0.181494
+  type: 'test'
+  ...
+# Subtest: 500 359 legacy parity
+ok 277 - 500 359 legacy parity
+  ---
+  duration_ms: 0.071428
+  type: 'test'
+  ...
+# Subtest: 500 360 legacy parity
+ok 278 - 500 360 legacy parity
+  ---
+  duration_ms: 0.06594
+  type: 'test'
+  ...
+# Subtest: 500 361 legacy parity
+ok 279 - 500 361 legacy parity
+  ---
+  duration_ms: 0.0659
+  type: 'test'
+  ...
+# Subtest: 500 362 legacy parity
+ok 280 - 500 362 legacy parity
+  ---
+  duration_ms: 0.064687
+  type: 'test'
+  ...
+# Subtest: 500 363 legacy parity
+ok 281 - 500 363 legacy parity
+  ---
+  duration_ms: 0.062885
+  type: 'test'
+  ...
+# Subtest: 500 364 legacy parity
+ok 282 - 500 364 legacy parity
+  ---
+  duration_ms: 0.061593
+  type: 'test'
+  ...
+# Subtest: 500 365 legacy parity
+ok 283 - 500 365 legacy parity
+  ---
+  duration_ms: 0.062864
+  type: 'test'
+  ...
+# Subtest: 500 366 legacy parity
+ok 284 - 500 366 legacy parity
+  ---
+  duration_ms: 0.064166
+  type: 'test'
+  ...
+# Subtest: 500 367 legacy parity
+ok 285 - 500 367 legacy parity
+  ---
+  duration_ms: 0.061153
+  type: 'test'
+  ...
+# Subtest: 500 368 legacy parity
+ok 286 - 500 368 legacy parity
+  ---
+  duration_ms: 0.093742
+  type: 'test'
+  ...
+# Subtest: 500 369 legacy parity
+ok 287 - 500 369 legacy parity
+  ---
+  duration_ms: 0.096205
+  type: 'test'
+  ...
+# Subtest: 500 370 legacy parity
+ok 288 - 500 370 legacy parity
+  ---
+  duration_ms: 0.075984
+  type: 'test'
+  ...
+# Subtest: 500 371 legacy parity
+ok 289 - 500 371 legacy parity
+  ---
+  duration_ms: 0.053891
+  type: 'test'
+  ...
+# Subtest: 500 372 legacy parity
+ok 290 - 500 372 legacy parity
+  ---
+  duration_ms: 0.04605
+  type: 'test'
+  ...
+# Subtest: 500 373 legacy parity
+ok 291 - 500 373 legacy parity
+  ---
+  duration_ms: 0.058298
+  type: 'test'
+  ...
+# Subtest: 500 374 legacy parity
+ok 292 - 500 374 legacy parity
+  ---
+  duration_ms: 0.062735
+  type: 'test'
+  ...
+# Subtest: 500 375 legacy parity
+ok 293 - 500 375 legacy parity
+  ---
+  duration_ms: 0.065018
+  type: 'test'
+  ...
+# Subtest: 500 376 legacy parity
+ok 294 - 500 376 legacy parity
+  ---
+  duration_ms: 0.060371
+  type: 'test'
+  ...
+# Subtest: 500 377 legacy parity
+ok 295 - 500 377 legacy parity
+  ---
+  duration_ms: 0.062083
+  type: 'test'
+  ...
+# Subtest: 500 378 legacy parity
+ok 296 - 500 378 legacy parity
+  ---
+  duration_ms: 0.058729
+  type: 'test'
+  ...
+# Subtest: 500 379 legacy parity
+ok 297 - 500 379 legacy parity
+  ---
+  duration_ms: 0.05962
+  type: 'test'
+  ...
+# Subtest: 500 380 legacy parity
+ok 298 - 500 380 legacy parity
+  ---
+  duration_ms: 0.080402
+  type: 'test'
+  ...
+# Subtest: 500 381 legacy parity
+ok 299 - 500 381 legacy parity
+  ---
+  duration_ms: 0.065258
+  type: 'test'
+  ...
+# Subtest: 500 382 legacy parity
+ok 300 - 500 382 legacy parity
+  ---
+  duration_ms: 0.059069
+  type: 'test'
+  ...
+# Subtest: 500 383 legacy parity
+ok 301 - 500 383 legacy parity
+  ---
+  duration_ms: 0.060842
+  type: 'test'
+  ...
+# Subtest: 500 384 legacy parity
+ok 302 - 500 384 legacy parity
+  ---
+  duration_ms: 0.060891
+  type: 'test'
+  ...
+# Subtest: 500 385 legacy parity
+ok 303 - 500 385 legacy parity
+  ---
+  duration_ms: 0.055264
+  type: 'test'
+  ...
+# Subtest: 500 386 legacy parity
+ok 304 - 500 386 legacy parity
+  ---
+  duration_ms: 0.062304
+  type: 'test'
+  ...
+# Subtest: 500 387 legacy parity
+ok 305 - 500 387 legacy parity
+  ---
+  duration_ms: 0.061182
+  type: 'test'
+  ...
+# Subtest: 500 388 legacy parity
+ok 306 - 500 388 legacy parity
+  ---
+  duration_ms: 0.060121
+  type: 'test'
+  ...
+# Subtest: 500 389 legacy parity
+ok 307 - 500 389 legacy parity
+  ---
+  duration_ms: 0.058899
+  type: 'test'
+  ...
+# Subtest: 500 390 legacy parity
+ok 308 - 500 390 legacy parity
+  ---
+  duration_ms: 0.08618
+  type: 'test'
+  ...
+# Subtest: 500 391 legacy parity
+ok 309 - 500 391 legacy parity
+  ---
+  duration_ms: 0.065168
+  type: 'test'
+  ...
+# Subtest: 500 392 legacy parity
+ok 310 - 500 392 legacy parity
+  ---
+  duration_ms: 0.063025
+  type: 'test'
+  ...
+# Subtest: 500 393 legacy parity
+ok 311 - 500 393 legacy parity
+  ---
+  duration_ms: 0.058989
+  type: 'test'
+  ...
+# Subtest: 500 394 legacy parity
+ok 312 - 500 394 legacy parity
+  ---
+  duration_ms: 0.056014
+  type: 'test'
+  ...
+# Subtest: 500 395 legacy parity
+ok 313 - 500 395 legacy parity
+  ---
+  duration_ms: 0.05945
+  type: 'test'
+  ...
+# Subtest: 500 396 legacy parity
+ok 314 - 500 396 legacy parity
+  ---
+  duration_ms: 0.079139
+  type: 'test'
+  ...
+# Subtest: 500 397 legacy parity
+ok 315 - 500 397 legacy parity
+  ---
+  duration_ms: 0.063466
+  type: 'test'
+  ...
+# Subtest: 500 398 legacy parity
+ok 316 - 500 398 legacy parity
+  ---
+  duration_ms: 0.05967
+  type: 'test'
+  ...
+# Subtest: 500 399 legacy parity
+ok 317 - 500 399 legacy parity
+  ---
+  duration_ms: 0.057576
+  type: 'test'
+  ...
+# Subtest: 500 400 legacy parity
+ok 318 - 500 400 legacy parity
+  ---
+  duration_ms: 0.062694
+  type: 'test'
+  ...
+# Subtest: 500 401 legacy parity
+ok 319 - 500 401 legacy parity
+  ---
+  duration_ms: 0.068043
+  type: 'test'
+  ...
+# Subtest: 500 402 legacy parity
+ok 320 - 500 402 legacy parity
+  ---
+  duration_ms: 0.086751
+  type: 'test'
+  ...
+# Subtest: 500 403 legacy parity
+ok 321 - 500 403 legacy parity
+  ---
+  duration_ms: 0.0659
+  type: 'test'
+  ...
+# Subtest: 500 404 legacy parity
+ok 322 - 500 404 legacy parity
+  ---
+  duration_ms: 0.066761
+  type: 'test'
+  ...
+# Subtest: 500 405 legacy parity
+ok 323 - 500 405 legacy parity
+  ---
+  duration_ms: 0.063916
+  type: 'test'
+  ...
+# Subtest: 500 406 legacy parity
+ok 324 - 500 406 legacy parity
+  ---
+  duration_ms: 0.065629
+  type: 'test'
+  ...
+# Subtest: 500 407 legacy parity
+ok 325 - 500 407 legacy parity
+  ---
+  duration_ms: 0.067432
+  type: 'test'
+  ...
+# Subtest: 500 408 legacy parity
+ok 326 - 500 408 legacy parity
+  ---
+  duration_ms: 0.05295
+  type: 'test'
+  ...
+# Subtest: 500 409 legacy parity
+ok 327 - 500 409 legacy parity
+  ---
+  duration_ms: 0.056074
+  type: 'test'
+  ...
+# Subtest: 500 410 legacy parity
+ok 328 - 500 410 legacy parity
+  ---
+  duration_ms: 0.061303
+  type: 'test'
+  ...
+# Subtest: 500 411 legacy parity
+ok 329 - 500 411 legacy parity
+  ---
+  duration_ms: 0.063216
+  type: 'test'
+  ...
+# Subtest: 500 412 legacy parity
+ok 330 - 500 412 legacy parity
+  ---
+  duration_ms: 0.064588
+  type: 'test'
+  ...
+# Subtest: 500 413 legacy parity
+ok 331 - 500 413 legacy parity
+  ---
+  duration_ms: 0.090527
+  type: 'test'
+  ...
+# Subtest: 500 414 legacy parity
+ok 332 - 500 414 legacy parity
+  ---
+  duration_ms: 0.075544
+  type: 'test'
+  ...
+# Subtest: 500 415 legacy parity
+ok 333 - 500 415 legacy parity
+  ---
+  duration_ms: 0.080491
+  type: 'test'
+  ...
+# Subtest: 500 416 legacy parity
+ok 334 - 500 416 legacy parity
+  ---
+  duration_ms: 0.068804
+  type: 'test'
+  ...
+# Subtest: 500 417 legacy parity
+ok 335 - 500 417 legacy parity
+  ---
+  duration_ms: 0.072048
+  type: 'test'
+  ...
+# Subtest: 500 418 legacy parity
+ok 336 - 500 418 legacy parity
+  ---
+  duration_ms: 0.070036
+  type: 'test'
+  ...
+# Subtest: 500 419 legacy parity
+ok 337 - 500 419 legacy parity
+  ---
+  duration_ms: 0.070336
+  type: 'test'
+  ...
+# Subtest: 500 420 legacy parity
+ok 338 - 500 420 legacy parity
+  ---
+  duration_ms: 0.071818
+  type: 'test'
+  ...
+# Subtest: 500 421 legacy parity
+ok 339 - 500 421 legacy parity
+  ---
+  duration_ms: 0.068614
+  type: 'test'
+  ...
+# Subtest: 500 422 legacy parity
+ok 340 - 500 422 legacy parity
+  ---
+  duration_ms: 0.065309
+  type: 'test'
+  ...
+# Subtest: 500 423 legacy parity
+ok 341 - 500 423 legacy parity
+  ---
+  duration_ms: 0.103816
+  type: 'test'
+  ...
+# Subtest: 500 424 legacy parity
+ok 342 - 500 424 legacy parity
+  ---
+  duration_ms: 0.184047
+  type: 'test'
+  ...
+# Subtest: 500 425 legacy parity
+ok 343 - 500 425 legacy parity
+  ---
+  duration_ms: 0.128293
+  type: 'test'
+  ...
+# Subtest: 500 426 legacy parity
+ok 344 - 500 426 legacy parity
+  ---
+  duration_ms: 0.117938
+  type: 'test'
+  ...
+# Subtest: 500 427 legacy parity
+ok 345 - 500 427 legacy parity
+  ---
+  duration_ms: 0.121994
+  type: 'test'
+  ...
+# Subtest: 500 428 legacy parity
+ok 346 - 500 428 legacy parity
+  ---
+  duration_ms: 0.166411
+  type: 'test'
+  ...
+# Subtest: 500 429 legacy parity
+ok 347 - 500 429 legacy parity
+  ---
+  duration_ms: 0.142725
+  type: 'test'
+  ...
+# Subtest: 500 430 legacy parity
+ok 348 - 500 430 legacy parity
+  ---
+  duration_ms: 0.11918
+  type: 'test'
+  ...
+# Subtest: 500 431 legacy parity
+ok 349 - 500 431 legacy parity
+  ---
+  duration_ms: 0.122565
+  type: 'test'
+  ...
+# Subtest: 500 432 legacy parity
+ok 350 - 500 432 legacy parity
+  ---
+  duration_ms: 0.123787
+  type: 'test'
+  ...
+# Subtest: 500 433 legacy parity
+ok 351 - 500 433 legacy parity
+  ---
+  duration_ms: 0.237418
+  type: 'test'
+  ...
+# Subtest: 500 434 legacy parity
+ok 352 - 500 434 legacy parity
+  ---
+  duration_ms: 0.135955
+  type: 'test'
+  ...
+# Subtest: 500 435 legacy parity
+ok 353 - 500 435 legacy parity
+  ---
+  duration_ms: 0.131939
+  type: 'test'
+  ...
+# Subtest: 500 436 legacy parity
+ok 354 - 500 436 legacy parity
+  ---
+  duration_ms: 0.131418
+  type: 'test'
+  ...
+# Subtest: 500 437 legacy parity
+ok 355 - 500 437 legacy parity
+  ---
+  duration_ms: 0.135915
+  type: 'test'
+  ...
+# Subtest: 500 438 legacy parity
+ok 356 - 500 438 legacy parity
+  ---
+  duration_ms: 0.141513
+  type: 'test'
+  ...
+# Subtest: 500 439 legacy parity
+ok 357 - 500 439 legacy parity
+  ---
+  duration_ms: 0.141454
+  type: 'test'
+  ...
+# Subtest: 500 440 legacy parity
+ok 358 - 500 440 legacy parity
+  ---
+  duration_ms: 0.141133
+  type: 'test'
+  ...
+# Subtest: 500 441 legacy parity
+ok 359 - 500 441 legacy parity
+  ---
+  duration_ms: 0.122735
+  type: 'test'
+  ...
+# Subtest: 500 442 legacy parity
+ok 360 - 500 442 legacy parity
+  ---
+  duration_ms: 0.158109
+  type: 'test'
+  ...
+# Subtest: 500 443 legacy parity
+ok 361 - 500 443 legacy parity
+  ---
+  duration_ms: 0.150938
+  type: 'test'
+  ...
+# Subtest: 500 444 legacy parity
+ok 362 - 500 444 legacy parity
+  ---
+  duration_ms: 0.131468
+  type: 'test'
+  ...
+# Subtest: 500 445 legacy parity
+ok 363 - 500 445 legacy parity
+  ---
+  duration_ms: 0.120982
+  type: 'test'
+  ...
+# Subtest: 500 446 legacy parity
+ok 364 - 500 446 legacy parity
+  ---
+  duration_ms: 0.121323
+  type: 'test'
+  ...
+# Subtest: 500 447 legacy parity
+ok 365 - 500 447 legacy parity
+  ---
+  duration_ms: 0.137457
+  type: 'test'
+  ...
+# Subtest: 500 448 legacy parity
+ok 366 - 500 448 legacy parity
+  ---
+  duration_ms: 0.154853
+  type: 'test'
+  ...
+# Subtest: 500 449 legacy parity
+ok 367 - 500 449 legacy parity
+  ---
+  duration_ms: 0.122495
+  type: 'test'
+  ...
+# Subtest: 500 450 legacy parity
+ok 368 - 500 450 legacy parity
+  ---
+  duration_ms: 0.220002
+  type: 'test'
+  ...
+# Subtest: 500 451 legacy parity
+ok 369 - 500 451 legacy parity
+  ---
+  duration_ms: 0.127231
+  type: 'test'
+  ...
+# Subtest: 500 452 legacy parity
+ok 370 - 500 452 legacy parity
+  ---
+  duration_ms: 0.139801
+  type: 'test'
+  ...
+# Subtest: 500 453 legacy parity
+ok 371 - 500 453 legacy parity
+  ---
+  duration_ms: 0.16558
+  type: 'test'
+  ...
+# Subtest: 500 454 legacy parity
+ok 372 - 500 454 legacy parity
+  ---
+  duration_ms: 0.122084
+  type: 'test'
+  ...
+# Subtest: 500 455 legacy parity
+ok 373 - 500 455 legacy parity
+  ---
+  duration_ms: 0.1193
+  type: 'test'
+  ...
+# Subtest: 500 456 legacy parity
+ok 374 - 500 456 legacy parity
+  ---
+  duration_ms: 0.125519
+  type: 'test'
+  ...
+# Subtest: 500 457 legacy parity
+ok 375 - 500 457 legacy parity
+  ---
+  duration_ms: 0.135315
+  type: 'test'
+  ...
+# Subtest: 500 458 legacy parity
+ok 376 - 500 458 legacy parity
+  ---
+  duration_ms: 0.169916
+  type: 'test'
+  ...
+# Subtest: 500 459 legacy parity
+ok 377 - 500 459 legacy parity
+  ---
+  duration_ms: 0.148484
+  type: 'test'
+  ...
+# Subtest: 500 460 legacy parity
+ok 378 - 500 460 legacy parity
+  ---
+  duration_ms: 0.118339
+  type: 'test'
+  ...
+# Subtest: 500 461 legacy parity
+ok 379 - 500 461 legacy parity
+  ---
+  duration_ms: 0.122444
+  type: 'test'
+  ...
+# Subtest: 500 462 legacy parity
+ok 380 - 500 462 legacy parity
+  ---
+  duration_ms: 0.132239
+  type: 'test'
+  ...
+# Subtest: 500 463 legacy parity
+ok 381 - 500 463 legacy parity
+  ---
+  duration_ms: 0.140182
+  type: 'test'
+  ...
+# Subtest: 500 464 legacy parity
+ok 382 - 500 464 legacy parity
+  ---
+  duration_ms: 0.116966
+  type: 'test'
+  ...
+# Subtest: 500 465 legacy parity
+ok 383 - 500 465 legacy parity
+  ---
+  duration_ms: 0.109855
+  type: 'test'
+  ...
+# Subtest: 500 466 legacy parity
+ok 384 - 500 466 legacy parity
+  ---
+  duration_ms: 0.11245
+  type: 'test'
+  ...
+# Subtest: 500 467 legacy parity
+ok 385 - 500 467 legacy parity
+  ---
+  duration_ms: 0.15254
+  type: 'test'
+  ...
+# Subtest: 500 468 legacy parity
+ok 386 - 500 468 legacy parity
+  ---
+  duration_ms: 0.131328
+  type: 'test'
+  ...
+# Subtest: 500 469 legacy parity
+ok 387 - 500 469 legacy parity
+  ---
+  duration_ms: 0.141023
+  type: 'test'
+  ...
+# Subtest: 500 470 legacy parity
+ok 388 - 500 470 legacy parity
+  ---
+  duration_ms: 0.118578
+  type: 'test'
+  ...
+# Subtest: 500 471 legacy parity
+ok 389 - 500 471 legacy parity
+  ---
+  duration_ms: 0.120632
+  type: 'test'
+  ...
+# Subtest: 500 472 legacy parity
+ok 390 - 500 472 legacy parity
+  ---
+  duration_ms: 0.135465
+  type: 'test'
+  ...
+# Subtest: 500 473 legacy parity
+ok 391 - 500 473 legacy parity
+  ---
+  duration_ms: 0.13945
+  type: 'test'
+  ...
+# Subtest: 500 474 legacy parity
+ok 392 - 500 474 legacy parity
+  ---
+  duration_ms: 0.115464
+  type: 'test'
+  ...
+# Subtest: 500 475 legacy parity
+ok 393 - 500 475 legacy parity
+  ---
+  duration_ms: 0.117247
+  type: 'test'
+  ...
+# Subtest: 500 476 legacy parity
+ok 394 - 500 476 legacy parity
+  ---
+  duration_ms: 0.121834
+  type: 'test'
+  ...
+# Subtest: 500 477 legacy parity
+ok 395 - 500 477 legacy parity
+  ---
+  duration_ms: 0.120532
+  type: 'test'
+  ...
+# Subtest: 500 478 legacy parity
+ok 396 - 500 478 legacy parity
+  ---
+  duration_ms: 0.136476
+  type: 'test'
+  ...
+# Subtest: 500 479 legacy parity
+ok 397 - 500 479 legacy parity
+  ---
+  duration_ms: 0.130637
+  type: 'test'
+  ...
+# Subtest: 500 480 legacy parity
+ok 398 - 500 480 legacy parity
+  ---
+  duration_ms: 0.164949
+  type: 'test'
+  ...
+# Subtest: 500 481 legacy parity
+ok 399 - 500 481 legacy parity
+  ---
+  duration_ms: 0.169085
+  type: 'test'
+  ...
+# Subtest: 500 482 legacy parity
+ok 400 - 500 482 legacy parity
+  ---
+  duration_ms: 0.141163
+  type: 'test'
+  ...
+# Subtest: 500 483 legacy parity
+ok 401 - 500 483 legacy parity
+  ---
+  duration_ms: 0.179441
+  type: 'test'
+  ...
+# Subtest: 500 484 legacy parity
+ok 402 - 500 484 legacy parity
+  ---
+  duration_ms: 0.11939
+  type: 'test'
+  ...
+# Subtest: 500 485 legacy parity
+ok 403 - 500 485 legacy parity
+  ---
+  duration_ms: 0.173842
+  type: 'test'
+  ...
+# Subtest: 500 486 legacy parity
+ok 404 - 500 486 legacy parity
+  ---
+  duration_ms: 0.122845
+  type: 'test'
+  ...
+# Subtest: 500 487 legacy parity
+ok 405 - 500 487 legacy parity
+  ---
+  duration_ms: 0.134843
+  type: 'test'
+  ...
+# Subtest: 500 488 legacy parity
+ok 406 - 500 488 legacy parity
+  ---
+  duration_ms: 0.155084
+  type: 'test'
+  ...
+# Subtest: 500 489 legacy parity
+ok 407 - 500 489 legacy parity
+  ---
+  duration_ms: 0.123065
+  type: 'test'
+  ...
+# Subtest: 500 490 legacy parity
+ok 408 - 500 490 legacy parity
+  ---
+  duration_ms: 0.140212
+  type: 'test'
+  ...
+# Subtest: 500 491 legacy parity
+ok 409 - 500 491 legacy parity
+  ---
+  duration_ms: 0.131619
+  type: 'test'
+  ...
+# Subtest: 500 492 legacy parity
+ok 410 - 500 492 legacy parity
+  ---
+  duration_ms: 0.1391
+  type: 'test'
+  ...
+# Subtest: 500 493 legacy parity
+ok 411 - 500 493 legacy parity
+  ---
+  duration_ms: 0.137027
+  type: 'test'
+  ...
+# Subtest: 500 494 legacy parity
+ok 412 - 500 494 legacy parity
+  ---
+  duration_ms: 0.149746
+  type: 'test'
+  ...
+# Subtest: 500 495 legacy parity
+ok 413 - 500 495 legacy parity
+  ---
+  duration_ms: 0.115184
+  type: 'test'
+  ...
+# Subtest: 500 496 legacy parity
+ok 414 - 500 496 legacy parity
+  ---
+  duration_ms: 0.166711
+  type: 'test'
+  ...
+# Subtest: 500 497 legacy parity
+ok 415 - 500 497 legacy parity
+  ---
+  duration_ms: 0.134032
+  type: 'test'
+  ...
+# Subtest: 500 498 legacy parity
+ok 416 - 500 498 legacy parity
+  ---
+  duration_ms: 0.135013
+  type: 'test'
+  ...
+# Subtest: 500 499 legacy parity
+ok 417 - 500 499 legacy parity
+  ---
+  duration_ms: 0.137768
+  type: 'test'
+  ...
+# Subtest: 500 500 legacy parity
+ok 418 - 500 500 legacy parity
+  ---
+  duration_ms: 0.114853
+  type: 'test'
+  ...
+# Subtest: 500 501 legacy parity
+ok 419 - 500 501 legacy parity
+  ---
+  duration_ms: 0.209666
+  type: 'test'
+  ...
+# Subtest: 500 502 legacy parity
+ok 420 - 500 502 legacy parity
+  ---
+  duration_ms: 0.141173
+  type: 'test'
+  ...
+# Subtest: 500 503 legacy parity
+ok 421 - 500 503 legacy parity
+  ---
+  duration_ms: 0.137457
+  type: 'test'
+  ...
+# Subtest: 500 504 legacy parity
+ok 422 - 500 504 legacy parity
+  ---
+  duration_ms: 0.117738
+  type: 'test'
+  ...
+# Subtest: 500 505 legacy parity
+ok 423 - 500 505 legacy parity
+  ---
+  duration_ms: 0.131157
+  type: 'test'
+  ...
+# Subtest: 500 506 legacy parity
+ok 424 - 500 506 legacy parity
+  ---
+  duration_ms: 0.127482
+  type: 'test'
+  ...
+# Subtest: 500 507 legacy parity
+ok 425 - 500 507 legacy parity
+  ---
+  duration_ms: 0.120422
+  type: 'test'
+  ...
+# Subtest: 500 508 legacy parity
+ok 426 - 500 508 legacy parity
+  ---
+  duration_ms: 0.146702
+  type: 'test'
+  ...
+# Subtest: 500 509 legacy parity
+ok 427 - 500 509 legacy parity
+  ---
+  duration_ms: 0.120682
+  type: 'test'
+  ...
+# Subtest: 500 510 legacy parity
+ok 428 - 500 510 legacy parity
+  ---
+  duration_ms: 0.159871
+  type: 'test'
+  ...
+# Subtest: 500 511 legacy parity
+ok 429 - 500 511 legacy parity
+  ---
+  duration_ms: 0.160142
+  type: 'test'
+  ...
+# Subtest: 500 512 legacy parity
+ok 430 - 500 512 legacy parity
+  ---
+  duration_ms: 0.102915
+  type: 'test'
+  ...
+# Subtest: 500 513 legacy parity
+ok 431 - 500 513 legacy parity
+  ---
+  duration_ms: 0.075965
+  type: 'test'
+  ...
+# Subtest: 500 514 legacy parity
+ok 432 - 500 514 legacy parity
+  ---
+  duration_ms: 0.078509
+  type: 'test'
+  ...
+# Subtest: 500 515 legacy parity
+ok 433 - 500 515 legacy parity
+  ---
+  duration_ms: 0.221163
+  type: 'test'
+  ...
+# Subtest: 500 516 legacy parity
+ok 434 - 500 516 legacy parity
+  ---
+  duration_ms: 0.06015
+  type: 'test'
+  ...
+# Subtest: 500 517 legacy parity
+ok 435 - 500 517 legacy parity
+  ---
+  duration_ms: 0.063786
+  type: 'test'
+  ...
+# Subtest: 500 518 legacy parity
+ok 436 - 500 518 legacy parity
+  ---
+  duration_ms: 0.109154
+  type: 'test'
+  ...
+# Subtest: 500 519 legacy parity
+ok 437 - 500 519 legacy parity
+  ---
+  duration_ms: 0.076225
+  type: 'test'
+  ...
+# Subtest: 500 520 legacy parity
+ok 438 - 500 520 legacy parity
+  ---
+  duration_ms: 0.066731
+  type: 'test'
+  ...
+# Subtest: 500 521 legacy parity
+ok 439 - 500 521 legacy parity
+  ---
+  duration_ms: 0.088553
+  type: 'test'
+  ...
+# Subtest: 500 522 legacy parity
+ok 440 - 500 522 legacy parity
+  ---
+  duration_ms: 0.064387
+  type: 'test'
+  ...
+# Subtest: 500 523 legacy parity
+ok 441 - 500 523 legacy parity
+  ---
+  duration_ms: 0.10566
+  type: 'test'
+  ...
+# Subtest: 500 524 legacy parity
+ok 442 - 500 524 legacy parity
+  ---
+  duration_ms: 0.063285
+  type: 'test'
+  ...
+# Subtest: 500 525 legacy parity
+ok 443 - 500 525 legacy parity
+  ---
+  duration_ms: 0.071748
+  type: 'test'
+  ...
+# Subtest: 500 526 legacy parity
+ok 444 - 500 526 legacy parity
+  ---
+  duration_ms: 0.05963
+  type: 'test'
+  ...
+# Subtest: 500 527 legacy parity
+ok 445 - 500 527 legacy parity
+  ---
+  duration_ms: 0.095614
+  type: 'test'
+  ...
+# Subtest: 500 528 legacy parity
+ok 446 - 500 528 legacy parity
+  ---
+  duration_ms: 0.079359
+  type: 'test'
+  ...
+# Subtest: 500 529 legacy parity
+ok 447 - 500 529 legacy parity
+  ---
+  duration_ms: 0.070987
+  type: 'test'
+  ...
+# Subtest: 500 530 legacy parity
+ok 448 - 500 530 legacy parity
+  ---
+  duration_ms: 0.071669
+  type: 'test'
+  ...
+# Subtest: 500 531 legacy parity
+ok 449 - 500 531 legacy parity
+  ---
+  duration_ms: 0.066701
+  type: 'test'
+  ...
+# Subtest: 500 532 legacy parity
+ok 450 - 500 532 legacy parity
+  ---
+  duration_ms: 0.076806
+  type: 'test'
+  ...
+# Subtest: 500 533 legacy parity
+ok 451 - 500 533 legacy parity
+  ---
+  duration_ms: 0.163877
+  type: 'test'
+  ...
+# Subtest: 500 534 legacy parity
+ok 452 - 500 534 legacy parity
+  ---
+  duration_ms: 0.087582
+  type: 'test'
+  ...
+# Subtest: 500 535 legacy parity
+ok 453 - 500 535 legacy parity
+  ---
+  duration_ms: 0.065509
+  type: 'test'
+  ...
+# Subtest: 500 536 legacy parity
+ok 454 - 500 536 legacy parity
+  ---
+  duration_ms: 0.084778
+  type: 'test'
+  ...
+# Subtest: 500 537 legacy parity
+ok 455 - 500 537 legacy parity
+  ---
+  duration_ms: 0.084838
+  type: 'test'
+  ...
+# Subtest: 500 538 legacy parity
+ok 456 - 500 538 legacy parity
+  ---
+  duration_ms: 0.070316
+  type: 'test'
+  ...
+# Subtest: 500 539 legacy parity
+ok 457 - 500 539 legacy parity
+  ---
+  duration_ms: 0.083195
+  type: 'test'
+  ...
+# Subtest: 500 540 legacy parity
+ok 458 - 500 540 legacy parity
+  ---
+  duration_ms: 0.065989
+  type: 'test'
+  ...
+# Subtest: 500 541 legacy parity
+ok 459 - 500 541 legacy parity
+  ---
+  duration_ms: 0.070747
+  type: 'test'
+  ...
+# Subtest: 500 542 legacy parity
+ok 460 - 500 542 legacy parity
+  ---
+  duration_ms: 0.071027
+  type: 'test'
+  ...
+# Subtest: 500 543 legacy parity
+ok 461 - 500 543 legacy parity
+  ---
+  duration_ms: 0.082144
+  type: 'test'
+  ...
+# Subtest: 500 544 legacy parity
+ok 462 - 500 544 legacy parity
+  ---
+  duration_ms: 0.060471
+  type: 'test'
+  ...
+# Subtest: 500 545 legacy parity
+ok 463 - 500 545 legacy parity
+  ---
+  duration_ms: 0.071929
+  type: 'test'
+  ...
+# Subtest: 500 546 legacy parity
+ok 464 - 500 546 legacy parity
+  ---
+  duration_ms: 0.090287
+  type: 'test'
+  ...
+# Subtest: 500 547 legacy parity
+ok 465 - 500 547 legacy parity
+  ---
+  duration_ms: 0.068994
+  type: 'test'
+  ...
+# Subtest: 500 548 legacy parity
+ok 466 - 500 548 legacy parity
+  ---
+  duration_ms: 0.074382
+  type: 'test'
+  ...
+# Subtest: 500 549 legacy parity
+ok 467 - 500 549 legacy parity
+  ---
+  duration_ms: 0.062244
+  type: 'test'
+  ...
+# Subtest: 500 550 legacy parity
+ok 468 - 500 550 legacy parity
+  ---
+  duration_ms: 0.092159
+  type: 'test'
+  ...
+# Subtest: 500 551 legacy parity
+ok 469 - 500 551 legacy parity
+  ---
+  duration_ms: 0.065019
+  type: 'test'
+  ...
+# Subtest: 500 552 legacy parity
+ok 470 - 500 552 legacy parity
+  ---
+  duration_ms: 0.073942
+  type: 'test'
+  ...
+# Subtest: 500 553 legacy parity
+ok 471 - 500 553 legacy parity
+  ---
+  duration_ms: 0.073201
+  type: 'test'
+  ...
+# Subtest: 500 554 legacy parity
+ok 472 - 500 554 legacy parity
+  ---
+  duration_ms: 0.07323
+  type: 'test'
+  ...
+# Subtest: 500 555 legacy parity
+ok 473 - 500 555 legacy parity
+  ---
+  duration_ms: 0.080411
+  type: 'test'
+  ...
+# Subtest: 500 556 legacy parity
+ok 474 - 500 556 legacy parity
+  ---
+  duration_ms: 0.064647
+  type: 'test'
+  ...
+# Subtest: 500 557 legacy parity
+ok 475 - 500 557 legacy parity
+  ---
+  duration_ms: 0.060171
+  type: 'test'
+  ...
+# Subtest: 500 558 legacy parity
+ok 476 - 500 558 legacy parity
+  ---
+  duration_ms: 0.076035
+  type: 'test'
+  ...
+# Subtest: 500 559 legacy parity
+ok 477 - 500 559 legacy parity
+  ---
+  duration_ms: 0.060551
+  type: 'test'
+  ...
+# Subtest: 500 560 legacy parity
+ok 478 - 500 560 legacy parity
+  ---
+  duration_ms: 0.063906
+  type: 'test'
+  ...
+# Subtest: 500 561 legacy parity
+ok 479 - 500 561 legacy parity
+  ---
+  duration_ms: 0.060972
+  type: 'test'
+  ...
+# Subtest: 500 562 legacy parity
+ok 480 - 500 562 legacy parity
+  ---
+  duration_ms: 0.05977
+  type: 'test'
+  ...
+# Subtest: 500 563 legacy parity
+ok 481 - 500 563 legacy parity
+  ---
+  duration_ms: 0.080551
+  type: 'test'
+  ...
+# Subtest: 500 564 legacy parity
+ok 482 - 500 564 legacy parity
+  ---
+  duration_ms: 0.100482
+  type: 'test'
+  ...
+# Subtest: 500 565 legacy parity
+ok 483 - 500 565 legacy parity
+  ---
+  duration_ms: 0.091839
+  type: 'test'
+  ...
+# Subtest: 500 566 legacy parity
+ok 484 - 500 566 legacy parity
+  ---
+  duration_ms: 0.281455
+  type: 'test'
+  ...
+# Subtest: 500 567 legacy parity
+ok 485 - 500 567 legacy parity
+  ---
+  duration_ms: 0.052539
+  type: 'test'
+  ...
+# Subtest: 500 568 legacy parity
+ok 486 - 500 568 legacy parity
+  ---
+  duration_ms: 0.031057
+  type: 'test'
+  ...
+# Subtest: 500 569 legacy parity
+ok 487 - 500 569 legacy parity
+  ---
+  duration_ms: 0.029214
+  type: 'test'
+  ...
+# Subtest: 500 570 legacy parity
+ok 488 - 500 570 legacy parity
+  ---
+  duration_ms: 0.027531
+  type: 'test'
+  ...
+# Subtest: 500 571 legacy parity
+ok 489 - 500 571 legacy parity
+  ---
+  duration_ms: 0.02605
+  type: 'test'
+  ...
+# Subtest: 500 572 legacy parity
+ok 490 - 500 572 legacy parity
+  ---
+  duration_ms: 0.028053
+  type: 'test'
+  ...
+# Subtest: 500 573 legacy parity
+ok 491 - 500 573 legacy parity
+  ---
+  duration_ms: 0.025979
+  type: 'test'
+  ...
+# Subtest: 500 574 legacy parity
+ok 492 - 500 574 legacy parity
+  ---
+  duration_ms: 0.027001
+  type: 'test'
+  ...
+# Subtest: 500 575 legacy parity
+ok 493 - 500 575 legacy parity
+  ---
+  duration_ms: 0.028784
+  type: 'test'
+  ...
+# Subtest: 500 576 legacy parity
+ok 494 - 500 576 legacy parity
+  ---
+  duration_ms: 0.027651
+  type: 'test'
+  ...
+# Subtest: 500 577 legacy parity
+ok 495 - 500 577 legacy parity
+  ---
+  duration_ms: 0.029254
+  type: 'test'
+  ...
+# Subtest: 500 578 legacy parity
+ok 496 - 500 578 legacy parity
+  ---
+  duration_ms: 0.025689
+  type: 'test'
+  ...
+# Subtest: 500 579 legacy parity
+ok 497 - 500 579 legacy parity
+  ---
+  duration_ms: 0.024977
+  type: 'test'
+  ...
+# Subtest: 500 580 legacy parity
+ok 498 - 500 580 legacy parity
+  ---
+  duration_ms: 0.071148
+  type: 'test'
+  ...
+# Subtest: 500 581 legacy parity
+ok 499 - 500 581 legacy parity
+  ---
+  duration_ms: 0.05966
+  type: 'test'
+  ...
+# Subtest: 500 582 legacy parity
+ok 500 - 500 582 legacy parity
+  ---
+  duration_ms: 0.02658
+  type: 'test'
+  ...
+# Subtest: 500 583 legacy parity
+ok 501 - 500 583 legacy parity
+  ---
+  duration_ms: 0.027472
+  type: 'test'
+  ...
+# Subtest: 500 584 legacy parity
+ok 502 - 500 584 legacy parity
+  ---
+  duration_ms: 0.02652
+  type: 'test'
+  ...
+# Subtest: 500 585 legacy parity
+ok 503 - 500 585 legacy parity
+  ---
+  duration_ms: 0.066661
+  type: 'test'
+  ...
+# Subtest: 500 586 legacy parity
+ok 504 - 500 586 legacy parity
+  ---
+  duration_ms: 0.029896
+  type: 'test'
+  ...
+# Subtest: 500 587 legacy parity
+ok 505 - 500 587 legacy parity
+  ---
+  duration_ms: 0.027201
+  type: 'test'
+  ...
+# Subtest: 500 588 legacy parity
+ok 506 - 500 588 legacy parity
+  ---
+  duration_ms: 0.040341
+  type: 'test'
+  ...
+# Subtest: 500 589 legacy parity
+ok 507 - 500 589 legacy parity
+  ---
+  duration_ms: 0.029685
+  type: 'test'
+  ...
+# Subtest: 500 590 legacy parity
+ok 508 - 500 590 legacy parity
+  ---
+  duration_ms: 0.027572
+  type: 'test'
+  ...
+# Subtest: 500 591 legacy parity
+ok 509 - 500 591 legacy parity
+  ---
+  duration_ms: 0.030987
+  type: 'test'
+  ...
+# Subtest: 500 592 legacy parity
+ok 510 - 500 592 legacy parity
+  ---
+  duration_ms: 0.025038
+  type: 'test'
+  ...
+# Subtest: 500 593 legacy parity
+ok 511 - 500 593 legacy parity
+  ---
+  duration_ms: 0.023986
+  type: 'test'
+  ...
+# Subtest: 500 594 legacy parity
+ok 512 - 500 594 legacy parity
+  ---
+  duration_ms: 0.026179
+  type: 'test'
+  ...
+# Subtest: 500 595 legacy parity
+ok 513 - 500 595 legacy parity
+  ---
+  duration_ms: 0.02692
+  type: 'test'
+  ...
+# Subtest: 500 596 legacy parity
+ok 514 - 500 596 legacy parity
+  ---
+  duration_ms: 0.026671
+  type: 'test'
+  ...
+# Subtest: 500 597 legacy parity
+ok 515 - 500 597 legacy parity
+  ---
+  duration_ms: 0.029445
+  type: 'test'
+  ...
+# Subtest: 500 598 legacy parity
+ok 516 - 500 598 legacy parity
+  ---
+  duration_ms: 0.025469
+  type: 'test'
+  ...
+# Subtest: 500 599 legacy parity
+ok 517 - 500 599 legacy parity
+  ---
+  duration_ms: 0.030596
+  type: 'test'
+  ...
+# Subtest: 500 normalize and retain events
+ok 518 - 500 normalize and retain events
+  ---
+  duration_ms: 254.942308
+  type: 'test'
+  ...
+# Subtest: date-only leap year and invalid inputs
+ok 519 - date-only leap year and invalid inputs
+  ---
+  duration_ms: 2.323735
+  type: 'test'
+  ...
+# Subtest: identity collisions avoided
+ok 520 - identity collisions avoided
+  ---
+  duration_ms: 0.116286
+  type: 'test'
+  ...
+# Subtest: risk independent from motion and read
+ok 521 - risk independent from motion and read
+  ---
+  duration_ms: 0.21209
+  type: 'test'
+  ...
+# Subtest: delta replay gap and atomic validation
+ok 522 - delta replay gap and atomic validation
+  ---
+  duration_ms: 0.562288
+  type: 'test'
+  ...
+# Subtest: scope cycles rejected
+ok 523 - scope cycles rejected
+  ---
+  duration_ms: 0.177017
+  type: 'test'
+  ...
+# Subtest: snapshot and reads isolated
+ok 524 - snapshot and reads isolated
+  ---
+  duration_ms: 0.219701
+  type: 'test'
+  ...
+# Subtest: mock subscription teardown
+ok 525 - mock subscription teardown
+  ---
+  duration_ms: 0.247663
+  type: 'test'
+  ...
+# Subtest: deleting requirement with surviving event rejected atomically
+ok 526 - deleting requirement with surviving event rejected atomically
+  ---
+  duration_ms: 0.188575
+  type: 'test'
+  ...
+1..526
+# tests 526
+# suites 0
+# pass 526
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 698.79922

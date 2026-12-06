@@ -1,0 +1,2423 @@
+[
+  {
+    "entityType": "work.requirement",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "企业展示编号，允许变化，不作为标准身份。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "category",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "企业业务分类，保留来源语义。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "groupLabel",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源提供的分组标签，不自动认定为组织身份。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "lifecycleRef",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "适用于该工作对象的生命周期定义引用。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "createdAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "对象实际创建时间，不是首次同步时间。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.requirement",
+    "property": "completedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "业务目标正式完成时间，不是任意执行成功时间。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.defect",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.defect",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.defect",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.defect",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "企业展示编号，允许变化，不作为标准身份。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.defect",
+    "property": "severity",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "该领域内的严重程度；缺陷严重度与风险注意级别不混同。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.defect",
+    "property": "reproduction",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "缺陷复现描述，原始事实，不代表已验证。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.defect",
+    "property": "subject",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.defect",
+    "property": "systemRefs",
+    "required": false,
+    "valueSchema": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EntityRef"
+      }
+    },
+    "semanticDefinition": "该活动或对象明确涉及的系统引用集合。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "collection",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.incident",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.incident",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.incident",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.incident",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "企业展示编号，允许变化，不作为标准身份。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.incident",
+    "property": "impact",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源记录的业务影响，不自动推断为阻塞。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.improvement",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.improvement",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.improvement",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.improvement",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "企业展示编号，允许变化，不作为标准身份。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.change",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.change",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.change",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.change",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "企业展示编号，允许变化，不作为标准身份。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.task",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.task",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.task",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.task",
+    "property": "displayId",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "企业展示编号，允许变化，不作为标准身份。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-definition",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-definition",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-definition",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-definition",
+    "property": "semanticKey",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "经验证的业务语义键，不是界面颜色或坐标。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-definition",
+    "property": "definitionVersion",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "生命周期定义的稳定版本，不是对象更新时间。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "definitionVersion",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "生命周期定义的稳定版本，不是对象更新时间。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "stageRefs",
+    "required": true,
+    "valueSchema": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EntityRef"
+      }
+    },
+    "semanticDefinition": "流程定义中的阶段定义引用，不代表已执行。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "collection",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.lifecycle",
+    "property": "mode",
+    "required": true,
+    "valueSchema": {
+      "enum": [
+        "defined",
+        "observed",
+        "hybrid"
+      ]
+    },
+    "semanticDefinition": "定义、观察或混合流程模式。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "state",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "definitionRef",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "本次阶段实例所遵循的阶段定义。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "semanticKey",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "经验证的业务语义键，不是界面颜色或坐标。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际开始时间；缺失时不得从计划或当前时钟补造。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际结束时间；不自动代表成功或正式验收。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.stage-instance",
+    "property": "sequence",
+    "required": false,
+    "valueSchema": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "semanticDefinition": "来源证明的实例顺序，用于区分执行轮次，不是全局时间。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "semanticKey",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "经验证的业务语义键，不是界面颜色或坐标。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "originalPlan",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "保留初始确认计划，不以当前计划回填。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "currentPlan",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "目前生效的计划目标，不是预测或实际。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "actual",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "里程碑实际达成时间，不以计划替代。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.milestone",
+    "property": "forecast",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "对未来时间的预测区间或日期，不覆盖正式计划。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "previous",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "该次计划变更前的值。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "next",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "该次计划变更后的值。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "schedule.revision",
+    "property": "effectiveAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "计划修订生效时间，不是 Adapter 首次发现时间。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.organization",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.organization",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.organization",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.team",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.team",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.team",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.project",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.project",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.project",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.person",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.person",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.person",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.person",
+    "property": "avatarRef",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "授权头像资源引用，不是人员身份。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.person",
+    "property": "teamLabel",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源提供的团队文案，不证明组织成员身份。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.system",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.system",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.system",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.component",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.component",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "core.component",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.activity",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.activity",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.activity",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.activity",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.activity",
+    "property": "systemRefs",
+    "required": false,
+    "valueSchema": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EntityRef"
+      }
+    },
+    "semanticDefinition": "该活动或对象明确涉及的系统引用集合。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "collection",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.activity",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际开始时间；缺失时不得从计划或当前时钟补造。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.activity",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际结束时间；不自动代表成功或正式验收。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际开始时间；缺失时不得从计划或当前时钟补造。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "quality.verification",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际结束时间；不自动代表成功或正式验收。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际开始时间；缺失时不得从计划或当前时钟补造。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.build",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际结束时间；不自动代表成功或正式验收。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "environmentRef",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "执行实际针对的环境实体。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际开始时间；缺失时不得从计划或当前时钟补造。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.deployment",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际结束时间；不自动代表成功或正式验收。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.environment",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.environment",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.environment",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际开始时间；缺失时不得从计划或当前时钟补造。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "delivery.release",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际结束时间；不自动代表成功或正式验收。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "semanticKey",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "经验证的业务语义键，不是界面颜色或坐标。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "systemRef",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该上下文明确对应的系统。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "audience",
+    "required": false,
+    "valueSchema": {
+      "enum": [
+        "system",
+        "shared"
+      ]
+    },
+    "semanticDefinition": "交付物所属系统或公共业务范围，不等同于访问授权。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.document",
+    "property": "mediaType",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "交付物类型标签，不保证实际文件内容格式。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "artifactRef",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "版本所属的交付物实体。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "versionLabel",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源版本标签，不保证可排序或全局唯一。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "artifact.version",
+    "property": "occurredAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "该版本或事件实际发生时间，保留来源精度。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "riskType",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的风险类别，不根据颜色反推。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "severity",
+    "required": true,
+    "valueSchema": {
+      "enum": [
+        "info",
+        "attention",
+        "critical"
+      ]
+    },
+    "semanticDefinition": "该领域内的严重程度；缺陷严重度与风险注意级别不混同。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "raisedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "风险提出时间，不等同于首次发现时间。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.risk",
+    "property": "resolvedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "风险实际解除时间，不等同于已读。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.approval",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.approval",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.approval",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "governance.approval",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "state",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "sessionRef",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "宿主稳定会话引用，不可根据标题生成。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "startedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际开始时间；缺失时不得从计划或当前时钟补造。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "agent.activity",
+    "property": "endedAt",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "实际结束时间；不自动代表成功或正式验收。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.scope",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.scope",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.scope",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.scope",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.scope",
+    "property": "scopeKind",
+    "required": true,
+    "valueSchema": {
+      "enum": [
+        "stage",
+        "system",
+        "activity"
+      ]
+    },
+    "semanticDefinition": "业务观察范围类别，不代表一个新的执行实例。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.scope",
+    "property": "semanticKey",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "经验证的业务语义键，不是界面颜色或坐标。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.scope",
+    "property": "systemRef",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该上下文明确对应的系统。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.scope",
+    "property": "windowStart",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "来源业务观察范围下界，可能包含计划，不代表实际开始。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.scope",
+    "property": "windowEnd",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "来源业务观察范围上界，可能包含计划，不代表实际结束。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "title",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "interval",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/TimeFact"
+    },
+    "semanticDefinition": "业务状态持续或计划区间，保留时间精度。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "planned",
+    "required": true,
+    "valueSchema": {
+      "type": "boolean"
+    },
+    "semanticDefinition": "该状态区间是否仅为计划，不得视为实际执行。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "work.status-period",
+    "property": "sourceCategory",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源轨迹分类，保留原始语义，不直接驱动样式。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "local.note",
+    "property": "title",
+    "required": false,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "来源确认的业务名称；可提供安全展示别名，不得用于身份匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "local.note",
+    "property": "description",
+    "required": false,
+    "valueSchema": {
+      "type": "string"
+    },
+    "semanticDefinition": "来源提供的业务描述；不将描述中的计划或结论直接认定为事实。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "local.note",
+    "property": "state",
+    "required": false,
+    "valueSchema": {
+      "$ref": "#/$defs/State"
+    },
+    "semanticDefinition": "对象自身的多维业务状态；缺失维度为未知，不代表正常。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "local.note",
+    "property": "subject",
+    "required": true,
+    "valueSchema": {
+      "$ref": "#/$defs/EntityRef"
+    },
+    "semanticDefinition": "该对象直接描述或服务的业务实体引用，不以名称匹配。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "local.note",
+    "property": "scope",
+    "required": true,
+    "valueSchema": {
+      "const": "personal"
+    },
+    "semanticDefinition": "本地记录的作用范围，不提升为企业权威。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  },
+  {
+    "entityType": "local.note",
+    "property": "text",
+    "required": true,
+    "valueSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticDefinition": "用户补充说明，默认个人范围。",
+    "absence": "optional missing means unknown unless authoritative evidence confirms absence",
+    "authority": "source and applicable property policy; local/agent cannot override enterprise formal fact",
+    "cardinality": "single",
+    "examplesStatus": "see curated synthetic conformance samples; not validated enterprise vocabulary"
+  }
+]

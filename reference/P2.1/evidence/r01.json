@@ -1,0 +1,92 @@
+[
+  {
+    "clusters": [
+      {
+        "text": "+1",
+        "risk": null,
+        "animation": "none",
+        "before": "none"
+      }
+    ],
+    "pulses": 0,
+    "label": "original",
+    "reduced": "reduce",
+    "enabled": false,
+    "errors": []
+  },
+  {
+    "clusters": [
+      {
+        "text": "+1",
+        "risk": null,
+        "animation": "none",
+        "before": "none"
+      }
+    ],
+    "pulses": 0,
+    "label": "original",
+    "reduced": "no-preference",
+    "enabled": false,
+    "errors": []
+  },
+  {
+    "clusters": [
+      {
+        "text": "+1",
+        "risk": "late",
+        "animation": "none",
+        "before": "none"
+      }
+    ],
+    "pulses": 10,
+    "label": "original",
+    "reduced": "no-preference",
+    "enabled": true,
+    "errors": []
+  },
+  {
+    "clusters": [
+      {
+        "text": "+1",
+        "risk": "late",
+        "animation": "none",
+        "before": "none"
+      }
+    ],
+    "pulses": 0,
+    "label": "candidate",
+    "reduced": "reduce",
+    "enabled": false,
+    "errors": []
+  },
+  {
+    "clusters": [
+      {
+        "text": "+1",
+        "risk": "late",
+        "animation": "none",
+        "before": "none"
+      }
+    ],
+    "pulses": 0,
+    "label": "candidate",
+    "reduced": "no-preference",
+    "enabled": false,
+    "errors": []
+  },
+  {
+    "clusters": [
+      {
+        "text": "+1",
+        "risk": "late",
+        "animation": "none",
+        "before": "none"
+      }
+    ],
+    "pulses": 10,
+    "label": "candidate",
+    "reduced": "no-preference",
+    "enabled": true,
+    "errors": []
+  }
+]

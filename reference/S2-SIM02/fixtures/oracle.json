@@ -1,0 +1,14 @@
+[
+ {"step":0,"phase":"design","complete":"not-complete","plan":"2026-12-12","active":["demand:design1"],"paused":[],"revisions":0,"versions":1},
+ {"step":1,"phase":"implementation","complete":"not-complete","plan":"2026-12-12","active":["demand:design1","demand:dev1"],"paused":[],"revisions":0,"versions":1},
+ {"step":2,"phase":"implementation","complete":"not-complete","plan":"2026-12-14","active":[],"paused":["demand:dev1"],"revisions":1,"versions":2},
+ {"step":3,"phase":"implementation","complete":"not-complete","plan":"2026-12-14","active":["demand:dev1"],"paused":[],"revisions":1,"versions":2},
+ {"step":4,"phase":"verification","complete":"not-complete","plan":"2026-12-14","active":["quality:T1"],"paused":[],"revisions":1,"versions":2},
+ {"step":5,"phase":"implementation","complete":"not-complete","plan":"2026-12-16","active":["demand:dev2"],"paused":[],"revisions":2,"versions":2},
+ {"step":6,"phase":"verification","complete":"not-complete","plan":"2026-12-16","active":["quality:T2"],"paused":[],"revisions":2,"versions":2},
+ {"step":7,"phase":"release","complete":"not-complete","plan":"2026-12-16","active":[],"paused":[],"revisions":2,"versions":2},
+ {"step":8,"phase":"release","complete":"not-complete","plan":"2026-12-16","active":[],"paused":[],"revisions":2,"versions":2},
+ {"step":9,"phase":"release","complete":"not-complete","plan":"2026-12-16","active":[],"paused":[],"revisions":2,"versions":2},
+ {"step":10,"phase":"acceptance","complete":"not-complete","plan":"2026-12-16","active":[],"paused":[],"revisions":2,"versions":2},
+ {"step":11,"phase":"closure","complete":"complete","plan":"2026-12-16","active":[],"paused":[],"revisions":2,"versions":2}
+]

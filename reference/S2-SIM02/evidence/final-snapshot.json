@@ -1,0 +1,4479 @@
+{
+  "entities": [
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "revision": "24",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "demand",
+          "externalId": "R1",
+          "revision": "24"
+        }
+      ],
+      "data": {
+        "title": "统一认证改造",
+        "displayId": "R1",
+        "state": {
+          "sourceState": "DONE",
+          "phase": "closure",
+          "execution": "ended",
+          "completion": "complete"
+        },
+        "completedAt": {
+          "kind": "instant",
+          "value": "2026-12-12T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "schedule.milestone",
+        "id": "demand:R1:delivery"
+      },
+      "revision": "24",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "milestone",
+          "externalId": "R1",
+          "revision": "24"
+        }
+      ],
+      "data": {
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "semanticKey": "delivery",
+        "currentPlan": {
+          "kind": "date",
+          "value": "2026-12-16",
+          "calendarRef": "sim-calendar"
+        },
+        "originalPlan": {
+          "kind": "date",
+          "value": "2026-12-12",
+          "calendarRef": "sim-calendar"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "schedule.revision",
+        "id": "demand:R1:plan:12"
+      },
+      "revision": "12",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "plan-revision",
+          "externalId": "R1",
+          "revision": "12"
+        }
+      ],
+      "data": {
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "schedule.milestone",
+          "id": "demand:R1:delivery"
+        },
+        "previous": {
+          "kind": "date",
+          "value": "2026-12-12",
+          "calendarRef": "sim-calendar"
+        },
+        "next": {
+          "kind": "date",
+          "value": "2026-12-14",
+          "calendarRef": "sim-calendar"
+        },
+        "effectiveAt": {
+          "kind": "instant",
+          "value": "2026-12-03T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "schedule.revision",
+        "id": "demand:R1:plan:18"
+      },
+      "revision": "18",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "plan-revision",
+          "externalId": "R1",
+          "revision": "18"
+        }
+      ],
+      "data": {
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "schedule.milestone",
+          "id": "demand:R1:delivery"
+        },
+        "previous": {
+          "kind": "date",
+          "value": "2026-12-14",
+          "calendarRef": "sim-calendar"
+        },
+        "next": {
+          "kind": "date",
+          "value": "2026-12-16",
+          "calendarRef": "sim-calendar"
+        },
+        "effectiveAt": {
+          "kind": "instant",
+          "value": "2026-12-06T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:design1"
+      },
+      "revision": "10",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "phase_run",
+          "externalId": "design1",
+          "revision": "10"
+        }
+      ],
+      "data": {
+        "title": "技术设计",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "semanticKey": "design",
+        "sequence": 1,
+        "state": {
+          "execution": "ended",
+          "outcome": "success",
+          "sourceState": "OK"
+        },
+        "startedAt": {
+          "kind": "instant",
+          "value": "2026-12-01T09:00:00Z"
+        },
+        "endedAt": {
+          "kind": "instant",
+          "value": "2026-12-03T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.system",
+        "id": "demand:A"
+      },
+      "revision": "3",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "application",
+          "externalId": "A",
+          "revision": "3"
+        }
+      ],
+      "data": {
+        "title": "权限服务"
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.system",
+        "id": "demand:B"
+      },
+      "revision": "4",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "application",
+          "externalId": "B",
+          "revision": "4"
+        }
+      ],
+      "data": {
+        "title": "门户应用"
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.person",
+        "id": "demand:P1"
+      },
+      "revision": "5",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "staff",
+          "externalId": "P1",
+          "revision": "5"
+        }
+      ],
+      "data": {
+        "title": "开发甲"
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.person",
+        "id": "demand:P2"
+      },
+      "revision": "6",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "staff",
+          "externalId": "P2",
+          "revision": "6"
+        }
+      ],
+      "data": {
+        "title": "开发乙"
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev1"
+      },
+      "revision": "16",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "phase_run",
+          "externalId": "dev1",
+          "revision": "16"
+        }
+      ],
+      "data": {
+        "title": "首次开发",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "semanticKey": "implementation",
+        "sequence": 1,
+        "state": {
+          "execution": "ended",
+          "outcome": "success",
+          "sourceState": "OK"
+        },
+        "startedAt": {
+          "kind": "instant",
+          "value": "2026-12-02T09:00:00Z"
+        },
+        "endedAt": {
+          "kind": "instant",
+          "value": "2026-12-05T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev2"
+      },
+      "revision": "20",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "phase_run",
+          "externalId": "dev2",
+          "revision": "20"
+        }
+      ],
+      "data": {
+        "title": "整改开发",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "semanticKey": "implementation",
+        "sequence": 2,
+        "state": {
+          "execution": "ended",
+          "outcome": "success",
+          "sourceState": "OK"
+        },
+        "startedAt": {
+          "kind": "instant",
+          "value": "2026-12-06T09:00:00Z"
+        },
+        "endedAt": {
+          "kind": "instant",
+          "value": "2026-12-07T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "artifact.document",
+        "id": "docs:DOC"
+      },
+      "revision": "2",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "docs",
+          "resourceType": "file",
+          "externalId": "DOC",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "title": "技术方案",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "semanticKey": "design",
+        "audience": "shared"
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "artifact.version",
+        "id": "docs:DOC:v1"
+      },
+      "revision": "1",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "docs",
+          "resourceType": "file-version",
+          "externalId": "DOC",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "artifactRef": {
+          "namespaceId": "sim-enterprise",
+          "type": "artifact.document",
+          "id": "docs:DOC"
+        },
+        "versionLabel": "v1",
+        "occurredAt": {
+          "kind": "instant",
+          "value": "2026-12-01T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "artifact.version",
+        "id": "docs:DOC:v2"
+      },
+      "revision": "2",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "docs",
+          "resourceType": "file-version",
+          "externalId": "DOC",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "artifactRef": {
+          "namespaceId": "sim-enterprise",
+          "type": "artifact.document",
+          "id": "docs:DOC"
+        },
+        "versionLabel": "v2",
+        "occurredAt": {
+          "kind": "instant",
+          "value": "2026-12-03T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "agent.activity",
+        "id": "host:S1"
+      },
+      "revision": "2",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "host",
+          "resourceType": "session",
+          "externalId": "S1",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "title": "分析与整改",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.stage-instance",
+          "id": "demand:dev1"
+        },
+        "sessionRef": "S1",
+        "state": {
+          "execution": "ended",
+          "outcome": "success",
+          "sourceState": "done"
+        },
+        "startedAt": {
+          "kind": "instant",
+          "value": "2026-12-02T09:00:00Z"
+        },
+        "endedAt": {
+          "kind": "instant",
+          "value": "2026-12-04T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.environment",
+        "id": "pipeline:prod"
+      },
+      "revision": "1",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "pipeline",
+          "resourceType": "target",
+          "externalId": "prod",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "title": "生产环境"
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "revision": "7",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "pipeline",
+          "resourceType": "job_run",
+          "externalId": "D1",
+          "revision": "7"
+        }
+      ],
+      "data": {
+        "title": "权限服务发布",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "environmentRef": {
+          "namespaceId": "sim-enterprise",
+          "type": "delivery.environment",
+          "id": "pipeline:prod"
+        },
+        "state": {
+          "execution": "ended",
+          "outcome": "success",
+          "sourceState": "SUCCESS",
+          "validity": "revoked"
+        },
+        "startedAt": {
+          "kind": "instant",
+          "value": "2026-12-08T09:00:00Z"
+        },
+        "endedAt": {
+          "kind": "instant",
+          "value": "2026-12-09T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D2"
+      },
+      "revision": "5",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "pipeline",
+          "resourceType": "job_run",
+          "externalId": "D2",
+          "revision": "5"
+        }
+      ],
+      "data": {
+        "title": "门户发布",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "environmentRef": {
+          "namespaceId": "sim-enterprise",
+          "type": "delivery.environment",
+          "id": "pipeline:prod"
+        },
+        "state": {
+          "execution": "ended",
+          "outcome": "success",
+          "sourceState": "SUCCESS"
+        },
+        "startedAt": {
+          "kind": "instant",
+          "value": "2026-12-09T09:00:00Z"
+        },
+        "endedAt": {
+          "kind": "instant",
+          "value": "2026-12-10T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:RB1"
+      },
+      "revision": "6",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "pipeline",
+          "resourceType": "job_run",
+          "externalId": "RB1",
+          "revision": "6"
+        }
+      ],
+      "data": {
+        "title": "权限回滚",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "environmentRef": {
+          "namespaceId": "sim-enterprise",
+          "type": "delivery.environment",
+          "id": "pipeline:prod"
+        },
+        "state": {
+          "execution": "ended",
+          "outcome": "success",
+          "sourceState": "SUCCESS"
+        },
+        "startedAt": {
+          "kind": "instant",
+          "value": "2026-12-10T09:00:00Z"
+        },
+        "endedAt": {
+          "kind": "instant",
+          "value": "2026-12-10T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D3"
+      },
+      "revision": "8",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "pipeline",
+          "resourceType": "job_run",
+          "externalId": "D3",
+          "revision": "8"
+        }
+      ],
+      "data": {
+        "title": "权限重新发布",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "environmentRef": {
+          "namespaceId": "sim-enterprise",
+          "type": "delivery.environment",
+          "id": "pipeline:prod"
+        },
+        "state": {
+          "execution": "ended",
+          "outcome": "success",
+          "sourceState": "SUCCESS"
+        },
+        "startedAt": {
+          "kind": "instant",
+          "value": "2026-12-11T09:00:00Z"
+        },
+        "endedAt": {
+          "kind": "instant",
+          "value": "2026-12-11T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T1"
+      },
+      "revision": "2",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "quality",
+          "resourceType": "test_run",
+          "externalId": "T1",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "title": "T1",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "semanticKey": "verification",
+        "sequence": 1,
+        "state": {
+          "execution": "ended",
+          "outcome": "returned",
+          "sourceState": "RETURN"
+        },
+        "startedAt": {
+          "kind": "instant",
+          "value": "2026-12-05T09:00:00Z"
+        },
+        "endedAt": {
+          "kind": "instant",
+          "value": "2026-12-06T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.defect",
+        "id": "quality:B1"
+      },
+      "revision": "4",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "quality",
+          "resourceType": "bug",
+          "externalId": "B1",
+          "revision": "4"
+        }
+      ],
+      "data": {
+        "title": "权限绕过",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "displayId": "B1",
+        "state": {
+          "execution": "ended",
+          "outcome": "success",
+          "sourceState": "FIXED"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T2"
+      },
+      "revision": "6",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "quality",
+          "resourceType": "test_run",
+          "externalId": "T2",
+          "revision": "6"
+        }
+      ],
+      "data": {
+        "title": "T2",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "semanticKey": "verification",
+        "sequence": 2,
+        "state": {
+          "execution": "ended",
+          "outcome": "success",
+          "sourceState": "PASS"
+        },
+        "startedAt": {
+          "kind": "instant",
+          "value": "2026-12-07T09:00:00Z"
+        },
+        "endedAt": {
+          "kind": "instant",
+          "value": "2026-12-08T09:00:00Z"
+        }
+      }
+    },
+    {
+      "ref": {
+        "namespaceId": "sim-enterprise",
+        "type": "quality.verification",
+        "id": "quality:V1"
+      },
+      "revision": "7",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "quality",
+          "resourceType": "acceptance",
+          "externalId": "V1",
+          "revision": "7"
+        }
+      ],
+      "data": {
+        "title": "V1",
+        "subject": {
+          "namespaceId": "sim-enterprise",
+          "type": "work.requirement",
+          "id": "demand:R1"
+        },
+        "state": {
+          "execution": "ended",
+          "outcome": "success",
+          "sourceState": "PASS"
+        },
+        "startedAt": {
+          "kind": "instant",
+          "value": "2026-12-12T09:00:00Z"
+        },
+        "endedAt": {
+          "kind": "instant",
+          "value": "2026-12-12T09:00:00Z"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "id": "demand:rel:owner1:responsible_for",
+      "type": "responsible_for",
+      "from": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.person",
+        "id": "demand:P1"
+      },
+      "to": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "assignment",
+          "externalId": "owner1",
+          "revision": "13"
+        }
+      ],
+      "role": "developer",
+      "validFrom": {
+        "kind": "instant",
+        "value": "2026-12-01T09:00:00Z"
+      },
+      "validTo": {
+        "kind": "instant",
+        "value": "2026-12-03T09:00:00Z"
+      }
+    },
+    {
+      "id": "demand:rel:owner2:responsible_for",
+      "type": "responsible_for",
+      "from": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.person",
+        "id": "demand:P2"
+      },
+      "to": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "assignment",
+          "externalId": "owner2",
+          "revision": "14"
+        }
+      ],
+      "role": "developer",
+      "validFrom": {
+        "kind": "instant",
+        "value": "2026-12-03T09:00:00Z"
+      }
+    },
+    {
+      "id": "demand:rel:dev2:retries",
+      "type": "retries",
+      "from": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev2"
+      },
+      "to": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev1"
+      },
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "phase_run",
+          "externalId": "dev2",
+          "revision": "20"
+        }
+      ]
+    },
+    {
+      "id": "pipeline:rel:D1:related_to",
+      "type": "related_to",
+      "from": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "to": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.system",
+        "id": "demand:A"
+      },
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "pipeline",
+          "resourceType": "job_run",
+          "externalId": "D1",
+          "revision": "7"
+        }
+      ]
+    },
+    {
+      "id": "pipeline:rel:D2:related_to",
+      "type": "related_to",
+      "from": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D2"
+      },
+      "to": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.system",
+        "id": "demand:B"
+      },
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "pipeline",
+          "resourceType": "job_run",
+          "externalId": "D2",
+          "revision": "5"
+        }
+      ]
+    },
+    {
+      "id": "pipeline:rel:RB1:related_to",
+      "type": "related_to",
+      "from": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:RB1"
+      },
+      "to": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.system",
+        "id": "demand:A"
+      },
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "pipeline",
+          "resourceType": "job_run",
+          "externalId": "RB1",
+          "revision": "6"
+        }
+      ]
+    },
+    {
+      "id": "pipeline:rel:RB1:reverts",
+      "type": "reverts",
+      "from": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:RB1"
+      },
+      "to": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "pipeline",
+          "resourceType": "job_run",
+          "externalId": "RB1",
+          "revision": "6"
+        }
+      ]
+    },
+    {
+      "id": "pipeline:rel:D3:related_to",
+      "type": "related_to",
+      "from": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D3"
+      },
+      "to": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.system",
+        "id": "demand:A"
+      },
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "pipeline",
+          "resourceType": "job_run",
+          "externalId": "D3",
+          "revision": "8"
+        }
+      ]
+    },
+    {
+      "id": "pipeline:rel:D3:retries",
+      "type": "retries",
+      "from": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D3"
+      },
+      "to": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "pipeline",
+          "resourceType": "job_run",
+          "externalId": "D3",
+          "revision": "8"
+        }
+      ]
+    },
+    {
+      "id": "quality:rel:T2:retries",
+      "type": "retries",
+      "from": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T2"
+      },
+      "to": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T1"
+      },
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "quality",
+          "resourceType": "test_run",
+          "externalId": "T2",
+          "revision": "6"
+        }
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "id": "demand:binding:work.requirement:R1",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "demand",
+        "resourceType": "demand",
+        "externalId": "R1",
+        "revision": "24"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "demand:binding:schedule.milestone:R1:delivery",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "schedule.milestone",
+        "id": "demand:R1:delivery"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "demand",
+        "resourceType": "milestone",
+        "externalId": "R1:delivery",
+        "revision": "24"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "demand:binding:schedule.revision:R1:plan:12",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "schedule.revision",
+        "id": "demand:R1:plan:12"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "demand",
+        "resourceType": "plan-revision",
+        "externalId": "R1:plan:12",
+        "revision": "12"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "demand:binding:schedule.revision:R1:plan:18",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "schedule.revision",
+        "id": "demand:R1:plan:18"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "demand",
+        "resourceType": "plan-revision",
+        "externalId": "R1:plan:18",
+        "revision": "18"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "demand:binding:work.stage-instance:design1",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:design1"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "demand",
+        "resourceType": "phase_run",
+        "externalId": "design1",
+        "revision": "10"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "demand:binding:core.system:A",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.system",
+        "id": "demand:A"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "demand",
+        "resourceType": "application",
+        "externalId": "A",
+        "revision": "3"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "demand:binding:core.system:B",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.system",
+        "id": "demand:B"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "demand",
+        "resourceType": "application",
+        "externalId": "B",
+        "revision": "4"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "demand:binding:core.person:P1",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.person",
+        "id": "demand:P1"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "demand",
+        "resourceType": "staff",
+        "externalId": "P1",
+        "revision": "5"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "demand:binding:core.person:P2",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "core.person",
+        "id": "demand:P2"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "demand",
+        "resourceType": "staff",
+        "externalId": "P2",
+        "revision": "6"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "demand:binding:work.stage-instance:dev1",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev1"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "demand",
+        "resourceType": "phase_run",
+        "externalId": "dev1",
+        "revision": "16"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "demand:binding:work.stage-instance:dev2",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev2"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "demand",
+        "resourceType": "phase_run",
+        "externalId": "dev2",
+        "revision": "20"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "docs:binding:artifact.document:DOC",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "artifact.document",
+        "id": "docs:DOC"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "docs",
+        "resourceType": "file",
+        "externalId": "DOC",
+        "revision": "2"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "docs:binding:artifact.version:DOC:v1",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "artifact.version",
+        "id": "docs:DOC:v1"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "docs",
+        "resourceType": "file-version",
+        "externalId": "DOC:v1",
+        "revision": "1"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "docs:binding:artifact.version:DOC:v2",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "artifact.version",
+        "id": "docs:DOC:v2"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "docs",
+        "resourceType": "file-version",
+        "externalId": "DOC:v2",
+        "revision": "2"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "host:binding:agent.activity:S1",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "agent.activity",
+        "id": "host:S1"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "host",
+        "resourceType": "session",
+        "externalId": "S1",
+        "revision": "2"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "pipeline:binding:delivery.environment:prod",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.environment",
+        "id": "pipeline:prod"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "pipeline",
+        "resourceType": "target",
+        "externalId": "prod",
+        "revision": "1"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "pipeline:binding:delivery.deployment:D1",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "pipeline",
+        "resourceType": "job_run",
+        "externalId": "D1",
+        "revision": "7"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "pipeline:binding:delivery.deployment:D2",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D2"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "pipeline",
+        "resourceType": "job_run",
+        "externalId": "D2",
+        "revision": "5"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "pipeline:binding:delivery.deployment:RB1",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:RB1"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "pipeline",
+        "resourceType": "job_run",
+        "externalId": "RB1",
+        "revision": "6"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "pipeline:binding:delivery.deployment:D3",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D3"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "pipeline",
+        "resourceType": "job_run",
+        "externalId": "D3",
+        "revision": "8"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "quality:binding:work.stage-instance:T1",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T1"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "quality",
+        "resourceType": "test_run",
+        "externalId": "T1",
+        "revision": "2"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "quality:binding:work.defect:B1",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.defect",
+        "id": "quality:B1"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "quality",
+        "resourceType": "bug",
+        "externalId": "B1",
+        "revision": "4"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "quality:binding:work.stage-instance:T2",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T2"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "quality",
+        "resourceType": "test_run",
+        "externalId": "T2",
+        "revision": "6"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    },
+    {
+      "id": "quality:binding:quality.verification:V1",
+      "canonicalRef": {
+        "namespaceId": "sim-enterprise",
+        "type": "quality.verification",
+        "id": "quality:V1"
+      },
+      "externalIdentity": {
+        "sourceInstanceId": "quality",
+        "resourceType": "acceptance",
+        "externalId": "V1",
+        "revision": "7"
+      },
+      "state": "active",
+      "evidenceRefs": []
+    }
+  ],
+  "evidence": [
+    {
+      "id": "demand:record:R1:24",
+      "source": {
+        "sourceInstanceId": "demand",
+        "resourceType": "demand",
+        "externalId": "R1",
+        "revision": "24"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "demand:record:design1:10",
+      "source": {
+        "sourceInstanceId": "demand",
+        "resourceType": "phase_run",
+        "externalId": "design1",
+        "revision": "10"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "demand:record:dev1:16",
+      "source": {
+        "sourceInstanceId": "demand",
+        "resourceType": "phase_run",
+        "externalId": "dev1",
+        "revision": "16"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "demand:record:dev2:20",
+      "source": {
+        "sourceInstanceId": "demand",
+        "resourceType": "phase_run",
+        "externalId": "dev2",
+        "revision": "20"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "host:record:S1:2",
+      "source": {
+        "sourceInstanceId": "host",
+        "resourceType": "session",
+        "externalId": "S1",
+        "revision": "2"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "pipeline:record:D1:7",
+      "source": {
+        "sourceInstanceId": "pipeline",
+        "resourceType": "job_run",
+        "externalId": "D1",
+        "revision": "7"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "pipeline:record:D2:5",
+      "source": {
+        "sourceInstanceId": "pipeline",
+        "resourceType": "job_run",
+        "externalId": "D2",
+        "revision": "5"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "pipeline:record:RB1:6",
+      "source": {
+        "sourceInstanceId": "pipeline",
+        "resourceType": "job_run",
+        "externalId": "RB1",
+        "revision": "6"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "pipeline:record:D3:8",
+      "source": {
+        "sourceInstanceId": "pipeline",
+        "resourceType": "job_run",
+        "externalId": "D3",
+        "revision": "8"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "quality:record:T1:2",
+      "source": {
+        "sourceInstanceId": "quality",
+        "resourceType": "test_run",
+        "externalId": "T1",
+        "revision": "2"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "quality:record:B1:4",
+      "source": {
+        "sourceInstanceId": "quality",
+        "resourceType": "bug",
+        "externalId": "B1",
+        "revision": "4"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "quality:record:T2:6",
+      "source": {
+        "sourceInstanceId": "quality",
+        "resourceType": "test_run",
+        "externalId": "T2",
+        "revision": "6"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "quality:record:V1:7",
+      "source": {
+        "sourceInstanceId": "quality",
+        "resourceType": "acceptance",
+        "externalId": "V1",
+        "revision": "7"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "demand:audit:10:state-changed:proof",
+      "observedAt": "2026-12-03T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:10:state-changed",
+        "resourceType": "audit",
+        "revision": "10",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:11:state-changed:proof",
+      "observedAt": "2026-12-03T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:11:state-changed",
+        "resourceType": "audit",
+        "revision": "11",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:12:rescheduled:proof",
+      "observedAt": "2026-12-03T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:12:rescheduled",
+        "resourceType": "audit",
+        "revision": "12",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:15:state-changed:proof",
+      "observedAt": "2026-12-04T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:15:state-changed",
+        "resourceType": "audit",
+        "revision": "15",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:16:state-changed:proof",
+      "observedAt": "2026-12-05T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:16:state-changed",
+        "resourceType": "audit",
+        "revision": "16",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:17:state-changed:proof",
+      "observedAt": "2026-12-05T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:17:state-changed",
+        "resourceType": "audit",
+        "revision": "17",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:18:rescheduled:proof",
+      "observedAt": "2026-12-06T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:18:rescheduled",
+        "resourceType": "audit",
+        "revision": "18",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:18:state-changed:proof",
+      "observedAt": "2026-12-06T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:18:state-changed",
+        "resourceType": "audit",
+        "revision": "18",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:19:created:proof",
+      "observedAt": "2026-12-06T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:19:created",
+        "resourceType": "audit",
+        "revision": "19",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:1:created:proof",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:1:created",
+        "resourceType": "audit",
+        "revision": "1",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:20:state-changed:proof",
+      "observedAt": "2026-12-07T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:20:state-changed",
+        "resourceType": "audit",
+        "revision": "20",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:21:state-changed:proof",
+      "observedAt": "2026-12-07T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:21:state-changed",
+        "resourceType": "audit",
+        "revision": "21",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:22:state-changed:proof",
+      "observedAt": "2026-12-08T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:22:state-changed",
+        "resourceType": "audit",
+        "revision": "22",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:23:state-changed:proof",
+      "observedAt": "2026-12-11T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:23:state-changed",
+        "resourceType": "audit",
+        "revision": "23",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:2:created:proof",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:2:created",
+        "resourceType": "audit",
+        "revision": "2",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:3:created:proof",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:3:created",
+        "resourceType": "audit",
+        "revision": "3",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:4:created:proof",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:4:created",
+        "resourceType": "audit",
+        "revision": "4",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:5:created:proof",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:5:created",
+        "resourceType": "audit",
+        "revision": "5",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:6:created:proof",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:6:created",
+        "resourceType": "audit",
+        "revision": "6",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:8:state-changed:proof",
+      "observedAt": "2026-12-02T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:8:state-changed",
+        "resourceType": "audit",
+        "revision": "8",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "demand:audit:9:created:proof",
+      "observedAt": "2026-12-02T09:00:00Z",
+      "source": {
+        "externalId": "demand:audit:9:created",
+        "resourceType": "audit",
+        "revision": "9",
+        "sourceInstanceId": "demand"
+      }
+    },
+    {
+      "id": "docs:diff:DOC:1:2:proof",
+      "observedAt": "2026-12-03T09:00:00Z",
+      "source": {
+        "externalId": "docs:diff:DOC:1:2",
+        "resourceType": "observation",
+        "revision": "2",
+        "sourceInstanceId": "docs"
+      }
+    },
+    {
+      "id": "host:audit:1:created:proof",
+      "observedAt": "2026-12-02T09:00:00Z",
+      "source": {
+        "externalId": "host:audit:1:created",
+        "resourceType": "audit",
+        "revision": "1",
+        "sourceInstanceId": "host"
+      }
+    },
+    {
+      "id": "host:audit:2:state-changed:proof",
+      "observedAt": "2026-12-04T09:00:00Z",
+      "source": {
+        "externalId": "host:audit:2:state-changed",
+        "resourceType": "audit",
+        "revision": "2",
+        "sourceInstanceId": "host"
+      }
+    },
+    {
+      "id": "pipeline:audit:1:created:proof",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "source": {
+        "externalId": "pipeline:audit:1:created",
+        "resourceType": "audit",
+        "revision": "1",
+        "sourceInstanceId": "pipeline"
+      }
+    },
+    {
+      "id": "pipeline:audit:2:created:proof",
+      "observedAt": "2026-12-08T09:00:00Z",
+      "source": {
+        "externalId": "pipeline:audit:2:created",
+        "resourceType": "audit",
+        "revision": "2",
+        "sourceInstanceId": "pipeline"
+      }
+    },
+    {
+      "id": "pipeline:audit:3:state-changed:proof",
+      "observedAt": "2026-12-09T09:00:00Z",
+      "source": {
+        "externalId": "pipeline:audit:3:state-changed",
+        "resourceType": "audit",
+        "revision": "3",
+        "sourceInstanceId": "pipeline"
+      }
+    },
+    {
+      "id": "pipeline:audit:4:created:proof",
+      "observedAt": "2026-12-09T09:00:00Z",
+      "source": {
+        "externalId": "pipeline:audit:4:created",
+        "resourceType": "audit",
+        "revision": "4",
+        "sourceInstanceId": "pipeline"
+      }
+    },
+    {
+      "id": "pipeline:audit:5:state-changed:proof",
+      "observedAt": "2026-12-10T09:00:00Z",
+      "source": {
+        "externalId": "pipeline:audit:5:state-changed",
+        "resourceType": "audit",
+        "revision": "5",
+        "sourceInstanceId": "pipeline"
+      }
+    },
+    {
+      "id": "pipeline:audit:6:created:proof",
+      "observedAt": "2026-12-10T09:00:00Z",
+      "source": {
+        "externalId": "pipeline:audit:6:created",
+        "resourceType": "audit",
+        "revision": "6",
+        "sourceInstanceId": "pipeline"
+      }
+    },
+    {
+      "id": "pipeline:audit:7:result-invalidated:proof",
+      "observedAt": "2026-12-10T09:00:00Z",
+      "source": {
+        "externalId": "pipeline:audit:7:result-invalidated",
+        "resourceType": "audit",
+        "revision": "7",
+        "sourceInstanceId": "pipeline"
+      }
+    },
+    {
+      "id": "pipeline:audit:8:created:proof",
+      "observedAt": "2026-12-11T09:00:00Z",
+      "source": {
+        "externalId": "pipeline:audit:8:created",
+        "resourceType": "audit",
+        "revision": "8",
+        "sourceInstanceId": "pipeline"
+      }
+    },
+    {
+      "id": "quality:audit:1:created:proof",
+      "observedAt": "2026-12-05T09:00:00Z",
+      "source": {
+        "externalId": "quality:audit:1:created",
+        "resourceType": "audit",
+        "revision": "1",
+        "sourceInstanceId": "quality"
+      }
+    },
+    {
+      "id": "quality:audit:2:state-changed:proof",
+      "observedAt": "2026-12-06T09:00:00Z",
+      "source": {
+        "externalId": "quality:audit:2:state-changed",
+        "resourceType": "audit",
+        "revision": "2",
+        "sourceInstanceId": "quality"
+      }
+    },
+    {
+      "id": "quality:audit:3:created:proof",
+      "observedAt": "2026-12-06T09:00:00Z",
+      "source": {
+        "externalId": "quality:audit:3:created",
+        "resourceType": "audit",
+        "revision": "3",
+        "sourceInstanceId": "quality"
+      }
+    },
+    {
+      "id": "quality:audit:4:state-changed:proof",
+      "observedAt": "2026-12-07T09:00:00Z",
+      "source": {
+        "externalId": "quality:audit:4:state-changed",
+        "resourceType": "audit",
+        "revision": "4",
+        "sourceInstanceId": "quality"
+      }
+    },
+    {
+      "id": "quality:audit:5:created:proof",
+      "observedAt": "2026-12-07T09:00:00Z",
+      "source": {
+        "externalId": "quality:audit:5:created",
+        "resourceType": "audit",
+        "revision": "5",
+        "sourceInstanceId": "quality"
+      }
+    },
+    {
+      "id": "quality:audit:6:state-changed:proof",
+      "observedAt": "2026-12-08T09:00:00Z",
+      "source": {
+        "externalId": "quality:audit:6:state-changed",
+        "resourceType": "audit",
+        "revision": "6",
+        "sourceInstanceId": "quality"
+      }
+    },
+    {
+      "id": "demand:audit:24:state-changed:proof",
+      "source": {
+        "sourceInstanceId": "demand",
+        "resourceType": "audit",
+        "externalId": "demand:audit:24:state-changed",
+        "revision": "24"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "quality:audit:7:created:proof",
+      "source": {
+        "sourceInstanceId": "quality",
+        "resourceType": "audit",
+        "externalId": "quality:audit:7:created",
+        "revision": "7"
+      },
+      "observedAt": "2026-12-12T09:00:00Z"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "demand:record:R1:24:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "property": "state.sourceState",
+      "value": "DONE",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:R1:24"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "demand:record:R1:24:phase",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "property": "state.phase",
+      "value": "closure",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:R1:24"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:demand:phase",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "demand:record:R1:24:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:R1:24"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:demand:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "demand:record:R1:24:completion",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "property": "state.completion",
+      "value": "complete",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:R1:24"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:demand:completion",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "demand:record:design1:10:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:design1"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:design1:10"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:phase_run:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "demand:record:design1:10:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:design1"
+      },
+      "property": "state.outcome",
+      "value": "success",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:design1:10"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:phase_run:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "demand:record:design1:10:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:design1"
+      },
+      "property": "state.sourceState",
+      "value": "OK",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:design1:10"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "demand:record:dev1:16:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev1"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:dev1:16"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:phase_run:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "demand:record:dev1:16:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev1"
+      },
+      "property": "state.outcome",
+      "value": "success",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:dev1:16"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:phase_run:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "demand:record:dev1:16:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev1"
+      },
+      "property": "state.sourceState",
+      "value": "OK",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:dev1:16"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "demand:record:dev2:20:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev2"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:dev2:20"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:phase_run:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "demand:record:dev2:20:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev2"
+      },
+      "property": "state.outcome",
+      "value": "success",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:dev2:20"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:phase_run:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "demand:record:dev2:20:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev2"
+      },
+      "property": "state.sourceState",
+      "value": "OK",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "demand:record:dev2:20"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "host:record:S1:2:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "agent.activity",
+        "id": "host:S1"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "agent",
+      "evidenceRefs": [
+        "host:record:S1:2"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:session:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "host:record:S1:2:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "agent.activity",
+        "id": "host:S1"
+      },
+      "property": "state.outcome",
+      "value": "success",
+      "formation": "mapped",
+      "authority": "agent",
+      "evidenceRefs": [
+        "host:record:S1:2"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:session:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "host:record:S1:2:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "agent.activity",
+        "id": "host:S1"
+      },
+      "property": "state.sourceState",
+      "value": "done",
+      "formation": "observed",
+      "authority": "agent",
+      "evidenceRefs": [
+        "host:record:S1:2"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "pipeline:record:D1:7:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:D1:7"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:job_run:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "pipeline:record:D1:7:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "property": "state.outcome",
+      "value": "success",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:D1:7"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:job_run:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "pipeline:record:D1:7:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "property": "state.sourceState",
+      "value": "SUCCESS",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:D1:7"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "pipeline:record:D1:7:validity",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "property": "state.validity",
+      "value": "revoked",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:D1:7"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:job_run:validity",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "pipeline:record:D2:5:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D2"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:D2:5"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:job_run:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "pipeline:record:D2:5:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D2"
+      },
+      "property": "state.outcome",
+      "value": "success",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:D2:5"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:job_run:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "pipeline:record:D2:5:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D2"
+      },
+      "property": "state.sourceState",
+      "value": "SUCCESS",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:D2:5"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "pipeline:record:RB1:6:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:RB1"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:RB1:6"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:job_run:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "pipeline:record:RB1:6:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:RB1"
+      },
+      "property": "state.outcome",
+      "value": "success",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:RB1:6"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:job_run:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "pipeline:record:RB1:6:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:RB1"
+      },
+      "property": "state.sourceState",
+      "value": "SUCCESS",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:RB1:6"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "pipeline:record:D3:8:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D3"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:D3:8"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:job_run:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "pipeline:record:D3:8:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D3"
+      },
+      "property": "state.outcome",
+      "value": "success",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:D3:8"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:job_run:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "pipeline:record:D3:8:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D3"
+      },
+      "property": "state.sourceState",
+      "value": "SUCCESS",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "pipeline:record:D3:8"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "quality:record:T1:2:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T1"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:T1:2"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:test_run:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "quality:record:T1:2:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T1"
+      },
+      "property": "state.outcome",
+      "value": "returned",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:T1:2"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:test_run:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "quality:record:T1:2:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T1"
+      },
+      "property": "state.sourceState",
+      "value": "RETURN",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:T1:2"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "quality:record:B1:4:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.defect",
+        "id": "quality:B1"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:B1:4"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:bug:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "quality:record:B1:4:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.defect",
+        "id": "quality:B1"
+      },
+      "property": "state.outcome",
+      "value": "success",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:B1:4"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:bug:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "quality:record:B1:4:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.defect",
+        "id": "quality:B1"
+      },
+      "property": "state.sourceState",
+      "value": "FIXED",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:B1:4"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "quality:record:T2:6:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T2"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:T2:6"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:test_run:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "quality:record:T2:6:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T2"
+      },
+      "property": "state.outcome",
+      "value": "success",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:T2:6"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:test_run:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "quality:record:T2:6:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T2"
+      },
+      "property": "state.sourceState",
+      "value": "PASS",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:T2:6"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "quality:record:V1:7:execution",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "quality.verification",
+        "id": "quality:V1"
+      },
+      "property": "state.execution",
+      "value": "ended",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:V1:7"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:acceptance:execution",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "quality:record:V1:7:outcome",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "quality.verification",
+        "id": "quality:V1"
+      },
+      "property": "state.outcome",
+      "value": "success",
+      "formation": "mapped",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:V1:7"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z",
+      "ruleRef": "sim02:acceptance:outcome",
+      "ruleVersion": "1"
+    },
+    {
+      "id": "quality:record:V1:7:sourceState",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "quality.verification",
+        "id": "quality:V1"
+      },
+      "property": "state.sourceState",
+      "value": "PASS",
+      "formation": "observed",
+      "authority": "enterprise",
+      "evidenceRefs": [
+        "quality:record:V1:7"
+      ],
+      "observedAt": "2026-12-12T09:00:00Z"
+    }
+  ],
+  "resolutions": [
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "DONE",
+      "selectedAssertions": [
+        "demand:record:R1:24:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "property": "state.phase",
+      "state": "resolved",
+      "value": "closure",
+      "selectedAssertions": [
+        "demand:record:R1:24:phase"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "demand:record:R1:24:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "property": "state.completion",
+      "state": "resolved",
+      "value": "complete",
+      "selectedAssertions": [
+        "demand:record:R1:24:completion"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:design1"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "demand:record:design1:10:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:design1"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "success",
+      "selectedAssertions": [
+        "demand:record:design1:10:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:design1"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "OK",
+      "selectedAssertions": [
+        "demand:record:design1:10:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev1"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "demand:record:dev1:16:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev1"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "success",
+      "selectedAssertions": [
+        "demand:record:dev1:16:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev1"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "OK",
+      "selectedAssertions": [
+        "demand:record:dev1:16:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev2"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "demand:record:dev2:20:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev2"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "success",
+      "selectedAssertions": [
+        "demand:record:dev2:20:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "demand:dev2"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "OK",
+      "selectedAssertions": [
+        "demand:record:dev2:20:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "agent.activity",
+        "id": "host:S1"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "host:record:S1:2:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "agent.activity",
+        "id": "host:S1"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "success",
+      "selectedAssertions": [
+        "host:record:S1:2:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "agent.activity",
+        "id": "host:S1"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "done",
+      "selectedAssertions": [
+        "host:record:S1:2:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "pipeline:record:D1:7:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "success",
+      "selectedAssertions": [
+        "pipeline:record:D1:7:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "SUCCESS",
+      "selectedAssertions": [
+        "pipeline:record:D1:7:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D1"
+      },
+      "property": "state.validity",
+      "state": "resolved",
+      "value": "revoked",
+      "selectedAssertions": [
+        "pipeline:record:D1:7:validity"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D2"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "pipeline:record:D2:5:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D2"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "success",
+      "selectedAssertions": [
+        "pipeline:record:D2:5:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D2"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "SUCCESS",
+      "selectedAssertions": [
+        "pipeline:record:D2:5:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:RB1"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "pipeline:record:RB1:6:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:RB1"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "success",
+      "selectedAssertions": [
+        "pipeline:record:RB1:6:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:RB1"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "SUCCESS",
+      "selectedAssertions": [
+        "pipeline:record:RB1:6:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D3"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "pipeline:record:D3:8:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D3"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "success",
+      "selectedAssertions": [
+        "pipeline:record:D3:8:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment",
+        "id": "pipeline:D3"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "SUCCESS",
+      "selectedAssertions": [
+        "pipeline:record:D3:8:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T1"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "quality:record:T1:2:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T1"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "returned",
+      "selectedAssertions": [
+        "quality:record:T1:2:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T1"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "RETURN",
+      "selectedAssertions": [
+        "quality:record:T1:2:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.defect",
+        "id": "quality:B1"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "quality:record:B1:4:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.defect",
+        "id": "quality:B1"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "success",
+      "selectedAssertions": [
+        "quality:record:B1:4:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.defect",
+        "id": "quality:B1"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "FIXED",
+      "selectedAssertions": [
+        "quality:record:B1:4:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T2"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "quality:record:T2:6:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T2"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "success",
+      "selectedAssertions": [
+        "quality:record:T2:6:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance",
+        "id": "quality:T2"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "PASS",
+      "selectedAssertions": [
+        "quality:record:T2:6:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "quality.verification",
+        "id": "quality:V1"
+      },
+      "property": "state.execution",
+      "state": "resolved",
+      "value": "ended",
+      "selectedAssertions": [
+        "quality:record:V1:7:execution"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "quality.verification",
+        "id": "quality:V1"
+      },
+      "property": "state.outcome",
+      "state": "resolved",
+      "value": "success",
+      "selectedAssertions": [
+        "quality:record:V1:7:outcome"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    },
+    {
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "quality.verification",
+        "id": "quality:V1"
+      },
+      "property": "state.sourceState",
+      "state": "resolved",
+      "value": "PASS",
+      "selectedAssertions": [
+        "quality:record:V1:7:sourceState"
+      ],
+      "policyRef": "sim02-source-authority",
+      "policyVersion": "1"
+    }
+  ],
+  "events": [
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:10:state-changed:proof"
+      ],
+      "id": "demand:audit:10:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-03T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-03T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:10:state-changed",
+          "resourceType": "audit",
+          "revision": "10",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:design1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:11:state-changed:proof"
+      ],
+      "id": "demand:audit:11:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-03T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-03T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:11:state-changed",
+          "resourceType": "audit",
+          "revision": "11",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:dev1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "description": "2026-12-12 → 2026-12-14",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:12:rescheduled:proof"
+      ],
+      "id": "demand:audit:12:rescheduled",
+      "label": "rescheduled",
+      "observedAt": "2026-12-03T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-03T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:12:rescheduled",
+          "resourceType": "audit",
+          "revision": "12",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:R1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement"
+      },
+      "type": "rescheduled"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:15:state-changed:proof"
+      ],
+      "id": "demand:audit:15:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-04T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-04T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:15:state-changed",
+          "resourceType": "audit",
+          "revision": "15",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:dev1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:16:state-changed:proof"
+      ],
+      "id": "demand:audit:16:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-05T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-05T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:16:state-changed",
+          "resourceType": "audit",
+          "revision": "16",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:dev1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:17:state-changed:proof"
+      ],
+      "id": "demand:audit:17:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-05T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-05T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:17:state-changed",
+          "resourceType": "audit",
+          "revision": "17",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:R1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "description": "2026-12-14 → 2026-12-16",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:18:rescheduled:proof"
+      ],
+      "id": "demand:audit:18:rescheduled",
+      "label": "rescheduled",
+      "observedAt": "2026-12-06T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-06T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:18:rescheduled",
+          "resourceType": "audit",
+          "revision": "18",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:R1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement"
+      },
+      "type": "rescheduled"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:18:state-changed:proof"
+      ],
+      "id": "demand:audit:18:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-06T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-06T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:18:state-changed",
+          "resourceType": "audit",
+          "revision": "18",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:R1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:19:created:proof"
+      ],
+      "id": "demand:audit:19:created",
+      "label": "created",
+      "observedAt": "2026-12-06T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-06T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:19:created",
+          "resourceType": "audit",
+          "revision": "19",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:dev2",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "backfill",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:1:created:proof"
+      ],
+      "id": "demand:audit:1:created",
+      "label": "created",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-01T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:1:created",
+          "resourceType": "audit",
+          "revision": "1",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:R1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:20:state-changed:proof"
+      ],
+      "id": "demand:audit:20:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-07T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-07T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:20:state-changed",
+          "resourceType": "audit",
+          "revision": "20",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:dev2",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:21:state-changed:proof"
+      ],
+      "id": "demand:audit:21:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-07T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-07T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:21:state-changed",
+          "resourceType": "audit",
+          "revision": "21",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:R1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:22:state-changed:proof"
+      ],
+      "id": "demand:audit:22:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-08T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-08T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:22:state-changed",
+          "resourceType": "audit",
+          "revision": "22",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:R1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:23:state-changed:proof"
+      ],
+      "id": "demand:audit:23:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-11T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-11T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:23:state-changed",
+          "resourceType": "audit",
+          "revision": "23",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:R1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "backfill",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:2:created:proof"
+      ],
+      "id": "demand:audit:2:created",
+      "label": "created",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-01T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:2:created",
+          "resourceType": "audit",
+          "revision": "2",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:design1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "backfill",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:3:created:proof"
+      ],
+      "id": "demand:audit:3:created",
+      "label": "created",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-01T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:3:created",
+          "resourceType": "audit",
+          "revision": "3",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:A",
+        "namespaceId": "sim-enterprise",
+        "type": "core.system"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "backfill",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:4:created:proof"
+      ],
+      "id": "demand:audit:4:created",
+      "label": "created",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-01T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:4:created",
+          "resourceType": "audit",
+          "revision": "4",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:B",
+        "namespaceId": "sim-enterprise",
+        "type": "core.system"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "backfill",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:5:created:proof"
+      ],
+      "id": "demand:audit:5:created",
+      "label": "created",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-01T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:5:created",
+          "resourceType": "audit",
+          "revision": "5",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:P1",
+        "namespaceId": "sim-enterprise",
+        "type": "core.person"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "backfill",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:6:created:proof"
+      ],
+      "id": "demand:audit:6:created",
+      "label": "created",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-01T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:6:created",
+          "resourceType": "audit",
+          "revision": "6",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:P2",
+        "namespaceId": "sim-enterprise",
+        "type": "core.person"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:8:state-changed:proof"
+      ],
+      "id": "demand:audit:8:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-02T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-02T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:8:state-changed",
+          "resourceType": "audit",
+          "revision": "8",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:R1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "demand:audit:9:created:proof"
+      ],
+      "id": "demand:audit:9:created",
+      "label": "created",
+      "observedAt": "2026-12-02T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-02T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "demand:audit:9:created",
+          "resourceType": "audit",
+          "revision": "9",
+          "sourceInstanceId": "demand"
+        }
+      ],
+      "subject": {
+        "id": "demand:dev1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "snapshot-diff",
+      "evidenceRefs": [
+        "docs:diff:DOC:1:2:proof"
+      ],
+      "id": "docs:diff:DOC:1:2",
+      "label": "artifact-version-observed",
+      "observedAt": "2026-12-03T09:00:00Z",
+      "occurredAt": {
+        "earliest": {
+          "kind": "instant",
+          "value": "2026-12-02T09:00:00Z"
+        },
+        "kind": "uncertain",
+        "latest": {
+          "kind": "instant",
+          "value": "2026-12-03T09:00:00Z"
+        }
+      },
+      "sourceRefs": [
+        {
+          "externalId": "docs:diff:DOC:1:2",
+          "resourceType": "observation",
+          "revision": "2",
+          "sourceInstanceId": "docs"
+        }
+      ],
+      "subject": {
+        "id": "docs:DOC",
+        "namespaceId": "sim-enterprise",
+        "type": "artifact.document"
+      },
+      "type": "artifact-version-observed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "host:audit:1:created:proof"
+      ],
+      "id": "host:audit:1:created",
+      "label": "created",
+      "observedAt": "2026-12-02T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-02T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "host:audit:1:created",
+          "resourceType": "audit",
+          "revision": "1",
+          "sourceInstanceId": "host"
+        }
+      ],
+      "subject": {
+        "id": "host:S1",
+        "namespaceId": "sim-enterprise",
+        "type": "agent.activity"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "host:audit:2:state-changed:proof"
+      ],
+      "id": "host:audit:2:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-04T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-04T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "host:audit:2:state-changed",
+          "resourceType": "audit",
+          "revision": "2",
+          "sourceInstanceId": "host"
+        }
+      ],
+      "subject": {
+        "id": "host:S1",
+        "namespaceId": "sim-enterprise",
+        "type": "agent.activity"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "backfill",
+      "detection": "native",
+      "evidenceRefs": [
+        "pipeline:audit:1:created:proof"
+      ],
+      "id": "pipeline:audit:1:created",
+      "label": "created",
+      "observedAt": "2026-12-01T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-01T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "pipeline:audit:1:created",
+          "resourceType": "audit",
+          "revision": "1",
+          "sourceInstanceId": "pipeline"
+        }
+      ],
+      "subject": {
+        "id": "pipeline:prod",
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.environment"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "pipeline:audit:2:created:proof"
+      ],
+      "id": "pipeline:audit:2:created",
+      "label": "created",
+      "observedAt": "2026-12-08T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-08T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "pipeline:audit:2:created",
+          "resourceType": "audit",
+          "revision": "2",
+          "sourceInstanceId": "pipeline"
+        }
+      ],
+      "subject": {
+        "id": "pipeline:D1",
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "pipeline:audit:3:state-changed:proof"
+      ],
+      "id": "pipeline:audit:3:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-09T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-09T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "pipeline:audit:3:state-changed",
+          "resourceType": "audit",
+          "revision": "3",
+          "sourceInstanceId": "pipeline"
+        }
+      ],
+      "subject": {
+        "id": "pipeline:D1",
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "pipeline:audit:4:created:proof"
+      ],
+      "id": "pipeline:audit:4:created",
+      "label": "created",
+      "observedAt": "2026-12-09T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-09T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "pipeline:audit:4:created",
+          "resourceType": "audit",
+          "revision": "4",
+          "sourceInstanceId": "pipeline"
+        }
+      ],
+      "subject": {
+        "id": "pipeline:D2",
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "pipeline:audit:5:state-changed:proof"
+      ],
+      "id": "pipeline:audit:5:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-10T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-10T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "pipeline:audit:5:state-changed",
+          "resourceType": "audit",
+          "revision": "5",
+          "sourceInstanceId": "pipeline"
+        }
+      ],
+      "subject": {
+        "id": "pipeline:D2",
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "pipeline:audit:6:created:proof"
+      ],
+      "id": "pipeline:audit:6:created",
+      "label": "created",
+      "observedAt": "2026-12-10T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-10T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "pipeline:audit:6:created",
+          "resourceType": "audit",
+          "revision": "6",
+          "sourceInstanceId": "pipeline"
+        }
+      ],
+      "subject": {
+        "id": "pipeline:RB1",
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "pipeline:audit:7:result-invalidated:proof"
+      ],
+      "id": "pipeline:audit:7:result-invalidated",
+      "label": "result-invalidated",
+      "observedAt": "2026-12-10T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-10T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "pipeline:audit:7:result-invalidated",
+          "resourceType": "audit",
+          "revision": "7",
+          "sourceInstanceId": "pipeline"
+        }
+      ],
+      "subject": {
+        "id": "pipeline:D1",
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment"
+      },
+      "type": "result-invalidated"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "pipeline:audit:8:created:proof"
+      ],
+      "id": "pipeline:audit:8:created",
+      "label": "created",
+      "observedAt": "2026-12-11T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-11T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "pipeline:audit:8:created",
+          "resourceType": "audit",
+          "revision": "8",
+          "sourceInstanceId": "pipeline"
+        }
+      ],
+      "subject": {
+        "id": "pipeline:D3",
+        "namespaceId": "sim-enterprise",
+        "type": "delivery.deployment"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "quality:audit:1:created:proof"
+      ],
+      "id": "quality:audit:1:created",
+      "label": "created",
+      "observedAt": "2026-12-05T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-05T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "quality:audit:1:created",
+          "resourceType": "audit",
+          "revision": "1",
+          "sourceInstanceId": "quality"
+        }
+      ],
+      "subject": {
+        "id": "quality:T1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "quality:audit:2:state-changed:proof"
+      ],
+      "id": "quality:audit:2:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-06T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-06T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "quality:audit:2:state-changed",
+          "resourceType": "audit",
+          "revision": "2",
+          "sourceInstanceId": "quality"
+        }
+      ],
+      "subject": {
+        "id": "quality:T1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "quality:audit:3:created:proof"
+      ],
+      "id": "quality:audit:3:created",
+      "label": "created",
+      "observedAt": "2026-12-06T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-06T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "quality:audit:3:created",
+          "resourceType": "audit",
+          "revision": "3",
+          "sourceInstanceId": "quality"
+        }
+      ],
+      "subject": {
+        "id": "quality:B1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.defect"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "quality:audit:4:state-changed:proof"
+      ],
+      "id": "quality:audit:4:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-07T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-07T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "quality:audit:4:state-changed",
+          "resourceType": "audit",
+          "revision": "4",
+          "sourceInstanceId": "quality"
+        }
+      ],
+      "subject": {
+        "id": "quality:B1",
+        "namespaceId": "sim-enterprise",
+        "type": "work.defect"
+      },
+      "type": "state-changed"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "quality:audit:5:created:proof"
+      ],
+      "id": "quality:audit:5:created",
+      "label": "created",
+      "observedAt": "2026-12-07T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-07T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "quality:audit:5:created",
+          "resourceType": "audit",
+          "revision": "5",
+          "sourceInstanceId": "quality"
+        }
+      ],
+      "subject": {
+        "id": "quality:T2",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "created"
+    },
+    {
+      "arrival": "live",
+      "detection": "native",
+      "evidenceRefs": [
+        "quality:audit:6:state-changed:proof"
+      ],
+      "id": "quality:audit:6:state-changed",
+      "label": "state-changed",
+      "observedAt": "2026-12-08T09:00:00Z",
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-08T09:00:00Z"
+      },
+      "sourceRefs": [
+        {
+          "externalId": "quality:audit:6:state-changed",
+          "resourceType": "audit",
+          "revision": "6",
+          "sourceInstanceId": "quality"
+        }
+      ],
+      "subject": {
+        "id": "quality:T2",
+        "namespaceId": "sim-enterprise",
+        "type": "work.stage-instance"
+      },
+      "type": "state-changed"
+    },
+    {
+      "id": "demand:audit:24:state-changed",
+      "type": "state-changed",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "work.requirement",
+        "id": "demand:R1"
+      },
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-12T09:00:00Z"
+      },
+      "observedAt": "2026-12-12T09:00:00Z",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "demand",
+          "resourceType": "audit",
+          "externalId": "demand:audit:24:state-changed",
+          "revision": "24"
+        }
+      ],
+      "evidenceRefs": [
+        "demand:audit:24:state-changed:proof"
+      ],
+      "detection": "native",
+      "arrival": "live",
+      "label": "state-changed"
+    },
+    {
+      "id": "quality:audit:7:created",
+      "type": "created",
+      "subject": {
+        "namespaceId": "sim-enterprise",
+        "type": "quality.verification",
+        "id": "quality:V1"
+      },
+      "occurredAt": {
+        "kind": "instant",
+        "value": "2026-12-12T09:00:00Z"
+      },
+      "observedAt": "2026-12-12T09:00:00Z",
+      "sourceRefs": [
+        {
+          "sourceInstanceId": "quality",
+          "resourceType": "audit",
+          "externalId": "quality:audit:7:created",
+          "revision": "7"
+        }
+      ],
+      "evidenceRefs": [
+        "quality:audit:7:created:proof"
+      ],
+      "detection": "native",
+      "arrival": "live",
+      "label": "created"
+    }
+  ],
+  "capabilities": [
+    {
+      "key": "demand.read",
+      "platform": "supported",
+      "access": "allowed",
+      "implementation": "ready",
+      "health": "ready",
+      "coverage": "complete"
+    },
+    {
+      "key": "docs.read",
+      "platform": "supported",
+      "access": "allowed",
+      "implementation": "ready",
+      "health": "ready",
+      "coverage": "complete"
+    },
+    {
+      "key": "host.read",
+      "platform": "supported",
+      "access": "allowed",
+      "implementation": "ready",
+      "health": "ready",
+      "coverage": "complete"
+    },
+    {
+      "key": "pipeline.read",
+      "platform": "supported",
+      "access": "allowed",
+      "implementation": "ready",
+      "health": "ready",
+      "coverage": "complete"
+    },
+    {
+      "key": "quality.read",
+      "platform": "supported",
+      "access": "allowed",
+      "implementation": "ready",
+      "health": "ready",
+      "coverage": "complete"
+    }
+  ],
+  "coverage": [
+    {
+      "sourceInstanceId": "demand",
+      "scope": "all",
+      "state": "complete"
+    },
+    {
+      "sourceInstanceId": "docs",
+      "scope": "all",
+      "state": "complete"
+    },
+    {
+      "sourceInstanceId": "host",
+      "scope": "all",
+      "state": "complete"
+    },
+    {
+      "sourceInstanceId": "pipeline",
+      "scope": "all",
+      "state": "complete"
+    },
+    {
+      "sourceInstanceId": "quality",
+      "scope": "all",
+      "state": "complete"
+    }
+  ],
+  "protocolVersion": "1.0.0-rc.2",
+  "namespaceId": "sim-enterprise",
+  "workspaceId": "sim02",
+  "accessEpoch": "0",
+  "revision": 11,
+  "generatedAt": "2026-12-12T09:00:00Z"
+}

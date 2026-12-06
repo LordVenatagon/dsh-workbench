@@ -1,0 +1,436 @@
+{
+  "note": "synthetic, not actual enterprise",
+  "rules": [
+    {
+      "id": "fixed",
+      "version": "1",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v1"
+      },
+      "match": {
+        "status": "CLOSED",
+        "resolution": "FIXED"
+      },
+      "state": {
+        "execution": "ended",
+        "outcome": "success"
+      },
+      "evidenceRefs": [
+        "synthetic-fixed"
+      ],
+      "review": "approved"
+    },
+    {
+      "id": "reject",
+      "version": "1",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v1"
+      },
+      "match": {
+        "status": "CLOSED",
+        "resolution": "REJECTED"
+      },
+      "state": {
+        "execution": "ended",
+        "outcome": "rejected"
+      },
+      "evidenceRefs": [
+        "synthetic-reject"
+      ],
+      "review": "approved"
+    },
+    {
+      "id": "closed-b",
+      "version": "1",
+      "scope": {
+        "sourceInstanceId": "b",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v1"
+      },
+      "match": {
+        "status": "CLOSED"
+      },
+      "state": {
+        "execution": "ended",
+        "outcome": "cancelled"
+      },
+      "evidenceRefs": [
+        "synthetic-closed-b"
+      ],
+      "review": "approved"
+    },
+    {
+      "id": "wait",
+      "version": "1",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.requirement",
+        "lifecycleVersion": "v1"
+      },
+      "match": {
+        "status": "WAIT_QA"
+      },
+      "state": {
+        "phase": "verification",
+        "execution": "pending"
+      },
+      "evidenceRefs": [
+        "synthetic-wait"
+      ],
+      "review": "approved"
+    },
+    {
+      "id": "new",
+      "version": "1",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v2"
+      },
+      "match": {
+        "status": "PENDING_REVIEW"
+      },
+      "state": {
+        "phase": "verification"
+      },
+      "evidenceRefs": [
+        "synthetic-new"
+      ],
+      "review": "candidate"
+    },
+    {
+      "id": "unverified",
+      "version": "1",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v2"
+      },
+      "match": {
+        "status": "UNVERIFIED"
+      },
+      "state": {
+        "execution": "ended"
+      },
+      "evidenceRefs": [
+        "synthetic-unverified"
+      ],
+      "review": "approved"
+    },
+    {
+      "id": "overlap-a",
+      "version": "1",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v2"
+      },
+      "match": {
+        "status": "AMBIGUOUS"
+      },
+      "state": {
+        "execution": "active"
+      },
+      "evidenceRefs": [
+        "synthetic-overlap-a"
+      ],
+      "review": "approved"
+    },
+    {
+      "id": "overlap-b",
+      "version": "1",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v2"
+      },
+      "match": {
+        "status": "AMBIGUOUS"
+      },
+      "state": {
+        "execution": "ended"
+      },
+      "evidenceRefs": [
+        "synthetic-overlap-b"
+      ],
+      "review": "approved"
+    },
+    {
+      "id": "numeric",
+      "version": "1",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v2"
+      },
+      "match": {
+        "status": 1
+      },
+      "state": {
+        "execution": "pending"
+      },
+      "evidenceRefs": [
+        "synthetic-numeric"
+      ],
+      "review": "approved"
+    }
+  ],
+  "approvals": [
+    [
+      "fixed",
+      "1"
+    ],
+    [
+      "reject",
+      "1"
+    ],
+    [
+      "closed-b",
+      "1"
+    ],
+    [
+      "wait",
+      "1"
+    ],
+    [
+      "overlap-a",
+      "1"
+    ],
+    [
+      "overlap-b",
+      "1"
+    ],
+    [
+      "numeric",
+      "1"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "same status fixed",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v1"
+      },
+      "raw": {
+        "status": "CLOSED",
+        "resolution": "FIXED"
+      },
+      "expected": {
+        "state": {
+          "execution": "ended",
+          "outcome": "success"
+        },
+        "diagnostic": null,
+        "rules": [
+          "fixed"
+        ]
+      }
+    },
+    {
+      "name": "same status rejected",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v1"
+      },
+      "raw": {
+        "status": "CLOSED",
+        "resolution": "REJECTED"
+      },
+      "expected": {
+        "state": {
+          "execution": "ended",
+          "outcome": "rejected"
+        },
+        "diagnostic": null,
+        "rules": [
+          "reject"
+        ]
+      }
+    },
+    {
+      "name": "other enterprise same word",
+      "scope": {
+        "sourceInstanceId": "b",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v1"
+      },
+      "raw": {
+        "status": "CLOSED"
+      },
+      "expected": {
+        "state": {
+          "execution": "ended",
+          "outcome": "cancelled"
+        },
+        "diagnostic": null,
+        "rules": [
+          "closed-b"
+        ]
+      }
+    },
+    {
+      "name": "missing discriminator",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v1"
+      },
+      "raw": {
+        "status": "CLOSED"
+      },
+      "expected": {
+        "state": {},
+        "diagnostic": "unknown-state",
+        "rules": []
+      }
+    },
+    {
+      "name": "different work item type",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.requirement",
+        "lifecycleVersion": "v1"
+      },
+      "raw": {
+        "status": "CLOSED"
+      },
+      "expected": {
+        "state": {},
+        "diagnostic": "unknown-state",
+        "rules": []
+      }
+    },
+    {
+      "name": "conditional requirement",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.requirement",
+        "lifecycleVersion": "v1"
+      },
+      "raw": {
+        "status": "WAIT_QA"
+      },
+      "expected": {
+        "state": {
+          "phase": "verification",
+          "execution": "pending"
+        },
+        "diagnostic": null,
+        "rules": [
+          "wait"
+        ]
+      }
+    },
+    {
+      "name": "candidate not approved",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v2"
+      },
+      "raw": {
+        "status": "PENDING_REVIEW"
+      },
+      "expected": {
+        "state": {},
+        "diagnostic": "unknown-state",
+        "rules": []
+      }
+    },
+    {
+      "name": "claimed approved not trusted",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v2"
+      },
+      "raw": {
+        "status": "UNVERIFIED"
+      },
+      "expected": {
+        "state": {},
+        "diagnostic": "unknown-state",
+        "rules": []
+      }
+    },
+    {
+      "name": "overlapping conflict",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v2"
+      },
+      "raw": {
+        "status": "AMBIGUOUS"
+      },
+      "expected": {
+        "state": {},
+        "diagnostic": "conflict",
+        "rules": [
+          "overlap-a",
+          "overlap-b"
+        ]
+      }
+    },
+    {
+      "name": "bool not numeric",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v2"
+      },
+      "raw": {
+        "status": true
+      },
+      "expected": {
+        "state": {},
+        "diagnostic": "unknown-state",
+        "rules": []
+      }
+    },
+    {
+      "name": "numeric code",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v2"
+      },
+      "raw": {
+        "status": 1
+      },
+      "expected": {
+        "state": {
+          "execution": "pending"
+        },
+        "diagnostic": null,
+        "rules": [
+          "numeric"
+        ]
+      }
+    },
+    {
+      "name": "wrong workflow version",
+      "scope": {
+        "sourceInstanceId": "a",
+        "workItemType": "work.defect",
+        "lifecycleVersion": "v2"
+      },
+      "raw": {
+        "status": "CLOSED",
+        "resolution": "FIXED"
+      },
+      "expected": {
+        "state": {},
+        "diagnostic": "unknown-state",
+        "rules": []
+      }
+    }
+  ]
+}

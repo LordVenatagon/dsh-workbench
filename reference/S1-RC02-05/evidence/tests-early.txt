@@ -1,0 +1,20 @@
+test_agent_binding (test_protocol.Protocol.test_agent_binding) ... ok
+test_bad_state (test_protocol.Protocol.test_bad_state) ... ok
+test_dangling (test_protocol.Protocol.test_dangling) ... ok
+test_default (test_protocol.Protocol.test_default) ... ok
+test_duplicate (test_protocol.Protocol.test_duplicate) ... ok
+test_duplicate_event (test_protocol.Protocol.test_duplicate_event) ... ok
+test_foreign (test_protocol.Protocol.test_foreign) ... ok
+test_invalid_date (test_protocol.Protocol.test_invalid_date) ... ok
+test_missing_assertion (test_protocol.Protocol.test_missing_assertion) ... ok
+test_naive_instant (test_protocol.Protocol.test_naive_instant) ... ok
+test_partial_capability (test_protocol.Protocol.test_partial_capability) ... ok
+test_schema (test_protocol.Protocol.test_schema) ... ok
+test_stress (test_protocol.Protocol.test_stress) ... ok
+test_ui_injection (test_protocol.Protocol.test_ui_injection) ... ok
+test_unknown (test_protocol.Protocol.test_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 21.147s
+
+OK

@@ -1,0 +1,14 @@
+--- frozen syncAttention451 excerpt
++++ candidate syncAttention451 excerpt
+@@ -1,7 +1,8 @@
++ const tone=n=>{if(!n.matches('.node.planned')||!n.dataset.event?.endsWith(':plan'))return '';const t=get(n.dataset.id),i=Number(n.dataset.event.split(':')[0]);if(!t||archived(t)||t.lifeState==='paused'||!valid(t.plan[i]))return '';const d=stageDue(t,i);if(['done','inactive','unknown'].includes(d.kind))return '';const k=dueVisual(d);return k==='late'?'late':n.matches('.next.risk')?'risk':k==='today'?'today':k==='soon'&&n.matches('.deadline-soon')?'soon':'';};
++ if(!currentScope){
++   for(const c of all('.cluster')){const kinds=(c.items||[]).map(tone),k=['late','risk','today','soon'].find(z=>kinds.includes(z));if(k)c.dataset.summaryRisk=k;else delete c.dataset.summaryRisk;}
++ }
+  if(attentionEnabled451&&!document.hidden&&!reduced()){
+   if(!currentScope){
+-   const tone=n=>{if(!n.matches('.node.planned')||!n.dataset.event?.endsWith(':plan'))return '';const t=get(n.dataset.id),i=Number(n.dataset.event.split(':')[0]);if(!t||archived(t)||t.lifeState==='paused'||!valid(t.plan[i]))return '';const d=stageDue(t,i);if(['done','inactive','unknown'].includes(d.kind))return '';const k=dueVisual(d);return k==='late'?'late':n.matches('.next.risk')?'risk':k==='today'?'today':k==='soon'&&n.matches('.deadline-soon')?'soon':'';};
+    for(const n of all('.node.planned:not(.clustered)')){const k=tone(n);if(k&&visible(n)){n.dataset.attentionDeadline=k;selected451.add(n);}}
+-   // A count-only cluster is a static summary, not a second risk event.
+-   for(const c of all('.cluster')){const kinds=(c.items||[]).map(tone),k=['late','risk','today','soon'].find(z=>kinds.includes(z));if(k)c.dataset.summaryRisk=k;else delete c.dataset.summaryRisk;}
+   }
