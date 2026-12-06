@@ -534,6 +534,56 @@ Signal 是内部逻辑投影，不新增 Canonical Event/State/业务实体；�
 
 仅复用 PER-002 直接必要影响范围和 SEM-003 已核实方向；要求端点获准、关系有效、上下文与实际门槛一致。A 依赖 B 的交付并要求 12-11 可用；B 计划 12-13 可用且未满足，则 A 有可证计划冲突；只有 A 当前必须等待且证据表明不能继续才推导前置阻塞。B 失败但可用版本仍满足要求、失败的是无关环境/可选任务、或尚未进入需要门槛阶段，均不自动阻塞 A。B→C 不默认传递给 A；有环去重并限制预算，不自动改期或推测关键路径。所有关系/证据以获准视图为限；隐藏端点不得通过风险原因、关系数量、预览泄漏。若 A 已有独立授权正式阻塞事实，仍可显示“A 已受阻”，不猜隐藏原因。关联活动的失败可产生运行异常信号而非父业务失败；回滚和结果失效与历史执行成功独立，只有核实当前环境/有效版本事实可表达恢复。
 
+### 4.1 时序影响（Temporal Impact，用户反例驱动的修订候选）
+
+用户指出：同一次部署失败，对发起人应立即感知，测试人员可能半小时内无实质影响，整体进度观察者的影响窗口更长。原 PER-004 静态分档不足；在三轴中加入时间维度，而非新增业务层级或面向团队的通知系统。**一次事实发生，多种目标影响，多个个人感知时机。** 业务影响取决于有效的目标/职责/前置条件及时间，个人策略决定在什么条件下主动提示。时间推进可使影响由尚未发生变为当前已证实，也可使已知失败因恢复而不再影响；不假定随时间单调增大。
+
+```mermaid
+flowchart TD
+ F["Verified deployment failure: one Event"] --> S["Current condition: execution exception / target availability"]
+ S --> D["Direct actor: own attempt result"]
+ S --> T["Test goal: required target + need time"]
+ S --> R["Requirement delivery: required milestone + tolerance / lead time"]
+ D --> D1["Immediate candidate if approved and eligible"]
+ T --> T1{"Current gate unmet OR agreed window reached with sufficient proof?"}
+ R --> R1{"Delivery conflict / threshold / actual gate impact established?"}
+ T1 -->|not yet| W["Observe quietly; authorized history remains"]
+ R1 -->|not yet| W
+ T1 -->|yes| P["Personal attention candidate for corresponding target"]
+ R1 -->|yes| P
+ W --> V["Re-evaluate on clock, recovery, schedule, role, profile and quality"]
+ V --> T1
+ V --> R1
+ D1 --> A["PER-005 delivery lifecycle + current fences"]
+ P --> A
+ S -->|verified recovery| X["Cancel stale pending intents; keep original failure history"]
+```
+
+三种不同的时间依据（可组合，均须明确语义）：
+- 发生/观测时间：直接执行者对真实执行结果的即时感知。“立即”从授权可信观察且满足 PER-003 实时资格起尽快，非保证源事件零延迟。历史-only 不伪装实时。
+- 持续异常时间：已批准的容忍窗口，仅在当前相关异常及必要目标影响的持续性有证据时触发；时钟达到阈值不是正式阻塞证明。单次 attempt 失败可以历史永远为真，但有效环境已恢复则当前影响不再成立。无连续证据不得把断连间隔计入已证实持续时间。
+- 业务需要时间：获准下游实际需要时间/里程碑、准备提前量、已确认容忍窗口；越接近需要时间可提前提示可证风险，当前实际不能继续则直接触发，不机械等待30分钟。日期粒度不够时不用伪造分钟级触发点。整体进度影响以明确排期冲突/实际门槛或已确认的持续异常提示策略为准，而非失败经过固定时间自动推断交付延期。
+
+时间窗来源分离：Adapter/批准领域语义提供可证角色、环境、门槛、计划及来源明确的业务时限；Personal Perception Profile 按 PER-002 对话确认个人容忍、关注与提前提醒策略，不能将个人容忍期写为正式企业 SLA 或准入事实。用户可表达“我发起的部署失败立即关注；我参与测试的环境异常持续30分钟或当前已无法测试再提醒；整体进度有实际节点风险才提醒”。未确认规则仅建议；无已知时限不默认固定分钟数，不因此静默实际已证实关键影响；按已有确认策略处理当前可证事实和未知，必要时提示用户配置。多角色同一用户按当前业务目标、目标环境和角色有效期求值，匹配多条已确认规则按允许的最高及时性/优先级聚合为一条关注（保留理由），明确排除与授权栅栏优先；不默认发给其他用户或上级。身份/角色不同并不决定其天然重要性，非组织职级升级。
+
+合成时序（固定评估时钟；30min、120min 为样例配置，不是默认值）：
+
+| 时刻 | 客观状态 / 前提 | 发起人 | 测试人员 | 需求负责人 |
+| --- | --- | --- | --- | --- |
+| t0 | 必要测试目标部署失败，尚未到测试需要时间；已确认个人策略 | 当前执行失败即时候选 | 历史可查，等待相关影响 | 历史可查，等待交付影响 |
+| t+20min（分支A） | 已核实目标恢复可用且满足门槛 | 恢复当前异常；失败保留 | 取消待评估条件，不发过时失败提醒 | 同左 |
+| t+30min（分支B） | 当前必要环境持续不可用已有证据，测试容忍窗口到期 | 不重复初始失败提示 | 按确认规则关注持续异常；是否阻塞仍由门槛证明 | 若尚无节点影响，安静观察 |
+| t+120min（分支B） | 若已核实交付节点冲突/当前必需门槛受阻 | 按当前关联事实观察 | 维持实际影响 | 生成交付影响关注；仅时长达到120min不等于延期 |
+| 任意时刻（反例） | 测试已必须开展且确认无法继续，或有证据交付冲突提前出现 | 按对应职责 | 不等待30min | 不等待120min，按实际影响及个人规则 |
+
+时序并非单调升级：需求人可因明确交付冲突在 t0 先于测试人；测试人可能在30分钟之前已阻塞，也可能有替代环境而始终无影响；有回退可用版本时应核实目标版本要求。恢复不是任意新 attempt success，而是所需目标/门槛的可证恢复。重试不重置持续影响起点；只有已证实解除并重新发生才新 episode；若连续性未知，则不声称累计持续时间，可保留 lastKnown/unknown 并触发质量诊断。时间仅确定触发资格，不等同交付保证。延迟期间事实仍按 Atlas 现行授权观察/历史规则可查，已成立业务风险不被静默偏好改成健康。
+
+逻辑契约细化（仍为候选）：在现有 evaluateAttention 增加 evaluationClock 与经验证的 impact context（目标引用、角色/关系依据、当前门槛/可用性、可证持续起点或区间、适用需要时间及批准窗口、连续性证据）。输出候选保留触发类型 immediate / sustained / deadline-or-gate、依据、当前资格 eligible / deferred / unknown / suppressed、下次可能重评时间（仅有足够精度时）及当前 priority。时序资格与 Signal.truth 独立：deferred 不代表 false，eligible 不代表已发送。PER-005 负责候选/episode/投递 receipt、取消、重启恢复；PER-004 负责可证条件与重新求值。不预建第二定时服务；合并有界 due re-evaluation，按当前视图/规则/权限/时钟重核，不让旧计划触发过时通知。缺连续性时重新取可信当前基线，不按历史失败发生时间直接计算逾期并重放旧事件；持续条件仍可在当前证据充分且符合已确认恢复提示策略时产生当前关注。
+
+官方资料对照（2026-12-06，文档非实测）：[Prometheus alerting rules](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/) 的 for 将条件成立与持续触发分开；[Google SRE alerting on SLOs](https://sre.google/workbook/alerting-on-slos/) 采用多时间窗口及消耗速率贴近不同目标时效；[PagerDuty escalation policies](https://support.pagerduty.com/main/docs/escalation-policies) 按未确认超时升级响应者。DSH 只借鉴时间条件与目标/响应者区分，不照搬 SLO 数学模型、统一 on-call 升级链或跨用户通知；已读/确认不是业务恢复，也不能代替影响评估。
+
+新增待确认边界：角色/目标与时间敏感性联动、持续和业务需要时间双触发、恢复取消及多角色聚合；时间参数随业务证据与用户确认策略，而非全局固定。真实企业时限、目标可用性、角色关系、持续性证据和宿主定时恢复均待原获准路径验证，不新增 schema、服务、任务或工程授权。
+
 ### 5. 优先级、接口及生命周期输入
 
 首代采用可解释分档而非加权评分（候选逻辑，不是新增协议/新 UI）：
@@ -545,7 +595,7 @@ Signal 是内部逻辑投影，不新增 Canonical Event/State/业务实体；�
 | informational | 正常进展、成功/非关键变化；以既有历史/原位观察为主 |
 | none | 未匹配已确认规则、明确排除、无实际提醒价值、非实时历史重放或被抑制的提示；不等于无业务风险 |
 
-数据质量影响默认只在受影响对象/能力上表达；确有个人相关且影响判断时可进入 attention 诊断，不标为业务 urgent。紧急程度需要批准的目标/角色/门槛及规则；无该证据保守 attention 或 unknown，不造紧急概率。个人可配置部署成功仅历史、失败提示等；本表不硬编码所有用户行为，也不新增权限。priority 只表示注意力意图，不承诺投递；持续条件、未查看事件、运行活动三类独立，已读或关闭弹窗不解除条件。历史-only 事件不得触发实时事件提示，但当前仍成立的风险可显示；是否初次/恢复提醒、冷却、重复投递、聚合由 PER-005 统一。多信号同时存在全部保留；同类影响理由去重，UI 摘要可取最高允许优先级并展示理由，不丢其他事实；纯 +N 不呼吸。Atlas 既有色彩/动效语义不变，风险与可允许运动分离。
+数据质量影响默认只在受影响对象/能力上表达；确有个人相关且影响判断时可进入 attention 诊断，不标为业务 urgent。紧急程度需要批准的目标/角色/门槛及规则；无该证据保守 attention 或 unknown，不造紧急概率。个人可配置部署成功仅历史、失败提示等；本表不硬编码所有用户行为，也不新增权限。priority 只表示当前注意力意图，结合 §4.1 时序资格，不承诺投递；持续条件、未查看事件、运行活动三类独立，已读或关闭弹窗不解除条件。历史-only 事件不得触发实时事件提示，但当前仍成立的风险可显示；是否初次/恢复提醒、冷却、重复投递、聚合由 PER-005 统一。多信号同时存在全部保留；同类影响理由去重，UI 摘要可取最高允许优先级并展示理由，不丢其他事实；纯 +N 不呼吸。Atlas 既有色彩/动效语义不变，风险与可允许运动分离。
 
 逻辑接口（详细候选，非 SDK 定稿；不扩 rc.2）：
 ```ts
@@ -562,7 +612,8 @@ type Signal = {
   lastKnown?: { truth: 'true'|'false'; evaluatedAt: string }; // only still valid permission
 };
 evaluateSignals(authorizedView, approvedSemanticRules, evaluationClock, calendarPolicy): Signal[]
-evaluateAttention(signals, committedEventEligibility, scopeDecisions, effectiveProfile): AttentionCandidate[]
+evaluateAttention(signals, committedEventEligibility, scopeDecisions, effectiveProfile,
+                  impactContext, evaluationClock): AttentionCandidate[]
 ```
 basisRefs 仅授权最小依据，消费端不得通过 reasonCode、targetRef 或 lastKnown 泄露无权事实。Signal 逻辑身份为 subject + stable ruleKey + 必要目标/关系/执行身份（无歧义键、授权隔离），不使用评估时间、优先级、规则版本、个人偏好或 revision 作新的发生身份；目标身份变更才新逻辑项，纠偏沿 lineage。条件 episode 及持久关注 receipt 由 PER-005；当前评估允许重算，不要求另存一套权威信号库。所有输出关联已消费视图、权限/guard fence、规则/profile 版本与评估时间；跨版本变化只在重新核实后提交/呈现，旧计算不得覆盖新结果。未知输入返回安全降级而非错误空集；单规则失败隔离，其他独立规则继续；源故障/撤权按 C08。计划/状态/关系/质量/时钟变化触发对应重评，个人策略变化仅重新选择 P/关注及所需评估范围，不改变同一授权事实上的客观判定。正常时钟调度采用有界下次阈值/合并重评，具体算法交 Codex，沿 ED05 预算；不逐对象无界计时器。
 
@@ -609,11 +660,16 @@ stateDiagram-v2
 | P04-13 | 同 revision 时钟/配置/质量变化、旧评估迟到 | 重算受影响输出，拒绝过期覆盖，不重复业务 Event |
 | P04-14 | 计算后撤权/guard 隔离再恢复 | 立即阻断信号、依据、计数、待发提示；重新验证，不复活旧许可 |
 | P04-15 | 回填、知识修订导致新评估或历史异常；真实新事件对照 | 重评当前状态但不批量重放实时提示；遵守 PER-003 |
+| P04-16 | 同一次失败，三种已确认角色目标策略；t0/t+30min/t+120min | 发起人即时资格；测试持续影响条件成熟后候选；进度按节点影响，不广播或造新业务 Event |
+| P04-17 | t+20min 已核实目标恢复；或重试成功但目标仍不可用 | 前者取消未到期意图，后者不假恢复、不重置连续影响窗口；失败历史保留 |
+| P04-18 | t0 已有真实测试阻塞/交付冲突；或存在可用替代环境 | 不机械等待；替代满足门槛不误判阻塞；无已确认规则不擅自扩范围 |
+| P04-19 | 断连跨阈值、休眠恢复、未知起点、迟到/回填 | 不把未知间隔算已证实持续，不重放历史；重核当前状态、资格及覆盖 |
+| P04-20 | 角色/计划/个人策略变化、多角色并存、撤权与旧 due 并发 | 按当前授权、目标、策略重评并取消旧意图；允许的最高及时性聚合，不多次提醒、不跨用户泄漏 |
 
 静态工程证据：[SIM03 adapter.ts L135–186](https://github.com/LordVenatagon/dsh-workbench/blob/291ce7c3e1eb21d6c34905dd3c18d09c304a0bba/src/sim03/adapter.ts#L135-L186) 提供需求状态、delivery milestone/currentPlan、可证 originalPlan、schedule.revision、部署状态及 environmentRef/retries/reverts，未提供普适阶段门槛、工作日历、实际影响或优先级引擎；不能以此声称已实现 PER-004。rc.2 State.condition 单值，多个独立信号不挤入该字段；FactQuality/Resolution 区分质量、冲突、授权，TimeFact 保留精度。沿 FR-01/03/04/08/09/13、SIM04/07/08 和原 P2，T02 #9 MAP/RT 负责异构事实与覆盖，T03 复用而不重复实现；真实来源验证 #5 另授权。未执行新测试，T03.7 补可复现 oracle/命令/交接；图源未实际渲染检查。
 
 官方对照（2026-12-06，公开文档非平台实测）：[Jira Plans dependencies](https://support.atlassian.com/jira-software-cloud/docs/what-are-dependencies-in-advanced-roadmaps) 与[同迭代顺序/并行配置](https://support.atlassian.com/jira-software-cloud/docs/use-sequential-or-concurrent-dependencies-in-your-plan/) 表明依赖日期冲突提示受实际计划语义影响，不普遍等于阻塞；[Azure Boards Delivery Plans](https://learn.microsoft.com/en-us/azure/devops/boards/plans/track-dependencies) 使用 predecessor/successor 与目标/迭代日期判断冲突；借鉴直接、可解释条件，不引入规划系统。[Prometheus alerting practices](https://prometheus.io/docs/practices/alerting/) 强调可行动影响及减少无效告警，[rules](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/) 区分条件及持续性；不照搬告警基础设施或延迟全部事件。[GitLab deployment safety](https://docs.gitlab.com/ci/environments/deployment_safety/) 的旧部署和验证约束说明执行成功不等于当前环境可靠；不通用推断版本顺序。
 
-待确认：三轴独立、四值条件、首代直接必要影响和分档优先级；日历/门槛/质量证据不足的降级约束。个人偏好方向已确认，具体优先级与通知冲突策略待 PER-005/006；实际日历、语义、宿主与持久化由对应获准工程验证，未知时降级而不另立权限或扩张范围。TD-03/04/05/06 有候选证据，TD-07 Open；未正式通过或 Ready。无新增文件、协议、工程任务或授权。
+待确认：三轴独立、四值条件、首代直接必要影响和分档优先级，以及 §4.1 时序影响候选；日历/门槛/质量证据不足的降级约束。个人偏好方向已确认，具体优先级与通知冲突策略待 PER-005/006；实际日历、语义、宿主与持久化由对应获准工程验证，未知时降级而不另立权限或扩张范围。TD-03/04/05/06 有候选证据，TD-07 Open；未正式通过或 Ready。无新增文件、协议、工程任务或授权。
 
 当前已推进 T03.1–4（PER-002 方向已确认）；下一步 T03.5 注意力与生命周期。原工程授权、协议、FR/P2 不变。
