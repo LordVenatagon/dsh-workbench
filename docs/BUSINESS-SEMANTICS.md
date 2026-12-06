@@ -16,7 +16,7 @@
 - 反例：两个项目 issue #42 不一定相同；同需求改期仍同一对象；删除重建的外部编号复用不可自动继承旧身份；PR、部署与需求相关而非同一对象；Agent 会话跨多个任务不复制会话。
 - rc.2 当前 resourceScope/incarnation 可选，Relation 类型固定，agent.activity 仅有 sessionRef，完整 Session/Run/Subtask 模型未实现。上述语义方向已获确认，具体实现仍待验证，不声称现有协议已覆盖，亦不授权变更。
 
-## SEM-003：关系模型与跨平台关联（Proposed，待用户确认）
+## SEM-003：关系模型与跨平台关联（Accepted，2026-12-06）
 
 采用有向、带类型及上下文的关系网络，不要求图数据库。关系方向和语义由词汇注册表统一定义，反向查询为派生视图而非重复事实。沿用 rc.2 Relation，已有 contains、belongs_to、responsible_for、implements、verifies、produces、depends_on、blocked_by、retries、reverts、related_to、version_of；以下为语义分组，不新增枚举：
 - 结构归属：contains、belongs_to；责任：responsible_for；交付及验证：implements、verifies、produces；依赖：depends_on、blocked_by；演进：retries、reverts、version_of；一般关联：related_to。Agent 显式绑定沿用 AgentBinding，不强行压入 Relation；上下文由 contextRefs 保留。
@@ -25,6 +25,23 @@
 - 直接事实边与派生路径区分。例如需求→任务→PR→部署可以生成需求相关部署的观察投影，但不能推导需求完成、直接关联事实或授权继承。投影需有路径来源、允许的边类型、上下文、深度和资源预算；循环防护；同一对象在不同视图复用身份。
 - 关系可变更、撤销、过期或被纠正。跨源冲突保留证据；候选和已确认事实隔离。规则升级重算不伪造业务事件。授权先于端点、关系、路径、计数及上下文输出；不可借关系访问其他需求或未授权对象。
 - 反例：同名分支误关联、共享系统的两个需求串联、同一 PR 服务多个任务、部署成功不代表需求完成、删除关系不等于删除实体、撤权后派生路径不可继续泄露、关系形成环路时遍历有界。优先沿用 SIM04/SIM07 验证路线；不扩大 SIM03。
+
+## SEM-004：状态、阶段与生命周期（Proposed）
+
+沿用 rc.2 State 的 phase/execution/outcome/condition/completion/validity/sourceState；各维度独立，允许未知或不适用，不强制每对象填满。状态描述对象当前情况，阶段定义描述可识别的业务环节，阶段实例描述实际发生的一次过程。生命周期可 defined/observed/hybrid，不要求统一线性流程或执行引擎。并行、退回、跳过、重试保留独立实例及时间；无历史证据不补造阶段。阻塞与暂停、终止与完成、执行成功与当前有效性分别表达。正式来源明确执行自动关闭/父级更新时接受其权威事实，不由 Workbench 自行模拟相同业务规则。观察策略独立于事实；未确认终态不自动隐藏，重开恢复观察。
+
+### 公开产品语义对照（2026-12-06）
+- Jira: [状态与解决原因](https://support.atlassian.com/jira-cloud-administration/docs/what-are-issue-statuses-priorities-and-resolutions/)、[重开后旧 resolution](https://support.atlassian.com/jira/kb/clear-the-resolution-field-when-an-issue-is-reopened-in-jira-cloud/)；测试重开但 resolution 残留，不静默判定完成。
+- Azure Boards: [状态分类](https://learn.microsoft.com/en-us/azure/devops/boards/work-items/workflow-and-state-categories)、[自动化](https://learn.microsoft.com/en-us/azure/devops/boards/work-items/automate-work-item-state-transitions)；Resolved 待验证，父状态可由来源规则更新，不默认子任务完成即父完成。
+- GitHub: [关闭原因](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses)、[自动关闭配置](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/managing-auto-closing-issues)；completed/not planned/duplicate 分离；合并 PR 不直接推断企业需求完成。
+- GitLab: [MR 与部署](https://docs.gitlab.com/user/project/merge_requests/widgets/)、[部署回滚](https://docs.gitlab.com/ci/environments/deployments/)；历史成功不等于当前环境仍运行该版本；回滚不篡改历史结果。
+- Jenkins: [Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/)、[Basic steps](https://www.jenkins.io/doc/pipeline/steps/workflow-basic-steps/)；阶段与整体结果独立，unstable/aborted 不强制二值化。
+- Linear: [Triage](https://linear.app/docs/triage)、[移动 issue](https://linear.app/docs/creating-issues)；待分诊、暂时隐藏、取消和完成独立；跨团队移动可能改变展示编号及状态映射，补充 SEM-002 身份反例。
+- Camunda: [BPMN primer](https://docs.camunda.io/docs/components/modeler/bpmn/bpmn-primer/)、[Multi-instance](https://docs.camunda.io/docs/components/modeler/bpmn/multi-instance/)；并行分支及多实例，补充非线性生命周期反例，不引入 BPMN 执行引擎。
+- SEM-003 补充：[Jira 自定义关系与方向](https://support.atlassian.com/jira-cloud-administration/docs/configure-issue-linking/)，[GitHub PR/Issue 关联](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)；关系类型可扩展，平台规则的副作用不可泛化至其他来源。
+
+### rc.2 缺口及验证
+State 当前单值 condition/outcome/validity 且枚举有限；Jenkins unstable、多个并存条件、结果被替代与撤销区别需反例验证，不立即增加枚举或将 unstable 强行映射 success/failure。sourceState 单字符串能否保留多字段语义须审查 Assertion/Evidence 路径。阶段实例已有 definitionRef/sequence，不能假定 sequence 等于严格顺序；验证重复、并行、重开、部分历史及定义版本变更。UI 仍遵循 Atlas，临时部署状态及完成通知不等同需求阶段变更。当前仅文档候选，未运行测试，不改变 SIM03。
 
 ## 后续专项
 
