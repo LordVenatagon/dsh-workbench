@@ -149,7 +149,7 @@ interface AdapterDefinition {
 }
 ```
 
-ConnectionReport：源连接可用性、经核实的主体引用（或未知）、支持的只读能力及诊断引用；不是授权批准。IdentityView：当前获准的稳定引用、已经核实的身份绑定及必要关联快照；禁止包含其他账号数据。Candidate 类型为 rc.2 对应记录的待验证形式及必要规则证据：候选引用必须可解析/校验，最终由 Runtime 受信任协调生成或确认稳定 ID、authority、Resolution、事件、Coverage、Capability、Snapshot/Delta。不得直接提交候选；不得由 Mapper 声明业务发生时间、权限或删除而跳过审核；映射规则对时间/状态含义按 ED03。源原生审计事件可作为带证据 RawObservation 输入，受信任层按照后续 ED05 及 T03 已确认契约生成/提交 Event。Adapter 不需要输出整个 Snapshot；同一标准实体可来自多个来源，协调在 Runtime/Store。SourceRef/EntityRef/Assertion/Evidence 最终严格符合 rc.2。非秘密配置、报告及候选私有结构的完整字段在 ED02/03/06 细化；本轮不修改 schema。
+ConnectionReport：源连接可用性、经核实的主体引用（或未知）、支持的只读能力及诊断引用；不是授权批准。IdentityView：当前获准的稳定引用、已经核实的身份绑定及必要关联快照；禁止包含其他账号数据。Candidate 类型为 rc.2 对应记录的待验证形式及必要规则证据：候选引用必须可解析/校验，最终由 Runtime 受信任协调生成或确认稳定 ID、authority、Resolution、事件、Coverage、Capability、Snapshot/Delta。不得直接提交候选；不得由 Mapper 声明业务发生时间、权限或删除而跳过审核；映射规则对时间/状态含义按 ED03。源原生审计事件可作为带证据 RawObservation 输入，受信任层按照后续 ED05 及待 T03 确认的事件契约生成/提交 Event。Adapter 不需要输出整个 Snapshot；同一标准实体可来自多个来源，协调在 Runtime/Store。SourceRef/EntityRef/Assertion/Evidence 最终严格符合 rc.2。非秘密配置、报告及候选私有结构的完整字段在 ED02/03/06 细化；本轮不修改 schema。
 
 读端口约束：operationKey 必须在批准 Profile 中登记，参数按 schema 和 scope 校验，目标源、路径及认证方式由受信任端口绑定；不接受插件任意 URL 或凭据，自身请求不可越过获准来源/读操作。Runtime 承担超时、总预算、限流、取消、脱敏；Connector 负责协议响应提取、令牌及源特定异常映射。使用真实浏览器会话的获准读路径可在同一逻辑端口背后适配，ED02 决定工具；不因提供端口就宣称具备任意生成代码隔离。第一代受审代码/依赖才允许执行；若任意进程网络/文件访问无法约束，禁止运行未信任代码，ED06 实证隔离。不需为每个来源实现 check/discover/read 以外通用复杂生命周期：Inspector/Builder 是开发流程，不是 runtime 接口；能力发现来自获准 Profile 与 check，普通同步不调用模型。
 
@@ -288,7 +288,7 @@ source identity 不含 revision；例中 ID 编码是示例，不冻结 ID 格�
 
 ## 9. 本轮决策、后续依赖与退出审查
 
-待用户确认：① SDK 最小读/映射边界，Runtime 独占提交；② 认知开发与常规运行彻底分离；③ 能力声明+实际可用性分离；④ 授权/查询分区及 scopeKey/epoch/generation 栅栏；⑤ 受控读端口、受审确定性代码/规则组合；⑥ 逻辑企业工程模板。若 SIM03 已有等价能力则适配既有签名而非重写；若重大行为冲突则提出 ADR 复审。Codex 自主决定语言、类/函数、内部表结构、并发原语、测试框架及具体物理模块。待 ED02 完成 Profile/读操作/证据，ED03 完成候选数据、描述契约和映射语义，ED04 完成独立生成验证，ED05 完成执行事务与恢复、ED06 制品加载、ED07 纠偏。
+待用户确认：① SDK 最小读/映射边界，Runtime 独占提交；② 认知开发与常规运行彻底分离；③ 能力声明+实际可用性分离；④ 授权/查询分区及 scopeKey/epoch/generation 栅栏；⑤ 受控读端口、受审确定性代码/规则组合；⑥ 逻辑企业工程模板。若 SIM03 已有等价能力则适配既有签名而非重写；若重大行为冲突则提出 ADR 复审。Codex 自主决定语言、类/函数、内部表结构、并发原语、测试框架及具体物理模块。[ED02](ED-02-PLATFORM-INSPECTION.md) 已提供 Profile/读操作/证据候选设计，待确认，ED03 完成候选数据、描述契约和映射语义，ED04 完成独立生成验证，ED05 完成执行事务与恢复、ED06 制品加载、ED07 纠偏。
 
 | TD | 当前专项状态 | ED01 证据 / 仍缺 |
 | --- | --- | --- |
