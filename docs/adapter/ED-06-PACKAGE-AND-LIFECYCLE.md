@@ -65,9 +65,10 @@ adapter-1.2.0.tgz
 external:
   release-record.json         # 精确 tgz digest、报告及审批引用
   release-record.sig          # 受信任发布/审批凭证或等价认证机制
+  approval-record.json        # ED04 可信审批记录（或独立可信引用可离线核验）
 ```
 
-开发源码、独立报告详细样本、认知 Skill 可按企业授权另发；运行仅携带必要已批准内容。不得含 token/cookie/password、用户配置、缓存、真实原始记录、隐藏 oracle、任意未批准安装脚本。精确构建制品由 ED04 测试；不能测试 dist A 后重新打包未经核验的 B。外置 release record 防自引用 digest；制品内部静态文件清单不得自称信任。
+开发源码、独立报告详细样本、认知 Skill 可按企业授权另发；运行仅携带必要已批准内容。不得含 token/cookie/password、用户配置、缓存、真实原始记录、隐藏 oracle、任意未批准安装脚本。精确构建制品由 ED04 测试；不能测试 dist A 后重新打包未经核验的 B。离线分发须同时提供可本地核验的审批及信任证据，不依赖在线引用解析。外置 release record 防自引用 digest；制品内部静态文件清单不得自称信任。
 
 ```ts
 interface PackageDescriptor {
