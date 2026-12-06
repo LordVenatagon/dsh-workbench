@@ -119,3 +119,8 @@ Builder/Evolution 的核心验收是实际产生可运行且可审查的适配�
 ## 语义发现与兼容消费
 
 遵循 [SEM-006A](BUSINESS-SEMANTICS.md#sem-006a语义发现与动态消费accepted-direction2026-12-06)：平台 Adapter 发现并交付业务映射及经核实的语义描述契约。Semantic Registry 与 Canonical Compatibility Layer 负责批准定义、版本及消费者投影，不新增业务权威，不要求第二套 Runtime。UI 时间线/业务层级及 Agent 上下文共享语义定义；具体契约、实现与验证仍待设计，不扩大 SIM-03。
+
+## 来源身份与个人感知范围
+
+遵循 [SEM-007 补充](BUSINESS-SEMANTICS.md)：Adapter 继承来源业务权限，优先使用个人授权和必要范围查询；发现可证实的个人账号、职责、参与及业务关系，提供给 Perception/Context，不复制企业 RBAC，不把角色作为授权提升依据。共享制品不共享个人数据。区分来源授权、采集覆盖、个人关注与任务上下文；过滤或关注调整不等于源删除或撤权。来源能力不足时显式声明覆盖和身份未知；已知撤权立即失效，检测延迟取决于来源能力。基础规则、复杂度及接口待 T02/T03 细化，不新增当前工程任务。
+
