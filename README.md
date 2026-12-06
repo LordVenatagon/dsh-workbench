@@ -2,11 +2,13 @@
 
 # DSH Workbench
 
-**感知需求，而不是管理需求。**
+**感知业务，连接任务与执行。**
 
-A unified business perception and context layer for DSH agents.
+中文 | [English](README.en.md)
 
-连接企业已有系统，统一感知需求、交付与业务变化，让人和 Agent 共享可信的业务上下文。
+A unified business perception, task collaboration and execution workspace for people and DSH agents.
+
+连接企业已有系统，让人和 Agent 共享可信业务上下文，逐步贯通需求、任务、会话与执行。
 
 [产品定位](#产品定位) · [快速开始](#快速开始) · [架构](#架构) · [开发路线](#开发路线) · [开发与贡献](#开发与贡献)
 
@@ -24,15 +26,21 @@ A unified business perception and context layer for DSH agents.
 
 企业业务事实往往散落在需求管理、测试、代码、部署和文档平台中。DSH Workbench 不要求企业改变既有流程，也不试图重新建设一套需求管理系统。它通过可扩展的数据标准和智能 Adapter 理解企业的真实业务语义，并将这些事实汇聚为统一观察空间。
 
-项目围绕三个核心能力演进：
+项目面向完整多层级工作空间演进，当前优先建设智能 Adapter：
 
 | 能力 | 设计目标 |
 | --- | --- |
-| **Workbench** | 基于时间线观察业务进展、排期变化、风险、交付及执行历史。 |
+| **Workbench** | 需求、任务、会话及会话内子任务的多层级观察与未来授权协作。 |
 | **Adaptive Adapter** | 复用公共平台适配能力，生成企业专属扩展；持续发现问题，人工核实后演进。 |
 | **Business Context** | 提供独立于 UI 的业务上下文，让授权 Agent 和插件按需消费、关联活动。 |
 
 设计原则：企业正式事实优先；未知保持未知；保留来源与证据；智能理解与确定性执行分离；企业适配资产私有，成员独立授权。
+
+### 完整业务闭环
+
+需求 → 任务 → DSH 会话 → 会话内子任务；执行证据、交付物和企业正式状态反向回流。观察层级不是固定数据树，允许多对多关联。Agent 执行完成不等于业务完成。Atlas 4.5.6 是需求维度的视觉交互基线，其他维度的具体 UI 尚待设计。
+
+[产品愿景](docs/PRODUCT-VISION.md) · [产品路线](docs/PRODUCT-ROADMAP.md) · [Adapter 架构](docs/ADAPTER-ARCHITECTURE.md)
 
 ## 快速开始
 
@@ -92,7 +100,10 @@ flowchart TD
     Host[DSH 宿主活动] --> Protocol
     Protocol --> Context[Business Context]
     Context --> Perception[Perception Engine]
-    Perception --> UI[Workbench]
+    Perception --> UI[Workbench 多层工作空间]
+    UI --> Req[需求]
+    UI --> Task[任务]
+    UI --> Session[会话与子任务]
     Context --> Agent[DSH Agent / 授权插件]
     UI -. 问题反馈 .-> Skills
 ```
@@ -127,7 +138,7 @@ flowchart TD
 
 ## 开发路线
 
-第一代聚焦 **Connected Perception**：统一业务感知、企业智能 Adapter、业务上下文与 Agent 双向融合。
+第一代聚焦 **Connected Perception**：统一业务感知、企业智能 Adapter、业务上下文与 Agent 双向融合。需求 UI 工程化、任务基础感知及显式会话关联属于第一代；完整任务/会话/子任务专属 UI 不作为当前发布门槛。当前主要建设 Adapter。
 
 | 阶段 | 状态 |
 | --- | --- |
@@ -140,10 +151,15 @@ flowchart TD
 
 自动理解个人业务范围、主动探索未知平台、非结构化消息理解、完整历史回溯与团队观察协作属于后续版本，不进入第一代发布门槛。
 
+### 长期产品路线
+
+Connected Perception → Connected Workspace → Intelligent Perception → Connected Action → Collaborative Workbench。分别建立可信连接、多层级工作空间、主动理解、授权行动及团队协作。后续阶段是方向规划，不是当前实施指令，详见 [产品路线](docs/PRODUCT-ROADMAP.md)。
+
 ## 开发与贡献
 
 开始修改代码前，请阅读：
 
+- [产品愿景](docs/PRODUCT-VISION.md)、[产品路线](docs/PRODUCT-ROADMAP.md)、[Adapter 架构](docs/ADAPTER-ARCHITECTURE.md)：总体方向及当前优先级。
 - [AGENTS.md](AGENTS.md)：开发及 Agent 约束。
 - [Architecture Baseline 1.0](baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)：产品边界与架构权威基准。
 - [前端设计语言](baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) 与 [工程交接规范](baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)：冻结视觉及交互约束。
@@ -160,4 +176,4 @@ flowchart TD
 
 ---
 
-<sub>冻结基线与当前参考资产完整性见 <a href="SHA256SUMS.txt">SHA256SUMS.txt</a>；原交接清单保存在 <a href="docs/engineering-transition-1.0.SHA256SUMS.txt">docs/engineering-transition-1.0.SHA256SUMS.txt</a>。根 README 已更新为项目首页。</sub>
+<sub>冻结基线与当前参考资产完整性见 <a href="SHA256SUMS.txt">SHA256SUMS.txt</a>；原交接清单保存在 <a href="docs/engineering-transition-1.0.SHA256SUMS.txt">docs/engineering-transition-1.0.SHA256SUMS.txt</a>。原始交接清单保留历史校验值。</sub>
