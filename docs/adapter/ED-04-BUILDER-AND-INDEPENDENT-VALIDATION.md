@@ -1,6 +1,6 @@
 # ED-04 — 智能 Adapter 工程生成、独立验证与批准
 
-状态：Proposed，2026-12-06。依据 [GOV-002](../DEVELOPMENT-GOVERNANCE.md)（blob 3303b7003af350fcc8a65413cec8d93f43a7be38）、[ED01](ED-01-SDK-AND-MODULES.md)、[ED02](ED-02-PLATFORM-INSPECTION.md)（6b97700b73b1cbd322cd16ccf7a12f3d37e9416a）、[ED03](ED-03-SEMANTICS-AND-MAPPING.md)、已确认 [ED03B TS ADR](ED-03B-MAPPING-ENGINE-ADR.md)（68a9a0ddbce746db340fd62e6dc33c18a5446143）、ADP-004、[FR](../FIRST-RELEASE-GATES.md)（dc7bb29d3320673eb4699f015e187fc67ce37e1b）。主任务 #10 SIM05，依赖 #9 的已验收 SDK，#11/12/13 接续；#4 仍按原授权，T03 暂停。推进 TD02–08，范围不变。用户继续讨论不等于所有具体契约已冻结。
+状态：Accepted direction，2026-12-06（用户确认 ED-04 方向；具体签名、工具隔离、独立盲测及工程验收仍待实证）。依据 [GOV-002](../DEVELOPMENT-GOVERNANCE.md)（blob 3303b7003af350fcc8a65413cec8d93f43a7be38）、[ED01](ED-01-SDK-AND-MODULES.md)、[ED02](ED-02-PLATFORM-INSPECTION.md)（6b97700b73b1cbd322cd16ccf7a12f3d37e9416a）、[ED03](ED-03-SEMANTICS-AND-MAPPING.md)、已确认 [ED03B TS ADR](ED-03B-MAPPING-ENGINE-ADR.md)（68a9a0ddbce746db340fd62e6dc33c18a5446143）、ADP-004、[FR](../FIRST-RELEASE-GATES.md)（dc7bb29d3320673eb4699f015e187fc67ce37e1b）。主任务 #10 SIM05，依赖 #9 的已验收 SDK，#11/12/13 接续；#4 仍按原授权，T03 暂停。推进 TD02–08，范围不变。用户继续讨论不等于所有具体契约已冻结。
 
 ## 1. 目标、复用与非目标
 
@@ -276,6 +276,6 @@ flowchart LR
 
 ## 9. 决策与 T-DoD
 
-候选决策：① Builder 是可复用 Skill+工程控制，不另造编码 Agent；② 产出独立 TS 工程、精确候选构建及静态 metadata；③ 验收域及 oracle 权限独立，开发/隐藏样本分离；④ 四层报告、硬安全门、按能力精确审批；⑤ 有界反馈/修正/恢复，未证实不得发布。待确认具体签名、实际工具/隔离、oracle 私有存储可用性、构建工具及依赖精确版本。#9 提供经实证 SDK 和隔离基线；#10 实施时验收方独立创建/封存 oracle，不得由 Builder 单方负责；#11/ED06 细化安装、签名/可信来源、审批存储、升级；ED05 细化 Runtime 事务及局部提交；ED07 验证知识修订。若实际无法建立独立域，盲测阻塞而非降低 FR05；若隔离不满足，未信任代码执行阻塞。Codex 自主选择局部工具、测试框架、文件布局；不默认访问真实企业或新增依赖。
+已确认的设计方向：① Builder 是可复用 Skill+工程控制，不另造编码 Agent；② 产出独立 TS 工程、精确候选构建及静态 metadata；③ 验收域及 oracle 权限独立，开发/隐藏样本分离；④ 四层报告、硬安全门、按能力精确审批；⑤ 有界反馈/修正/恢复，未证实不得发布。待确认具体签名、实际工具/隔离、oracle 私有存储可用性、构建工具及依赖精确版本。#9 提供经实证 SDK 和隔离基线；#10 实施时验收方独立创建/封存 oracle，不得由 Builder 单方负责；#11/ED06 细化安装、签名/可信来源、审批存储、升级；ED05 细化 Runtime 事务及局部提交；ED07 验证知识修订。若实际无法建立独立域，盲测阻塞而非降低 FR05；若隔离不满足，未信任代码执行阻塞。Codex 自主选择局部工具、测试框架、文件布局；不默认访问真实企业或新增依赖。
 
 TD01 Open（既有范围终审）；TD02 Open（§2/6 信任分区及图）；TD03 Open（§3/5 工件与报告契约候选）；TD04 Open（§4 时序/状态及异常，ED05/06/07）；TD05 Open（§1/6/7 成熟对照、公开样例及独立盲测设计）；TD06 Open（§8 GEN01–12 与原验收，未执行/未封存 oracle）；TD07 Open（本节候选及阻塞路径）；TD08 Open（GitHub 索引、#10 关联，专项整体审查待完成）。四张 Mermaid 源已归档，未实际渲染验证；不宣称 Theory Complete/Task Ready，不改变工程授权。
