@@ -102,4 +102,91 @@ flowchart TB
 
 新增公开对照（2026-12-06，官方文档，非平台实测）：[Linear Inbox](https://linear.app/docs/inbox)、[Linear Notifications](https://linear.app/docs/notifications) 区分订阅及 snooze，作为个人注意力与业务状态独立的证据；[GitHub Inbox](https://docs.github.com/en/subscriptions-and-notifications/how-tos/viewing-and-triaging-notifications/managing-notifications-from-your-inbox) 的 read/done/saved 是通知处理，不等同 issue 状态；[Prometheus rules](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/) 的 pending/firing 与持续条件用于分析风险抖动；[GitLab deployment safety](https://docs.gitlab.com/ci/environments/deployment_safety/) 的并发及过期部署约束用于反例。不引入上述产品的通知中心、告警服务、固定阈值或工作流。实际适用规则、缺口与反例由对应轮次细化。
 
+### PER-001 详细职责与最小行为闭环（Proposed）
+
+基准 [096f91a](https://github.com/LordVenatagon/dsh-workbench/commit/096f91a51bb4f32a1e0b625f7db20e0c443037c6)，已复读 GOV-002 §8/8.7、SEM-004/005/007A、C08 §4–5、Business Context、[冻结前端设计语言](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)。本轮目标 TD-01/02/07，补充 TD-03/04/05/06 的基础约束，非确认、非新增工程授权。
+
+**业务对象是观察中心，事件只是驱动之一。** 五种触发：业务事实/事件、时间推进、业务关系、个人职责/关注、可见事实的可信度/授权变化。授权及知识隔离是硬栅栏而非普通优先级触发；用户偏好只能改变授权内观察。关系变更可以同时是上游业务事件，但不重复计数。内部触发不等于 rc.2 Event。
+
+| 逻辑信息 | 所有者及语义 | 生命周期 |
+| --- | --- | --- |
+| Fact | T01/T02，已解析的授权业务属性 | 当前有效值与来源历史 |
+| State | Fact 的业务状态维度，复用 SEM-004 | 源权威改变；不得由通知或 T03 覆盖 |
+| Event | T01/T02 已验证业务变化，rc.2 Event | 有证据历史，可依法/按契约撤回、纠正或移出授权范围；不因已读删除 |
+| Signal | T03 从授权事实/事件/时钟/策略派生的解释（例如临期、疑似风险） | 按输入重评，成立、不成立、未知/不适用；不写回 State/Event |
+| Attention | T03 个人相关的变化或持续条件 | 对应事件或条件、个人观察状态独立；风险未解除不因已读消失 |
+| Notification | T03 投递策略，Atlas 负责呈现 | 通道/尝试与个人已读、风险状态独立；不能保证外部恰好一次交付 |
+| Diagnostic | Runtime/Context，覆盖/质量/运行可靠性；T03 只作授权影响解释 | 故障恢复、陈旧、冲突、不可用；不等于业务失败 |
+
+Signal 是逻辑细分，非新标准实体；Attention 可按需派生，个人观察与必要防重复记录需具备恢复语义，物理存储/键与保留策略留 T03.5。Diagnostic 不得暴露内部凭据、隐藏对象或未经许可的来源。持续关注可引用条件，事件关注可引用 Event；二者不强制一一对应，聚合仅为呈现。
+
+```mermaid
+flowchart TB
+  C["Business Context: authorized committed view"] --> G["Check epoch / guard / coverage"]
+  T["Time / clock"] --> Q["Re-evaluate affected scope"]
+  I["Identity / responsibility / follow"] --> Q
+  G --> Q
+  Q --> E["Classify authorized business events"]
+  Q --> S["Derive observational signals"]
+  E --> A["Personal attention selection"]
+  S --> A
+  I --> A
+  O["Personal read / follow state"] --> A
+  A --> P["Authorized perception projection"]
+  G --> P
+  P --> U["Atlas: state / history / attention"]
+  P -.-> AG["Optional authorized Agent summary"]
+  C --> AG
+  U --> O
+  P --> N["Eligible delivery intent"]
+  N --> F["Recheck current access and validity before send"]
+  F --> D["In-place emphasis / transient delivery"]
+```
+
+逻辑处理合同（不是 SDK 定稿）：输入为一次一致的授权视图（Snapshot 或已验证连续 Delta）、当前权限/知识栅栏、覆盖质量、经批准语义/策略版本、个人观察配置和明确的评估时钟；输出包含当前业务对象引用、原状态引用、相关事件引用、派生信号及依据、个人关注投影和允许的提示意图。关联引用与依据只来自当前获准输入；同一输入及策略、时钟、个人状态应得同一逻辑评估，重试不应制造新事件/关注。内部投影的版本依赖还包括个人配置和评估时间，不把 Canonical revision 当所有变化的唯一版本。具体类型、信号键、有效期和增量协议留对应轮次；不直接暴露私有缓存。
+
+```mermaid
+sequenceDiagram
+  participant C as Business Context
+  participant P as Perception
+  participant U as Atlas / authorized consumer
+  C->>P: committed authorized view / invalidation
+  P->>P: validate current fences and view continuity
+  alt revoked / quarantined / incompatible
+    P->>P: invalidate affected derived views and pending delivery
+    P-->>U: safe authorized subset / unknown
+  else baseline missing or delta not verified
+    P->>C: current authorized Snapshot
+    C-->>P: fresh baseline with coverage
+    P->>P: rebuild current observations, no synthetic live history
+    P-->>U: current authorized view
+  else usable view
+    P->>P: evaluate relevance, signals and event eligibility
+    P->>P: reconcile personal state and check fences again
+    P-->>U: authorized observation and eligible attention
+  end
+  Note over P,U: read changes attention only; source writes remain prohibited
+```
+
+关键约束：有连续已验证 Delta 时复用 C08；没有则取 Snapshot，当前态仍可用，不能宣称连续事件或可靠通知恢复。首次加载/恢复/知识修订/新关注不把已有历史批量当实时事件；仍可显示当前成立的风险或活动，提示是否升级由后续策略确定。业务变更与诊断/个人输入交错时重新检查有效视图与当前栅栏，防止旧计算覆盖最新结果；无证据不推断消除风险或业务完成。已知撤权/隔离须即时阻断派生读取、计数和未发送提示，已合法外发不可保证召回。范围及时效建议仅通过 T02 获准控制边界，不直接调用源端，不授予权限。
+
+**静态工程核对**：PR #7 [07bbacb](https://github.com/LordVenatagon/dsh-workbench/commit/07bbacb3f5c660488dada6a01b0b0a35f666b711) 未合并，当前 head 未变。其 [adapter.ts](https://github.com/LordVenatagon/dsh-workbench/blob/07bbacb3f5c660488dada6a01b0b0a35f666b711/src/sim03/adapter.ts#L190-L209) 以来源审计序号和类型生成 Event，区分 live/backfill；[runtime.ts](https://github.com/LordVenatagon/dsh-workbench/blob/07bbacb3f5c660488dada6a01b0b0a35f666b711/src/sim03/runtime.ts#L232-L274) 提供授权 Snapshot query，coverage 与 revision 不是同一概念。故本轮不假定每次健康变化必有新 revision，也不假定具备持久订阅/通知。未来可靠增量须按 C08 实证；不能直接把合成源序号编码推广为所有平台事件身份。
+
+独立预期候选（合成输入，不由实现反推）：
+
+| ID | 前置与输入 | 期望及失败判据 |
+| --- | --- | --- |
+| P01-01 | REQ 开发中，已知有效下一节点日期；仅推进评估时钟至 Atlas 临期边界 | 临期信号出现；无新业务 Event；修改正式 State 或伪造 Event 则失败 |
+| P01-02 | 已授权部署启动/成功，重复读取同一已提交 Event | 活动结束，历史保留，需求不自动完成；重复提示或新业务节点则失败 |
+| P01-03 | 持续逾期且存在未读改期事件，用户查看改期 | 未读观察变化停止强调；仍逾期条件独立保留；+N 静态；已读消除风险则失败 |
+| P01-04 | 连接故障/审计缺口，后续取得回填或知识修订 | stale/unknown 或安全子集；不批量生成实时通知、失败状态或推测时间；合法历史可查 |
+| P01-05 | 已计算关注摘要但发送前撤权/隔离 | 抑制受影响读取、计数、待发提示；无权内容或存在性泄漏则失败 |
+| P01-06 | 同 revision 下个人关注或获准质量变化；无可靠 Delta，重取 Snapshot | 重新评估且不制造历史事件，风险/质量按证据表达；仅因 revision 相同跳过变化则失败 |
+
+P01-01/03 复用冻结 Atlas 的倒计时和动效语义（模拟临期阈值 3 个自然日含今天，真实企业日历/停计规则另核实，不在本轮改变）。P01-03 对应原 REQ-050/031 视觉反例，不改变纯 +N 静态规则。验收关联 FR-01/03/08/09/13，后续 T03.3–7 细化独立用例、命令与证据；无新增发布门槛。
+
+官方资料重新检索（2026-12-06）：[Prometheus alerting rules](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/) 的 pending/firing 与 keep_firing_for 证明条件与交付可分，借鉴条件持续性而不强制所有信号防抖；[Linear Inbox](https://linear.app/docs/inbox) / [Notifications](https://linear.app/docs/notifications) 的 snooze、未读与延迟邮件体现注意力及交付独立；[GitHub Inbox](https://docs.github.com/en/subscriptions-and-notifications/how-tos/viewing-and-triaging-notifications/managing-notifications-from-your-inbox) 的 read/done/saved 不代表 Issue 完成；[GitLab deployment safety](https://docs.gitlab.com/ci/environments/deployment_safety/) 的防旧部署与并发控制说明执行结果、环境现况与业务状态不可混用。仅文档对照，未运行外部产品。
+
+本轮待确认：PER-001 的对象中心、五类驱动、七类逻辑信息及单向权威边界；不将“继续”解释为重大决策 Accepted。TD-01/02 已补候选闭环，TD-07 等待确认；具体范围规则由 T03.2，事件语义 T03.3，信号规则 T03.4，关注及投递 T03.5，消费契约 T03.6，最终验证 T03.7 承担。当前工程授权不变；未复跑工程/图渲染。
+
 当前候选仅为 T03 启动与 T03.1；T03.2–7 顺序推进。沿用 SIM03/04/07/08 与原 FR/P2 验证；不改变现有工程任务、协议或发布门槛。待用户确认后固化 PER-001。
