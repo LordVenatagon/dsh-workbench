@@ -212,6 +212,7 @@ stateDiagram-v2
  Prepared --> Verified
  Prepared --> Aborted
  Verified --> Quiesced
+ Verified --> Aborted: cancelled before quiesce
  Quiesced --> Migrating
  Migrating --> Preflight
  Preflight --> Activated: durable atomic switch
