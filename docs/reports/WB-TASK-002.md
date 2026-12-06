@@ -5,7 +5,7 @@
 | 任务 | [Issue #4](https://github.com/LordVenatagon/dsh-workbench/issues/4) · [CODEX-TASK-01](../CODEX-TASK-01.md) |
 | 分支与基准 | `engineering/sim03-http` · `c6c1cb663c48cf8f529ebebb6d7084f6f62ac110` |
 | 执行 / 会话 | Codex · Session Reference Unknown |
-| 审查 | 待 ChatGPT 独立工程复审及用户验收 |
+| 审查 | 已响应 [ChatGPT 静态审查](https://github.com/LordVenatagon/dsh-workbench/pull/7#pullrequestreview-6211184787)，整改证据提交复验，用户验收待定。 |
 | 运行环境 | Windows，Node v24.16.0，pnpm 12.18.0，SQLite 3.53.0，Python 3.13.9 |
 
 ## 实施与技术决策
@@ -14,7 +14,7 @@
 - [根工程](../../package.json) 与 [锁文件](../../pnpm-lock.yaml) 固定 Node/pnpm 工程入口。生产切片位于 [src/sim03](../../src/sim03)，测试和独立样例位于 [tests/sim03](../../tests/sim03)。
 - [HTTP 与授权契约](../SIM-03-HTTP.md) 给出运行方法、实际源协议、快照及审计恢复边界。
 
-## 已运行
+## 首轮交付验证
 
 | 证据 | 命令与结果 |
 | --- | --- |
@@ -44,6 +44,23 @@ GitHub Actions 仅订阅本任务分支的 push，采用 Windows 托管运行器
 | Architecture Baseline 1.0 | `88e49a7e0f40cf6d57c4b690d33196abdb446fa34b6eb977ec395951f478883c` |
 | Atlas 4.5.6 HTML | `3dce24f37082b4c2e38b795dea30bea021af0d713421f3d57905adbe5d982f44` |
 | Canonical 1.0.0-rc.2 Schema，S1 与 SIM02 同字节 | `711dc82b546c6670696f68164b25fd9487cb3cef07bf2bcdac9769a428c93ea2` |
+
+## PR #7 审查整改与复验
+
+审查基于 `285949fed0fb9ad3316ae77a72359c52ba2fcf6a`。整改代码提交为 `70029a0dc6e49f3df64aaf06eb123c06ec4da884`，包含 `main` 的 `7024db5a7eda42507de9d036cfe77cf7cd240655`。整合后理论文档、冻结资产和参考实现与该 `main` 一致。
+
+- `src/sim03/connector.ts` 在留存缺口后对首次出现的已知对象交叉验证 `before`。缺失、版本回退、同版不同内容以及已覆盖窗口中与旧库存矛盾的版本均返回 `conflict`。`before` 与旧行完全一致，或版本严格位于旧水位与留存下限之间时，仍可恢复。合法恢复保持历史不完整和回填语义。
+- `tests/sim03/simulator.ts` 只在测试服务中替换审计前态。`tests/sim03/runtime.test.ts` 通过真实回环 HTTP 检查四项拒绝场景，断言旧水位、事实、证据和事件保持一致。正例分别验证缺口内合法版本的实际改期值，以及其他对象在缺口内变化时可接受完全匹配的旧行。公开模拟契约见 [SIM-03 HTTP](../SIM-03-HTTP.md)。
+
+| 整合后验证 | 命令或证据 |
+| --- | --- |
+| 修复前复现 | `node --disable-warning=ExperimentalWarning --test --test-name-pattern='audit retention' tests/sim03/runtime.test.ts`。旧 Connector 接受了四种矛盾前态并推进了水位，四项失败，对照正例通过。 |
+| Windows 本地修复回归 | `pnpm install --frozen-lockfile --ignore-scripts` 与 `pnpm typecheck` 成功。`pnpm test` 通过 17/17 项，零失败、零跳过。 |
+| 独立协议和参考回归 | 前述独立校验命令通过 12/12 个实际 HTTP 投影。重新运行 P2.1、S1、SIM02，分别通过 526/526、55/55、40/40。两套 Python 回归使用 `jsonschema[format]==4.26.0`。 |
+| SHA-256 | 刷新当前清单已有条目中随 `main` 变化的 9 项，Git blob 复核 149/149。原 Atlas 10/10、S1 41/41、SIM02 22/22。历史过渡清单原样保留，与当前树对比为 106/109，差异为已演进的 `AGENTS.md`、`README.md` 和 `docs/TRANSITION.md`。 |
+| 托管 Windows CI | 原有分支专用 `SIM-03 HTTP verification` 按普通 push 触发，`70029a0` 的运行结果为 `success`。[Actions 运行](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47661413752) |
+
+最终 PR head 的同一工作流通过该分支的 push 重跑。以 [原 PR](https://github.com/LordVenatagon/dsh-workbench/pull/7) 的最终 head 和对应 Actions 运行作为复审入口。
 
 ## 验收边界
 
