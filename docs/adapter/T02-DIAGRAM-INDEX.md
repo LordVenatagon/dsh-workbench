@@ -320,114 +320,6 @@ flowchart TB
 
 本次仅能确认上述权威源及从已有证据重建的图；此前原始对话图没有完整可核验的逐张清单，仍需最终确认是否存在遗漏。视觉交互稿属于说明，不纳入 Atlas 冻结基线；如已单独确认的具体视觉稿仍缺，则必须补档。图源实际 Mermaid 渲染尚未验证，保留原始可维护源及具体章节，后续用可用的官方 Mermaid/GitHub 渲染核验并记录失败；本次不宣称完成图表完整性验收。
 
-
-## 12. 最终归档补充：已展示的细节图（J–M）
-
-补充仅为前序对话有效细节的可维护图源，不引入新功能或新实现要求。原 ED 权威图及 A–I 仍保留。
-
-### J — Builder 六类逻辑职责与复用选择（ED04 §2–3）
-
-```mermaid
-flowchart TB
- U["用户指定平台与获准目标"] --> INS["Inspector / Profile / 证据及问题"]
- PUB["公共 SDK / Connector / 公共规则 / 领域函数"] --> RES["Asset Resolver"]
- PRI["企业接口差异 / 流程 / 状态 / 业务约束"] --> RES
- INS --> RES
- RES --> PLAN["Engineering Planner"]
- PLAN --> REUSE["直接复用"]
- PLAN --> EXT["局部扩展"]
- PLAN --> NEW["新增实现"]
- REUSE --> C["Connector Builder"]
- EXT --> C
- NEW --> C
- REUSE --> S["Semantic Builder"]
- EXT --> S
- NEW --> S
- C --> T["Test Builder / 开发正反例"]
- S --> T
- T --> B["Artifact Builder / 锁定依赖 / 精确候选"]
- B --> V["Independent Validator / 外置批准"]
- V --> P["企业独立版本与维护"]
-```
-
-### K — 独立读取单元与原子提交内容（ED05 §4–5）
-
-```mermaid
-flowchart TB
- RUN["本轮同步"] --> R["需求信息 · 读取成功"]
- RUN --> T["任务列表 · 第二页失败"]
- RUN --> D["部署状态 · 读取成功"]
- R --> CHECK{"需求、部署均有独立批准且无缺失依赖？"}
- D --> CHECK
- CHECK -->|是| A["独立需求/部署单元分别提交"]
- CHECK -->|否| HOLD["依赖不闭合的组隔离"]
- T --> FAIL["任务单元保持旧水位，不删除、不伪造全量"]
- A --> TX["每个单元短原子事务"]
- TX --> FACT["实体、属性、关系、身份、Resolution"]
- TX --> EVD["来源证据与语义 lineage"]
- TX --> WM["同步水位与覆盖"]
- TX --> EVT["事件登记、消费增量与提交凭证"]
- FACT --> END["全部提交或全部回滚"]
- EVD --> END
- WM --> END
- EVT --> END
- END --> CTX["仅获准已提交投影对外消费"]
-```
-
-### L — 已知撤权与迟到响应（ED05 §5）
-
-```mermaid
-sequenceDiagram
- participant R as Runtime
- participant A as Authorization Broker
- participant S as Store / Commit
- participant C as Context / Subscription
- R->>A: authorize read at epoch 7
- A-->>R: approved current scope
- A->>A: known revoke, epoch becomes 8
- A->>C: invalidate old cache and pending sends
- A->>S: reject old authorization fence
- R->>S: late read result at epoch 7
- S-->>R: rejected, no commit or cursor advance
- C->>A: recheck before delivery
- A-->>C: deny old scope
- Note over A,C: known revoke is immediate; source discovery delay is separate
-```
-
-### M — 真实改期、知识纠偏与代码回滚（ED06 §6–7 / ED07 §5–6）
-
-```mermaid
-flowchart TB
- subgraph K["认知修正"]
-  O["同一 v2 原始观察：status 30 / planDate 12-19"]
-  O --> OLD["旧错误解释：开发阶段"]
-  O --> NEW["经核实规则：测试阶段 / 未完成"]
-  OLD --> COR["knowledge correction"]
-  NEW --> COR
-  COR --> NOB["稳定需求身份 / 匹配语义 / 无伪业务事件"]
- end
- subgraph B["真实业务变化与代码恢复"]
-  V1["可信旧业务计划 12-19"]
-  V1 --> V2["同语义新源观测 12-20"]
-  V2 --> EVT["business commit / 一次真实改期事件"]
-  EVT --> RB{"新版健康失败，旧代码可安全回滚？"}
-  RB -->|是| SAFE["恢复可信兼容代码 + 新 generation<br/>保留真实 12-20 事实"]
-  RB -->|否| DIS["停用/隔离受影响组"]
- end
- NOB --> V1
- AUTH["当前授权、信任及知识 guard"] --> COR
- AUTH --> RB
-```
-
-M 使用 ED07 公开纠偏样例的 12-19 → 12-20 日期；ED06 原例 12-15 → 12-20 的原则完全相同，均不回写旧事实。两个场景不混作真实数据。当前文档库存为原权威 36 + A–I 9 + J–M 4 = 49 图源。
-
-## 13. 最后一次图源核查
-
-2026-12-06：对新增 J–M 之前的 12 份权威文档逐份回读，统计 45 张（29 flowchart、9 sequenceDiagram、7 stateDiagram-v2），未发现 Mermaid fence 不闭合、未知图类型或 flowchart subgraph/end 数量不一致。前序对话检索未找到完整原图清单或可证实遗漏的特定节点，不能以检索结果证明逐张等同；J–M 从当前可回读的细节图补齐职责、独立提交、撤权及知识/业务/回滚路径。图源结构检查不等于完整语法或视觉验证。
-
-实际渲染尝试：本地已有 Gradio Mermaid bundle mermaid.core-nQedeAL4.js 与 Chromium，尝试对 ED04 第二张时序图、ED05 第三张流程图、ED06 第四张状态图运行 Mermaid parse/render；浏览器在加载本地页面时返回 ERR_BLOCKED_BY_ADMINISTRATOR，未进入 Mermaid parse/render。没有绕过访问限制或安装新依赖。全部图源实际渲染仍未验证；可在允许的 GitHub 原生 Mermaid 或本地受准 Mermaid CLI 中逐图查看，若发现语法/节点丢失按原源修复。无需新工程任务，不将渲染限制冒充功能验证。最终用户确认应针对保留的有效设计含义与上述明确限制；发现任何确实缺失的已确认设计图则先补档。
-
-
 ## 12. 共享架构图原始资产补充索引（最终回查）
 
 此前专项目录 45 个 Mermaid 图源不包含 README 的固定布局架构图。回读 [中文架构图原始索引](../architecture/README.md)（blob 6027d13fcd32721e95d1f431eb782ce25628a3c5）、[英文原始索引](../architecture/README.en.md)（blob 0890d70288a972a8741cf5ebc66fb7f84a86c36b），每份包含 11 个原有 Mermaid 图源及对应 SVG。下表的 22 个 SVG 均已按路径回读、核对实际 blob、svg 开闭标签和简单脚本/远程图片检查；未进行完整 XML 安全审计或浏览器逐图视觉验收。不复制或覆盖原有固定布局源。
@@ -500,6 +392,112 @@ flowchart TB
  end
 ```
 
-本次库存区分：T02 专项原 45 + K/L/M 3 = 48 个 Mermaid 图源；共享项目架构中文/英文各 11 个 Mermaid 图源（11 个主题、两语言版本），共另 22 个；原有共享 22 个 SVG + J 1 个专项目录 SVG。数量不代表独立设计主题总数，也不代替实际渲染。当前从已可回读设计、现有双语源及前序对话检索未定位其他必需设计图；完整历史原稿仍无法逐张复核，需要最终用户确认设计含义覆盖。实际 Mermaid CLI/库不可用，尝试查询 npm registry 失败（EAI_AGAIN）；未执行 Mermaid 渲染。
+本组补档阶段库存（未计 §14 N–Q）：T02 专项原 45 + K/L/M 3 = 48 个 Mermaid 图源；共享项目架构中文/英文各 11 个 Mermaid 图源（11 个主题、两语言版本），共另 22 个；原有共享 22 个 SVG + J 1 个专项目录 SVG。数量不代表独立设计主题总数，也不代替实际渲染。当前从已可回读设计、现有双语源及前序对话检索未定位其他必需设计图；完整历史原稿仍无法逐张复核，需要最终用户确认设计含义覆盖。本组补档时独立 Mermaid CLI 不可用，npm registry 查询失败（EAI_AGAIN）；后续本地渲染尝试见 §15，未实际渲染。
 
 共享图索引已补充现行任务依赖说明（不修改原始 22 个 SVG 或 22 个 Mermaid 图源）：中文最新 blob 6bf1ee31e1ec0e58780cd39f449c70245cea8600；英文最新 blob 09898e3f13a882f08925e594b813a1d7fd786f73。ED05 现行正文已链接 J 图（blob fcf64bdd3023cebe6ed293d67a98c1b3e11cf6aa）。
+
+## 14. 最终归档补充：已展示的细节图（N–Q）
+
+补充仅为前序对话有效细节的可维护图源，不引入新功能或新实现要求。原 ED 权威图、A–I 及 §12–13 的共享原始资产和 J–M 均保留。
+
+### N — Builder 六类逻辑职责与复用选择（ED04 §2–3）
+
+```mermaid
+flowchart TB
+ U["用户指定平台与获准目标"] --> INS["Inspector / Profile / 证据及问题"]
+ PUB["公共 SDK / Connector / 公共规则 / 领域函数"] --> RES["Asset Resolver"]
+ PRI["企业接口差异 / 流程 / 状态 / 业务约束"] --> RES
+ INS --> RES
+ RES --> PLAN["Engineering Planner"]
+ PLAN --> REUSE["直接复用"]
+ PLAN --> EXT["局部扩展"]
+ PLAN --> NEW["新增实现"]
+ REUSE --> C["Connector Builder"]
+ EXT --> C
+ NEW --> C
+ REUSE --> S["Semantic Builder"]
+ EXT --> S
+ NEW --> S
+ C --> T["Test Builder / 开发正反例"]
+ S --> T
+ T --> B["Artifact Builder / 锁定依赖 / 精确候选"]
+ B --> V["Independent Validator / 外置批准"]
+ V --> P["企业独立版本与维护"]
+```
+
+### O — 独立读取单元与原子提交内容（ED05 §4–5）
+
+```mermaid
+flowchart TB
+ RUN["本轮同步"] --> R["需求信息 · 读取成功"]
+ RUN --> T["任务列表 · 第二页失败"]
+ RUN --> D["部署状态 · 读取成功"]
+ R --> CHECK{"需求、部署均有独立批准且无缺失依赖？"}
+ D --> CHECK
+ CHECK -->|是| A["独立需求/部署单元分别提交"]
+ CHECK -->|否| HOLD["依赖不闭合的组隔离"]
+ T --> FAIL["任务单元保持旧水位，不删除、不伪造全量"]
+ A --> TX["每个单元短原子事务"]
+ TX --> FACT["实体、属性、关系、身份、Resolution"]
+ TX --> EVD["来源证据与语义 lineage"]
+ TX --> WM["同步水位与覆盖"]
+ TX --> EVT["事件登记、消费增量与提交凭证"]
+ FACT --> END["全部提交或全部回滚"]
+ EVD --> END
+ WM --> END
+ EVT --> END
+ END --> CTX["仅获准已提交投影对外消费"]
+```
+
+### P — 已知撤权与迟到响应（ED05 §5）
+
+```mermaid
+sequenceDiagram
+ participant R as Runtime
+ participant A as Authorization Broker
+ participant S as Store / Commit
+ participant C as Context / Subscription
+ R->>A: authorize read at epoch 7
+ A-->>R: approved current scope
+ A->>A: known revoke, epoch becomes 8
+ A->>C: invalidate old cache and pending sends
+ A->>S: reject old authorization fence
+ R->>S: late read result at epoch 7
+ S-->>R: rejected, no commit or cursor advance
+ C->>A: recheck before delivery
+ A-->>C: deny old scope
+ Note over A,C: known revoke is immediate; source discovery delay is separate
+```
+
+### Q — 真实改期、知识纠偏与代码回滚（ED06 §6–7 / ED07 §5–6）
+
+```mermaid
+flowchart TB
+ subgraph K["认知修正"]
+  O["同一 v2 原始观察：status 30 / planDate 12-19"]
+  O --> OLD["旧错误解释：开发阶段"]
+  O --> NEW["经核实规则：测试阶段 / 未完成"]
+  OLD --> COR["knowledge correction"]
+  NEW --> COR
+  COR --> NOB["稳定需求身份 / 匹配语义 / 无伪业务事件"]
+ end
+ subgraph B["真实业务变化与代码恢复"]
+  V1["可信旧业务计划 12-19"]
+  V1 --> V2["同语义新源观测 12-20"]
+  V2 --> EVT["business commit / 一次真实改期事件"]
+  EVT --> RB{"新版健康失败，旧代码可安全回滚？"}
+  RB -->|是| SAFE["恢复可信兼容代码 + 新 generation<br/>保留真实 12-20 事实"]
+  RB -->|否| DIS["停用/隔离受影响组"]
+ end
+ NOB --> V1
+ AUTH["当前授权、信任及知识 guard"] --> COR
+ AUTH --> RB
+```
+
+Q 使用 ED07 公开纠偏样例的 12-19 → 12-20 日期；ED06 原例 12-15 → 12-20 的原则完全相同，均不回写旧事实。两个场景不混作真实数据。最终专项库存：原权威 36 + A–I 9 + K/L/M 3 + N–Q 4 = 52 个 Mermaid 图源；J 为专项 SVG。共享双语另有 22 个 Mermaid 及 22 个 SVG。合计 74 个 Mermaid 源及 23 个 SVG 文件，含双语版本、同主题细节和历史视图，不代表互异业务图数。
+
+## 15. 最后一次图源核查
+
+2026-12-06：对两组最终补档之前的 12 份权威文档逐份回读，统计 45 张（29 flowchart、9 sequenceDiagram、7 stateDiagram-v2），未发现 Mermaid fence 不闭合、未知图类型或 flowchart subgraph/end 数量不一致。前序对话检索未找到完整原图清单或可证实遗漏的特定节点，不能以检索结果证明逐张等同；N–Q 从当前可回读的细节图补齐职责、独立提交、撤权及知识/业务/回滚路径。图源结构检查不等于完整语法或视觉验证。
+
+实际渲染尝试：本地已有 Gradio Mermaid bundle mermaid.core-nQedeAL4.js 与 Chromium，尝试对 ED04 第二张时序图、ED05 第三张流程图、ED06 第四张状态图运行 Mermaid parse/render；浏览器在加载本地页面时返回 ERR_BLOCKED_BY_ADMINISTRATOR，未进入 Mermaid parse/render。没有绕过访问限制或安装新依赖。全部图源实际渲染仍未验证；可在允许的 GitHub 原生 Mermaid 或本地受准 Mermaid CLI 中逐图查看，若发现语法/节点丢失按原源修复。无需新工程任务，不将渲染限制冒充功能验证。最终用户确认应针对保留的有效设计含义与上述明确限制；发现任何确实缺失的已确认设计图则先补档。
