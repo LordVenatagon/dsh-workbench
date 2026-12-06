@@ -153,7 +153,7 @@ T01 已收尾，工程验证保持开放。T02 建议依次细化：T02.1 能力
 SIM05 既有独立未知平台盲测建议增加无文档路径：提供授权模拟 Web 页面及普通业务操作，不提供预制映射或接口契约；独立 oracle 验证生成制品的身份、需求/任务、状态、分页、关联、部分覆盖及会话失效。验证至少一种内部平台路径，其他能力按实际支持声明，不修改既有 FR、Schema 或当前 SIM03 授权；未实际运行平台或测试。
 
 
-### ADP-003：业务语义、个人身份与映射生成（Proposed，2026-12-06）
+### ADP-003：业务语义、个人身份与映射生成（Accepted direction，2026-12-06）
 
 以 SEM-001–007A、ADP-001/002 为约束。Builder 将授权审查证据转换为可审查、版本化、可执行的映射知识资产，而不是每次同步由模型解释原始数据。逻辑分三层：结构理解（字段、标识、类型、关联、时间精度）；业务理解（实体含义、状态维度、阶段、排期、来源权威、扩展语义）；个人业务理解（当前认证主体、来源身份绑定、职责/参与、必要关联、关注范围）。不新增需求上层管理或通用业务作用域。
 
@@ -168,3 +168,16 @@ SIM05 既有独立未知平台盲测建议增加无文档路径：提供授权�
 公开对照（2026-12-06）：[Jira resolution best practices](https://support.atlassian.com/jira/kb/best-practices-on-using-the-resolution-field-in-jira-cloud/)、[reopened resolution](https://support.atlassian.com/jira/kb/clear-the-resolution-field-when-an-issue-is-reopened-in-jira/)、[GitHub issue API](https://docs.github.com/en/rest/issues/issues)、[assignees](https://docs.github.com/en/rest/issues/assignees)、[Backstage descriptors](https://backstage.io/docs/features/software-catalog/descriptor-format/)。公开文档说明语义差异与关系生成机制，不能证明 DSH 已实现。
 
 SIM04/05/07 候选验证：同名状态异义、数值状态无字典、缺失日期语义、状态冲突、同名人员、创建者非负责人、多职责、身份未知、误关联、扩展审核规则、部分能力、模型提示注入。独立 oracle 验证语义与预期事实，生成样本不能作为唯一验收依据。当前未运行平台、测试或变更代码/Schema/FR/SIM03。T02.4 进一步定义验证与发布机制。
+
+
+### ADP-004：独立验证与渐进发布（Proposed，2026-12-06）
+
+沿用 FR-01/02/03/04/05/06/07/08/09/10/12 与 SIM04–07，定义 Adapter 候选验证方法，不新增发布门槛或当前工程授权。四层验证：L1 连接/采集（授权身份、分页、重试、完整性、会话失效）；L2 协议/合规（schema、稳定身份、引用、版本、覆盖、增量和异常）；L3 业务语义（状态、时间、职责、身份及关联、权威、企业规则与扩展）；L4 消费（Atlas 需求观察、个人感知、事件及授权 Agent 上下文的一致性、未知和兼容降级）。通过低层不代表高层通过；任何权限/凭据/隔离基础缺陷不得通过部分发布规避。
+
+Independent Validator 是逻辑职责，非必须独立模型/服务。独立 oracle 来源为模拟平台预置真值、未经 Builder 输出反推的保留测试集、来源页面与 API 同时段记录、业务人员核实及来源正式契约。Builder 可以生成开发测试，但不得编辑独立预期来迎合实现；不同模型一致不等于证据。区分独立事实与推断，页面自身也可能错误；冲突未核实不得升级为正式结论。以固定样本、规则版本、来源时间和测试身份比对，避免异步变化被误判；真实平台仅获准只读验证，不创建测试业务或擅自变更状态。独立样本按权限脱敏保留，不共享真实私密记录。
+
+独立测试包括正反例、未见样本、时间序列/变化回放、身份与多角色、部分数据覆盖、扩展语义消费、分页和增量丢失/乱序、接口漂移、权限撤销、未知状态及历史缺失。关键误判示例：审核通过≠上线成功；首次观测排期≠原始排期；同名人员≠同一人；任务 A 结束≠需求完成；未取得数据≠删除。验证报告按能力和证据记录通过/失败/未验证/不支持、适用范围、版本、测试环境、覆盖、已知限制、依赖、复现路径；不以总分掩盖关键失败。量化阈值随实际样本确认，不假造通用准确率。
+
+渐进发布：候选→离线合规与独立回放→人工核实歧义与批准→受控个人试运行（可选隔离影子投影，禁止候选结果污染正式事实、通知、Agent 上下文）→按能力启用→运行监测/反馈→升级或回退。影子运行优先复用同一份授权采集输入，不默认重复向源请求。新装与升级均需要声明能力及依赖；可独立且已核实的能力允许使用，未验证能力默认不作为正式事实消费，依赖未通过则关联能力不可启用。可选能力失败不阻断无关安全能力；核心身份/授权/完整性失败阻断受影响范围。不能将没有排期历史、未支持测试部署等解释为无变化或成功。部分能力是单个 Adapter 渐进成熟机制，不降低第一代整体 FR，真实试运行不能取代独立模拟/合规测试，模拟不能代替真实验收。人工审核以高影响差异、证据和覆盖报告为重点，不要求手工检查每条记录。
+
+公开对照（2026-12-06）：[Airbyte connector testing](https://docs.airbyte.com/platform/connector-development/testing-connectors) 及 [acceptance reference](https://docs.airbyte.com/platform/connector-development/testing-connectors/connector-acceptance-tests-reference) 提供通用连接器读取、发现及增量测试；[Pact consumer tests](https://docs.pact.io/consumer) 区分契约测试与提供方功能测试；[Google SRE canarying](https://sre.google/workbook/canarying-releases/) 说明实际运行的渐进验证价值。仅借鉴机制，不引入额外服务或依赖；这些机制不证明企业业务语义正确。当前为静态研究与候选设计，未运行测试、未修改协议/代码/FR/SIM03。
