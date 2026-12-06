@@ -1,0 +1,14 @@
+[
+  {"step":0,"phase":"design","complete":"not-complete","plan":"2026-12-12","revisions":0,"deployments":{}},
+  {"step":1,"phase":"implementation","complete":"not-complete","plan":"2026-12-12","revisions":0,"deployments":{}},
+  {"step":2,"phase":"implementation","complete":"not-complete","plan":"2026-12-14","revisions":1,"deployments":{}},
+  {"step":3,"phase":"implementation","complete":"not-complete","plan":"2026-12-14","revisions":1,"deployments":{}},
+  {"step":4,"phase":"verification","complete":"not-complete","plan":"2026-12-14","revisions":1,"deployments":{}},
+  {"step":5,"phase":"implementation","complete":"not-complete","plan":"2026-12-16","revisions":2,"deployments":{}},
+  {"step":6,"phase":"verification","complete":"not-complete","plan":"2026-12-16","revisions":2,"deployments":{}},
+  {"step":7,"phase":"release","complete":"not-complete","plan":"2026-12-16","revisions":2,"deployments":{"D1":"running"}},
+  {"step":8,"phase":"release","complete":"not-complete","plan":"2026-12-16","revisions":2,"deployments":{"D1":"success","D2":"running"}},
+  {"step":9,"phase":"release","complete":"not-complete","plan":"2026-12-16","revisions":2,"deployments":{"D1":"revoked","D2":"success","RB1":"success"}},
+  {"step":10,"phase":"acceptance","complete":"not-complete","plan":"2026-12-16","revisions":2,"deployments":{"D1":"revoked","D2":"success","RB1":"success","D3":"success"}},
+  {"step":11,"phase":"closure","complete":"complete","plan":"2026-12-16","revisions":2,"deployments":{"D1":"revoked","D2":"success","RB1":"success","D3":"success"}}
+]
