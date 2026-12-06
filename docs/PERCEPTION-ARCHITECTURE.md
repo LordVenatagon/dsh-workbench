@@ -1,6 +1,6 @@
 # DSH Workbench — T03 感知与事件体系
 
-状态：2026-12-06 启动理论研究，Proposed。T01/T02 已确认，工程验证保持开放；T02 工程化需求 [#8](https://github.com/LordVenatagon/dsh-workbench/issues/8)，当前 Codex 入口仍为 #4/CODEX-TASK-01。沿用 Architecture Baseline 1.0、SEM-001–007A、ADP-001–007、Atlas 4.5.6。需求是第一代最高观察维度；不建设上层项目管理、业务流程执行引擎、通用告警平台或新的中心服务。
+状态：2026-12-06 用户要求暂停（Proposed / paused），保留 T03.1 草案，优先完成 [T02 工程详细设计](ADAPTER-ENGINEERING-DESIGN.md)，不推进本专项。T01/T02 已确认，工程验证保持开放；T02 工程化需求 [#8](https://github.com/LordVenatagon/dsh-workbench/issues/8)，当前 Codex 入口仍为 #4/CODEX-TASK-01。沿用 Architecture Baseline 1.0、SEM-001–007A、ADP-001–007、Atlas 4.5.6。需求是第一代最高观察维度；不建设上层项目管理、业务流程执行引擎、通用告警平台或新的中心服务。
 
 ## T03 建设顺序（候选）
 
