@@ -1,0 +1,13 @@
+---
+name: Defect or semantic feedback / 缺陷或语义反馈
+about: Record an observed gap with evidence
+title: "[DEFECT] "
+labels: bug
+---
+## Related requirement/task / 关联需求或任务
+## Observed behavior and source evidence / 实际情况及原始证据
+## Expected behavior / 预期
+## Reproduction and impact / 复现与影响
+## Candidate correction and human verification / 修正候选及人工核实
+## Regression acceptance / 回归验收
+- [ ] 
