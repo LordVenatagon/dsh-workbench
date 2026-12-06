@@ -130,3 +130,29 @@ flowchart TD
 | TD-08 | Open | 入口索引、权威 blob、现有任务、验收和图表已定位；H06、完整性确认及用户最终批准未完成；静态审查非独立 Agent 实测 |
 
 结论：从设计证据角度 5 项 Pass，3 项 Open。设计收敛已完成主要契约和验收补缺，尚未达到整体 Theory Complete。下一步仅核对确认 C01–08 和图表归档完整性（实际渲染限制如实记录、发现缺失补档），不再展开新产品理论；用户确认、TD 适用项通过并归档核实后才能关闭专项。独立 Agent/实际 SDK/真实宿主和 FR 验收仍属于工程证据；没有授权新增工程。T03 暂停，#4 原授权不变，#9–14 保持 proposed。
+
+
+## 7. 最终退出候选审查与一次性确认（2026-12-06）
+
+用户要求继续最终收敛，未明确批准全部 C01–08 或宣告专项退出。已重新读取 GOV-002 3303b7003af350fcc8a65413cec8d93f43a7be38。没有开启新的理论分支、扩大工程授权或改变 FR。以 [统一契约](T02-INTEGRATION-CONTRACT.md) §6 的八项决策为最终确认对象，保留已明确批准 TS、ED04/07 方向及 ED05A。其余拟采用的具体共享行为不以“继续”代替最终确认。
+
+### 最后一轮实际核查
+
+- [图表索引](T02-DIAGRAM-INDEX.md) 最新 commit ea056e2560e1791772a4d02a802a3a235652efbe、blob 339baba7b759811cedf0dee00dc75479324ce07f：补回 README 双语 11 个共享图主题的 22 个原始 SVG 和 22 个 Mermaid 源；22 SVG 实际文件均回读，开闭标签及简单脚本/远程图片检查无发现问题。另在专项补充 ED05 动态采集 SVG 和撤权、回滚、纠偏三张 Mermaid；现有 48 专项 Mermaid + 22 共享双语 Mermaid，23 个 SVG（含 1 张专项）。保留全部原有源，不当作 70 个互异业务图。双语架构索引注释旧路线图为历史阶段概览，当前任务依赖权威仍为 #8–14 和本审查 §4。图表具体视觉稿的完整历史未能逐张检索，本次依据可回读对话及仓库设计恢复关键含义；已知设计主题均有可定位资产，仍待用户确认无遗漏。未进行实际 Mermaid 或完整 SVG 视觉渲染；本地 node 无 mermaid/mmdc、npm registry 查询 EAI_AGAIN。此限制如实保留，不写成渲染验收通过。
+- 公开 [ED03 Snapshot](ED-03-example-snapshot.json) blob 41f09267b2b5d2688a20bc2f1ff03eeb4fcfe33b、rc.2 schema blob 943f53f97df6ddc1e965c9e77eeba790d4eeab0b：本轮以临时内存 JS 结构检查（递归 ref/oneOf/allOf/type/enum/const/required/additionalProperties/日期等相关约束）及参考 validate.py 关键上下文规则的子集复核，原样例无发现错误。3 entities / 1 relation / 2 bindings / 2 evidence / 9 assertions / 10 resolutions / 0 events / 2 capabilities。9 个独立故意破坏的变体均拒绝：缺 workspaceId、未知顶层字段、外来 namespace、重复 entity、缺 evidence、resolved value 不匹配、unresolved materialized、无效日期、重复 capability。这是临时静态检查及反例记录，不是 Draft202012Validator/原 Python validator 执行或完整验证器替代物；没有保留第二套生产 validator。实际 reference 验证路径（后续获准工程任务）：在 reference/S2-SIM02 执行 python -c "import json; from validate import validate_snapshot; print(validate_snapshot(json.load(open('../../docs/adapter/ED-03-example-snapshot.json', encoding='utf-8'))))"，再复跑原 README 全量回归；实际命令及结果必须记录，不预报 pass。ED07 fixture 仍为公开预期而非 Canonical Delta 或隐藏 oracle。
+- #4 SIM03 实际交付尚未可核实；本轮查询根 package.json 为 404（不推定其他目录或 Codex 本地无成果），#4 仍原授权。#9–14 仍按文本依赖 proposed；实际生产 SDK/codec 优先审计复用，不擅自重造。独立 Agent 未实际执行独立审查；本轮为作者静态接手视角复核。
+
+### 最终用户确认前的 T-DoD
+
+| 项 | 当前判定 | 依据与剩余出口 |
+| --- | --- | --- |
+| TD-01 | Pass | [ADP](../ADAPTER-ARCHITECTURE.md)、[统一契约](T02-INTEGRATION-CONTRACT.md) §1；范围/非目标/性能优先级明确 |
+| TD-02 | Open（待完整性确认） | ED01–07、统一契约、[图表索引](T02-DIAGRAM-INDEX.md) §1–13；已知职责、控制、数据流和具体图均可定位；用户确认已保留设计含义且无必要图遗漏，发现缺失则补档。实际渲染限制须记录 |
+| TD-03 | Pass（静态设计） | 统一契约 §2–4，ED01/02/03B/04/05/06/07；rc.2 不改，实际 SDK/codec 实证在 #9 |
+| TD-04 | Pass（静态设计） | 统一契约 §5，ED05/06/07 状态、失败、授权及恢复；实证在 #9–14 |
+| TD-05 | Pass | ED02/03/05/06/07 合成样例、异构和异常反例；本轮公开 Snapshot 静态反例核查；不以模拟代替真实接入 |
+| TD-06 | Pass（验收设计） | [验收矩阵](T02-ACCEPTANCE-MATRIX.md) 106 ID，独立预期、验收路径、责任及失败判据；实际 oracle/测试待授权 |
+| TD-07 | Open（待批准） | [C01–08](T02-INTEGRATION-CONTRACT.md#6-主要决策一次确认表) 为统一确认对象；§7 限定实证与 blocked/ADR 分支；需要用户明确批准，不能以继续代替 |
+| TD-08 | Open（待最终退出确认） | [统一索引](../ADAPTER-ENGINEERING-DESIGN.md)、版本、任务、图表和验收均可定位；TD02/07 需通过及用户明确收尾；不宣称独立 Agent 已实证 |
+
+不再安排新的理论轮次。最终确认的范围：C01–08 作为已确认详细行为契约；按现有图索引确认有效设计图含义覆盖（未渲染/不可恢复原视觉稿的限制明确，发现必要遗漏时补档）；T02 理论退出不等于 Task Ready 或 FR 工程验收，#4 原授权继续，#9–14 不自动激活，T03 在正式退出前不开始。若用户仅要求继续、未明确批准，则维持 Review Open。用户确认后依据 GOV-002 复核是否所有适用退出条件满足，更新权威状态、版本基准及 #8，不能在缺失证据时写 Theory Complete。
