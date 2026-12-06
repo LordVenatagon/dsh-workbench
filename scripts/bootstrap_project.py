@@ -135,8 +135,8 @@ def run(apply, number):
                 continue  # Preserve any existing human-set value.
             f = current[name]
             option = next(o["id"] for o in f["options"] if o["name"] == value)
-            project_cmd("item-edit", None, "--id", item["id"], "--project-id", project["id"],
-                        "--field-id", f["id"], "--single-select-option-id", option)
+            gh("project", "item-edit", "--id", item["id"], "--project-id", project["id"],
+               "--field-id", f["id"], "--single-select-option-id", option, parse=False)
             if existing_value(item["id"], name) is None:
                 raise RuntimeError(f"Missing persisted field {name} on #{n}")
     ids = {n: record["id"] for n, record in issues.items()}
