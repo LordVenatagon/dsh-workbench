@@ -58,7 +58,8 @@ rc.2 Manifest 仅有 id/version/protocolVersion/dependencies/capabilityKeys；Ca
 
 | 资产 | 状态 | 证据与任务 |
 | --- | --- | --- |
-| [ED-01 SDK 与模块详细设计](adapter/ED-01-SDK-AND-MODULES.md) | Proposed，待用户确认 | 依赖图、关键接口、执行时序、状态机、合成样例、SDK-01–10 验收设计；#9，TD-02/03/04/05/06/07/08；commit 7254502a06a7574396e1896d00c1faa5b2cc7b11 |
-| ED-02–07 | Open | 待逐轮细化并链接；T02 整体未退出 |
+| [ED-01 SDK 与模块详细设计](adapter/ED-01-SDK-AND-MODULES.md) | Proposed，用户要求继续，作为工作候选基线；具体契约待确认 | 依赖图、关键接口、执行时序、状态机、合成样例、SDK-01–10 验收设计；#9，TD-02/03/04/05/06/07/08；commit 7254502a06a7574396e1896d00c1faa5b2cc7b11 |
+| [ED-02 平台审查与 Profile 契约](adapter/ED-02-PLATFORM-INSPECTION.md) | Proposed，待用户确认 | Skill/Controller 工具边界、证据与 Profile 私有契约、三张 Mermaid 图、完整合成请求/响应/JSON 示例、INS-01–12 独立验收；#10；TD-02/03/04/05/06/07/08；commit f474bbf94048b137bac5df0a2d2d39ad27377a73 |
+| ED-03–07 | Open | 待逐轮细化并链接；T02 整体未退出 |
 
 已读治理及 SIM02 源码/协议，SIM03 实际交付待复核；已授权 #4 不受影响，T03 继续暂停。
