@@ -62,7 +62,8 @@ rc.2 Manifest 仅有 id/version/protocolVersion/dependencies/capabilityKeys；Ca
 | [ED-02 平台审查与 Profile 契约](adapter/ED-02-PLATFORM-INSPECTION.md) | Proposed，待用户确认 | Skill/Controller 工具边界、证据与 Profile 私有契约、三张 Mermaid 图、完整合成请求/响应/JSON 示例、INS-01–12 独立验收；#10；TD-02/03/04/05/06/07/08；commit f474bbf94048b137bac5df0a2d2d39ad27377a73 |
 | [ED-03 语义与映射契约](adapter/ED-03-SEMANTICS-AND-MAPPING.md) | Proposed，待用户确认 | Descriptor、Mapping、身份/关系、权威解析、授权版本投影、三张 Mermaid 图及 [rc.2 合成输出](adapter/ED-03-example-snapshot.json)，MAP-01–14；#9/#10/#13，衔接 #12；TD-02–08；设计 commit f16ddb556b541466bc3505196a8e650bfb43fa76，fixture commit 7d02bb41dedf02da17c8a40ebc5784fad288b834 |
 | [ED-03A/03B 规则增强及技术选型](adapter/ED-03B-MAPPING-ENGINE-ADR.md) | Accepted direction（用户确认转向 TS）；工程实证未完成 | 结构化 TypeScript SDK、规则静态元数据、领域函数、Ajv2020、隔离/预算/追溯契约；MAP-15–20、更新 TECH-01–08、两张 Mermaid；#9/#10/#13/#14；commit b78bdb8834674f3f2a5d514b41acddc0d1ed3c11；历史 CEL 方案已替代 |
-| [ED-04 智能生成与独立验证](adapter/ED-04-BUILDER-AND-INDEPENDENT-VALIDATION.md) | Proposed，待用户确认 | TS 工程生成 Skill、候选制品/报告/审批契约、独立 oracle 分区与盲测、能力级启用、四张 Mermaid、GEN-01–12；#10 依赖 #9，衔接 #11/#12/#13；TD-02–08；commit 894d662bf9d6f750cbcfbadb35bbf1c2270cc840 |
-| ED-05–07 | Open | 待逐轮细化并链接；T02 整体未退出 |
+| [ED-04 智能生成与独立验证](adapter/ED-04-BUILDER-AND-INDEPENDENT-VALIDATION.md) | Accepted direction（用户确认）；工程实证未完成 | TS 工程生成 Skill、候选制品/报告/审批契约、独立 oracle 分区与盲测、能力级启用、四张 Mermaid、GEN-01–12；#10 依赖 #9，衔接 #11/#12/#13；TD-02–08；确认 commit 90e09ba6af99ff18072429b5d1ccae96ca6f1f8c |
+| [ED-05 Runtime 调度与同步事务](adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md) | Proposed，待用户确认 | 调度/预算/范围、独立读单元、游标/局部提交、原子事务/撤权、恢复、资源与 RT-01–16、五张 Mermaid；#9/#14，衔接 #11–13；TD-02–08；commit 4375be1605d3a65b3d5a480b985644f2f8dd8c67 |
+| ED-06–07 | Open | 待逐轮细化并链接；T02 整体未退出 |
 
 已读治理及 SIM02 源码/协议，SIM03 实际交付待复核；已授权 #4 不受影响，T03 继续暂停。
