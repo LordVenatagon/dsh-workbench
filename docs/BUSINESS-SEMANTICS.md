@@ -43,7 +43,7 @@
 ### rc.2 缺口及验证
 State 当前单值 condition/outcome/validity 且枚举有限；Jenkins unstable、多个并存条件、结果被替代与撤销区别需反例验证，不立即增加枚举或将 unstable 强行映射 success/failure。sourceState 单字符串能否保留多字段语义须审查 Assertion/Evidence 路径。阶段实例已有 definitionRef/sequence，不能假定 sequence 等于严格顺序；验证重复、并行、重开、部分历史及定义版本变更。UI 仍遵循 Atlas，临时部署状态及完成通知不等同需求阶段变更。当前仅文档候选，未运行测试，不改变 SIM03。
 
-## SEM-005：事实、证据及权威冲突（Proposed）
+## SEM-005：事实、证据及权威冲突（Accepted，2026-12-06）
 
 沿用 Assertion / Evidence / Resolution / FactQuality。来源陈述、标准解释、派生、推断分离；权威由受信任的版本化策略决定，不信任 Adapter 自报 authority 即为授权。按实体类型、属性、上下文、来源实例及适用时间声明权威，禁止全局平台优先级或默认最后写入获胜。相互依赖属性应满足一致性约束，避免拼接出不存在的业务状态。
 
@@ -59,6 +59,23 @@ State 当前单值 condition/outcome/validity 且枚举有限；Jenkins unstable
 - GitLab [deployment safety](https://docs.gitlab.com/ci/environments/deployment_safety/)：较早版本可能因部署乱序覆盖较新版本，不能以版本号或接收时间推导环境当前事实。
 
 rc.2 已有上述四类结构；authority 仅 enterprise/local/agent 分类；Resolution 有 selected/competing、policyRef/version 与可选 quality；Evidence 仅有 source、observedAt、可选 locator/ruleRef。需验证属性策略表达、陈旧降级、同版本冲突、跨属性一致性、证据链及授权投影；不立即扩展 schema。反例包括权威源超时而低权威源更新、同级冲突、撤权后仍有缓存、部署乱序、原始证据不可获取、规则修订产生新解释而非真实事件。沿用 SIM03/04/06 验证；本轮仅文档研究及 schema 静态检查，未运行平台或测试。
+
+## SEM-006：标准扩展与版本演进（Proposed）
+
+Core、Domain Pack、企业扩展分别版本化，依赖由企业→领域→核心；核心不依赖私有扩展。优先在最窄适用范围扩展，经跨企业独立样本与语义审查后才提升至领域或核心。企业私有资产及样本不得因此外发。支持类型、属性、关系、事件、状态词汇、能力的受控注册；每项具稳定命名空间及语义 ID、定义、适用实体/上下文、类型/单位、证据和权限要求、版本、兼容规则、正反例。不得复用废弃 ID 表示新语义，不能覆盖核心含义或注入可执行 UI。已存在对象提升至标准时保留身份，迁移或别名方案需 ADR。
+
+版本独立：协议、Domain Pack、企业扩展、Adapter 制品、映射/权威规则、消费者能力分别声明；不把制品版本当协议版本。安装前验证依赖及兼容矩阵；不支持关键安全或解释能力时拒绝相应范围，非关键未知扩展可在已授权且验证过的通用投影中安全降级或隔离，不能把未知当正常、删除或完成。允许部分能力工作，不盲目丢弃整个有效快照，原子性、引用完整性及覆盖声明必须保持。未知数据保留需符合授权/保留策略，不能承诺无条件原样转发。
+
+兼容性按结构、语义、行为、安全及数据迁移验证，不能仅以版本号判断。可选字段/枚举新增不天然兼容严格旧 Schema；仅在旧读者确能处理或提供经验证的旧版本投影时认定兼容。新增必填字段、字段类型/单位/含义变化、状态意义改变、授权收紧或放宽均须独立影响审查；安全修复优先 fail closed，兼容不得阻碍撤权。版本升级遵循候选→正反例/双向兼容测试→人工批准→版本化发布→受控迁移→运行验证；废弃旧版本须有消费者影响、历史数据迁移及回滚证据，回滚不得恢复已撤权数据。rc.2 为候选，尚不承诺正式版本支持窗口。
+
+公开依据（2026-12-06）：
+- [Kubernetes deprecation policy](https://kubernetes.io/docs/reference/deprecation-policy/) 与 [CRD versioning](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/)：多版本转换与存量迁移后淘汰旧版本；借鉴治理，不引入 Kubernetes。
+- [Protobuf editions](https://protobuf.dev/programming-guides/editions/)：废弃字段标识保留，编码兼容不等于应用兼容；不引入 Protobuf。
+- [Jira field contexts](https://support.atlassian.com/jira-cloud-administration/docs/create-a-field-context-and-define-where-its-used)：字段按项目/类型适用，缺失与不适用不同。
+- [Azure DevOps custom fields](https://learn.microsoft.com/en-us/azure/devops/organizations/settings/work/customize-process-field) 与 [inheritance](https://learn.microsoft.com/en-us/azure/devops/organizations/settings/work/inheritance-process-model)：稳定引用名、继承与类型限制。
+- [JSON Schema object](https://json-schema.org/understanding-json-schema/reference/object)：additionalProperties=false 的扩展限制；明确扩展边界而非放开全部结构。
+
+rc.2 实际审查：ExtensionEntity 有 baseType/extensionVersion，registry 有 enterprise.example.sql-review 示例；Manifest 有 protocolVersion/dependencies/capabilityKeys；Snapshot 的 protocolVersion 固定为 1.0.0-rc.2，大多数实体封闭 schema，Relation/Event 等词汇仍需扩展验证。不能宣称已有通用版本协商、属性扩展、未知类型兼容或迁移。反例：旧读者拒绝新增字段、未知终态误隐藏、同名不同单位、企业私有字段泄漏、映射升级触发伪业务事件、迁移后引用丢失、回滚恢复撤权数据。沿用 SIM04/05/06/08 验证。本文只为理论候选，无 schema/任务变更，未运行平台或测试。
 
 ## 后续专项
 
