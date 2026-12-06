@@ -1,5 +1,7 @@
 # ED-05 — Runtime 调度、同步事务与故障恢复详细设计
 
+**现行确认状态（2026-12-06）：Accepted design。** 用户审阅 [关键设计报告](T02-DESIGN-REVIEW-REPORT.md) 后明确“理论方面全部认可”，C01–08 已批准；本文件按 [已确认统一契约](T02-INTEGRATION-CONTRACT.md) 实施，以下原轮次 Proposed/待确认及 TD Open 表述保留为历史过程记录，当前专项状态以 [交接审查](T02-HANDOFF-REVIEW.md) 最新结论为准。实际依赖、宿主、隔离与测试仍待实证；非 Task Ready，不扩大 #4 或授权 #9–14。
+
 状态：Proposed，2026-12-06。ED04 方向已由用户确认（commit 90e09ba6af99ff18072429b5d1ccae96ca6f1f8c）；本轮 ED05 待确认。依据 [GOV-002](../DEVELOPMENT-GOVERNANCE.md) blob 3303b7003af350fcc8a65413cec8d93f43a7be38、[ADP-005](../ADAPTER-ARCHITECTURE.md)、[SEM-007A](../BUSINESS-SEMANTICS.md)、[ED01](ED-01-SDK-AND-MODULES.md) blob 649fc5701668491e1df3250a43fbb9407bedb9cf、[ED03B TS ADR](ED-03B-MAPPING-ENGINE-ADR.md)、[ED04](ED-04-BUILDER-AND-INDEPENDENT-VALIDATION.md)、[CODEX-TASK-01](../CODEX-TASK-01.md)。推进 TD02–08；对应既有 #9/SIM04、#14/SIM08，衔接 #11–13。#4 原授权不变，T03 暂停。未验收实际 SIM03 交付，不能假定生产 SDK 已实现或重写其成果。
 
 ## 1. 基准与范围
