@@ -130,10 +130,24 @@ Builder/Evolution 的核心验收是实际产生可运行且可审查的适配�
 
 T01 已收尾，工程验证保持开放。T02 建议依次细化：T02.1 能力分层与资产组合；T02.2 授权平台审查与证据发现；T02.3 业务语义、个人身份和映射生成；T02.4 独立验证与部分能力发布；T02.5 采集执行、覆盖与增量；T02.6 企业制品分发、升级及兼容；T02.7 反馈演进及端到端反向验证。沿用 SIM03–08，不建立平行工程路线。
 
-### ADP-001：能力分层与资产组合（Proposed）
+### ADP-001：能力分层与资产组合（Accepted direction，2026-12-06）
 
 沿用四逻辑平面，不新建独立服务。区分可复用的连接能力（认证、传输、分页、增量等）、平台知识（API、平台默认数据结构和行为）、企业业务知识（需求阶段、身份、职责、关联、语义描述及权威规则）、个人配置（授权引用、关注范围、采集偏好）。公共平台 Adapter 可组合前三者中的公共部分；企业工程按需复用或补充连接、覆盖平台映射、注册私有语义，保持可审计依赖和证据。个人配置独立于分发资产，不要求为每个账号重新生成制品。Canonical Compatibility Layer 是协议/消费职责，不等同再次接入来源。优先声明式规则；难以表达时允许受控可测试代码，不先设计通用 DSL。Builder 在授权审查中生成候选资产，独立验证及人工核实后发布；Runtime 不依赖逐次模型调用。继承来源权限，不复制企业 RBAC；角色用于感知范围而非授权。当前版本仅在需求、任务及关联活动和 Agent 上下文内验证，不纳入通用领域作用域。
 
 公开对照（2026-12-06）：[Airbyte Connector Builder](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/overview)、[custom components](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/custom-components)、[AI Assistant](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/ai-assist)：声明式连接及代码补充、AI 辅助生成，不能据此推定企业语义可自动核实；[Meltano integration](https://docs.meltano.com/guide/integration)：发现、字段选择和同步状态分离；[Backstage external integrations](https://backstage.io/docs/features/software-catalog/external-integrations/) 与 [entity lifecycle](https://backstage.io/docs/features/software-catalog/life-of-an-entity/)：采集和实体处理分工；[OpenAPI](https://swagger.io/specification/v3/)：接口描述可供机器读取，但企业特定流程与实际数据权限仍需证据。仅借鉴机制，不选定依赖，不承诺上述产品全部功能免费开源。
 
 反例：两企业均使用 Jira 但相同状态名含义不同；平台升级改变分页而企业语义不变；个人角色/关注改变但制品无需重发；企业未暴露历史接口仍可提供当前事实；同一企业两来源共同承载需求与部署，公共连接器不应硬编码跨系统规则。SIM04/05/06 后续实证；当前仅公开文档对照及候选设计，未运行测试、未授权代码或改变 FR。
+
+### ADP-002：授权平台审查与无公开文档接入（用户确认目标；具体机制 Proposed，2026-12-06）
+
+企业内部自建、非公开平台是第一代智能 Adapter 的主要目标场景，不以公开 API 文档或 SDK 为前提。用户指定平台、授权身份及审查范围，优先复用企业提供的接口/文档；缺文档时可观察合法浏览器会话中的正常只读业务操作和网络请求，发现实际接口并生成独立企业适配工程。仅限企业允许的访问与自动化，不绕过认证、访问限制、MFA 或反自动化机制，不默认探测未指定接口或跨域资源。页面提取作为接口不可直接使用时的可选降级路径，不承诺通用支持。
+
+审查输入可组合：已有公共平台知识、授权内部文档/OpenAPI、用户提供的脱敏 HAR 或网络记录、受控浏览器观察（CDP/Playwright/宿主现有能力）、页面业务术语和人工说明。优先被动观察，主动验证只针对已明确允许且确认无业务写入副作用的操作，不能仅凭 HTTP GET/POST 判断读写。只采集指定来源及必要字段；HAR 默认脱敏仍需检查 URL、请求/响应体和企业数据，凭据及认证状态仅保留在本地受控运行时，不进入模型提示、日志、测试样本、共享资产或 GitHub。内网审查在可访问的授权本地环境实施，模型外发需企业允许，否则使用本地模型或人工脱敏证据；当前 ChatGPT 不访问实际企业内网。
+
+候选流程：限定审查目标 → 观察页面与对应请求 → 归纳接口、参数、响应结构、身份机制、分页/增量、错误及能力覆盖 → 形成可追溯 API Profile、业务语义候选与映射 → 生成 Connector/Adapter、Semantic Descriptor、独立样本及测试 → 人工核实、受控运行、版本化分发。证据分离：观测行为、推断、已核实规则、不支持/未观察到分别记录；单次请求不能证明接口稳定、历史完整、权限或业务含义。跨账号/角色差异用独立授权测试身份验证。
+
+执行路径优先级候选：企业批准的正式 API；经批准的已观测只读内部 API（使用个人受支持认证）；必要时依赖用户授权的浏览器会话执行只读查询；再降级为授权页面提取。不能因可观察就推定可独立调用或长期自动化；会话过期/验证码/MFA需用户按正常流程重新认证；无法满足条件时声明能力缺失。发现工具与日常执行分离，优先轻量 HTTP runtime，不强制持久浏览器或每次模型调用。个人身份与关注范围优先在来源查询收敛，允许必要依赖查询。浏览器依赖、客户端版本兼容与资源预算须实际验证。
+
+公开对照： [Chrome DevTools Network/HAR](https://developer.chrome.com/docs/devtools/network/reference/)、[CDP Network](https://chromedevtools.github.io/devtools-protocol/tot/Network/)、[Playwright Network](https://playwright.dev/docs/network)、[API testing](https://playwright.dev/docs/api-testing)、[Authentication](https://playwright.dev/docs/auth)、[Airbyte Connector Builder](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/overview)。仅借鉴观察和连接器生成机制，未选定依赖，CDP/Playwright 与实际宿主/浏览器版本待验证。
+
+SIM05 既有独立未知平台盲测建议增加无文档路径：提供授权模拟 Web 页面及普通业务操作，不提供预制映射或接口契约；独立 oracle 验证生成制品的身份、需求/任务、状态、分页、关联、部分覆盖及会话失效。验证至少一种内部平台路径，其他能力按实际支持声明，不修改既有 FR、Schema 或当前 SIM03 授权；未实际运行平台或测试。
