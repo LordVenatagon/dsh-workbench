@@ -158,6 +158,11 @@ These are historical regression records, not live CI or production acceptance; c
 
 [Product and engineering roadmap](docs/PRODUCT-ROADMAP.md) · [First-release gates](docs/FIRST-RELEASE-GATES.md) · [Test evidence](evidence/) · [Protocol open gates](reference/S1-RC02-05/OPEN-GATES.md)
 
+
+## Market and product research
+
+The [market and product research area](docs/research/market/README.md) tracks user pain points, competitors, industry developments, market potential, and validation evidence. Initial report: [MR-001 — Market landscape and potential (2026-12-06, Chinese)](docs/research/market/2026-12-06-market-landscape.md). Research findings are separate from approved product direction, architecture decisions, and engineering authorization.
+
 ## Quick start
 
 The prototype and reference implementations can be explored today; there is no released DSH plugin to install. Clone the private repository in an authorized environment:
