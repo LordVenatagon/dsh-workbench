@@ -1,6 +1,6 @@
 # DSH Workbench — T02 工程详细设计准备度审查
 
-状态：2026-12-06 Proposed（工程设计待逐项确认）。用户要求暂停 T03，先核实 T02 是否足以交给 Codex 或其他 Agent 实现。ADP-001–007 的 Accepted 总体架构不撤销；T02 理论方向已确认，但详细设计未就绪，不能将总体架构完成等同于工程任务 ready。
+状态：2026-12-06 Accepted design（C01–08 用户全部认可）；归档退出 Review Open。以下原轮次状态为历史记录。用户要求暂停 T03，先核实 T02 是否足以交给 Codex 或其他 Agent 实现。ADP-001–007 的 Accepted 总体架构不撤销；T02 理论方向已确认，但详细设计未就绪，不能将总体架构完成等同于工程任务 ready。
 
 ## 审查依据与限制
 
@@ -59,14 +59,14 @@ rc.2 Manifest 仅有 id/version/protocolVersion/dependencies/capabilityKeys；Ca
 | 资产 | 状态 | 证据与任务 |
 | --- | --- | --- |
 | [ED-01 SDK 与模块详细设计](adapter/ED-01-SDK-AND-MODULES.md) | Proposed，用户要求继续，作为工作候选基线；具体契约待确认 | 依赖图、关键接口、执行时序、状态机、合成样例、SDK-01–10 验收设计；#9，TD-02/03/04/05/06/07/08；commit 7254502a06a7574396e1896d00c1faa5b2cc7b11 |
-| [ED-02 平台审查与 Profile 契约](adapter/ED-02-PLATFORM-INSPECTION.md) | Proposed，待用户确认 | Skill/Controller 工具边界、证据与 Profile 私有契约、三张 Mermaid 图、完整合成请求/响应/JSON 示例、INS-01–12 独立验收；#10；TD-02/03/04/05/06/07/08；commit f474bbf94048b137bac5df0a2d2d39ad27377a73 |
-| [ED-03 语义与映射契约](adapter/ED-03-SEMANTICS-AND-MAPPING.md) | Proposed，待用户确认 | Descriptor、Mapping、身份/关系、权威解析、授权版本投影、三张 Mermaid 图及 [rc.2 合成输出](adapter/ED-03-example-snapshot.json)，MAP-01–14；#9/#10/#13，衔接 #12；TD-02–08；设计 commit f16ddb556b541466bc3505196a8e650bfb43fa76，fixture commit 7d02bb41dedf02da17c8a40ebc5784fad288b834 |
-| [ED-03A/03B 规则增强及技术选型](adapter/ED-03B-MAPPING-ENGINE-ADR.md) | Accepted direction（用户确认转向 TS）；工程实证未完成 | 结构化 TypeScript SDK、规则静态元数据、领域函数、Ajv2020、隔离/预算/追溯契约；MAP-15–20、更新 TECH-01–08、两张 Mermaid；#9/#10/#13/#14；commit b78bdb8834674f3f2a5d514b41acddc0d1ed3c11；历史 CEL 方案已替代 |
-| [ED-04 智能生成与独立验证](adapter/ED-04-BUILDER-AND-INDEPENDENT-VALIDATION.md) | Accepted direction（用户确认）；工程实证未完成 | TS 工程生成 Skill、候选制品/报告/审批契约、独立 oracle 分区与盲测、能力级启用、四张 Mermaid、GEN-01–12；#10 依赖 #9，衔接 #11/#12/#13；TD-02–08；确认 commit 90e09ba6af99ff18072429b5d1ccae96ca6f1f8c |
-| [ED-05 Runtime 调度与同步事务](adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md) | Proposed，待用户确认 | 调度/预算/范围、独立读单元、游标/局部提交、原子事务/撤权、恢复、资源与 RT-01–16、五张 Mermaid；#9/#14，衔接 #11–13；TD-02–08；commit 4375be1605d3a65b3d5a480b985644f2f8dd8c67 |
+| [ED-02 平台审查与 Profile 契约](adapter/ED-02-PLATFORM-INSPECTION.md) | Accepted design（用户最终确认） | Skill/Controller 工具边界、证据与 Profile 私有契约、三张 Mermaid 图、完整合成请求/响应/JSON 示例、INS-01–12 独立验收；#10；TD-02/03/04/05/06/07/08；commit f474bbf94048b137bac5df0a2d2d39ad27377a73 |
+| [ED-03 语义与映射契约](adapter/ED-03-SEMANTICS-AND-MAPPING.md) | Accepted design（用户最终确认） | Descriptor、Mapping、身份/关系、权威解析、授权版本投影、三张 Mermaid 图及 [rc.2 合成输出](adapter/ED-03-example-snapshot.json)，MAP-01–14；#9/#10/#13，衔接 #12；TD-02–08；设计 commit f16ddb556b541466bc3505196a8e650bfb43fa76，fixture commit 7d02bb41dedf02da17c8a40ebc5784fad288b834 |
+| [ED-03A/03B 规则增强及技术选型](adapter/ED-03B-MAPPING-ENGINE-ADR.md) | Accepted design（用户最终确认）；工程实证未完成 | 结构化 TypeScript SDK、规则静态元数据、领域函数、Ajv2020、隔离/预算/追溯契约；MAP-15–20、更新 TECH-01–08、两张 Mermaid；#9/#10/#13/#14；commit b78bdb8834674f3f2a5d514b41acddc0d1ed3c11；历史 CEL 方案已替代 |
+| [ED-04 智能生成与独立验证](adapter/ED-04-BUILDER-AND-INDEPENDENT-VALIDATION.md) | Accepted design（用户最终确认）；工程实证未完成 | TS 工程生成 Skill、候选制品/报告/审批契约、独立 oracle 分区与盲测、能力级启用、四张 Mermaid、GEN-01–12；#10 依赖 #9，衔接 #11/#12/#13；TD-02–08；确认 commit 90e09ba6af99ff18072429b5d1ccae96ca6f1f8c |
+| [ED-05 Runtime 调度与同步事务](adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md) | Accepted design（用户最终确认） | 调度/预算/范围、独立读单元、游标/局部提交、原子事务/撤权、恢复、资源与 RT-01–16、五张 Mermaid；#9/#14，衔接 #11–13；TD-02–08；commit 4375be1605d3a65b3d5a480b985644f2f8dd8c67 |
 | [ED-05A 首代性能优先级调整](adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md) §12 | Accepted（用户确认） | 基础可用、资源有界、FR11 代表性负载验收保留；深度性能优化后置；TECH07/RT16、#9/#14；commit 8685781144864a64327fbfe9270267a98b3b9b3d |
-| [ED-06 企业制品及生命周期](adapter/ED-06-PACKAGE-AND-LIFECYCLE.md) | Proposed，待用户确认 | 不可变已编译 npm 风格制品、离线依赖、可信发布与审批、个人实例、兼容/隔离、升级/回滚 journal、四张 Mermaid、PKG-01–14；#11 依赖 #10/#9，衔接 #12–14；TD-02–08；commit 29116ac37cc5ba8ca260f57e23e5c03bea7c549a |
-| [ED-07 反馈及语义纠偏](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) | Accepted direction（用户确认）；工程实证未完成 | 反馈/影响/修订/纠偏契约、同结构语义漂移、消费者失效、五张 Mermaid、EVO-01–14；#12/#13/#14；TD-02–08；确认 commit 9192bb73982c59829118fca79935ab892cb58872 |
+| [ED-06 企业制品及生命周期](adapter/ED-06-PACKAGE-AND-LIFECYCLE.md) | Accepted design（用户最终确认） | 不可变已编译 npm 风格制品、离线依赖、可信发布与审批、个人实例、兼容/隔离、升级/回滚 journal、四张 Mermaid、PKG-01–14；#11 依赖 #10/#9，衔接 #12–14；TD-02–08；commit 29116ac37cc5ba8ca260f57e23e5c03bea7c549a |
+| [ED-07 反馈及语义纠偏](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) | Accepted design（用户最终确认）；工程实证未完成 | 反馈/影响/修订/纠偏契约、同结构语义漂移、消费者失效、五张 Mermaid、EVO-01–14；#12/#13/#14；TD-02–08；确认 commit 9192bb73982c59829118fca79935ab892cb58872 |
 
 已读治理及 SIM02 源码/协议，SIM03 实际交付待复核；已授权 #4 不受影响，T03 继续暂停。
 
@@ -93,3 +93,8 @@ TD01/03/04/05/06 静态设计证据 Pass；TD02/07/08 Open，待 C01–08 与有
 ## 项目负责人最终设计评审报告
 
 [T02 关键设计节点确认稿](adapter/T02-DESIGN-REVIEW-REPORT.md)（commit 9f55a0560fad8aca2a85affac4682ef891863779）：按 C01–08 汇总目标、设计取舍、贯穿业务案例、必须约束/工程自主、实证风险及最终确认项，便于不重复阅读七轮详细设计即可评审。仅评审入口，不替代权威契约或新增功能。当前图表库存以审查 §7.1 为准（52 专项 Mermaid、22 共享双语 Mermaid、23 SVG；本报告导航图为既有架构的引用性概览，不计入独立设计图库存）。仍 Review Open，不扩大工程授权。
+
+
+## 用户理论评审已通过（2026-12-06）
+
+C01–08 全部认可；[正式统一契约](adapter/T02-INTEGRATION-CONTRACT.md) commit 6f72cb27772f0814261412ffa7254f2272558993；[评审结果及 T-DoD](adapter/T02-HANDOFF-REVIEW.md) §8。ED01–07/TS ADR 的已确认行为为正式设计基线，原候选表述仅历史。TD01/03/04/05/06/07 Pass（设计），TD02/08 仅待归档覆盖及正式退出确认。理论不再扩展；实际测试/渲染及 SIM03 审计限制保留。#4 不变，#9–14 proposed，T03 暂停。
