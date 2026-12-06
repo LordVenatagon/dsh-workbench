@@ -51,3 +51,14 @@ rc.2 Manifest 仅有 id/version/protocolVersion/dependencies/capabilityKeys；Ca
 ## 决策边界
 
 总体架构 Accepted，工程详细设计 Proposed；不强制独立微服务、额外模型、专用 DSL 或复杂管理系统。优先免费开源可审计依赖及宿主能力；模型/Agent 是开发阶段能力，不是每次同步依赖。技术选型、文件路径、实现签名、资源阈值以真实工程证据和批准 ADR 决定。当前仅审查和设计，不运行实际平台、变更 schema、生产代码或发布门槛。
+
+## T02 专项成果索引与 T-DoD 追踪
+
+治理：[GOV-002 §8（含 §8.6）](DEVELOPMENT-GOVERNANCE.md)。总体架构：[ADP-001–007](ADAPTER-ARCHITECTURE.md)，保留确认图表。需求：[#8](https://github.com/LordVenatagon/dsh-workbench/issues/8)，任务 #9–14。详细设计资产按下表逐轮登记，最终 TD-01–08 逐项核实；不得按轮数计算完成率。
+
+| 资产 | 状态 | 证据与任务 |
+| --- | --- | --- |
+| [ED-01 SDK 与模块详细设计](adapter/ED-01-SDK-AND-MODULES.md) | Proposed，待用户确认 | 依赖图、关键接口、执行时序、状态机、合成样例、SDK-01–10 验收设计；#9，TD-02/03/04/05/06/07/08；commit 7254502a06a7574396e1896d00c1faa5b2cc7b11 |
+| ED-02–07 | Open | 待逐轮细化并链接；T02 整体未退出 |
+
+已读治理及 SIM02 源码/协议，SIM03 实际交付待复核；已授权 #4 不受影响，T03 继续暂停。
