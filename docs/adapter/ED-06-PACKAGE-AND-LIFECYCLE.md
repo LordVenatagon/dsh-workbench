@@ -1,5 +1,7 @@
 # ED-06 — 企业 Adapter 制品、安装与生命周期详细设计
 
+**现行确认状态（2026-12-06）：Accepted design。** 用户审阅 [关键设计报告](T02-DESIGN-REVIEW-REPORT.md) 后明确“理论方面全部认可”，C01–08 已批准；本文件按 [已确认统一契约](T02-INTEGRATION-CONTRACT.md) 实施，以下原轮次 Proposed/待确认及 TD Open 表述保留为历史过程记录，当前专项状态以 [交接审查](T02-HANDOFF-REVIEW.md) 最新结论为准。实际依赖、宿主、隔离与测试仍待实证；非 Task Ready，不扩大 #4 或授权 #9–14。
+
 状态：Proposed，2026-12-06；以 [GOV-002](../DEVELOPMENT-GOVERNANCE.md) blob 3303b7003af350fcc8a65413cec8d93f43a7be38、[ADP-006](../ADAPTER-ARCHITECTURE.md)、[INTEGRATION-LIFECYCLE](../INTEGRATION-LIFECYCLE.md) blob 47d87030de81a8a24bf9f6b120bf7db103fcf、[ED01](ED-01-SDK-AND-MODULES.md)、[ED03B TS ADR](ED-03B-MAPPING-ENGINE-ADR.md)、[ED04](ED-04-BUILDER-AND-INDEPENDENT-VALIDATION.md) blob 6a1d24fe0b4b35757fca48244fdc1531a13219f3、[ED05/05A](ED-05-RUNTIME-AND-SYNCHRONIZATION.md) blob 95293113569d8382ab45c85debdb19c30dfa9214 为基准。ED05A 已确认性能后置；ED05 其他契约作为工作候选，不将用户继续讨论视为全部冻结。推进 TD02–08；主任务 #11 SIM06，依赖 #10/#9 已验收，衔接 #12/#13/#14。#4 既有授权不变，T03 暂停。
 
 ## 1. 产品范围与技术选择
