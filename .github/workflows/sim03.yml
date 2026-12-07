@@ -5,6 +5,7 @@ on:
     branches:
       - engineering/sim03-http
       - codex/sim04
+      - codex/sim05
 
 permissions:
   contents: read
@@ -38,3 +39,8 @@ jobs:
         run: |
           $pnpm = Join-Path $env:RUNNER_TEMP 'sim03-toolchain/node_modules/pnpm/bin/pnpm.mjs'
           node $pnpm test
+      - name: Observe the public SIM-05 browser fixture
+        if: github.ref == 'refs/heads/codex/sim05'
+        run: |
+          $pnpm = Join-Path $env:RUNNER_TEMP 'sim03-toolchain/node_modules/pnpm/bin/pnpm.mjs'
+          node $pnpm test:sim05-browser
