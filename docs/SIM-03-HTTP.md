@@ -1,6 +1,6 @@
 # SIM-03 · 可复现的 HTTP 接入切片
 
-关联 [WB-TASK-002 / Issue #4](https://github.com/LordVenatagon/dsh-workbench/issues/4) 与 [权威任务](CODEX-TASK-01.md)。样本覆盖 SIM02 需求和部署的 12 个虚拟时钟检查点。质量、文档、Agent 等其他来源继续由原参考回归覆盖。技术决策见 [ADR 0001](adr/0001-sim03-production-stack.md)。
+关联 [WB-TASK-002 / Issue #4](https://github.com/LordVenatagon/dsh-worknerve/issues/4) 与 [权威任务](CODEX-TASK-01.md)。样本覆盖 SIM02 需求和部署的 12 个虚拟时钟检查点。质量、文档、Agent 等其他来源继续由原参考回归覆盖。技术决策见 [ADR 0001](adr/0001-sim03-production-stack.md)。
 
 ## 运行
 

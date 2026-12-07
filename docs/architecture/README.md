@@ -1,10 +1,10 @@
-# 架构图源文件索引
+# DSH WorkNerve — 架构图源文件索引
 
 [English](README.en.md) · [项目首页](../../README.md)
 
 SVG 是可编辑矢量源文件，固定布局、无脚本和外部资源。以下 Mermaid 保留前版逻辑图作为文本参考。修改时同步中英文及正式架构文档；图示不代表已实现。
 
-## 01 · 七层逻辑架构
+## 01 · DSH WorkNerve · 七层逻辑架构
 
 [SVG](zh/01-logical-layers.svg)
 

@@ -1,4 +1,4 @@
-# DSH Workbench — 文档与理论资产导航
+# DSH WorkNerve — 文档与理论资产导航
 
 本页是全项目文档的统一导航（documentation map），不复制正式契约、决策、验收或任务状态。各领域权威文件与 GitHub Issue 才是事实来源；[开发治理 §8](DEVELOPMENT-GOVERNANCE.md) 规定理论退出和文档维护规则。技术规范目前以中文为主；项目介绍见 [中文 README](../README.md) / [English README](../README.en.md)。
 
@@ -23,7 +23,7 @@
 | T02 | [ADAPTER-ENGINEERING-DESIGN](ADAPTER-ENGINEERING-DESIGN.md)：专项成果唯一导航；[ADP 总体架构](ADAPTER-ARCHITECTURE.md)；详细契约、样例、验收、图及历史均由该入口链接 |
 | T03 | [PERCEPTION-ARCHITECTURE](PERCEPTION-ARCHITECTURE.md)：个人感知、事件、时序影响、注意力、Atlas/Agent 消费；PER-007 为成果索引与工程交接 |
 | T04 | [BUSINESS-CONTEXT](BUSINESS-CONTEXT.md) ：授权消费边界与 T04 Agent 关联、会话及业务上下文专项入口；具体状态与设计见该文 |
-| T05 | [INTEGRATION-LIFECYCLE](INTEGRATION-LIFECYCLE.md)、T02 ED06、T01 权限语义为已有团队/企业共享基础；独立专项尚未正式启动 |
+| T05 | [INTEGRATION-LIFECYCLE](INTEGRATION-LIFECYCLE.md)：团队、企业资产共享、身份与授权专项入口；复用 T02 ED06、T01 权限语义 |
 | T06 | T02 ED07 为现有反馈与知识纠偏基础；独立智能演进专项尚未正式启动 |
 
 专项正式状态以 [治理 §8.5](DEVELOPMENT-GOVERNANCE.md#85-当前落地)、各专项入口及最新 T-DoD 记录为准，不在本页另维护状态表。不把既有跨专项基础重复设计或复制为未来专项。
@@ -33,7 +33,7 @@
 | 用途 | 入口 |
 | --- | --- |
 | Agent 协作、授权、交付 | [AGENTS.md](../AGENTS.md) |
-| 现行工程任务 | [CODEX-TASK-01](CODEX-TASK-01.md)、[GitHub Issues](https://github.com/LordVenatagon/dsh-workbench/issues) |
+| 现行工程任务 | [CODEX-TASK-01](CODEX-TASK-01.md)、[GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) |
 | 迁移及复用边界 | [TRANSITION](TRANSITION.md) |
 | 工程能力建设指导 | [AGENT-ENGINEERING](AGENT-ENGINEERING.md) |
 | 历史原始交接 | [ENGINEERING-HANDOFF](ENGINEERING-HANDOFF.md)、[archives](../archives/)、[历史完整性清单](engineering-transition-1.0.SHA256SUMS.txt) |

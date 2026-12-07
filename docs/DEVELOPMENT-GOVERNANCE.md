@@ -1,4 +1,4 @@
-# DSH Workbench — 双轨研发与决策治理
+# DSH WorkNerve — 双轨研发与决策治理
 
 状态：Accepted；2026-12-06 用户确认双轨研发及重要决策持久化原则。下列操作细则为该原则的默认落地方式，可按实际证据调整。本文不新增工程授权或发布门槛。
 
@@ -47,6 +47,10 @@ UI 与交互设计、工程审计、技术研究为持续横向工作。建议�
 - 理由：避免串行过度设计，通过实际工程证据验证理论，并保持跨会话与 Codex 的一致性。
 - 影响：ChatGPT/Codex 协作、任务交接、架构治理；不改变当前工程入口、基线、发布门槛或企业访问权限。
 - 关联：../AGENTS.md、PRODUCT-ROADMAP.md、CODEX-TASK-01.md。
+
+### 2026-12-07 — 项目品牌迁移
+
+状态：Accepted，用户确认。DSH WorkNerve 取代 DSH Workbench 作为项目品牌，WorkNerve 为长期独立品牌方向。决定、定位、理由及实施边界见 [产品愿景](PRODUCT-VISION.md#项目发展方向)，阶段安排见 [产品路线](PRODUCT-ROADMAP.md#长期品牌方向)。仓库原地改名，保留版本历史、原生工作项和发布记录。既有包名、协议及运行标识、Atlas 原件和历史证据沿用原版本。
 
 ## 6. 公开产品语义验证（用户要求，2026-12-06）
 
@@ -104,6 +108,8 @@ T02 于 2026-12-06 正式达到 **Theory Complete**：用户明确认可 ADP-001
 
 
 T03 于 2026-12-07 正式达到 **Theory Complete**。用户认可理论及路线，并授权细化充分时退出；[PER-001–007 专项入口及最终审查](PERCEPTION-ARCHITECTURE.md) 为完整设计与 TD-01–08 最终判定唯一权威。首代个人策略、可信事件、时序影响、注意力与 Atlas/Agent 消费闭环已收敛；真实工程、宿主、图表实际渲染及独立 Agent 实测限制在 PER-007 披露。#16–20 为 Proposed 工程候选，未授权实施；#9 原授权与 PR #15 待审状态不变，#3/#4 已验收关闭。T04 理论前置条件解除，需独立启动，不授予工程权限。
+
+T04 于 2026-12-07 正式达到 **Theory Complete**：用户认可跨专项反馈闭环并同意文档整理后进入下一阶段。[BUSINESS-CONTEXT](BUSINESS-CONTEXT.md) CTX-01–06 为唯一现行设计与 TD-01–08 最终记录，固定基准 [3ce7cac](https://github.com/LordVenatagon/dsh-worknerve/blob/3ce7cac3f2847b8ad02d60b158773e4326c4cd4e/docs/BUSINESS-CONTEXT.md)。#23–26 为 Proposed / 未授权实施，实际宿主、企业、可靠性、图表渲染及独立 Agent 实测仍开放，原 FR/P2/rc.2 不变。T05 理论前置解除；复用 INTEGRATION-LIFECYCLE、ED06、SEM-007A、C08，不扩大首代产品范围。此记录不启动工程。
 
 ### 8.6 专项闭环成果的完整固化（用户要求，2026-12-06）
 
