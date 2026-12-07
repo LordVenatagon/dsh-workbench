@@ -159,6 +159,29 @@ MCP 使用官方开源 TS SDK，优先本地 stdio 客户端启动轻量 facade�
 
 验收增量：B09 同一授权任务从 Native/MCP 得到同源同版本且等价语义结果（允许投影差异），UI 关闭、Core 运行仍可消费；B10 外部客户端不能伪造 session/任务、扩大授权、执行绑定写操作；撤权后旧句柄、在途返回及缓存失效；B11 Core 停机/本地通道不可用明确拒绝，不直读数据库、不泄漏；B12 DSH 绑定、事件归因、感知闭环不依赖 MCP 服务，MCP 故障不破坏原生观察；B13 不支持的协议/客户端安全拒绝或使用经验证的兼容版本，不降低权限。复用 #13 的共享 Context 与 #14 的可靠性；真实 DSH/外部客户端验证未完成，后续细化权限与验收。未修改 FR/P2、schema、代码、任务或实施授权。
 
+### CTX-01B：双向会话定位与任务工作台复用（Proposed，2026-12-07）
+
+用户提出后续任务工作台关联及跳转会话的要求。首代底层需支持双向定位（既有 FR-10/产品路线），未来 L2–L4 专属 UI 复用同一能力，不提前建设完整任务工作台。Binding 解决关系，Session Locator 解决导航，Host Bridge 负责宿主执行观察，MCP 负责授权 Context 消费，ACP 不是导航前置依赖。推荐复用 DSH 原生客户端，不重建聊天界面、不直接构造固定 URL。
+
+实际公开源码依据（DSH da0d984，2026-12-07 静态读取）：[ui-workspace navigation.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-workspace/src/client/navigation.ts)（blob 4a7051e1ce510842771da9cd8ed2c8fce4db10f3）公开 UiWorkspace.openSession(target: SessionTarget): void，SessionTarget 支持已知 session 或可证明的 direct-parent subagent address；[ui-schedule session-link.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-schedule/src/client/session-link.ts)（f23eb3fa9c02f1140a73d023d42cbe56e38775d2）已有定时任务原始会话引用及 available/loading/archived/unavailable 检测，使用 Host list 而非本地残留 row；[ui-session](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-session/README.md)（f3a39e7803cd2c8e4f7fa2212c85d3f1113ad14a）有会话资源级 access hooks。上游 [document-relative routes](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/notes/implemented/architecture/2026-09-14-web-document-relative-app-routes.md) 明确 deep direct loads/reloads 非入口，因此不得拼接未经验证的固定 Web deep link；dsh-session: mention 是上下文引用语法，不能直接当 OS 跳转协议。以上仅源码证据，未在用户实际版本运行，需验证插件依赖、Web/Desktop/多工作区权限及导航行为。
+
+逻辑契约：持久 BindingRecord 仍存 host source instance + stable native session id、subjectRef、安全分区等，不存易失 URL/端口/token 或显示标题作为身份。SessionLocator 是授权、即时解析的导航能力（resolveSessionTarget(sessionKey) / openSession(target) 逻辑签名，不冻结物理 API）；Provider 返回 available/loading/archived/unavailable/unsupported 等经授权安全投影及原生目标，拒绝未授权对象存在性泄漏。导航调用前复查绑定、宿主访问权限、业务可见性、当前 epoch 与实际身份；不使用旧缓存或仅按标题/cwd 猜会话；不能验证则禁用跳转或仅显示获准引用。DSH 插件内由 ctx.uiWorkspace.openSession(target) 候选调用，使用真实 SessionTarget，跨工作区以当前宿主允许目标为准。该方法返回 void，不将调用即视为成功；验收需观察目标会话实际显示或可信状态确认。归档不自动恢复/重启，删除不重建同名会话，断连不假装可打开。打开仅导航，不发送 prompt、不 resume 执行、不自动修改当前业务目标或业务状态；若实际宿主打开历史会话存在自动执行副作用则先验证安全分支，不能满足即禁用该路径。快速连续点击仅最新导航意图可更新视图。会话定位与 Context 消费、执行权限独立。反向由 DSH 会话可信入口查询该 session 的获准 bindings，选 EntityRef 进入现有 Workbench 观察路径；保留 Atlas 原位置/缩放/选择及返回体验，不改变冻结原件，具体 UI 后续按原 P2 验收。无业务可见性则不展示关联对象。
+
+```mermaid
+flowchart LR
+ W[Requirement / Stage / Task view] --> B[Binding service]
+ B --> L[Authorized session locator]
+ L --> N[DSH native openSession]
+ N --> H[Original conversation]
+ H --> R[Authorized bindings by session]
+ R --> V[Workbench object locator]
+ V --> W
+ L -.-> X[Future host-specific locator]
+ B -.-> M[MCP context only]
+```
+
+未来独立工作台的 Host Locator Provider 可解析宿主认可的 deep link 或可信 IPC/Bridge；不同宿主支持程度分别声明，不强制 ACP；仅有 MCP 工具调用的外部 Agent 无可信 session identity/locator，不声称可跳转。首代真实 DSH 双向定位必需，外部宿主跳转/子任务精确锚点在实际支持时扩展，不构成新 FR。独立验收候选 B14 两任务多会话、同名会话按稳定 id 打开准确原会话；B15 跨 workspace/权限撤销/归档/删除/断线不误跳、不自动恢复/执行；B16 从会话返回获准业务对象并保持观察位置，未授权不泄漏；B17 连续点击 A/B 不打开迟到 A，导航失败保留原位和可解释提示；B18 仅 MCP 的外部调用不能宣称真实会话定位。后续按实际 DSH 安装版本验证真实浏览器/桌面、原 P2、FR-08/10/13；若公开 API 不可用，优先寻找版本适用的官方入口，不能靠私有 URL、绕过访问控制或伪造通过降低 FR-10。未修改代码、schema、FR、Issue 或工程授权，待用户确认详细设计。
+
 ### 推进与 T-DoD
 
 | 设计切片 | TD / 预期退出证据 |
