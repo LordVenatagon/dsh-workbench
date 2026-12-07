@@ -49,3 +49,62 @@
 状态：Exploring / 启动（2026-12-07）。依据用户确认 T04 整理后进入下一阶段及 GOV-002 专项顺序。输入基准 [3ce7cac](https://github.com/LordVenatagon/dsh-worknerve/commit/3ce7cac3f2847b8ad02d60b158773e4326c4cd4e)，本节为 T05 单一入口，不建立平行文档。首轮目标 TD-01/02/07：审查并收敛同一企业多人复用 Adapter 资产、独立身份/凭据/权限和个人观察的最小闭环，以及团队能力与后续协作边界；不把探索当确认。
 
 复用：本页既有接入流程、[T02 ED06](adapter/ED-06-PACKAGE-AND-LIFECYCLE.md) 制品与信任、[ED07](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 反馈、[C08](adapter/T02-INTEGRATION-CONTRACT.md) 授权与纠偏栅栏、[SEM-007A](BUSINESS-SEMANTICS.md) 个人采集和权限、[T03](PERCEPTION-ARCHITECTURE.md) 个人策略、[T04](BUSINESS-CONTEXT.md) 独立会话与授权消费。按 [产品路线](PRODUCT-ROADMAP.md) 第一代允许企业制品多人独立安装/认证，不要求团队共享观察、中心化组织管理、企业写入、团队 Agent 调度或新权限系统；团队共享资产与共享业务数据严格区分，不改变源 ACL。团队范围及后续能力须另行明确确认。先查现有资产及实际代码/Issue，复用已有工程，按 TD-01–08 逐项推进；#23–26 保持 Proposed，#28/#29 为研发基础设施而非产品 T05，不重复建设。当前仅启动与阅读入口，无新增工程任务、协议或发布门槛，实际企业接入另授权。
+
+### T05-01 — 资产协作平面与业务范围（Proposed，待用户确认）
+
+审查基准 [09a07b7](https://github.com/LordVenatagon/dsh-worknerve/commit/09a07b7b88074a5bc161b5d22f114057e0dc7b9b)，2026-12-07。TD-01/02/07 首轮候选，非 Accepted、非工程授权。已核查 GOV-001/002 §8.7、导航、路线、FR、SEM-007A、ED06/07、C08、PER、CTX、SIM03/04 代码及 #4/#9/#10–14/#23–29 和开放 PR。#4/#9 已验收关闭；#10 Blocked（独立 oracle/runner/控制面，草稿 PR #21）；#11–14 未自动授权，#23–26 Proposed，#28/29 独立研发基础设施，PR #27 未合并。SIM03/04 已有合成授权分区、epoch、个人采集/感知 Snapshot、SQLite 及重启复验；未见生产企业身份、制品分发或跨成员反馈实现；未重新运行测试。保留现有 FR/P2/rc.2/Atlas 与实际任务授权。
+
+**候选决策 A01：** 首代采用轻量 Asset Space（资产空间：可信企业私有制品来源、治理域、获准共享配置引用）与 Business Scope（原平台项目/系统/成员/角色及业务对象的获准关系）分离。前者是本地逻辑配置，不是新增业务实体或中央成员目录；后者复用 SEM-007A 与源 ACL，不维护平行组织树。允许个人不加入资产空间、加入多个独立资产空间；资产空间不构成新的需求层级，既不等于 workspace/authorizationPartition，也不自动授予业务权限。组织名称、邮箱、相同 Adapter 或团队名称不能证明同一身份/企业/来源。跨企业私有资产默认隔离。
+
+```mermaid
+flowchart TD
+ subgraph Assets["01 企业资产协作平面"]
+  P["公共 SDK / Adapter"] --> R["企业私有工程"]
+  R --> V["独立审核 / 获准发布"]
+  V --> D["已有 Git / Registry / 制品库"]
+ end
+ subgraph LocalA["02 成员 A · 本地运行"]
+  IA["A 个人身份 / Broker"] --> RA["A AdapterInstance / Runtime / 私有缓存"]
+  RA --> CA["A Perception / Context"]
+  CA --> UA["A Workbench / Agent"]
+ end
+ subgraph LocalB["02 成员 B · 本地运行"]
+  IB["B 个人身份 / Broker"] --> RB["B AdapterInstance / Runtime / 私有缓存"]
+  RB --> CB["B Perception / Context"]
+  CB --> UB["B Workbench / Agent"]
+ end
+ D -->|同一获准制品 digest| RA
+ D -->|同一获准制品 digest| RB
+ S["03 原平台：需求系统 / GitLab / Jenkins / 内部平台"] -->|A 的源 ACL| RA
+ S -->|B 的源 ACL| RB
+ CA -.->|授权脱敏反馈 ED07| R
+ CB -.->|授权脱敏反馈 ED07| R
+```
+
+```mermaid
+flowchart TD
+ E["资产空间"] --> A1["需求 Adapter"]
+ E --> A2["GitLab Adapter"]
+ E --> A3["Jenkins Adapter"]
+ A1 --> U1["开发人员"]
+ A2 --> U1
+ A3 --> U1
+ A1 --> U2["测试人员"]
+ A3 --> U2
+ U1 --> P1["获准项目 A"]
+ U1 --> P2["获准项目 B"]
+ U2 --> P2
+ U2 --> P3["获准项目 C"]
+```
+
+**候选 A02：** 不要求专属中心服务。企业已有受控 Git/registry/制品库为资产权限与共享载体；用户可显式导入可信来源及获准制品定位，不要求新组织登录、全员目录同步或自动发现。最小共享元数据限资产空间稳定引用、可信来源/发布者策略、制品定位与精确版本/摘要引用、获准非秘密模板引用；复用 ED06 ArtifactRef、信任、安装与审批记录，不另定义 manifest/安装协议。含内部地址或业务映射的配置属于企业私有资产而非公开数据。凭据、缓存、checkpoint、感知偏好、Binding 与对话、原始反馈样本不共享。共享模板中的源范围只是候选，必须经个人连接验证。已下载制品不等同持续分发授权；已知资产撤权按企业信任/使用政策停止相关使用，离线未知撤权不能保证即时获知或远程擦除，严格在线租约是后续策略选项而非首代默认。若企业要求实时集中撤销且现有基础设施无法提供，明确阻塞其严格场景，不伪称满足。
+
+**首代候选范围：** 企业私有制品共享、可信来源配置、个人独立实例与身份、多个资产空间隔离、获准最小反馈汇总；仅补足 ED06/07 的多人衔接。非目标：组织管理/SSO 服务、共享业务视图、团队 Agent 调度、中央事实库、统一企业业务权限系统、强制集中控制面。团队 UI、自动灰度发布、跨企业知识交换后置。该建议不新增 FR。
+
+**身份与权限待下一轮细化：** 资产获取/发布权由资产来源验证，源业务访问由源系统验证，本地消费和 Agent 外发由可信宿主及既有 Context 验证；不得互相替代。业务身份映射优先源稳定账号 ID；OIDC 使用经验证 issuer+subject 且注意 pairwise subject 不可跨 client 任意合并。资产维护者不获得其他成员业务权限，Agent 不继承团队或维护者身份。保持 C08 authorizationPartition/accessEpoch/generation 的权威，不创造第二套授权栅栏。
+
+**公开产品对照（2026-12-07，官方文档，非运行实证）：** [GitLab Package Registry](https://docs.gitlab.com/user/packages/package_registry/) 及 [npm registry](https://docs.gitlab.com/user/packages/npm_registry/) 支持项目/组分发及不同 token，不能将 registry token 当业务凭据；[GitHub Packages 权限](https://docs.github.com/en/packages/learn-github-packages/about-permissions-for-github-packages) 存在独立权限或继承仓库权限两类，不能假定统一 ACL；[OpenProject Memberships](https://www.openproject.org/docs/system-admin-guide/users-permissions/memberships/) 以用户/组、项目和角色表达成员关系，不能将角色跨项目无条件继承；[OIDC Core](https://openid.net/specs/openid-connect-core-1_0.html) 的 iss/sub 稳定身份及 pairwise 反例。不依赖这些产品作为必须组件或要求付费服务，真实企业权限和可用渠道待授权实证。
+
+**初步独立预期：** A/B 安装同一 digest，但 A 仅能看到项目 A/B，B 仅能看到项目 B/C；二者同一业务对象身份可稳定引用但数据与投影不合并；A 更新偏好、撤权或退出资产空间不自动改变 B 的运行状态；B 无权维护制品仍可在获准条件下安装；无权项目的存在、数量、证据不得通过资产目录或反馈泄露。资产获取失败不等于源业务删除，源撤权不等于删除制品；同名人员、同名企业或同名项目不能自动绑定。用 #11 PKG、#12 EVO、#13 Context、#14 可靠性及已验收 SIM04 能力组合验证，不复制任务；具体新增缺口待收敛并独立授权。
+
+**推进路线（非工程任务拆分）：** T05-01 架构与范围确认 → T05-02 资产空间、身份映射与授权边界 → T05-03 多成员入职/离职、分发治理与生命周期/失败恢复 → T05-04 多成员反馈与企业知识隔离（复用 ED07）→ T05-05 贯穿样例、组合验收及 TD-01–08 最终审查。当前 TD-01/02/07 均有候选而未通过，TD-03–06/08 开放；不宣称 Theory Complete。用户确认后更新本节状态及对应权威契约引用。
