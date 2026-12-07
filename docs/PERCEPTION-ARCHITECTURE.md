@@ -1,12 +1,12 @@
 # DSH Workbench — T03 感知与事件体系
 
-状态：2026-12-06 **正式启动 / Exploring / Proposed**。用户明确启动 T03；[T02 已正式理论收尾](adapter/T02-HANDOFF-REVIEW.md)。下述启动范围、逻辑架构与推进顺序为待审查候选，PER-001 尚未获确认；不自动授予工程实施权限。T01 总体方向已确认，T02 Theory Complete，工程验证保持开放；T02 工程化需求 [#8](https://github.com/LordVenatagon/dsh-workbench/issues/8)，当前 Codex 入口仍为 #4/CODEX-TASK-01。沿用 Architecture Baseline 1.0、SEM-001–007A、ADP-001–007、Atlas 4.5.6。需求是第一代最高观察维度；不建设上层项目管理、业务流程执行引擎、通用告警平台或新的中心服务。
+状态：2026-12-07 **Review Open / 最终理论审查**。PER-001–006 候选详细设计已归档；PER-002 个人意图方向、PER-006 统一事实与差异化消费方向经用户明确认可；其余重大决策及整体退出须用户确认。以 [PER-007](#per-007最终反向验证与工程交接review-open) 为现行 T-DoD、成果索引与工程交接入口。T01 已确认总体方向、T02 Theory Complete；[#3](https://github.com/LordVenatagon/dsh-workbench/issues/3)/[#4](https://github.com/LordVenatagon/dsh-workbench/issues/4) 已验收关闭；[#9](https://github.com/LordVenatagon/dsh-workbench/issues/9) 已有授权实施记录及待审 PR #15，其他既有授权按实际 Issue。T03 工程候选 [#16](https://github.com/LordVenatagon/dsh-workbench/issues/16) 与 #17–20 均未授权实施。需求为第一代最高观察维度；不建设上层管理、企业执行引擎、通用告警平台、新中心服务。
 
 ## 启动边界与复用基准
 
 以 [GOV-002 §8](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)（含 §8.7）、[文档导航](README.md)、[产品路线](PRODUCT-ROADMAP.md)、[FR](FIRST-RELEASE-GATES.md) 为约束，启动前读取 main [7024db5](https://github.com/LordVenatagon/dsh-workbench/commit/7024db5a7eda42507de9d036cfe77cf7cd240655)。本页为 T03 唯一入口，路线与治理中的原暂停/待启动表述是启动前历史，不作为现行状态。优先更新本页及已有权威资产，必要独立资产须按 §8.7 登记；不按轮次新建文件。
 
-目标：把可信授权业务事实变成个人可持续观察的状态、真实变化和必要关注事项；在冻结 Atlas 交互与需求最高观察维度内，服务需求、任务和相关活动。第一代覆盖确定性个人范围、业务事件辨识、重要性及影响、排期/风险/阻塞观察、短暂活动与长期关注生命周期、已读/聚合/通知、Atlas 与既有授权 Agent 消费一致性。非目标：全历史重建、智能行为预测、自动业务执行、通用告警中心、团队共享观察、上层业务管理、T04 会话/子任务设计、新中心服务或全新 UI。无新的 FR 门槛、schema、工程权限或工程任务。
+目标：把可信授权业务事实变成个人可持续观察的状态、真实变化和必要关注事项；在冻结 Atlas 交互与需求最高观察维度内，服务需求、任务和相关活动。第一代覆盖确定性个人范围、业务事件辨识、重要性及影响、排期/风险/阻塞观察、短暂活动与长期关注生命周期、已读/聚合/通知、Atlas 与既有授权 Agent 消费一致性。非目标：全历史重建、智能行为预测、自动业务执行、通用告警中心、团队共享观察、上层业务管理、T04 会话/子任务设计、新中心服务或全新 UI。无新的 FR 门槛、schema 或工程权限；工程候选及依赖见 PER-007。
 
 | 复用权威 | T03 边界 |
 | --- | --- |
@@ -17,7 +17,7 @@
 | [Business Context](BUSINESS-CONTEXT.md) | 授权消费及反馈；感知输出同样检查授权及失效，不提前定义 T04 |
 | rc.2 / Atlas 4.5.6 / FR | 复用 Event、Delta、TimeFact、State、Resolution、Coverage、FactQuality；保持交互与验收基准，缺口须实证/ADR |
 
-工程反馈（2026-12-06）：[#4 / PR #7](https://github.com/LordVenatagon/dsh-workbench/pull/7) 未合并，head [07bbacb](https://github.com/LordVenatagon/dsh-workbench/commit/07bbacb3f5c660488dada6a01b0b0a35f666b711)。[交付报告](https://github.com/LordVenatagon/dsh-workbench/blob/07bbacb3f5c660488dada6a01b0b0a35f666b711/docs/reports/WB-TASK-002.md) 报告 17/17 HTTP、12/12 独立投影、526/55/40 参考回归及 [Windows CI](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47661569682) 成功。静态读取报告、runtime.ts 与 rc.2 schema，未自行复跑。留存缺口矛盾 before 被拒绝，旧水位/事实/事件不变；合法缺口仍为 backfill 且历史不完整。T03.3 必须保留此独立反例，不能将回填当实时提醒。SIM03 只是两源回环 HTTP，未验证可靠订阅、宿主、真实 ACL、生产负载或个人感知。独立复验、用户验收待完成。PR #6 未合并，Project 实际配置未核验，不作为真实感知闭环证据。#4 原授权不变，#9–14 不自动激活，#5 真实来源另行授权。
+历史启动时工程反馈（2026-12-06，当前状态见 PER-007）：[#4 / PR #7](https://github.com/LordVenatagon/dsh-workbench/pull/7) 未合并，head [07bbacb](https://github.com/LordVenatagon/dsh-workbench/commit/07bbacb3f5c660488dada6a01b0b0a35f666b711)。[交付报告](https://github.com/LordVenatagon/dsh-workbench/blob/07bbacb3f5c660488dada6a01b0b0a35f666b711/docs/reports/WB-TASK-002.md) 报告 17/17 HTTP、12/12 独立投影、526/55/40 参考回归及 [Windows CI](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47661569682) 成功。静态读取报告、runtime.ts 与 rc.2 schema，未自行复跑。留存缺口矛盾 before 被拒绝，旧水位/事实/事件不变；合法缺口仍为 backfill 且历史不完整。T03.3 必须保留此独立反例，不能将回填当实时提醒。SIM03 只是两源回环 HTTP，未验证可靠订阅、宿主、真实 ACL、生产负载或个人感知。独立复验、用户验收待完成。PR #6 未合并，Project 实际配置未核验，不作为真实感知闭环证据。#4 原授权不变，#9–14 不自动激活，#5 真实来源另行授权。
 
 ## T03 建设顺序（候选）
 
@@ -31,7 +31,7 @@
 | T03.6 | Atlas 时间线/详情/提示与 Agent 授权消费一致性；投影契约、原 P2 验收、降级和无泄漏 | 02/03/04/06 |
 | T03.7 | 异构贯穿场景、独立验收矩阵、复用审查、任务依赖及 T-DoD 最终审查 | 05/06/07/08 |
 
-以上为理论推进顺序而非工程任务拆分；依赖及已获授权的工作以 Issue 为准。TD-01/02 有启动候选证据但未通过，TD-03–08 均开放。各轮持续补齐相关 TD；最终以证据、资产归档及用户确认退出，不以轮数判定。
+以上为理论推进顺序而非工程任务拆分；依赖及已获授权的工作以 Issue 为准。各轮记录为历史设计推进证据；现行 TD 判定与工程依赖见 PER-007，以证据及用户确认退出，不以轮数判定。
 
 ## PER-001：感知分层与职责（Proposed）
 
@@ -294,6 +294,27 @@ sequenceDiagram
 官方对照（2026-12-06，文档而非实测）：[Google Discover](https://support.google.com/websearch/answer/2819496) 支持关注/取消/不感兴趣；[YouTube recommendations](https://support.google.com/youtube/answer/6342839) 支持清除反馈及暂停历史，临时研究不能等同长期兴趣；[Microsoft HAX G13–17](https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/) 强调学习、谨慎调整与全局控制。借鉴显式反馈、可解释/可逆与用户控制，不复制内容推荐的参与度目标、全量行为跟踪或黑箱范围过滤。
 
 ### 逻辑工程契约
+
+最终审查补齐首代最小个人策略契约（Proposed；沿已确认方向，不扩推荐算法）。有效规则只能使用可信注册的有限语义选择器：稳定对象/获准系统、已核实主体的批准角色、直接必要影响、事件/条件类型；多个约束交集，一条规则中的可选约束须明确定义，多个纳入规则并集。禁止任意表达式/模型文本执行、按名字猜对象或未获准访问。显式关注本身为对象级纳入，明确排除为对象级排除，排除优先；重新关注与排除冲突须明确撤销排除。提醒规则只作用于匹配的已纳入对象或用户明确获准的当前查询，不隐式扩 P。冲突提示规则：明确仅历史/禁用同一投递类型优先于普通正向规则，若用户希望例外，先明确修改相冲突规则再确认；其余多规则取允许的最高及时性与优先级，保留理由。禁用主动提示不改变持续风险静态语义。未知选择器匹配不视为否定，也不擅自纳入；过期临时规则不继续执行。候选预览可报告获准且覆盖支持的匹配例/数量，不能泄漏隐含对象。最低行为示意：
+
+```ts
+type PersonalRule = {
+  ruleId: string;
+  selector: ApprovedSelector; // object / system / verified role / direct relation / kind
+  effect: 'include'|'exclude'|'observe-only'|'attention';
+  trigger?: ApprovedTrigger; // immediate, sustained(duration), need-time/gate
+  expiresAt?: string;
+};
+type ProfileProposal = {
+  proposalId: string; baseProfileVersion: string;
+  proposedRules: readonly PersonalRule[];
+  semanticVersion: string;
+};
+previewProfile(proposal, currentAuthorizedView, currentProfile): AuthorizedPreview
+confirmProfile(proposalId, expectedProfileVersion, explicitUserConfirmation, currentFence): ProfileResult
+```
+
+逻辑类型不固定 SDK 字节格式；ApprovedSelector/Trigger 只取获准语义注册表及 PER-004 §4.1，持续窗参数须有限、有效、可解释；未匹配或不支持明确返回候选/unknown。确认绑定精确候选、主体/工作区、基准版本及当前许可，可信层验证显式用户操作，不接受 Agent 自报确认；CAS 提交有效版本，重复同一确认幂等，过期/冲突/撤权拒绝并重新预览。撤销是新版本，不回滚权限；清空个人规则不产生源事件。不需要宿主对话也可执行已有规则/手动明确操作；对话只产候选，原始聊天不进入持久业务事实。此处只冻结行为候选，局部存储结构留 Codex。
 
 候选接口（非 SDK 定稿，不改 rc.2）：
 
@@ -829,7 +850,7 @@ sequenceDiagram
 
 待确认：三类生命周期、明确查看语义、默认一次到达+持续原位观察、可证实质升级、恢复取消及 uncertain 不盲重发策略。PER-004 §4.1 时间敏感性仍为候选，不把用户“继续”当正式接受全部。具体宿主能力、真实持久增量、投递幂等及资源限制待按既有工程依赖实证；若无能力采用本文静态安全降级。TD-03/04/05/06 有候选，TD-07 Open；不宣称 Theory Complete/Ready。下一步 PER-006 消费契约及 Atlas 映射，PER-007 独立交接。未新增文件、协议、任务或工程授权。
 
-## PER-006：感知消费与投影（Proposed）
+## PER-006：感知消费与投影（Accepted direction；详细契约 Proposed）
 
 基准 [ec88760](https://github.com/LordVenatagon/dsh-workbench/commit/ec887604e896cb6d1044953b61e701417c8f57b1)，2026-12-07 复读 GOV-002 §8/8.7、PER-001–005、[Business Context](BUSINESS-CONTEXT.md)、SEM-006A/007A、C05/C07/C08、[Atlas 设计语言](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) 与 [P2 工程交接](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)。目标 TD-02/03/04/05/06；TD-07 仍待明确确认。#4 已验收关闭，#5/#9/#13/#14 仍 proposed。本轮只收敛 T03 感知消费与原 Atlas 映射，沿用 Business Context、P2 Provider/Projection/ObservationState；不建设平行事实 API、Adapter 缓存旁路、完整 Agent 会话/运行/子任务、源端业务操作或视觉重做。工程授权不变。
 
@@ -955,6 +976,94 @@ rc.2 AgentBinding 有 sessionRef、primarySubject、contextRefs、可选 related
 
 工程证据：P2 已有 Provider、Clock、Projection、ObservationState、D/T/N/A/I/P/Q 矩阵及模拟原型（并非生产实现），原图/交互与历史截图保留；[SIM03 runtime.ts L232–274](https://github.com/LordVenatagon/dsh-workbench/blob/ec887604e896cb6d1044953b61e701417c8f57b1/src/sim03/runtime.ts#L232-L274) 仅验证授权 Snapshot/coverage，不能假定可靠 Subscribe、个人投影、真实角色 ACL 或 Agent 宿主桥已实现。复用 #9 的身份/范围/异构、#13 的共享 Context、#14 的恢复/预算测试；T03 新职责不得偷偷加入现有 Issue。映射 FR-01/03/04/08/09/10/11/13、SIM04/07/08 与原 P2 全矩阵，FR/P2 原验收不减少；T03.7 统一独立 oracle、证据及实际依赖。既有成熟产品对照复用 PER-002–005 的 Linear Inbox/GitHub notifications、Prometheus、Kubernetes watch 和 outbox 文档与适用限制；本轮不宣称新增外部平台实测。未运行新增工程测试或图表渲染。
 
-待确认：统一授权事实与差异化投影、同一观察 ID、最小 Context 与外发许可、反馈分流以及安全降级；详细契约为 Proposed，TD-02/03/04/05/06 获候选，TD-07 仍 Open。宿主/订阅/性能实际证据及交接审查待后续，未新增文件、协议、工程任务或授权。下一步 PER-007 独立验收和工程交接。
+用户于 2026-12-07 明确回复“没有问题”，认可本轮统一事实与差异化消费、跨层共享查看状态、安全降级及反馈分流方向；详细契约仍待整体确认，TD-07 未整体 Pass。宿主/订阅/性能实际证据及交接审查待后续，未新增文件、协议、工程任务或授权。下一步 PER-007 独立验收和工程交接。
 
-当前已推进 T03.1–6（PER-002 方向已确认）；下一步 T03.7 反向验证与工程交接。原工程授权、协议、FR/P2 不变。
+## PER-007：最终反向验证与工程交接（Review Open）
+
+审查日期 2026-12-07；输入基准 [0d08112](https://github.com/LordVenatagon/dsh-workbench/commit/0d081120d39b3a6f8eec7a785839533d0246123c) / 本页原 blob 0c4bede7620a6f97966055f26358260496deefa4。复读 GOV-002 §8/8.7、文档导航、T01/T02/FR/P2、Issue 全列表、实际 package.json 与 PR #15 交付源码、报告和 oracle。用户明确认可 PER-002、PER-006 方向；其他设计不能仅凭“继续”视作确认。以下为完整退出审查候选，静态接手视角，非独立 Agent 或工程实测。保持原授权与协议。
+
+### 1. 当前工程边界和逆向审查
+
+- #3/#4 已验收关闭（[最终整合](https://github.com/LordVenatagon/dsh-workbench/commit/40ea9e10671f8540eb92eec36f5c989b6b56e089)、[最终 CI](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47664730620)）；之前各轮未合并等记录仅为历史。SIM03 当前事实/证据/事件/覆盖提交可复用，不把 HTTP 切片等同持久 Delta、真实企业 ACL 或通知能力。
+- #9 有 2026-12-07 Codex 明确记录已收到实施授权；[PR #15](https://github.com/LordVenatagon/dsh-workbench/pull/15) open / head a4e2c35afde9171cddc5c8adac7bbcb2b0b2b10a，未合并、未验收。[报告](https://github.com/LordVenatagon/dsh-workbench/blob/a4e2c35afde9171cddc5c8adac7bbcb2b0b2b10a/docs/reports/WB-TASK-004.md) 自报 HTTP 24/24、独立 schema 12/12 与 5/5、参考526/55/40；本轮未复跑。两模拟企业 Orchid/Cedar 的 Resolved 异义、同名账号、明确关联及部分覆盖可作为后续实证输入，不能用被测输出反推 oracle。
+- [SIM04 runtime.ts L113–139](https://github.com/LordVenatagon/dsh-workbench/blob/a4e2c35afde9171cddc5c8adac7bbcb2b0b2b10a/src/sim04/runtime.ts#L113-L139) 区分 query 与 perception；后者直接按已配置账号责任/参与、follows、belongs_to 过滤并降 partial。此是 #9 合成范围切片，不等于 T03 用户确认的 Profile、直接必要依赖和提醒策略。复用 query、可信身份、关系、显式范围、证据和覆盖；T03 不将 perception 结果冒充 A 或 X，不把自动纳入当用户意愿，不从被滤掉的关系推断没有影响。若源 view 已因采集计划缩窄，合法 P 外任务须经 Context 按需获准查询或明确能力/覆盖不足；不得越权或假全量。#9 是否满足其原验收单独审查，不以 T03 新需求倒逼未授权范围；T03 接入待其正式验收后优先审计已有代码。
+- C08 仍为唯一共享提交/授权契约，T03 只维护派生及个人控制状态。无可靠 Delta 时只承诺获准当前观察/历史，不声称连续推送；PER-003 的 live 候选要求已证明连续性，不由 source arrival 单独决定。PER-005 负责个人候选与水位一致性，不重建 T02 Store。
+- PER-004 的客观条件/目标影响/个人注意力三轴及时间资格、PER-005 的已查看/风险/投递独立，避免短暂异常升级为全局失败；PER-006 投影不得重算另一套风险。同一用户多角色合并同目标同阶段，跨层共用 Event ID；不同 episode/真实 occurrence 不误合并。
+- 已核对现有 SEM-007A/PRODUCT-ROADMAP 的确定性相关性与后续 Intelligent Perception：首代对话确认结构化规则是个人感知配置方式，不提前训练推荐模型；已确认用户意图优先，旧范围筛选仅为候选/经确认规则。全局文档历史状态及 T02 不重开。最终退出时同步 GOV/ROADMAP 当前状态及必要引用，不另建事实权威。
+
+公开机制复核 2026-12-07：[Microsoft HAX](https://www.microsoft.com/en-us/haxtoolkit/card-test/) 学习/谨慎适应/细粒度反馈/全局控制；[Prometheus](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/) 持续条件与 pending/firing；[Kubernetes](https://kubernetes.io/docs/reference/using-api/api-concepts/) 历史版本缺口重取 list/get。复用 PER-002–005 成熟对照，不把它们当实际项目工程通过。
+
+### 2. 跨模块统一验收设计
+
+P01–P06 原有 85 个唯一 ID（6/16/13/20/16/14）是独立预期；保留全部，以下 5 条为组合 oracle，不替代单项。固定合成日期 2026-12-10，日历同批准模拟日历，分钟窗口仅 fixture。设可信测试源、需求 A/系统 S/执行 J1/J2、角色 D（发起人）T（测试）R（交付负责人），另有获准但 P 外对象 Q、无权对象 Z。确认 D own-attempt failure 即时、T S 必需环境持续 30min 或已实际受阻、R 仅有证据节点影响，三个人的授权与角色分别核实，不共享个人记录。没有批准的规则、源历史或角色不补造。固定 clock、源记录及权威状态预先编写，不从实现生成预期。
+
+| ID | 前置与步骤 | 独立预期及失败判据 |
+| --- | --- | --- |
+| P07-01 | 两异构来源 Resolved 分别为待验收/已完成；D 的 L1 职责候选初始未确认；确认仅 S，随后显式排除 A；另对 Q 临时查询 | 正式状态依源语义，确认前无自动长期纳入；确认后新匹配自动出现，排除退出 P，Q 仍可获准按需、无自动关注；Z 不泄漏；不改任何企业事实 |
+| P07-02 | t0 连续可信 F1=J1 failure，仍开发，下一节点 12-12；D 立即意图一次；分支 t+20 J2 恢复且所需环境可用；分支 t+30 环境确证持续不可用，t+60 新交付节点冲突；另分支 t0 已实际测试受阻 | F1 单历史身份；恢复早于 due 取消 T/R 旧待发；持续分支 T 一次、R 仅有节点影响时一次；真实提前阻塞不机械等；同目标 retry 不新 episode、失败不自动结束需求 |
+| P07-03 | 同一 F1 重复 Delta、崩溃在消费事务前/后、claim 后宿主结果不明、同事件多 tab/多层查看；断连跨阈值后仅 Snapshot | 无新事件或重复意图；事务失败水位不推进；uncertain 不盲重发；深层查看同步停止未读强调但持续条件独立；恢复不重放旧 live、缺连续性 unknown |
+| P07-04 | 首次/回填/纠偏后的当前已知排期 12-12；时钟至 12-13、有效改期 12-15；用户关闭动效；guard 或撤权发生在计算和发送之间 | 临期→逾期→临期，不造新业务事件；回填/知识纠偏不产生新改期提醒；风险静态保留、+N 静止；失效阻断对象、关系、计数、旧 Context/通知 |
+| P07-05 | Atlas 根/阶段/系统同 F1；Agent 绑定 Q 或 S 内必要任务，含被静音事件、未经许可外发和恶意来源字符串；UI/Agent 各关闭一次 | 同事实/时钟/规则上的客观结论一致；P/X 不互相替代；最小授权上下文、来源与预算限制，恶意文本不执行；UI 独立运行，Agent 按真实宿主能力查询；保持 P2 时间锚点、选择与返回 |
+
+验证路径：在获准工程分支从当前 HEAD 安装锁定依赖（Windows Node 24/pnpm 版本以 package.json 为准），先运行现有 `pnpm install --frozen-lockfile --ignore-scripts`、`pnpm typecheck`、`pnpm test`。当前 main 的 test 仅覆盖 SIM03，PR #15 报告扩展 SIM04；后续任务需使新增 T03 测试进入同一可重复入口，报告实际新增命令/文件，不能把当前命令通过当 T03 验收。纯规则测试使用固定授权快照/可证明 Delta/Clock/Profile 与独立期望；故障注入分别在 commit/claim/send/receipt 与权限失效边界；真实模拟 HTTP 用 #9 验收成果及独立 oracle；实际宿主按 #13/#14 能力、原 P2 全 D/T/N/A/I/P/Q 及真实现代宿主/触控板；保留历史 `reference/P2.1` node --test tests/domain.test.mjs 与 S1/SIM02 python -B -m unittest discover -s tests（各自目录）原回归。原 Chrome119 专项已取消，不取消真实触控板验证。当前无新 T03 可执行测试；具体用例实现交 Codex，独立预期、输入/触发、否定结果和失败判据不由其修改以迎合实现。每项证据记录 case ID、fixture/规则/profile/clock/授权、输入序列与 commit/cursor、预期/实际（脱敏）、候选/投递调用计数、退出码、通过/失败/跳过原因、环境和交付 SHA；视觉给真实帧/像素差异和交互记录、资源给可复现负载及实测而非虚构阈值。未运行的项目显式未验证；ChatGPT 静态/工程独立复审，用户验收，失败不自动 Ready/合并。
+
+### 3. 工程切片与实证分支
+
+已核查 #1–15 不存在重复 T03 专项任务，按真实依赖建立 [#16 · WB-REQ-004](https://github.com/LordVenatagon/dsh-workbench/issues/16) 及以下四个 **Proposed / 未授权实施** 切片，不按 7 轮机械拆分；#2、#8 是横向关联，不新增需求上层产品模型。Issue 为任务状态与实施范围权威；当前仅写入文本 parent/dependency，GitHub Projects 原生关系尚未核验/登记，沿既有项目治理交 Codex 在获准时维护，不声称原生连边完成。
+
+| 任务 | 独立依赖与职责 | 验收设计 / 原门槛 |
+| --- | --- | --- |
+| [#17 WB-TASK-010](https://github.com/LordVenatagon/dsh-workbench/issues/17) | 纯内核+确认策略合同、事件资格、时序/条件；#4 已验收，#9 正式验收后接入；先固定合成输入亦须授权 | P01–04、P07-01/02；FR-01/02/03/04/08 |
+| [#18 WB-TASK-011](https://github.com/LordVenatagon/dsh-workbench/issues/18) | #17；个人 journal、持久策略/receipt/提醒恢复；真实连续性依 #13/#14，先模拟与 Snapshot 降级 | P03/04 恢复、P05、P07-02/03/04；FR-03/08/09/11 |
+| [#19 WB-TASK-012](https://github.com/LordVenatagon/dsh-workbench/issues/19) | #17/#18；Atlas P2 Provider/投影/观察及明确管理入口，现有 P2 先复用；实际接入按 #13/#14 | P06-01–09/13–14、原全 P2、P07-03/04/05；FR-01/08/09/13 |
+| [#20 WB-TASK-013](https://github.com/LordVenatagon/dsh-workbench/issues/20) | #17/#18、#13 验收；对话候选确认/Agent 感知消费；#19 联合闭环验证，不重复 #13 的 Adapter Context | P02-11–16、P06-01/02/09–12、P07-01/05；FR-07/08/09/10 |
+
+```mermaid
+flowchart TD
+ A["#4 Accepted SIM03"] --> K["#9 / PR15 review and accepted evidence"]
+ A --> P["#17 pure perception kernel / profile contract"]
+ K -.->|verified adapter integration| P
+ P --> J["#18 private journal and recovery"]
+ P --> U["#19 Atlas projection and interaction"]
+ J --> U
+ P --> G["#20 dialogue / Agent perception"]
+ J --> G
+ C["#13 verified Context"] -.-> J
+ C -.-> U
+ C --> G
+ R["#14 verified recovery and budget"] -.-> J
+ R -.-> U
+ U --> E["#16 combined independent evidence"]
+ G --> E
+```
+
+未授权实施不得执行；既有 #9 已授权工作不受本轮改变，#5 真实来源保持另授权，#10–14 按原依赖，不激活。工程接手先核实际接口、代码和测试，不抄历史原型为生产、不重复 SDK/Context/Runtime。新需求及任务只是候选，最终理论退出不自动 Ready。实证分支：若可靠连续 Delta 不可用，#18/#19 只交付安全 Snapshot/current/历史观察并标明实时/恢复缺口，相关 FR 按原门槛不得宣称通过；若宿主无可靠通知幂等，uncertain 不盲重发且保留原位，若无对话集成，#20 明确用户主动结构化候选/手动操作，不能宣称真实对话宿主验收；企业日历/门槛/可用性缺证据保持 unknown，不能默认半小时/两小时；真实 ACL、外发、性能、宿主版本/生命周期按原 FR 实证。局部存储/codec/调度/测试组织可逆实现由 Codex；共享契约/权限/业务语义及重大不兼容必须 ADR+用户确认。
+
+### 4. 成果索引、完整性与 T-DoD
+
+本页为唯一专项入口，PER-001–006 中保留所有可维护原 Mermaid、样例与 85 条局部预期；PER-007 增加 5 条组合 oracle 及依赖图。审查基准实读 18 个 Mermaid 围栏（分层/职责/数据流、个人范围/策略闭环/时序/状态、事件消费恢复、信号/时序影响、注意力状态/投递时序、Atlas/Agent 消费）；另本节工程依赖图。图源存在不是实际渲染通过；对话交互演示的参数、目标、状态和失败分支已用正文/时序/可维护图表达，未逐张核对历史 UI 动态呈现或实际 Mermaid 渲染，最终需用户确认有效图覆盖和披露限制。检查已知相对链接目标、同一入口及引用版本；不另立重复图表规范。当前仅静态接手审查，未运行独立 Agent、新增工程测试或渲染；真实任务证据仍另计。
+
+| 权威复用资产 | 基准/定位 |
+| --- | --- |
+| GOV-002 / 文档导航 | [GOV](DEVELOPMENT-GOVERNANCE.md) blob 1d62e198bd63cb486cd7d4c3198edfb0e279b2a8；[导航](README.md) |
+| T01 语义与 T02 C01–08 | [SEM](BUSINESS-SEMANTICS.md) da615a6076b295de78391ffa44f0191e83c2646f；[C08 等](adapter/T02-INTEGRATION-CONTRACT.md) 27519f0c42f432087e9246358a3d503b30913cb8 |
+| Context / rc.2 | [Context](BUSINESS-CONTEXT.md) 5b4d09ec53dc11a17702c13ffae364f3507b6da1；[schema](../reference/S2-SIM02/schemas/protocol.json) 943f53f97df6ddc1e965c9e77eeba790d4eeab0b |
+| Atlas / P2 / FR | [设计语言](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) 9e3a8c1325155f2f00771f0ef210b656c7cf3038；[P2](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) 9974817fc922441aaa4ade9b7dec65e9b0e8a017；[FR](FIRST-RELEASE-GATES.md) dc7bb29d3320673eb4699f015e187fc67ce37e1b |
+| T03 详细设计及局部预期 | 本页 PER-001 架构，002 Profile，003 事件，004 风险/时序，005 journal，006 Atlas/Agent；当前 commit 由 Git 历史定位 |
+| 联合验收与工程任务 | PER-007 §2/3、#16–20；#9 PR15 报告仅候选实证 |
+
+| TD | 静态预审 | 证据及剩余出口 |
+| --- | --- | --- |
+| TD-01 | Pass（设计证据） | 首代范围、非目标、用户确认的偏好方向、冻结需求层级，§启动边界/002/007 |
+| TD-02 | Open | PER-001–006 的职责及图闭环已归档；最终有效图覆盖/限制需确认，未渲染 |
+| TD-03 | Open | rc.2/C08、PER-002–006 接口/逻辑键/规则冲突与输出契约已有候选；待统一重大设计批准 |
+| TD-04 | Open | PER-003–006 时序、四值、恢复、权限、幂等，待重大行为批准 |
+| TD-05 | Pass（设计） | 各轮贯穿样例、反例、异构工程报告及成熟官方文档，PER-007 §2，非真实企业实证 |
+| TD-06 | Pass（验收设计） | 85+5 独立预期/失败判据、执行与证据路径、原 FR/P2 未降低；未执行新增测试 |
+| TD-07 | Open | 见 §5；用户已认可 002/006 方向，需统一批准其余核心决策及修订细节 |
+| TD-08 | Open | 索引/任务/依赖/验收均已有文本资产，待最终确认及 readback；静态审查非独立 Agent。原生 Project 关系尚未核验 |
+
+### 5. 仅剩重大决策确认及退出
+
+请用户整体确认以下收敛版本（不是再次逐轮探索）：①对象中心、五驱动与事实/派生/关注职责；②个人意图由用户掌控、对话只候选、确认后确定性执行，排除与提示规则冲突、版本恢复按 PER-002；③稳定事件身份、可证差分/连续性、不补造实时历史；④客观条件/影响/个人优先级、四值、时序影响、可证门槛与非固定阈值；⑤三种生命周期、明确查看、默认一次到达+持续原位、实质影响升级、恢复取消、模糊投递不盲重发；⑥统一授权事实、Atlas/Agent 独立投影、最小 Context、反馈分流、不得绕过授权；⑦组合验收与 #16–20 切片、图表归档及未实测限制。002/006 方向已确认不要求重决定，只确认完整细节和一致性。若认可，下一次只做最终读回、清晰标记 Accepted/TD-01–08、必要导航/治理/路线引用同步，正式退出；若有明确反例，局部修订并复审，不横向扩张。没有用户最终确认及完整归档，不宣称 Theory Complete；不进入 T04、不扩大工程授权。
+
