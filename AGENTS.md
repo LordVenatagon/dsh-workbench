@@ -88,6 +88,6 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 
 ## 5. 多人多 Agent 协作（GOV-003）
 
-按 [GOV-003](docs/DEVELOPMENT-GOVERNANCE.md#9-gov-003--共同理论建设与多参与者工程治理) 与 [可复用工作流](docs/AGENT-ENGINEERING.md#9-多人多-agent-可复用工作流) 工作。核心成员均可共同研究理论、提出 RFC、参与共识并自主领取已授权 Ready 任务。此前角色划分是默认职责，不限定 Agent 或成员专业。多人机制与委托尚未实际启用时，原用户审批路径优先；启用后严格以名册、事项级别、独立审查和授权记录为准。
+候选规则：仅在 TEAM-AGENDA-01 全体核心成员确认、所有者授权合并并实际启用后，按 [GOV-003](docs/DEVELOPMENT-GOVERNANCE.md#9-gov-003--共同理论建设与多参与者工程治理) 与 [可复用工作流](docs/AGENT-ENGINEERING.md#9-多人多-agent-可复用工作流) 工作。核心成员均可共同研究理论、提出 RFC、参与共识并在共同工程计划内协调领取已授权 Ready 任务。此前角色划分是默认职责，不限定 Agent 或成员专业。多人机制与委托尚未实际启用时，原用户审批路径优先；启用后严格以名册、事项级别、独立审查和授权记录为准。
 
-任何 Agent 先声明当前角色（architecture-review / task-readiness / task-execution / task-verification）、代表的人类、目标 Issue/PR、基准 SHA 和权限。不得以相同人类身份或同一控制域伪装独立，不代替人类批准，不自行把任务变为 Ready/Accepted。并行前复核领取、分支及写入范围；验收方不修改被测实现，发现问题回到实施方。重大决策必须绑定实际获批版本；对不明确的授权、敏感资源及隐藏验收答案 fail closed。公开仓库仅存可公开资产与脱敏证据，私有验收材料保持独立控制域。
+任何 Agent 先声明当前角色（architecture-review / task-readiness / task-execution / task-verification）、代表的人类、目标 Issue/PR、基准 SHA 和权限。不得以相同人类身份或同一控制域伪装独立，不代替人类批准，不自行把任务变为 Ready/Accepted。并行前复核阶段目标、任务依赖、领取、共享契约、分支及写入范围；按 GOV-003 A01–A07 场景处理争议、共享变更、阻塞和集成；验收方不修改被测实现，发现问题回到实施方。重大决策必须绑定实际获批版本；对不明确的授权、敏感资源及隐藏验收答案 fail closed。公开仓库仅存可公开资产与脱敏证据，私有验收材料保持独立控制域。
