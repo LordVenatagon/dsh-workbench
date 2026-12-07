@@ -907,31 +907,31 @@ flowchart TD
 
 最小信息复用 ED07：可信 origin/partition、source/adapter/capability、package/rule/semantic 版本、subject/property/relationship、observed/expected 差异、证据引用、观察时间、适用范围及复现条件；T03 追加获准观察/规则依据，T04 追加获准 session/turn/scope 引用（作为私有依据，不塞进封闭 schema、不要求完整聊天/工具输出）。没有充分证据保持候选/待核实，去重按授权域与受影响版本，不自动触发 Agent、平台重审、外发、改规则、发布或扩大权限。已核实知识错误才按 C08 隔离；Evolution Skill 在获准企业工程生成最小差异，独立回放、人工批准、ED06 升级，Runtime 验证纠偏提交后方可解禁。Case 关闭要求目标实际运行验证，不因批准/安装关闭；结果或失败状态仅向获准提交者/维护者提供，未升级实例保持 pending/unknown。正常业务变化与 knowledge correction 分离：纠偏使 T03 重评当前事实/风险但不产生伪实时业务事件，T04 使旧 Context 缓存/marker/未交付载荷失效并在下一安全边界获准重取；不强行唤醒 Agent、不召回已交付宿主历史。发现通用语义本身不足才经 SEM-006/ADR 审查 T01，不由企业局部反馈自动修改 Core。T02/T03 已完成理论状态不重开；#12 反馈演进、#13 消费传播仍是实际权威工程依赖，T04-E3 仅接入和联合验证，非重复实施。
 
-#### 2. 独立接手视角：任务分工及依赖（待整体确认后登记 Proposed Issue）
+#### 2. 独立接手视角：任务分工及依赖（Proposed Issue 已登记；待整体确认及独立实施授权）
 
-本轮复核实际 Issue：#3/#4/#9 closed Accepted；#10 SIM05 Blocked、draft PR #21，正式独立 oracle/Runner/控制面尚未就绪；#11/#12/#13/#14 仍按原依赖；#16–20 T03 Proposed；#5 真实 GitHub Adapter 另授权。没有现有 T04 专属工程任务；#13 仅 Adapter Context/语义/纠偏，不负责完整宿主绑定；#20 仅 T03 对话策略和感知消费，不负责 T04 身份/执行桥；#19 负责原 Atlas 投影，不预建完整任务工作台。不能为了 T04 直接扩大这些 Issue 或绕过 #10 阻塞。以下三个候选按实际模块职责划分，不按五轮机械拆分；编号是文档内部候选，不冒充已创建 Issue。整体确认后建立一个同级需求（关联 #2/#8/#16）及三个 Proposed 任务；不自动 Ready、派发或执行。
+本轮复核实际 Issue：#3/#4/#9 closed Accepted；#10 SIM05 Blocked、draft PR #21，正式独立 oracle/Runner/控制面尚未就绪；#11/#12/#13/#14 仍按原依赖；#16–20 T03 Proposed；#5 真实 GitHub Adapter 另授权。#23–26 为本轮登记前不存在的 T04 专属工程候选；#13 仅 Adapter Context/语义/纠偏，不负责完整宿主绑定；#20 仅 T03 对话策略和感知消费，不负责 T04 身份/执行桥；#19 负责原 Atlas 投影，不预建完整任务工作台。不能为了 T04 直接扩大这些 Issue 或绕过 #10 阻塞。以下三个候选按实际模块职责划分，不按五轮机械拆分。用户要求继续收尾后先登记 [#23 WB-REQ-005](https://github.com/LordVenatagon/dsh-worknerve/issues/23)（关联 #2/#8/#16）及 #24–26 三个 Proposed 任务；仅候选登记，仍待整体理论确认，未自动 Ready、派发或执行。
 
 | 候选 | 独立范围和验收 | 依赖 / 不重复建设 |
 | --- | --- | --- |
-| T04-E1：DSH 能力探针、Binding Core 与 Session Locator | 先对真实获准 DSH profile 只读能力探针，验证 stable identity、scope/caller、原生定位/状态、事件与交付政策；再实现 CTX-01A/B/C 持久边/范围/可信入口/双向定位。B01–08、B14–17、B19–29；X01、X03。 | #4/#9 已验收能力可供合成切片；真实业务授权查询/消费复用 #13，未具备时只做获准探针或合成验证；实际 Atlas 集成复用 #19 的入口，不改冻结视觉。MCP B09–13/18 仅有获准必要性时适用，B06 不要求 ACP。 |
-| T04-E2：DSH 执行观察与证据关联 | CTX-02/03/05 Host Bridge、Turn/Attempt/Todo/child、gap/replay、最小元数据、证据版本及定位；H01–09、A01–08、A10，X02。 | E1 稳定身份/归因；复用 #13 Context、#14 恢复与预算，#17/#18 事件/个人 journal；外部真实来源 #5 或后续获准 Adapter 提供，不重建。合成 host fixture 可独立测试，不冒称真实验收。 |
-| T04-E3：Native Context、反向事件与端到端集成 | CTX-04 三个只读逻辑工具、dirty/恢复、交付边界、最小上下文；接通 E2 感知证据，验证 A09、C01–10、X01–05 与原 FR/P2。 | E1/E2、#12 既有反馈演进、#13/#14 的相关能力、#17/#18；#19/#20 与 E3 的实际集成可并行准备，联合验收等待双方完成，不构成实现循环。#20 保持对话策略职责，#19 保持冻结 Atlas 投影职责。 |
+| [#24 T04-E1](https://github.com/LordVenatagon/dsh-worknerve/issues/24)：DSH 能力探针、Binding Core 与 Session Locator | 先对真实获准 DSH profile 只读能力探针，验证 stable identity、scope/caller、原生定位/状态、事件与交付政策；再实现 CTX-01A/B/C 持久边/范围/可信入口/双向定位。B01–08、B14–17、B19–29；X01、X03。 | #4/#9 已验收能力可供合成切片；真实业务授权查询/消费复用 #13，未具备时只做获准探针或合成验证；实际 Atlas 集成复用 #19 的入口，不改冻结视觉。MCP B09–13/18 仅有获准必要性时适用，B06 不要求 ACP。 |
+| [#25 T04-E2](https://github.com/LordVenatagon/dsh-worknerve/issues/25)：DSH 执行观察与证据关联 | CTX-02/03/05 Host Bridge、Turn/Attempt/Todo/child、gap/replay、最小元数据、证据版本及定位；H01–09、A01–08、A10，X02。 | E1 稳定身份/归因；复用 #13 Context、#14 恢复与预算，#17/#18 事件/个人 journal；外部真实来源 #5 或后续获准 Adapter 提供，不重建。合成 host fixture 可独立测试，不冒称真实验收。 |
+| [#26 T04-E3](https://github.com/LordVenatagon/dsh-worknerve/issues/26)：Native Context、反向事件与端到端集成 | CTX-04 三个只读逻辑工具、dirty/恢复、交付边界、最小上下文；接通 E2 感知证据，验证 A09、C01–10、X01–05 与原 FR/P2。 | E1/E2、#12 既有反馈演进、#13/#14 的相关能力、#17/#18；#19/#20 与 E3 的实际集成可并行准备，联合验收等待双方完成，不构成实现循环。#20 保持对话策略职责，#19 保持冻结 Atlas 投影职责。 |
 
 ```mermaid
 flowchart TD
- S["#4 / #9 accepted"] --> P["E1 probe / binding synthetic slice"]
+ S["#4 / #9 accepted"] --> P["#24 E1 probe / binding synthetic slice"]
  S --> U["#10–12: existing T02 dependencies; #10 blocked"]
  U --> C["#13 shared Context"]
  C --> R["#14 runtime reliability"]
- C --> E1["E1 authorized binding / locator"]
+ C --> E1["#24 E1 authorized binding / locator"]
  P --> E1
  S --> T["#17 perception"]
  T --> J["#18 personal journal"]
- E1 --> E2["E2 host observation / evidence"]
+ E1 --> E2["#25 E2 host observation / evidence"]
  C --> E2
  R --> E2
  J --> E2
- E2 --> E3["E3 native Context / reverse changes"]
+ E2 --> E3["#26 E3 native Context / reverse changes"]
  C --> E3
  R --> E3
  J --> E3
@@ -943,7 +943,7 @@ flowchart TD
  V --> X
 ```
 
-上图为候选逻辑依赖；已有 Issue 的实际 Depends on、状态、实施授权以 Issue 为准。#5/真实外部来源不是 E1/E2 合成切片前提，不豁免 FR-12。E1 probe 仅在用户独立授权及真实环境可用时执行，不能因 T04 理论结束自行启动。若发现宿主关键接口缺失，先报告能力与证据，按以下分支判定，不预先修改 DSH 源码。
+上图为已登记候选逻辑依赖；实际 Depends on、状态、实施授权以 Issue 为准。#23–26 已回读核对，父需求及依赖以 Issue 正文引用登记，尚未写入 GitHub Project 原生关系，待后续独立授权的管理操作。#5/真实外部来源不是 E1/E2 合成切片前提，不豁免 FR-12。E1 probe 仅在用户独立授权及真实环境可用时执行，不能因 T04 理论结束自行启动。若发现宿主关键接口缺失，先报告能力与证据，按以下分支判定，不预先修改 DSH 源码。
 
 #### 3. 组合 oracle 与验证证据
 
@@ -981,6 +981,6 @@ flowchart TD
 | TD-05 | Pass（设计证据） | REQ-050/TASK-A/B 贯穿样例、DSH 原生固定 commit 源码、Todo 无 ID、shell 非零、真实 #9 审查治理对照及反例；仅静态对照，非平台实测。 |
 | TD-06 | Pass（验收设计） | 58 局部+5 联合预期、适用条件、证据格式、独立 oracle、原 FR/P2 及失败判据；尚未执行测试。 |
 | TD-07 | Open（待用户确认） | §1 中尚未整体确认的重大详细决策；§4 已将局部选择、实证风险、阻塞/退出路径分开。需用户确认，不以继续指令替代。 |
-| TD-08 | Open（待确认及任务登记） | 权威入口、详细图/契约/验收、候选任务及依赖齐备；需按确认范围创建/核对实际 Proposed Issue、登记依赖并完成最终状态统一和用户退出确认。当前为静态接手审查，未有独立 Agent 实测。 |
+| TD-08 | Open（待用户退出确认） | 权威入口、详细图/契约/验收、#23–26 Proposed Issue 与正文依赖均已登记并回读；待整体确认后完成现行状态统一。GitHub Project 原生关系另行登记；静态接手审查，不冒称独立 Agent 实测。 |
 
-资产检查：原基准 17 个 Mermaid 源，§1/§2 加 2 个，现行共 19 个；覆盖架构、绑定身份/导航/执行、状态机、数据流、恢复、事件驱动与证据回流、工程依赖。保留既有图节点和详细关系，仅澄清已确认范围及冲突，不新建平行索引/报告。58 局部 ID + 5 联合 ID 全部独立命名（C01–10 属 T04、非 T02 C01–08）；本页保持专项唯一入口。已核实原相对链接目标与主要共享规范/现有工程文件存在；未逐张渲染 Mermaid 或独立复刻聊天中的动态图，也未运行工程测试、真实 DSH 或企业接入。本轮（含跨专项反馈闭环补正）不改 schema、工程代码、现有 Issue、FR/P2 或实施授权；任务尚为文档候选，GitHub Project 原生依赖关系未写入。通过项仅指设计证据，尚不能宣称 T04 Theory Complete。下一步仅需用户确认重大详细决策及退出方向，随后登记不重复的 Proposed 需求/任务、最终固化核对与状态收敛；不再横向扩张 T04。
+资产检查：原基准 17 个 Mermaid 源，§1/§2 加 2 个，现行共 19 个；覆盖架构、绑定身份/导航/执行、状态机、数据流、恢复、事件驱动与证据回流、工程依赖。保留既有图节点和详细关系，仅澄清已确认范围及冲突，不新建平行索引/报告。58 局部 ID + 5 联合 ID 全部独立命名（C01–10 属 T04、非 T02 C01–08）；本页保持专项唯一入口。已核实原相对链接目标与主要共享规范/现有工程文件存在；未逐张渲染 Mermaid 或独立复刻聊天中的动态图，也未运行工程测试、真实 DSH 或企业接入。本轮新增 #23–26 Proposed Issue，未改变任何旧任务、schema、工程代码、FR/P2 或实施授权；GitHub Project 原生关系未写入。通过项仅指设计证据，尚不能宣称 T04 Theory Complete。下一步仅需用户明确确认 §1 剩余重大详细决策及已披露实证限制、正式退出方向，再统一最终理论状态；不再横向扩张 T04。
