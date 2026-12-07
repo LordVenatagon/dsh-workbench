@@ -107,7 +107,7 @@ S5 / SIM-05 具备授权审查、独立验证和候选生成能力后，可在�
 
 ## 并行研发与持续决策
 
-遵循 [双轨研发与决策治理](DEVELOPMENT-GOVERNANCE.md)（GOV-001）：理论专项与已授权工程切片并行，工程反馈驱动理论修订。T01 总体架构方向已确认；T02 智能 Adapter 于 2026-12-06 Theory Complete（工程验证开放）。[T03 感知事件体系](PERCEPTION-ARCHITECTURE.md) 于 2026-12-07 Theory Complete（最终状态、验收设计与限制见 PER-007，工程验证开放）；T04 另行启动；GitHub 自用验证沿用现有 #5，作为试接入首个公共平台实证入口。此机制不改变 SIM-03 当前任务、S0–S10、原 P2 或发布门槛；新增实施范围须独立确认并归档。
+遵循 [双轨研发与决策治理](DEVELOPMENT-GOVERNANCE.md)（GOV-001）：理论专项与已授权工程切片并行，工程反馈驱动理论修订。T01 总体架构方向已确认；T02 智能 Adapter 于 2026-12-06 Theory Complete（工程验证开放）。[T03 感知事件体系](PERCEPTION-ARCHITECTURE.md) 于 2026-12-07 Theory Complete（最终状态、验收设计与限制见 PER-007，工程验证开放）；[T04 Agent 关联与业务上下文](BUSINESS-CONTEXT.md) Theory Complete（CTX-06 为权威退出记录，#23–26 未授权实施）；T05 团队、企业资产共享、身份与授权接续；GitHub 自用验证沿用现有 #5，作为试接入首个公共平台实证入口。此机制不改变 SIM-03 当前任务、S0–S10、原 P2 或发布门槛；新增实施范围须独立确认并归档。
 
 理论专项统一遵循 [GOV-002 / T-DoD](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)。现行理论入口与资产归属见 [项目文档导航](README.md)，具体退出证据见各专项最终审查，不在产品路线重复维护历史状态、图表数量或验收清单。T02 权威交接见 [专项成果入口](ADAPTER-ENGINEERING-DESIGN.md)；工程授权及真实验收不因理论退出改变。
 
