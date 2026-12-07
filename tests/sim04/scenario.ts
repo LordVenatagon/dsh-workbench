@@ -17,9 +17,9 @@ type PlainRow = {
 type Input = Record<string, unknown>;
 type Change = {seq: number; at: string; before: Input | null; after: Input};
 type Profile = {
-  token: string; account: string; rows: Map<string, Input>; changes: Change[];
+  token: string; account: string; rows: Map<string, Input>; changes: Change[]; floor: number;
 };
-type PageSet = { owner: string; upper: number; rows: Input[]; audit: Change[]; at: string };
+type PageSet = { owner: string; upper: number; rows: Input[]; audit: Change[]; at: string; floor: number };
 
 const first = '2026-12-01T09:00:00.000Z';
 const next = '2026-12-02T09:00:00.000Z';
@@ -56,15 +56,15 @@ async function platform(source: string, enterprise: 'orchid' | 'cedar', profiles
   const cursors: number[] = [];
   const snapshots = new Map<string, PageSet>();
   for (const [key, rows] of Object.entries(profiles)) {
-    partitions.set(key, { token: randomBytes(16).toString('hex'), account: rows[0].id, rows: new Map(), changes: [] });
+    partitions.set(key, { token: randomBytes(16).toString('hex'), account: rows[0].id, rows: new Map(), changes: [], floor: 1 });
     for (const row of rows) update(key, row);
   }
 
-  function update(view: string, row: PlainRow) {
+  function update(view: string, row: PlainRow, sourceRevision?: number) {
     const profile = partitions.get(view)!;
     const sequence = profile.changes.length + 1;
     if (!sourceVersions.has(row)) sourceVersions.set(row, ++version);
-    const after = raw(enterprise, row, sequence, sourceVersions.get(row)!);
+    const after = raw(enterprise, row, sequence, sourceRevision ?? sourceVersions.get(row)!);
     profile.changes.push({seq: sequence, at: observedAt, before: profile.rows.get(row.id) ?? null, after});
     profile.rows.set(row.id, after);
   }
@@ -85,13 +85,13 @@ async function platform(source: string, enterprise: 'orchid' | 'cedar', profiles
       const snapshot = String(++counter);
       const image = {
         owner: view, upper: profile.changes.length, rows: [...profile.rows.values()],
-        audit: profile.changes.slice(), at: observedAt,
+        audit: profile.changes.filter(change => change.seq >= profile.floor), at: observedAt, floor: profile.floor,
       };
       snapshots.set(snapshot, image);
       if (snapshots.size > 32) snapshots.delete(snapshots.keys().next().value!);
       return send(response, 200, { version: '1', source, kind: enterprise, snapshot, view,
         account: fault === 'wrong-account' ? 'someoneElse' : profile.account,
-        upper: image.upper, at: image.at, auditFloor: 1 });
+        upper: image.upper, at: image.at, auditFloor: image.floor });
     }
     const snapshot = url.searchParams.get('snapshot') ?? '';
     const image = snapshots.get(snapshot);
@@ -131,7 +131,8 @@ async function platform(source: string, enterprise: 'orchid' | 'cedar', profiles
     source, enterprise, origin: 'http://127.0.0.1:' + address.port, cursors,
     token: (key: string) => partitions.get(key)?.token,
     fault(value?: typeof fault) { fault = value; },
-    update(view: string, row: PlainRow) { observedAt = next; update(view, row); },
+    update(view: string, row: PlainRow, sourceRevision?: number) { observedAt = next; update(view, row, sourceRevision); },
+    retainFrom(view: string, floor: number) { partitions.get(view)!.floor = floor; },
     count: () => requests,
     pausePage() {
       const started = Promise.withResolvers<void>();
@@ -189,9 +190,10 @@ export async function scenario() {
       id: p.source, origin: p.origin, enterprise: p.enterprise, instanceId: p.source + '-instance', credentialRef: p.source,
     })),
     partitions: {
-      alice: { orchid: {view: orchidView, account: 'ME', coverage: 'partial', follows: ['FOLLOW', 'OFFSCOPE']},
-        cedar: {view: 'myWork', account: 'ME', coverage: 'complete'} },
-      bob: { orchid: {view: 'teamB', account: 'COLLEAGUE', coverage: 'partial'} },
+      alice: { orchid: {view: orchidView, account: 'ME', coverageScope: orchidView === 'teamA' ? 'A1' : 'A2',
+        coverage: 'partial', follows: ['FOLLOW', 'OFFSCOPE']},
+        cedar: {view: 'myWork', account: 'ME', coverageScope: 'C1', coverage: 'complete'} },
+      bob: { orchid: {view: 'teamB', account: 'COLLEAGUE', coverageScope: 'B1', coverage: 'partial'} },
     },
     authorize: scope => grants.get(scope),
     credentials: async (scope, source) => tokenOverrides.get(scope + ':' + source) ?? (
@@ -201,7 +203,7 @@ export async function scenario() {
     connectorOptions: { retries: 0, timeoutMs: 3000 },
   });
   return {
-    createRuntime, orchid, cedar, grants, tokenOverrides,
+    createRuntime, orchid, cedar, grants, tokenOverrides, orchidRequest,
     change() {
       orchid.update('teamA', {...orchidRequest, account: 'COLLEAGUE', role: 'owner'});
       orchid.update('teamA', {...orchidRows[7], account: 'COLLEAGUE', role: 'participant'});

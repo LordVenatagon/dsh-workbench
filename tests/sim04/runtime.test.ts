@@ -129,6 +129,162 @@ test('page and increment failures preserve that unit while an independent unit c
   assert.deepEqual(associations(runtime.query('alice')), oracle.afterAssociations);
 });
 
+const retentionConflicts = [
+  'retained chain and inventory both roll back the native version',
+  'retained predecessor rolls back despite a newer final inventory',
+  'retained predecessor rewrites content at the known version',
+  'inventory alone rolls back the native version',
+  'inventory alone rewrites content at the known version',
+] as const;
+
+for (const [index, title] of retentionConflicts.entries()) {
+  test('retention rejects ' + title, async t => {
+    const fixture = await scenario();
+    t.after(fixture.close);
+    const runtime = fixture.createRuntime();
+    t.after(() => runtime.close());
+    const initial = await runtime.sync('alice');
+    const prior = runtime.query('alice')!;
+    const known = Number(id(prior, 'orchid', 'R1').sourceRefs[0].revision);
+    const request = { ...fixture.orchidRequest, label: 'Open' };
+
+    if (index < 3) {
+      fixture.orchid.update('teamA', request, index === 2 ? known : known - 2);
+      fixture.orchid.update('teamA', { ...request, label: 'Resolved' }, index === 0 ? known - 1 : undefined);
+    } else {
+      fixture.orchid.update('teamA', request, index === 3 ? known - 1 : known);
+    }
+    fixture.orchid.retainFrom('teamA', 13);
+    const result = await runtime.sync('alice');
+    assert.equal(result.orchid.code, 'conflict');
+    assert.equal(result.orchid.cursor, initial.orchid.cursor);
+    const projection = runtime.query('alice')!;
+    for (const key of ['entities', 'events', 'evidence', 'bindings', 'relations', 'assertions', 'resolutions'] as const) {
+      assert.deepEqual(projection[key], prior[key], key);
+    }
+    assert.equal(projection.capabilities[0].health, 'stale');
+    assert.equal(fixture.orchid.cursors.at(-1), 12);
+
+    // The next valid full read still reconciles from the original durable cursor.
+    fixture.orchid.retainFrom('teamA', 1);
+    assert.equal((await runtime.sync('alice')).orchid.cursor, initial.orchid.cursor);
+    assert.equal(fixture.orchid.cursors.at(-1), initial.orchid.cursor);
+  });
+}
+
+test('accepts a retained backfill after identical source facts receive a new view sequence', async t => {
+  const fixture = await scenario();
+  t.after(fixture.close);
+  const runtime = fixture.createRuntime();
+  t.after(() => runtime.close());
+  await runtime.sync('alice');
+  const prior = runtime.query('alice')!;
+  const original = id(prior, 'orchid', 'R1');
+
+  // Sequence 12 re-observes the original native version. History starts at 13,
+  // where the first retained predecessor matches the known business facts.
+  fixture.orchid.update('teamA', fixture.orchidRequest);
+  fixture.orchid.update('teamA', { ...fixture.orchidRequest, label: 'Open' });
+  fixture.orchid.retainFrom('teamA', 13);
+  const result = await runtime.sync('alice');
+  assert.deepEqual(result.orchid, {state: 'ready', cursor: 13, historyIncomplete: true});
+  const after = runtime.query('alice')!;
+  assert.ok(Number(id(after, 'orchid', 'R1').revision) > Number(original.revision));
+  assert.deepEqual(id(after, 'orchid', 'R1').ref, original.ref);
+  assert.equal(after.events.length, 1);
+  assert.equal(after.events[0].type, 'state-changed');
+  assert.equal(after.events[0].arrival, 'backfill');
+  await runtime.sync('alice');
+  assert.deepEqual(runtime.query('alice'), after);
+});
+
+test('accepts view re-numbering of identical facts with or without retained audit', async t => {
+  const fixture = await scenario();
+  t.after(fixture.close);
+  const runtime = fixture.createRuntime();
+  t.after(() => runtime.close());
+  await runtime.sync('alice');
+  const prior = runtime.query('alice')!;
+  fixture.orchid.update('teamA', fixture.orchidRequest);
+  assert.equal((await runtime.sync('alice')).orchid.cursor, 12);
+  const retained = runtime.query('alice')!;
+  fixture.orchid.update('teamA', fixture.orchidRequest);
+  fixture.orchid.retainFrom('teamA', 14);
+  const result = await runtime.sync('alice');
+  assert.deepEqual(result.orchid, {state: 'ready', cursor: 13, historyIncomplete: true});
+  const withoutAudit = runtime.query('alice')!;
+  for (const projection of [retained, withoutAudit]) {
+    assert.deepEqual(id(projection, 'orchid', 'R1'), id(prior, 'orchid', 'R1'));
+    assert.deepEqual(projection.events, prior.events);
+  }
+});
+
+test('accepts newer inventory with no retained audit and never invents an event', async t => {
+  const fixture = await scenario();
+  t.after(fixture.close);
+  const runtime = fixture.createRuntime();
+  t.after(() => runtime.close());
+  await runtime.sync('alice');
+  const prior = runtime.query('alice')!;
+  fixture.orchid.update('teamA', { ...fixture.orchidRequest, label: 'Open' });
+  fixture.orchid.retainFrom('teamA', 13);
+  const result = await runtime.sync('alice');
+  assert.deepEqual(result.orchid, {state: 'ready', cursor: 12, historyIncomplete: true});
+  const current = runtime.query('alice')!;
+  assert.ok(Number(id(current, 'orchid', 'R1').revision) > Number(id(prior, 'orchid', 'R1').revision));
+  assert.equal((id(current, 'orchid', 'R1').data.state as { sourceState: string }).sourceState, 'Open');
+  assert.deepEqual(current.events, prior.events);
+});
+
+test('authorizes and versions acquisition and personal snapshots independently on denial and recovery', async t => {
+  const fixture = await scenario();
+  t.after(fixture.close);
+  const runtime = fixture.createRuntime();
+  t.after(() => runtime.close());
+  await runtime.sync('alice');
+  assert.ok(runtime.perception('alice'));
+  // Force Cedar to own the last internal commit, then deny just Cedar.
+  fixture.cedar.update('myWork', { id: 'NEW', kind: 'request', title: 'Approved inventory only', label: 'Backlog' });
+  await runtime.sync('alice');
+  const prior = [runtime.query('alice')!, runtime.perception('alice')!];
+  assert.ok(visibleWork(prior[0], 'cedar')!.includes('NEW'));
+  assert.ok(!visibleWork(prior[1], 'cedar')!.includes('NEW'));
+  assert.deepEqual(prior[0].coverage.map(c => c.state), ['partial', 'complete']);
+  assert.deepEqual(prior[1].coverage.map(c => c.state), ['partial', 'partial']);
+  for (const [i, capability] of prior[0].capabilities.entries()) {
+    assert.notEqual(capability.key, prior[1].capabilities[i].key);
+    assert.notEqual(capability.coverage, prior[1].capabilities[i].coverage);
+  }
+  for (const projection of prior) {
+    assert.deepEqual(projection.capabilities.map(cap => cap.coverage), projection.coverage.map(c => c.scope));
+    assert.doesNotMatch(JSON.stringify(projection.coverage), /teamA|myWork|alice/);
+  }
+
+  fixture.cedar.fault('denied');
+  await runtime.sync('alice');
+  const denied = [runtime.query('alice')!, runtime.perception('alice')!];
+  for (const [i, view] of denied.entries()) {
+    assert.equal(view.accessEpoch, prior[i].accessEpoch);
+    assert.ok(view.revision > prior[i].revision);
+    assert.deepEqual(visibleWork(view, 'cedar'), []);
+    assert.ok(!view.evidence.some(e => e.source.sourceInstanceId === 'cedar'));
+    assert.equal(view.coverage[1].state, 'forbidden');
+    assert.equal(view.coverage[1].scope, prior[i].coverage[1].scope);
+    assert.equal(view.capabilities[1].coverage, view.coverage[1].scope);
+  }
+  assert.deepEqual(runtime.query('alice'), denied[0]);
+  assert.deepEqual(runtime.perception('alice'), denied[1]);
+
+  fixture.cedar.fault();
+  await runtime.sync('alice');
+  const restored = [runtime.query('alice')!, runtime.perception('alice')!];
+  for (const [i, view] of restored.entries()) {
+    assert.equal(view.accessEpoch, prior[i].accessEpoch);
+    assert.ok(view.revision > denied[i].revision);
+    assert.deepEqual({ ...view, revision: prior[i].revision }, prior[i]);
+  }
+});
+
 test('known revocation fences in-flight results and source denial drops cached authorized facts', async t => {
   const fixture = await scenario();
   t.after(fixture.close);
@@ -175,16 +331,23 @@ test('restricts scope to credential-bound source views and restarts with a new b
     const original = runtime.query('alice')!;
     runtime.close();
     runtime = fixture.createRuntime(file);
-    assert.deepEqual(runtime.query('alice')!.entities, []);
+    const beforeVerification = runtime.query('alice')!;
+    assert.deepEqual(beforeVerification.entities, []);
+    assert.ok(beforeVerification.revision > original.revision);
     await runtime.sync('alice');
-    assert.deepEqual(runtime.query('alice'), original);
+    const recovered = runtime.query('alice')!;
+    assert.ok(recovered.revision > beforeVerification.revision);
+    assert.deepEqual({ ...recovered, revision: original.revision }, original);
     assert.equal(fixture.orchid.cursors.at(-1), 11);
     runtime.close();
 
     runtime = fixture.createRuntime(file, 'teamNarrow');
     await runtime.sync('alice');
     assert.equal(fixture.orchid.cursors.at(-1), 0);
-    assert.deepEqual(visibleWork(runtime.query('alice'), 'orchid'), oracle.bobWork);
+    const narrower = runtime.query('alice')!;
+    assert.deepEqual(visibleWork(narrower, 'orchid'), oracle.bobWork);
+    assert.notEqual(narrower.coverage[0].scope, original.coverage[0].scope);
+    assert.notEqual(narrower.capabilities[0].key, original.capabilities[0].key);
     assert.ok(!runtime.query('alice')!.relations.some(edge => edge.to.id === id(runtime.query('alice'), 'orchid', 'R4').ref.id
       && edge.from.id === collectionKey('orchid', 'ME')));
   } finally {

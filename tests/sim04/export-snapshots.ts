@@ -13,6 +13,13 @@ try {
   for (const view of [runtime.query('alice'), runtime.perception('alice')]) {
     process.stdout.write(JSON.stringify(view) + '\n');
   }
+  for (const condition of ['denied', undefined] as const) {
+    fixture.cedar.fault(condition);
+    await runtime.sync('alice');
+    for (const view of [runtime.query('alice'), runtime.perception('alice')]) {
+      process.stdout.write(JSON.stringify(view) + '\n');
+    }
+  }
 } finally {
   runtime.close();
   await fixture.close();

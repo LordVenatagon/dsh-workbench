@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import {
   connector, name, SyncFault, type Checkpoint, type ConnectorOptions,
@@ -35,6 +36,7 @@ type Stored = {
 type Status = { result: SyncResult; epoch: string };
 export type RuntimeSource = Pick<Source, 'id' | 'origin' | 'credentialRef'>;
 type BoundSource<Input> = { source: Input; identity: string };
+type SnapshotView = { key: string; select?(snapshot: Snapshot): Snapshot };
 type RuntimeAdapter<Input extends RuntimeSource, Row extends SourceRow> = {
   version: string;
   storageDomain?: string;
@@ -94,6 +96,15 @@ export class AdapterRuntime<Input extends RuntimeSource, Row extends SourceRow> 
           PRIMARY KEY (workspace, scope, source)
         ) STRICT;
       `);
+      if (adapter.storageDomain) {
+        this.db.exec(`
+          CREATE TABLE IF NOT EXISTS adapter_snapshot_revision (
+            workspace TEXT NOT NULL, scope TEXT NOT NULL, view TEXT NOT NULL,
+            digest TEXT NOT NULL, revision INTEGER NOT NULL,
+            PRIMARY KEY (workspace, scope, view)
+          ) STRICT;
+        `);
+      }
     } catch (error) {
       this.db.close();
       throw error;
@@ -243,9 +254,48 @@ export class AdapterRuntime<Input extends RuntimeSource, Row extends SourceRow> 
     return Object.fromEntries(results.filter(([source]) => current.sources.has(source)));
   }
 
-  query(scope: string): Snapshot | undefined {
+  query(scope: string, view?: SnapshotView): Snapshot | undefined {
     const access = this.access(scope);
     if (!access) return undefined;
+    if (!view) return this.buildSnapshot(scope, access);
+
+    // Version the same authorized database image that we are about to return.
+    // Runtime source generations and checkpoint sequences are private.
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const acquired = this.buildSnapshot(scope, access);
+      const result = view.select ? view.select(acquired) : acquired;
+      const digest = createHash('sha256').update(JSON.stringify({ ...result, revision: 0 })).digest('hex');
+      const key = [this.workspaceKey, scope, view.key] as const;
+      const row = this.db.prepare(`
+        INSERT INTO adapter_snapshot_revision (workspace, scope, view, digest, revision)
+        VALUES (?, ?, ?, ?, COALESCE((
+          SELECT revision FROM sim03_counter WHERE workspace = ? AND scope = ?
+        ), 0) + 1)
+        ON CONFLICT (workspace, scope, view) DO UPDATE SET
+          revision = revision + 1, digest = excluded.digest
+        WHERE digest <> excluded.digest
+        RETURNING revision
+      `).get(...key, digest, this.workspaceKey, scope) ?? this.db.prepare(`
+        SELECT revision FROM adapter_snapshot_revision WHERE workspace = ? AND scope = ? AND view = ?
+      `).get(...key);
+      const revision = Number(row?.revision);
+      if (!Number.isSafeInteger(revision)) throw new SyncFault('invalid');
+      const current = this.access(scope);
+      if (current?.epoch !== access.epoch || current.sources.size !== access.sources.size
+        || [...access.sources].some(source => !current.sources.has(source))) {
+        this.db.exec('ROLLBACK');
+        return undefined;
+      }
+      this.db.exec('COMMIT');
+      return { ...result, revision };
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  private buildSnapshot(scope: string, access: Access): Snapshot {
     const coverage: Coverage[] = [];
     const capabilities: Snapshot['capabilities'] = [];
     const fragments: Fragment[] = [];

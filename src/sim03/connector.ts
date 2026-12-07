@@ -157,6 +157,7 @@ function sameRow(a: SourceRow | null | undefined, b: SourceRow | null | undefine
 
 function reconcile<Row extends SourceRow>(
   previous: Checkpoint<Row> | undefined, rows: Row[], audit: Audit<Row>[], floor: number, upper: number, at: string,
+  verifySourceVersion?: (earlier: Row, later: Row) => void,
 ): Checkpoint<Row> {
   const old = new Map(previous?.rows.map(row => [row.key, row]));
   const inventory = new Map(rows.map(row => [row.key, row]));
@@ -166,6 +167,7 @@ function reconcile<Row extends SourceRow>(
     const current = inventory.get(key);
     valid(current && current.table === earlier.table && current.rev >= earlier.rev, 'conflict');
     if (current.rev === earlier.rev) valid(sameRow(current, earlier), 'conflict');
+    verifySourceVersion?.(earlier, current);
   }
 
   const cursor = previous?.upper ?? 0;
@@ -177,6 +179,7 @@ function reconcile<Row extends SourceRow>(
     valid(entry.seq === ++sequence && entry.seq <= upper, 'audit-gap');
     valid(Date.parse(entry.at) <= Date.parse(at) && (!auditTime || Date.parse(entry.at) >= Date.parse(auditTime)), 'conflict');
     auditTime = entry.at;
+    if (entry.before) verifySourceVersion?.(entry.before, entry.after);
     if (!missingPrefix || reconstructed.has(entry.after.key)) {
       valid(sameRow(entry.before, reconstructed.get(entry.after.key)), 'conflict');
     } else {
@@ -185,6 +188,7 @@ function reconcile<Row extends SourceRow>(
       if (known) {
         // An unseen change can only follow the last complete inventory checkpoint.
         valid(before && (before.rev > cursor || sameRow(before, known)), 'conflict');
+        verifySourceVersion?.(known, before);
       }
       if (before) valid(before.rev < floor, 'audit-gap');
     }
@@ -259,7 +263,7 @@ export function loopbackConnector<Row extends SourceRow>(
   source: Pick<Source, 'id' | 'origin'> & { kind: string },
   decode: (input: unknown) => Row,
   options: ConnectorOptions = {},
-  selection?: { view: string; account: string },
+  selection?: { view: string; account: string; verifySourceVersion?: (earlier: Row, later: Row) => void },
 ) {
   const view = selection?.view;
   valid(name(source.id) && (!selection || (name(selection.view) && name(selection.account))));
@@ -338,7 +342,7 @@ export function loopbackConnector<Row extends SourceRow>(
         const rows = (await pages('/v1/items', token, m, 0, signal)).map(decode);
         const after = Math.max(previous?.upper ?? 0, m.auditFloor - 1);
         const audit = (await pages('/v1/audit', token, m, after, signal)).map(row => auditRow(row, decode));
-        return reconcile(previous, rows, audit, m.auditFloor, m.upper, m.at);
+        return reconcile(previous, rows, audit, m.auditFloor, m.upper, m.at, selection?.verifySourceVersion);
       } catch (error) {
         if (!(error instanceof SyncFault) || error.code !== 'snapshot-expired' || attempt > 0) throw error;
       }

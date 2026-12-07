@@ -1,12 +1,14 @@
 import { loopbackConnector, name, SyncFault, type ConnectorOptions, type CredentialProvider } from '../sim03/connector.ts';
 import { snapshot, type Snapshot } from '../sim03/adapter.ts';
 import { AdapterRuntime, type Access, type RuntimeSource, type SyncOptions, type SyncResult } from '../sim03/runtime.ts';
-import { enterprises, materialize, collectionKey, type Enterprise, type EnterpriseRow } from './rules.ts';
+import { enterprises, materialize, collectionKey, verifySourceVersion, type Enterprise, type EnterpriseRow } from './rules.ts';
 
 type Source = RuntimeSource & { enterprise: Enterprise; instanceId: string };
 type View = {
   view: string;
   account: string;
+  // Trusted host assigns a non-secret label for this exact acquisition scope.
+  coverageScope: string;
   coverage: 'complete' | 'partial';
   follows?: readonly string[];
 };
@@ -38,15 +40,19 @@ export class Sim04Runtime {
     for (const source of sources.values()) {
       if (!Object.hasOwn(enterprises, source.enterprise) || !name(source.instanceId)) throw new SyncFault('invalid');
     }
+    const scopeOwners = new Set<string>();
     for (const [partition, values] of Object.entries(options.partitions)) {
       if (!name(partition)) throw new SyncFault('invalid');
       const views = new Map<string, View>();
       for (const [source, view] of Object.entries(values)) {
-        if (!sources.has(source) || !name(view.view) || !name(view.account)
+        const scopeKey = collectionKey(source, view.coverageScope);
+        if (!sources.has(source) || !name(view.view) || !name(view.account) || !name(view.coverageScope)
+          || scopeOwners.has(scopeKey)
           || !['complete', 'partial'].includes(view.coverage)
           || (view.follows !== undefined && !view.follows.every(name))) {
           throw new SyncFault('invalid');
         }
+        scopeOwners.add(scopeKey);
         views.set(source, { ...view, follows: [...(view.follows ?? [])] });
       }
       this.partitions.set(partition, views);
@@ -68,11 +74,11 @@ export class Sim04Runtime {
       },
       open: (source, scope, budgets) =>
         loopbackConnector({ ...source, kind: source.enterprise }, enterprises[source.enterprise].decode,
-          budgets, approvedView(scope, source.id)),
+          budgets, { ...approvedView(scope, source.id), verifySourceVersion }),
       map: (namespace, source, cp) => materialize(namespace, source.id, source.enterprise, cp),
       describe: (source, scope) => ({
-        key: collectionKey(source.instanceId, 'work.read'),
-        scope: collectionKey(source.instanceId, 'work'),
+        key: collectionKey(source.instanceId, 'work.read', approvedView(scope, source.id).coverageScope),
+        scope: collectionKey(source.instanceId, 'work', approvedView(scope, source.id).coverageScope),
         partial: approvedView(scope, source.id).coverage === 'partial',
         privateCursor: true,
       }),
@@ -111,12 +117,14 @@ export class Sim04Runtime {
   }
 
   query(scope: string) {
-    return this.runtime.query(scope);
+    return this.runtime.query(scope, { key: 'acquired' });
   }
 
-  perception(scope: string): Snapshot | undefined {
-    const current = this.query(scope);
-    if (!current) return;
+  perception(scope: string) {
+    return this.runtime.query(scope, { key: 'personal', select: current => this.personal(scope, current) });
+  }
+
+  private personal(scope: string, current: Snapshot): Snapshot {
     const ids = new Set<string>();
     const selected = new Set<string>();
     const views = this.partitions.get(scope);
@@ -134,9 +142,12 @@ export class Sim04Runtime {
       if (edge.type === 'belongs_to' && selected.has(edge.from.id)) selected.add(edge.to.id);
     }
     for (const id of ids) selected.add(id);
+    const personalKey = (key: string) => collectionKey('personal', key);
     return snapshot(current, [{ ...current, entities: current.entities.filter(entity => selected.has(entity.ref.id)) }],
-      current.coverage.map(item => item.state === 'complete' ? { ...item, state: 'partial' } : item),
-      current.capabilities);
+      current.coverage.map(item => ({
+        ...item, scope: personalKey(item.scope), state: item.state === 'complete' ? 'partial' : item.state,
+      })),
+      current.capabilities.map(item => ({ ...item, key: personalKey(item.key), coverage: personalKey(item.coverage) })));
   }
 
   close() {

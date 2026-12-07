@@ -112,6 +112,17 @@ const cedar = defineRule('cedar-workflow', input => {
   };
 }, { Resolved: { phase: 'closure', execution: 'ended', completion: 'complete' }, Backlog: active });
 
+export function verifySourceVersion(earlier: EnterpriseRow, later: EnterpriseRow): void {
+  if (later.sourceRevision < earlier.sourceRevision) throw new SyncFault('conflict');
+  if (later.sourceRevision !== earlier.sourceRevision) return;
+
+  // The normalized row preserves business fields in deterministic order. The view
+  // sequence can change when identical source facts are replayed within that view.
+  const { rev: earlierSequence, ...earlierFact } = earlier;
+  const { rev: laterSequence, ...laterFact } = later;
+  if (JSON.stringify(earlierFact) !== JSON.stringify(laterFact)) throw new SyncFault('conflict');
+}
+
 export const enterprises = Object.freeze({ orchid, cedar });
 export type Enterprise = keyof typeof enterprises;
 export const collectionKey = (...parts: readonly string[]) => JSON.stringify(parts);
@@ -199,7 +210,6 @@ export function materialize(namespaceId: string, source: string, enterprise: Ent
 
   for (const { entry, observedAt, arrival } of cp.audit) {
     const { at, before, after } = entry;
-    if (before && before.sourceRevision >= after.sourceRevision) throw new SyncFault('conflict');
     if (before === null || before.table === 'person' || after.table === 'person' || before.label === after.label) continue;
     const previous = rule.state(before.label);
     const next = rule.state(after.label);
