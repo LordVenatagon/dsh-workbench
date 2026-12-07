@@ -10,6 +10,28 @@
 - R01 复现及候选：`python verify_r01.py <冻结HTML路径>`，同样要求浏览器；输出独立候选 HTML 和对照截图。两脚本校验原始 SHA256。
 - `evidence/node-test.tap`、`evidence/r01.json` 是本轮实际记录。
 
+## 公开在线体验
+
+[Workbench 在线体验](https://lordvenatagon.github.io/dsh-worknerve/)发布[冻结的 Atlas 4.5.6 HTML](../../baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html)。页面使用内嵌合成场景。[R01 候选](candidate/Atlas-4.5.6-R01-preview.html)保留为独立对照，包含聚合风险色与动效开关分离的修复。
+
+[独立 Pages 工作流](../../.github/workflows/pages.yml)由 `main` 上的原型或部署构建改动触发，也可从 `main` 手动运行。构建使用[冻结完整性清单](../../baseline/DSH-Handoff-4.5.6/SHA256SUMS.txt)校验原件的 SHA-256，将相同字节写入唯一制品 `index.html`。
+
+从仓库根目录构建并在本机提供静态 HTTP 服务，输出目录须为空：
+
+```sh
+python scripts/build_pages.py ../worknerve-pages-preview/dsh-worknerve
+python -m http.server 8000 --bind 127.0.0.1 --directory ../worknerve-pages-preview
+```
+
+在另一终端用已安装的 Chrome 执行验收：
+
+```sh
+python -m pip install playwright
+python scripts/verify_pages.py http://127.0.0.1:8000/dsh-worknerve/ --channel chrome
+```
+
+可将公开 HTTPS 地址传给同一脚本，验证部署后的主要交互路径。原 P2 及 FR-13 按各自的验收矩阵执行。
+
 ## 实现与边界
 
 | 旧路径 | 新候选 | 结果 |
