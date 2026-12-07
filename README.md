@@ -8,9 +8,9 @@ Connect. Understand. Perceive. Collaborate.
 
 中文 | [English](README.en.md)
 
-**[在线体验 Workbench](https://lordvenatagon.github.io/dsh-worknerve/)**
+**[在线体验 Workbench · Atlas 4.5.6 完整动效](https://lordvenatagon.github.io/dsh-worknerve/)**
 
-直接在浏览器体验冻结的 Atlas 4.5.6 交互原型。页面使用合成数据，无需下载、安装或登录。生产版尚未发布。
+直接在浏览器体验基于冻结 Atlas 4.5.6 的完整动效交互原型。演示默认开启持续提醒，不受操作系统减少动画设置影响；冻结原件及正式产品设置不变。页面使用合成数据，无需下载、安装或登录。生产版尚未发布。
 
 连接企业已有系统，以需求为入口感知业务进展，向下连接任务、Agent 会话和执行过程，让执行证据回到业务视角。
 
@@ -171,7 +171,7 @@ DSH WorkNerve 采用可扩展的 Canonical Protocol：用稳定身份、实体�
 
 ## 快速开始
 
-打开 [在线体验](https://lordvenatagon.github.io/dsh-worknerve/) 即可使用 Workbench 交互原型。查看设计资产或运行参考工程时，可克隆项目仓库：
+打开 [Atlas 4.5.6 完整动效演示](https://lordvenatagon.github.io/dsh-worknerve/) 即可使用 Workbench 交互原型。查看设计资产或运行参考工程时，可克隆项目仓库：
 
 ```sh
 git clone https://github.com/LordVenatagon/dsh-worknerve.git
