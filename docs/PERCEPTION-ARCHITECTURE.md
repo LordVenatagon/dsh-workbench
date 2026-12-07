@@ -829,4 +829,132 @@ sequenceDiagram
 
 待确认：三类生命周期、明确查看语义、默认一次到达+持续原位观察、可证实质升级、恢复取消及 uncertain 不盲重发策略。PER-004 §4.1 时间敏感性仍为候选，不把用户“继续”当正式接受全部。具体宿主能力、真实持久增量、投递幂等及资源限制待按既有工程依赖实证；若无能力采用本文静态安全降级。TD-03/04/05/06 有候选，TD-07 Open；不宣称 Theory Complete/Ready。下一步 PER-006 消费契约及 Atlas 映射，PER-007 独立交接。未新增文件、协议、任务或工程授权。
 
-当前已推进 T03.1–5（PER-002 方向已确认）；下一步 T03.6 感知消费与投影。原工程授权、协议、FR/P2 不变。
+## PER-006：感知消费与投影（Proposed）
+
+基准 [ec88760](https://github.com/LordVenatagon/dsh-workbench/commit/ec887604e896cb6d1044953b61e701417c8f57b1)，2026-12-07 复读 GOV-002 §8/8.7、PER-001–005、[Business Context](BUSINESS-CONTEXT.md)、SEM-006A/007A、C05/C07/C08、[Atlas 设计语言](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) 与 [P2 工程交接](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)。目标 TD-02/03/04/05/06；TD-07 仍待明确确认。#4 已验收关闭，#5/#9/#13/#14 仍 proposed。本轮只收敛 T03 感知消费与原 Atlas 映射，沿用 Business Context、P2 Provider/Projection/ObservationState；不建设平行事实 API、Adapter 缓存旁路、完整 Agent 会话/运行/子任务、源端业务操作或视觉重做。工程授权不变。
+
+### 1. 统一事实，差异化消费
+
+Business Context 是唯一获准事实及语义消费边界，Store/Resolution 的正式事实和匹配版本语义为权威。Perception 消费其授权视图，结合个人确认 Profile、时钟、可证影响与观察 journal 形成派生感知；不反向污染 Canonical。P2 Projection 只做选择、形状适配、层级/定位、聚合、视图模型；Layout 只决定坐标和碰撞；Atlas 渲染和交互不独立重算业务风险、不直连 Adapter、不重复维护已读。Agent 直接按授权任务绑定与预算消费 Business Context；必要且明确获准时可查询同一感知规则结果或当前个人感知摘要，不要求 Atlas 打开，不经 DOM/截图，不把个人关注过滤作为事实查询条件。个人 Profile、seen、receipt、其他用户策略不是默认 Agent 上下文。共享事实和规则定义，不共享私有观察状态或要求相同输出字节。
+
+```mermaid
+flowchart TD
+ A["Adapter Runtime / Canonical Store + Resolution"] --> C["Business Context: authorized facts / semantics / evidence"]
+ C --> P["Perception: scope, conditions, temporal impact, eligibility"]
+ R["Confirmed Personal Perception Profile"] --> P
+ J["Private observation journal"] <--> P
+ P --> V["Authorized personal perception projection"]
+ V --> U["P2 projection / layout / Atlas"]
+ C --> X["Bounded Agent task context"]
+ V -.->|authorized task-relevant summary only| X
+ U --> F["Explicit observation feedback / policy proposal"]
+ X --> F
+ F -->|user-confirmed policy only| R
+ F -->|mapping/evidence issue candidate| K["Existing Context Feedback / T02 knowledge review"]
+ G["Trusted authorization / guard / egress checks"] --> C
+ G --> V
+ G --> X
+```
+
+同一获准事实、匹配语义、适用规则版本和评估时刻上的客观条件应相同；P/X 范围、权限、时效及预算不同时输出可不同，标明证据缺口，不声称共享全量数据或全局同步快照。Agent 不把未关注、无弹窗、已读解释为无风险/已解决。当前任务可按需查 P 之外但已授权的事实，不自动扩 P；未经批准的推断标候选，反馈走 T02，不能更新正式事实。Agent 读事实或会话完成不自动改变 Atlas 已读或企业完成；明确用户要求查看/关注走 PER-002/005 受控个人入口，不等于业务写权限。用户意图与源业务纠错分别保存，静音不是映射错误。
+
+### 2. 最小逻辑输出及一致性
+
+复用 Context Query/Resolve/Traverse/Subscribe/Evidence/Capability/Context/Feedback、C08 逻辑键及 rc.2 Snapshot/Delta。以下为 T03 消费层逻辑合同，不新增 wire schema，不固定传输方式或 SDK。P2 WorkbenchProvider 从模拟 Provider 或授权 Context 适配器得到一致语义投影；真实权限必须由可信层执行。
+
+```ts
+type ViewStamp = {
+  token: string; // opaque internal version reference, not credential
+  evaluatedAt: string;
+};
+type PerceptionView = {
+  stamp: ViewStamp;
+  scope: readonly ScopeDecision[];
+  facts: AuthorizedFactView; // existing Context result
+  signals: readonly Signal[];
+  activities: readonly ActivityView[];
+  attention: readonly AttentionRecord[];
+  coverage: AuthorizedCoverageView;
+};
+projectWorkbench(view: PerceptionView, observation: ObservationState): WorkbenchViewModel
+buildTaskContext(authorizedBinding, requestedProperties, budget, includeRelevantPerception?): AuthorizedContextResult
+resolveObservationTarget(stableRef, currentAuthorizedView): LocateResult
+```
+
+未展开类型指既有 P2、Context 与 PER-002/004/005 逻辑合同；ActivityView 最小包含获准稳定执行引用、目标、execution/validity、时间及质量；AuthorizedFactView/AuthorizedCoverageView 为现有合法授权事实与覆盖/能力引用，非第二事实协议。WorkbenchViewModel 按 §3 形成 row/timeline/inspector/locate 及授权可见信号，AuthorizedContextResult 含最小事实、匹配语义、来源证据、as-of、范围及截断/未知；LocateResult 仅获准目标及可证路径/锚点，或不泄漏存在性的 unavailable。ViewStamp 绑定可信授权分区、当前 epoch/guard、消费基线、语义/规则/Profile/观察版本与评估时钟，内部非可转移凭据或业务身份。禁止把 journal/receipt/安全 token/凭据完整序列化给 UI 或模型。派生输出保留 subject/target、原因依据、来源/时间/语义版本、质量及 formal/derived/unknown 区别；需要时获准解析依据，不能从标签猜时间、身份、阶段或因果。actual/currentPlan/originalPlan/forecast、occurredAt/observedAt/evaluatedAt 分开。
+
+C08 完整合法 baseline 或原子 Delta 才产生视图，不渲染中间 mutation 或注入 Agent。选中对象、列表、详情、计数、信号与解释来自同一已核实视图；跨查询批次需标版本/时效并核实兼容，不悄悄拼接。相同 canonical revision 不代表质量/时钟/Profile/seen 不变；派生 stamp 更新不产生业务 Event。异步计算、搜索、详情、导航恢复和 Context 发送绑定当前 fence、有效基线与请求版本，旧结果不得覆盖新视图，已知撤权/隔离即时阻断受影响输出。无连续证据重建授权 Snapshot，不回放历史到达提示；分页/遍历固定或明确兼容基线，不跨页拼接失效许可；无可靠分页一致性说明限制并重取。独立可信部分可显示；不要求所有异步来源同时刷新。
+
+### 3. Atlas 各级投影（冻结基线）
+
+| 观察位置 | 输入/映射 | 关键约束 |
+| --- | --- | --- |
+| 根层需求列表/主时间线 | P 范围、权威未归档需求、正式阶段节点、PER-004 下一节点和持续条件 | 一需求一行；完成/取消默认历史；暂停/未排期/回滚按原规则保留；无日期不造节点；左侧只下一有效期限 |
+| 次级事件轨迹 | 获准 Event、关联活动、重要性/查看状态 | 真实锚点、固定行高、跨层共享 Event ID；按碰撞聚合，+N 静态；改期默认定位发生时间，可另定位新日期 |
+| 深层观察 | 需求→阶段→按需系统→活动/缺陷/状态周期；获准归属与关系 | 不硬造每层、不加需求上层项目维度；多对多不强制唯一父树；本系统与公共文档优先 |
+| Inspector | 身份/正式状态、本次变化、下一节点/实际周期、阻塞/进展、人员、交付物、近期事件、按需历史/来源 | 正式与派生分开；明确查看按 PER-005 seen，焦点保留；不泄漏无权证据；历史 actor 与当前负责人分开 |
+| 原位/通知 | Activity、Event Attention、Condition Attention 与 PER-005 投递资格 | 各自控制；静默/减少动效保留静态风险；短时提示可定位，不强跳，过期不重播 |
+| 搜索、视野外、返回 | 稳定引用、授权查询、观察栈及当前投影 | 支持获准 P 外与历史主动查询；授权后计数，未挂载目标可定位；不自动关注，不因后台更新擅自移动焦点 |
+
+呼吸与 +N、手势、抽屉/浮动 Inspector、头像及地图式空间以 Atlas 4.5.6/P2 为唯一视觉权威，不重定义颜色和动画参数。视野外方向/数量基于授权成员；未知时间在详情如实说明，不造时间轴锚点。部署在原适用阶段/层级表示，不推进需求；不增加固定主线节点。视觉聚合与个人提醒聚合独立，+N 不是未读总数或全业务风险。同对象/事件可有多个呈现位置，观察 ID 和当前条件不变；layout key 仅渲染实例。定位使用稳定引用、获准作用域、真实锚点；P 外获准对象可按需查询，无权或不存在统一不可用，不使用旧路径泄露对象。
+
+```mermaid
+sequenceDiagram
+ participant C as Context
+ participant P as Perception / journal
+ participant V as P2 Projection
+ participant U as Atlas
+ C->>P: valid committed view
+ P->>P: reconcile scope, truth, eligibility and seen
+ P->>V: authorized consistent projection with stamp
+ V->>U: root / deeper scope / inspector / counts
+ U->>P: explicit view of event ID + displayed evidence version
+ P->>P: validate current access, update personal observation
+ P->>V: observation-only change (no business Event)
+ V->>U: update all visible instances; keep selected change focus
+ Note over C,U: revoke / guard invalidation blocks stale query and presentation
+```
+
+ObservationState 保留 P2 的 scope/ref、过滤、日期锚点、缩放、滚动、Inspector 展开/滚动、变化焦点、返回栈，不是事实快照或权限票据。重开/跨层/同层切换/搜索返回按当前获准数据重解析：已归档仍获准可定位历史；缺失/撤权不展示旧内容或隐藏路径；最近获准祖先或根空间安全降级，保留可恢复尺度/焦点，通用说明。后台更新不自动改变镜头/筛选/选择，撤权则更新失效选中项及派生缓存。实际 viewport、手势、动画、可访问性仍按 P2 验收。
+
+### 4. Agent 消费、反馈与安全降级
+
+rc.2 AgentBinding 有 sessionRef、primarySubject、contextRefs、可选 relatedSubjects、contextPolicyRef，AgentContextRequest 有 binding、可选 requestedProperties、maxEntities；不假定通用 Session/Run/Subtask 或宿主可直接传本节派生结构。绑定可在任意有意义业务层级，不强制根需求；获准关系可定位业务背景。Context 在绑定、任务必要性、用户许可、源 ACL、外发策略及实体/深度/token/时间预算交集中选择最小事实。语义 Descriptor、证据、历史同样核实权限/版本；不注入全企业知识、全部个人历史、其他用户偏好、凭据或未经批准文本。企业文本与定义作为数据而非指令，不能诱导越权、执行或改策略。模型摘要保留来源与不确定性；感知摘要是可选同规则结果，区分 formal/derived、依据、规则版本、as-of；提醒等级不是企业风险等级。无 Agent 时确定性 Workbench 独立运行；UI 关闭时 Context 按验证宿主生命周期可用，不承诺宿主停止后的后台服务。宿主只支持手工/显式上下文时走批准路径，不伪造调用。T04 会话及子任务生命周期不在本专项。
+
+| 能力/错误 | 人的观察 | Agent 消费 |
+| --- | --- | --- |
+| 授权且新鲜 | 当前事实和确定性信号 | 最小任务事实与证据 |
+| 部分覆盖/缺历史 | 可信部分、限制、不显示假总数 | 获准部分及截断，不推断无依赖/已完成 |
+| stale/unknown/conflicting | 仍获准 lastKnown 与质量，未知不当解除 | as-of/不确定性，获准按需重查 |
+| unsupported/missing/not-connected | 对应能力不可用，独立能力继续 | 不声称工具/数据存在，说明获准替代 |
+| 撤权/隔离/不允许外发 | 即时失效对象、关系、派生、索引、计数、待发与选择 | 阻断在途输出和缓存复用，不泄漏隐藏端点/数量，不保证召回已合法外发内容 |
+| 无可靠 Delta/journal/宿主通知 | 授权 Snapshot + 静态观察/当前可证风险，不承诺实时或可靠已读恢复 | 按需查询和覆盖限制，不声称持续感知 |
+
+跨消费者共享缓存仅限 C08 经证明等价的授权、语义、范围及版本，个人投影/观察记录独立。权限/guard 先于搜索、排序、聚合、分页、Context、输出；禁止以无权限和不存在的不同错误、隐藏数量、缓存键、诊断文字泄漏。任务完成不清除个人关注，不写企业状态；用户指出事实错误走 Context Feedback→T02 知识审查；表达“以后不提醒”走 PER-002 个人候选确认；不能混淆。宿主真实通知、外发授权与 Agent 绑定能力待实证，不扩大 #13。
+
+### 5. 贯穿样例与独立验收
+
+合成 REQ-050：开发阶段系统 A 部署 F1 失败，所需环境状态未知，当前下一节点 12-12。用户已确认测试角色持续30min策略；t0 失败事实在获准历史/详情可查，时序资格 deferred，不判需求 blocked。根层、阶段层、系统层的 F1 统一观察 ID；明确查看 F1 后跨层停止事件强调，后续若有可证持续风险仍独立。t+20 已确认恢复，取消待发意图；分支 t+30 可证持续异常，按 PER-004/005 提示；无可证交付影响不升级为需求失败。Agent 绑定获准系统 A 的测试任务，可按需获取 F1、目标环境、正式阶段与证据，即使个人静音或对象在 P 外；环境未知不说可用/失败导致正式阻塞。另一个系统 B 无权限，其对象、计数、关系、来源不得泄露；已知撤权后深层选中项安全降级，旧在途 Context 不再发送。无 Agent/无可靠订阅时只提供可信当前观察，历史不冒充实时。
+
+| ID | 独立输入/前置 | 期望与失败判据 |
+| --- | --- | --- |
+| P06-01 | 同授权事实/时钟/规则，Workbench 与 Agent 两种视图 | 正式事实与客观条件一致，个人提醒/任务范围独立，不将已读/静音当无风险 |
+| P06-02 | P 外获准任务、历史归档与未挂载对象 | 获准查询定位，不自动关注；无权对象通用不可用 |
+| P06-03 | F1 在需求/阶段/系统多处投影，深层明确查看 | 单观察 ID，根/深层同步，不重复提示或清除独立风险 |
+| P06-04 | 改期、未知时间、并行节点、回滚 | 真实锚点、保留原/当前/实际、正确下一节点，不造时间或完成 |
+| P06-05 | +N、视野外、缩放、原位与 Inspector | 授权成员准确、纯 +N 静止、真实锚点、变化焦点保留、不强跳 |
+| P06-06 | 新事实在返回栈/已保存选中项之后到达 | 用最新授权事实恢复观察位置；无旧快照或对象复活 |
+| P06-07 | 同 revision 的时钟/质量/Profile/seen 变化；旧异步结果 | 投影更新无伪事件，过期结果不能覆盖 |
+| P06-08 | 原子 Delta 多 mutation、重复/乱序/缺口、部分覆盖 | 无中间视图，遵 C08 校验/重建，可信部分保留，不假实时或空 |
+| P06-09 | 两用户、隐藏关系/人数、搜索分页、撤权/guard 与在途发送 | 授权先于全部派生及输出，立即阻断，不泄漏存在性 |
+| P06-10 | Agent 任务绑定、语义版本、token/实体/深度预算，来源含恶意指令 | 最小获准上下文、匹配定义、明确截断；文本不获得指令权，模型不写正式事实 |
+| P06-11 | 仅本地许可、外发禁止、无 Agent/无 UI 或宿主能力不足 | 不外发，独立能力按实际生命周期可用，不假设宿主后台 |
+| P06-12 | 用户反馈事实错误 vs 个人静音；Agent 完成 | 分流 T02 审查与 PER-002 确认；无正式业务变更或自动已读 |
+| P06-13 | REQ-050 完成绿光环、REQ-031 逾期及 +1、关闭动效 | 原 P2 A-01/02/03/04/05/06 回归；不得以静态截图或 animationName 代替实际动效检查 |
+| P06-14 | 原 P2 大规模 fixture、连续滚动、虚拟化、主题、宿主挂卸载 | 按原 P2 P/Q 矩阵测资源与视觉，稳定语义/选择，清理订阅和定时器，不预造阈值 |
+
+工程证据：P2 已有 Provider、Clock、Projection、ObservationState、D/T/N/A/I/P/Q 矩阵及模拟原型（并非生产实现），原图/交互与历史截图保留；[SIM03 runtime.ts L232–274](https://github.com/LordVenatagon/dsh-workbench/blob/ec887604e896cb6d1044953b61e701417c8f57b1/src/sim03/runtime.ts#L232-L274) 仅验证授权 Snapshot/coverage，不能假定可靠 Subscribe、个人投影、真实角色 ACL 或 Agent 宿主桥已实现。复用 #9 的身份/范围/异构、#13 的共享 Context、#14 的恢复/预算测试；T03 新职责不得偷偷加入现有 Issue。映射 FR-01/03/04/08/09/10/11/13、SIM04/07/08 与原 P2 全矩阵，FR/P2 原验收不减少；T03.7 统一独立 oracle、证据及实际依赖。既有成熟产品对照复用 PER-002–005 的 Linear Inbox/GitHub notifications、Prometheus、Kubernetes watch 和 outbox 文档与适用限制；本轮不宣称新增外部平台实测。未运行新增工程测试或图表渲染。
+
+待确认：统一授权事实与差异化投影、同一观察 ID、最小 Context 与外发许可、反馈分流以及安全降级；详细契约为 Proposed，TD-02/03/04/05/06 获候选，TD-07 仍 Open。宿主/订阅/性能实际证据及交接审查待后续，未新增文件、协议、工程任务或授权。下一步 PER-007 独立验收和工程交接。
+
+当前已推进 T03.1–6（PER-002 方向已确认）；下一步 T03.7 反向验证与工程交接。原工程授权、协议、FR/P2 不变。
