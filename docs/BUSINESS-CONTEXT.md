@@ -73,6 +73,12 @@ flowchart TD
  P --> W[Atlas observation]
  W -->|authorized session locate| H
  P -->|authorized task-relevant summary| C
+ W -.->|explicit evidence feedback| Q[T02 ED07 Feedback / triage]
+ P -.->|suspected source or mapping discrepancy| Q
+ H -.->|context discrepancy candidate| Q
+ A -.->|runtime diagnostic| Q
+ Q --> V[ED07 Evolution / independent validation / approval]
+ V -->|ED06 versioned upgrade and C08 verified correction| A
  H -.->|candidate result only, no business write| E[Artifact and verification references]
  E -->|verified link and authorized projection| C
 ```
@@ -826,7 +832,7 @@ sequenceDiagram
 | CTX-02/03 | 原生 Turn/Step/Attempt、Todo 快照、子 Agent activation、能力及状态分轴、HostObservationPort、缺口/耐久/重启；H01–09 |
 | CTX-04 | 四层 Context、Native Tools、预算、dirty/版本/恢复、交付栅栏与宿主历史责任边界；C01–10 |
 | CTX-05 | ArtifactEvidencePort、证据权威与关联、版本/验证、T03/Atlas 回流；A01–10 |
-| 本节 | 最终范围、依赖、组合 oracle、风险及交接；X01–04、TD-01–08 |
+| 本节 | 最终范围、依赖、组合 oracle、风险及交接；X01–05、TD-01–08 |
 
 相邻唯一权威：[业务语义](BUSINESS-SEMANTICS.md) SEM-002–007A；[C08](adapter/T02-INTEGRATION-CONTRACT.md)；[T03 PER-001–007](PERCEPTION-ARCHITECTURE.md)；[第一代 FR](FIRST-RELEASE-GATES.md)；[产品路线](PRODUCT-ROADMAP.md)；[原 Atlas P2](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)。本节不复制其规则。架构闭环如下；业务状态仅由 T02 来源权威更新，私有观察不是企业正式事实；感知策略不是授权，事件通知不触发自动执行。
 
@@ -862,6 +868,18 @@ flowchart TD
  L <-->|authorized bidirectional navigation| G
  G --> K
  C -.->|relevant committed changes / dirty| E
+ subgraph EV["T02 ADP-007 / ED07: adapter evolution"]
+ Q[Shared authorized Feedback / triage] --> R[Impact / Evolution Skill]
+ R --> V[Independent validation and human approval]
+ V --> U[ED06 versioned upgrade / C08 correction]
+ end
+ B -.->|runtime diagnostics| Q
+ I -.->|suspected mapping / coverage discrepancy| Q
+ L -.->|explicit feedback| Q
+ K -.->|evidence-backed context candidate| Q
+ U -->|verified activation and correction| B
+ Q -.->|authorized case status| L
+ Q -.->|authorized case status| E
 ```
 
 | 决策 | 当前状态与确认范围 |
@@ -873,9 +891,21 @@ flowchart TD
 | 原生事件与 Todo whole-list、child activation、状态分轴、可证归因、缺口安全降级 | 最终确认候选 |
 | 双向事件驱动 + Snapshot Recovery、按需优先、可选最小自动提示、默认不唤醒、预算与权限 | 最终确认候选 |
 | 产物/操作/验证/业务状态独立、证据回流复用 T03，不自动验收/回写 | 最终确认候选 |
+| T03/T04/用户与 Runtime 的 Adapter 反馈回流 | ADP-007/ED07/C07–08 已确认权威；本节明确跨专项消费端接线及 X05 联合验收候选，不增反馈协议 |
 | 不改 Atlas 4.5.6、不建完整 L2–L4 UI、不新建协议实体/中心服务/消息中间件/Agent 调度与记忆/历史治理系统 | 首代边界，待整体确认；既有路线和 FR 不变 |
 
 收敛规则：上文早期候选中的跨宿主/MCP 架构图已明确虚线可选/未来；B03 身份与分区、B06 ACP 负例、低频确认时序及初始闭环的证据回流方向已就地澄清；不预定未核实的 MCP SDK 版本。当前详细行为优先于启动概念说明；字段/逻辑签名不锁死物理实现。CTX-04 §4 已确认的交付边界覆盖旧历史全链路候选。任何重大后续权限/协议变更按 GOV/ADR，不借工程实证擅自改变语义。
+
+**跨专项反馈闭环（2026-12-07，回应用户指出 T03/T04→T02 链路缺失；复用已确认契约，跨专项接线/联合预期待整体确认）。** 反馈权威归 [ADP-007](ADAPTER-ARCHITECTURE.md)、[ED07 §2–6](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 及 C07/C08，使用已有 FeedbackController.submit / 私有 FeedbackCase，不新建第二套反馈服务或改变 rc.2。T03/T04 是问题发现与消费验证方，不持有规则写入、发布或事实修正权；人主动反馈、Runtime 诊断、Agent 上下文冲突/缺失候选均经同一授权入口。
+
+| 发现者/问题 | 分流及责任 |
+| --- | --- |
+| T03 发现事件与当前事实矛盾、错误阶段、关联或时间解释、已证采集遗漏 | 提交带来源与版本的候选，按 ED07 分类核实；仅缺覆盖不得推断源遗漏；感知算法/个人关注错误归 T03，不误修 Adapter。 |
+| T04 Agent 发现已核实业务定义与 Context 映射不符、必要授权字段/关系缺失 | 原生可信反馈入口提交最小候选（非三个只读事实查询工具的写权限）；无可靠入口时用户显式提交，模型推断不等证据、拒绝访问不等能力缺陷。 |
+| 用户发现 Workbench 显示错误，或主动要求修正 | 明确操作提交；区分真实源事实错误、Adapter 映射错误、UI 投影缺陷、个人偏好，分别由源维护方、T02、T03/前端、个人策略处理。 |
+| Runtime 发现 schema drift、未知状态、同步/认证故障 | ED05 有界恢复或 ED07 反馈；正常业务变化继续 business 事务。 |
+
+最小信息复用 ED07：可信 origin/partition、source/adapter/capability、package/rule/semantic 版本、subject/property/relationship、observed/expected 差异、证据引用、观察时间、适用范围及复现条件；T03 追加获准观察/规则依据，T04 追加获准 session/turn/scope 引用（作为私有依据，不塞进封闭 schema、不要求完整聊天/工具输出）。没有充分证据保持候选/待核实，去重按授权域与受影响版本，不自动触发 Agent、平台重审、外发、改规则、发布或扩大权限。已核实知识错误才按 C08 隔离；Evolution Skill 在获准企业工程生成最小差异，独立回放、人工批准、ED06 升级，Runtime 验证纠偏提交后方可解禁。Case 关闭要求目标实际运行验证，不因批准/安装关闭；结果或失败状态仅向获准提交者/维护者提供，未升级实例保持 pending/unknown。正常业务变化与 knowledge correction 分离：纠偏使 T03 重评当前事实/风险但不产生伪实时业务事件，T04 使旧 Context 缓存/marker/未交付载荷失效并在下一安全边界获准重取；不强行唤醒 Agent、不召回已交付宿主历史。发现通用语义本身不足才经 SEM-006/ADR 审查 T01，不由企业局部反馈自动修改 Core。T02/T03 已完成理论状态不重开；#12 反馈演进、#13 消费传播仍是实际权威工程依赖，T04-E3 仅接入和联合验证，非重复实施。
 
 #### 2. 独立接手视角：任务分工及依赖（待整体确认后登记 Proposed Issue）
 
@@ -885,7 +915,7 @@ flowchart TD
 | --- | --- | --- |
 | T04-E1：DSH 能力探针、Binding Core 与 Session Locator | 先对真实获准 DSH profile 只读能力探针，验证 stable identity、scope/caller、原生定位/状态、事件与交付政策；再实现 CTX-01A/B/C 持久边/范围/可信入口/双向定位。B01–08、B14–17、B19–29；X01、X03。 | #4/#9 已验收能力可供合成切片；真实业务授权查询/消费复用 #13，未具备时只做获准探针或合成验证；实际 Atlas 集成复用 #19 的入口，不改冻结视觉。MCP B09–13/18 仅有获准必要性时适用，B06 不要求 ACP。 |
 | T04-E2：DSH 执行观察与证据关联 | CTX-02/03/05 Host Bridge、Turn/Attempt/Todo/child、gap/replay、最小元数据、证据版本及定位；H01–09、A01–08、A10，X02。 | E1 稳定身份/归因；复用 #13 Context、#14 恢复与预算，#17/#18 事件/个人 journal；外部真实来源 #5 或后续获准 Adapter 提供，不重建。合成 host fixture 可独立测试，不冒称真实验收。 |
-| T04-E3：Native Context、反向事件与端到端集成 | CTX-04 三个只读逻辑工具、dirty/恢复、交付边界、最小上下文；接通 E2 感知证据，验证 A09、C01–10、X01–04 与原 FR/P2。 | E1/E2、#13/#14 的相关能力、#17/#18；#19/#20 与 E3 的实际集成可并行准备，联合验收等待双方完成，不构成实现循环。#20 保持对话策略职责，#19 保持冻结 Atlas 投影职责。 |
+| T04-E3：Native Context、反向事件与端到端集成 | CTX-04 三个只读逻辑工具、dirty/恢复、交付边界、最小上下文；接通 E2 感知证据，验证 A09、C01–10、X01–05 与原 FR/P2。 | E1/E2、#12 既有反馈演进、#13/#14 的相关能力、#17/#18；#19/#20 与 E3 的实际集成可并行准备，联合验收等待双方完成，不构成实现循环。#20 保持对话策略职责，#19 保持冻结 Atlas 投影职责。 |
 
 ```mermaid
 flowchart TD
@@ -917,7 +947,7 @@ flowchart TD
 
 #### 3. 组合 oracle 与验证证据
 
-现有唯一局部 ID：B01–29、H01–09、C01–10、A01–10 共 58；其中 B09–13/18 共 6 条仅实际获准 MCP 切片适用，B06 是不声称外部支持的边界负例；其余 52 条为首代适用设计预期，部分宿主能力相关分支须如实标 unsupported/blocked。新增 4 条联合 oracle（合计 62 个设计 ID、非测试通过数量）。固定合成输入独立于待测实现：P1/P2、W1/W2、H1:S1/S2、企业 A/B/Z，A/B 获准、Z 拒绝，固定 clock、scope rev1/rev2、native start seq100/120、事实 v10/11/12、K1/K2、发生 ID F1、PR/CI 来源及精确版本。实际 fixture 与预期应由独立验收方掌控，不让实现自行生成或改写 oracle。
+现有唯一局部 ID：B01–29、H01–09、C01–10、A01–10 共 58；其中 B09–13/18 共 6 条仅实际获准 MCP 切片适用，B06 是不声称外部支持的边界负例；其余 52 条为首代适用设计预期，部分宿主能力相关分支须如实标 unsupported/blocked。新增 5 条联合 oracle（合计 63 个设计 ID、非测试通过数量）。固定合成输入独立于待测实现：P1/P2、W1/W2、H1:S1/S2、企业 A/B/Z，A/B 获准、Z 拒绝，固定 clock、scope rev1/rev2、native start seq100/120、事实 v10/11/12、K1/K2、发生 ID F1、PR/CI 来源及精确版本。实际 fixture 与预期应由独立验收方掌控，不让实现自行生成或改写 oracle。
 
 | ID | 输入/步骤 | 独立预期及失败判据 |
 | --- | --- | --- |
@@ -925,6 +955,8 @@ flowchart TD
 | X02 | T100 内 native write、失败命令/后台 job、Todo 改写、child 并行；断连、崩溃、重复/回放；随后独立 CI K2 与企业状态更新 | 区分真实操作/候选/测试/正式状态，版本一致才核实；gap/unknown 合法，原 occurrence 一次、旧历史不产生新到达；只权威源更新主线。 |
 | X03 | P2/W2 请求 P1 的绑定/会话；P1 在读/准备/交付/定位期间撤权或目的地/guard 变化；旧 cursor/cache；来源禁止历史重送而宿主不支持 | 自身输出、缓存、关联、计数、跳转及重试即时失效；严格来源数据初次拒绝；无泄漏、不循环授权、不声称召回宿主历史；独立无关业务不被误阻断。 |
 | X04 | UI 关闭、宿主运行，合法查询；T03 个人静音/任务需要变化，F1 重复多视图；宿主重启、缺可靠订阅、缺 Todo/child；用户恢复原 Atlas 位置 | Context 独立于 UI 和个人 P；必要任务数据仍可读；T03 一次合法提醒/原位、无第二队列；snapshot+gap 安全降级，原 P2 交互/定位不退化；不以模拟替代真实 FR。 |
+
+| X05 | 固定 REQ-050 来源原始状态 S7 被旧规则误译为开发完成，T03 发现阶段矛盾、T04 发现 Context 与获准定义不符；用户另有静音偏好；提交反馈→核实→隔离→批准新版→纠偏→运行验证，再独立发生真实状态变化 | 同一授权域问题归 ED07 候选/去重，静音归 PER-002；不以模型自报改事实；已核实错误范围 guard 阻断旧投影及待交付 Context，独立有效组继续；版本修订通过后 T03 重评、T04 重取当前授权事实，不产生伪实时事件/重复提示/自动新 Turn；真实源变化独立登记一次；失败保持隔离/重开，未经验证不关闭，撤权及跨主体证据隔离不退化。复用 ED07 公开 fixture、EVO03/06–13、P06-12、C05/C08，FR-07/08/09/10/11；不重复创建 T02 oracle。 |
 
 验证执行层次：先固定独立合成输入/预期并覆盖 schema 兼容、状态/时序/CAS、权限、故障注入；然后在获准真实 DSH 版本、profile、Web/适用客户端及受控模型目的地中复现 E1–E3（两会话/工作区、重启/fork、排队与 steer、取消/失败、Todo/child、授权交付与原生定位），按真实源能力用单独授权测试 Adapter，最后联测 FR-08/09/10/11/13 和全部适用原 P2/G/SIM，不削减历史验收。现有历史回归沿 PER-007 及 T02 的原命令；新任务测试命令/目录由 Codex 在获准分支中确定、报告实际执行，不虚构未实现命令。每例记录 ID、独立 fixture/预期及版本、实际输入序列、host/profile/commit、source/anchor/epoch/guard/scope/cursor、脱敏预期/实际、调用/提醒计数、命令/退出码、通过/失败/跳过原因、证据文件、风险、交付 SHA；真实 UI/触控板与负载报告保留原 P2 要求。ChatGPT 独立审计交付，用户验收；工程报告不能自称发布通过。
 
@@ -943,12 +975,12 @@ flowchart TD
 | TD | 本轮判定 | 证据/尚需处理 |
 | --- | --- | --- |
 | TD-01 | Pass（设计证据） | 首代最小闭环、产品路线、CTX-01A/B、CTX-04 §4、本节 §1 非目标；不扩已授权工程。 |
-| TD-02 | Pass（设计证据） | CTX-01–05 及 §1/§2 架构/职责/依赖图；单一 Context、来源权威、T03 回流、无第二总线或编排。 |
+| TD-02 | Pass（设计证据） | CTX-01–05 及 §1/§2 架构/职责/依赖图；单一 Context、来源权威、T03 回流、无第二总线或编排；T03/T04→T02 ED07 反馈与版本纠偏回流。 |
 | TD-03 | Pass（候选契约齐备） | CTX-01C BindingPort/Scope/Attribution、CTX-02/03 HostObservationPort、CTX-04 AgentContextPort、CTX-05 EvidencePort、rc.2 严格兼容与失败分支；重大内容仍待 TD-07 确认。 |
 | TD-04 | Pass（候选行为齐备） | 各章状态机、序列图、权限/CAS、幂等、重启/回放、缺口与预算；真实行为按 §4 证实。 |
 | TD-05 | Pass（设计证据） | REQ-050/TASK-A/B 贯穿样例、DSH 原生固定 commit 源码、Todo 无 ID、shell 非零、真实 #9 审查治理对照及反例；仅静态对照，非平台实测。 |
-| TD-06 | Pass（验收设计） | 58 局部+4 联合预期、适用条件、证据格式、独立 oracle、原 FR/P2 及失败判据；尚未执行测试。 |
+| TD-06 | Pass（验收设计） | 58 局部+5 联合预期、适用条件、证据格式、独立 oracle、原 FR/P2 及失败判据；尚未执行测试。 |
 | TD-07 | Open（待用户确认） | §1 中尚未整体确认的重大详细决策；§4 已将局部选择、实证风险、阻塞/退出路径分开。需用户确认，不以继续指令替代。 |
 | TD-08 | Open（待确认及任务登记） | 权威入口、详细图/契约/验收、候选任务及依赖齐备；需按确认范围创建/核对实际 Proposed Issue、登记依赖并完成最终状态统一和用户退出确认。当前为静态接手审查，未有独立 Agent 实测。 |
 
-资产检查：原基准 17 个 Mermaid 源，§1/§2 加 2 个，现行共 19 个；覆盖架构、绑定身份/导航/执行、状态机、数据流、恢复、事件驱动与证据回流、工程依赖。保留既有图节点和详细关系，仅澄清已确认范围及冲突，不新建平行索引/报告。58 局部 ID + 4 联合 ID 全部独立命名（C01–10 属 T04、非 T02 C01–08）；本页保持专项唯一入口。已核实原相对链接目标与主要共享规范/现有工程文件存在；未逐张渲染 Mermaid 或独立复刻聊天中的动态图，也未运行工程测试、真实 DSH 或企业接入。本轮不改 schema、工程代码、现有 Issue、FR/P2 或实施授权；任务尚为文档候选，GitHub Project 原生依赖关系未写入。通过项仅指设计证据，尚不能宣称 T04 Theory Complete。下一步仅需用户确认重大详细决策及退出方向，随后登记不重复的 Proposed 需求/任务、最终固化核对与状态收敛；不再横向扩张 T04。
+资产检查：原基准 17 个 Mermaid 源，§1/§2 加 2 个，现行共 19 个；覆盖架构、绑定身份/导航/执行、状态机、数据流、恢复、事件驱动与证据回流、工程依赖。保留既有图节点和详细关系，仅澄清已确认范围及冲突，不新建平行索引/报告。58 局部 ID + 5 联合 ID 全部独立命名（C01–10 属 T04、非 T02 C01–08）；本页保持专项唯一入口。已核实原相对链接目标与主要共享规范/现有工程文件存在；未逐张渲染 Mermaid 或独立复刻聊天中的动态图，也未运行工程测试、真实 DSH 或企业接入。本轮（含跨专项反馈闭环补正）不改 schema、工程代码、现有 Issue、FR/P2 或实施授权；任务尚为文档候选，GitHub Project 原生依赖关系未写入。通过项仅指设计证据，尚不能宣称 T04 Theory Complete。下一步仅需用户确认重大详细决策及退出方向，随后登记不重复的 Proposed 需求/任务、最终固化核对与状态收敛；不再横向扩张 T04。
