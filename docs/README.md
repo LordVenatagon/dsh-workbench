@@ -22,7 +22,7 @@
 | T01 | [BUSINESS-SEMANTICS](BUSINESS-SEMANTICS.md)：业务语义、身份、关系、状态、权威、扩展与个人范围 |
 | T02 | [ADAPTER-ENGINEERING-DESIGN](ADAPTER-ENGINEERING-DESIGN.md)：专项成果唯一导航；[ADP 总体架构](ADAPTER-ARCHITECTURE.md)；详细契约、样例、验收、图及历史均由该入口链接 |
 | T03 | [PERCEPTION-ARCHITECTURE](PERCEPTION-ARCHITECTURE.md)：个人感知、事件、时序影响、注意力、Atlas/Agent 消费；PER-007 为成果索引与工程交接 |
-| T04 | [BUSINESS-CONTEXT](BUSINESS-CONTEXT.md) 为现有授权消费边界；Agent 关联、会话与上下文专项尚未正式启动，勿提前创建空规范 |
+| T04 | [BUSINESS-CONTEXT](BUSINESS-CONTEXT.md) ：授权消费边界与 T04 Agent 关联、会话及业务上下文专项入口；具体状态与设计见该文 |
 | T05 | [INTEGRATION-LIFECYCLE](INTEGRATION-LIFECYCLE.md)、T02 ED06、T01 权限语义为已有团队/企业共享基础；独立专项尚未正式启动 |
 | T06 | T02 ED07 为现有反馈与知识纠偏基础；独立智能演进专项尚未正式启动 |
 
