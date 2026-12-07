@@ -1,4 +1,4 @@
-# DSH Workbench — Business Context 消费契约
+# DSH WorkNerve — Business Context 消费契约
 
 状态：2026-12-06 用户确认架构补充方向；本文定义逻辑契约及验证要求，不锁定传输协议、宿主 API 或实现签名。Architecture Baseline 1.0 和 Canonical rc.2 仍有效。
 
@@ -45,12 +45,12 @@ SIM-03 仅需最小授权查询切片与即时撤权等现有任务要求；关�
 
 ## T04 — Agent 关联与业务上下文专项
 
-状态：Exploring / 详细设计推进，2026-12-07。用户正式启动 T04 并同意继续细化，以下含待确认架构候选，不替代上文已确认的共享消费契约，不新增 schema、FR 或工程授权。输入基准 [9b8f87d](https://github.com/LordVenatagon/dsh-workbench/commit/9b8f87de89ca1db2937f2694bb3755b7395cbe81)。本节为专项入口，后续增量维护现行设计与验收，不按轮次创建报告。GOV-002 §8/8.7、SEM-001–007A、T02 C01–08、T03 PER-001–007、FR/P2 为复用基准。T02/T03 Theory Complete 不重开。
+状态：Exploring / 详细设计推进，2026-12-07。用户正式启动 T04 并同意继续细化，以下含待确认架构候选，不替代上文已确认的共享消费契约，不新增 schema、FR 或工程授权。输入基准 [9b8f87d](https://github.com/LordVenatagon/dsh-worknerve/commit/9b8f87de89ca1db2937f2694bb3755b7395cbe81)。本节为专项入口，后续增量维护现行设计与验收，不按轮次创建报告。GOV-002 §8/8.7、SEM-001–007A、T02 C01–08、T03 PER-001–007、FR/P2 为复用基准。T02/T03 Theory Complete 不重开。
 
 ### 启动审查与证据
 
 - rc.2 [schema](../reference/S1-RC02-05/schemas/protocol.json)：AgentBinding 含 sessionRef、primarySubject、contextRefs、可选 relatedSubjects、contextPolicyRef；AgentContextRequest 含 binding、maxEntities、可选 requestedProperties；agent.activity 含 subject/sessionRef/state、可选 title/description/startedAt/endedAt。三者封闭 schema，尚无持久 Session/Run/Attempt/Plan item 实体、绑定版本及宿主执行 ID。不能假定加字段兼容。沿 SEM-006 验证旧投影和必要扩展，暂不改协议。
-- main [SIM03 Runtime](../src/sim03/runtime.ts) 已有 workspace/scope/source、epoch、generation、SQLite、Snapshot query；无完整字段 ACL、持续 Delta、Agent Bridge、独立 session scope。#3/#4 已验收关闭，最终 CI [47664730620](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47664730620)。#9/PR #15 在启动审查时 open 未验收（现已 Accepted，见 CTX-01C）；当时最新整改交付自报 bbbd46c89802def985391f4484332a90d4086cfa、HTTP 33/33、独立校验 12/12+9/9、参考 526/55/40、[CI](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47733012946)，本轮未复跑或独立验收。#13 负责 Adapter 授权事实/语义消费和纠偏，#14 可靠性，#17–20 T03 内核/提醒/Atlas/对话消费均 Proposed，不重复实现或激活。#5 真实来源另授权。
+- main [SIM03 Runtime](../src/sim03/runtime.ts) 已有 workspace/scope/source、epoch、generation、SQLite、Snapshot query；无完整字段 ACL、持续 Delta、Agent Bridge、独立 session scope。#3/#4 已验收关闭，最终 CI [47664730620](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/47664730620)。#9/PR #15 在启动审查时 open 未验收（现已 Accepted，见 CTX-01C）；当时最新整改交付自报 bbbd46c89802def985391f4484332a90d4086cfa、HTTP 33/33、独立校验 12/12+9/9、参考 526/55/40、[CI](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/47733012946)，本轮未复跑或独立验收。#13 负责 Adapter 授权事实/语义消费和纠偏，#14 可靠性，#17–20 T03 内核/提醒/Atlas/对话消费均 Proposed，不重复实现或激活。#5 真实来源另授权。
 - DSH 官方上游 [da0d984](https://github.com/deepseek-ai/deepseek-harness/commit/da0d9842537f4ce472691d53ad9467eaa5a0b0a8)，2026-12-07 查阅 [session](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.md)（blob 7a70f22d3eece70ab04ed84979a9fb74893f7e56）、[cookbook](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/extension-cookbook.md)（blob b86bce8f97dee3fad5bdd5740cd383d50e5919e3）、[SDK](https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sdk/protocol)。公开契约存在 session/event（含 per-session seq、turn/start/end、step/start/end、tool/call/result）、agent/assistant-stream（临时）、作用域分发、system prompt section、SDK 状态及子 Agent 扩展；入队 receipt 不等执行终止，不能按消息邻接猜关联，SDK 全流非天然授权。实际安装版本/profile、读取其他会话、定位、历史 replay、子任务、context 注入与模型目的地均未本地验证。优先原生插件只读/显式按需路径，缺能力安全降级；不使用未授权全量日志。
 - 2026-12-07 对照：[Codex App Server](https://developers.openai.com/codex/app-server) Thread/Turn/Item，终止不等业务完成；[Claude Code Hooks](https://code.claude.com/docs/en/hooks) Session/Subagent/Tool 生命周期，hook 缺失不能当成功；[OpenCode](https://opencode.ai/docs/api) session/event/执行状态及实验性 durable log，断连不保证回放；[ACP v1](https://agentclientprotocol.com/protocol/v1/prompt-turn) session/update、plan/tool/subagent、stop reason，能力协商且客户端发起不等被动观察已有会话；[MCP resources](https://modelcontextprotocol.io/specification/2025-11-25/server/resources) URI、可选订阅和[授权](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)，传输授权不替代企业对象 ACL。以上是公开文档对照，不证明当前 DSH 版本或生产可用，不引入外部依赖；未来采用须免费、开源、源码审查。
 
@@ -151,7 +151,7 @@ sequenceDiagram
 
 ### CTX-01A 首代宿主范围（Accepted direction，2026-12-07；具体传输待实证）
 
-用户明确确认（2026-12-07）DSH 原生关联及定位方向，并指出第一大版本可先不考虑其他 Agent 支持度，到第二大版本再考虑。**Accepted direction：第一代只保证 DSH 宿主的绑定、上下文、执行感知及双向定位；第二大版本再评估其他 Agent/宿主的接入、定位与感知兼容。** 第二大版本具体范围、优先宿主与 ACP/MCP 技术路线未确认，不作发行承诺。Binding、Context、Session Locator 的逻辑核心保持宿主独立，DSH 细节留在实际 Bridge，不提前建设通用宿主框架。基于此边界，当前推荐 TypeScript Binding Core + DSH Native Bridge/Scoped Tools + Session Locator；通用 MCP facade 从原首代推荐切片调整为按首代 DSH 或既有独立授权消费实际必要性决定的可选项，不为外部 Agent 兼容性单独实施，不作为新增 FR 门槛；是否实际需要 MCP 由宿主/Context 实证判定，具体传输仍 Proposed。原推荐及验收候选历史见 [3c97933](https://github.com/LordVenatagon/dsh-workbench/blob/3c97933c3dd740313250fceb44937fdb050fec0d/docs/BUSINESS-CONTEXT.md)。既有 FR-09 独立授权消费及 UI 关闭时查询要求不变。SQLite 优先复用已有可信存储的迁移/事务机制，Binding 为私有控制记录，不直接写 Adapter 事实表；局部存储组织由 Codex 决定。无第二套业务服务、执行引擎、消息总线、OpenTelemetry 或中心服务。
+用户明确确认（2026-12-07）DSH 原生关联及定位方向，并指出第一大版本可先不考虑其他 Agent 支持度，到第二大版本再考虑。**Accepted direction：第一代只保证 DSH 宿主的绑定、上下文、执行感知及双向定位；第二大版本再评估其他 Agent/宿主的接入、定位与感知兼容。** 第二大版本具体范围、优先宿主与 ACP/MCP 技术路线未确认，不作发行承诺。Binding、Context、Session Locator 的逻辑核心保持宿主独立，DSH 细节留在实际 Bridge，不提前建设通用宿主框架。基于此边界，当前推荐 TypeScript Binding Core + DSH Native Bridge/Scoped Tools + Session Locator；通用 MCP facade 从原首代推荐切片调整为按首代 DSH 或既有独立授权消费实际必要性决定的可选项，不为外部 Agent 兼容性单独实施，不作为新增 FR 门槛；是否实际需要 MCP 由宿主/Context 实证判定，具体传输仍 Proposed。原推荐及验收候选历史见 [3c97933](https://github.com/LordVenatagon/dsh-worknerve/blob/3c97933c3dd740313250fceb44937fdb050fec0d/docs/BUSINESS-CONTEXT.md)。既有 FR-09 独立授权消费及 UI 关闭时查询要求不变。SQLite 优先复用已有可信存储的迁移/事务机制，Binding 为私有控制记录，不直接写 Adapter 事实表；局部存储组织由 Codex 决定。无第二套业务服务、执行引擎、消息总线、OpenTelemetry 或中心服务。
 
 首代产品入口：业务对象与已有 DSH 会话双向显式关联、解绑、选择当前工作目标；会话创建仅在宿主可靠支持时提供，非独立新增门槛；对话提出关联候选后经可信用户确认，不能由模型直接修改。DSH 原生调用从受信任宿主身份取得当前会话、读取统一 Context，真实 session/event 进入 Host Bridge；宿主缺能力时按上节降级。首代 Agent 消费只保留 get_current_context、query_business_objects、get_evidence 三类逻辑只读操作（具体名称可逆），关系/语义/时间/覆盖作为共享 Context 的有界结果，不再另建查询引擎。关联 propose/confirm/revoke/select 走 DSH 本地可信入口，MCP 不暴露绑定写操作或业务写操作。
 
@@ -184,7 +184,7 @@ flowchart LR
 
 ### CTX-01C：Binding 身份、生命周期、工作范围与执行归因（Proposed，2026-12-07）
 
-输入基准 [a71e67f](https://github.com/LordVenatagon/dsh-workbench/commit/a71e67f01d742ada8f459da7699d10f15295fefc)，GOV-002 blob 7ba117f217d5dbf532f5d4eabcf7880a13f7b82f，复核 SEM-002/003/005/007A、C08、CTX-01A/B、产品路线及 rc.2。#9 已 [Accepted / closed](https://github.com/LordVenatagon/dsh-workbench/issues/9)，上文启动时 PR #15 待验收为历史；当前 [SIM04 runtime.ts](https://github.com/LordVenatagon/dsh-workbench/blob/a71e67f01d742ada8f459da7699d10f15295fefc/src/sim04/runtime.ts) blob bc5a267de532a6f926723ffa96f1e5d40b2066f9 L119–124 的 acquired query 与 personal perception 分离可复用，不将缩窄后的 P 当授权事实或完整 Context。未复跑工程测试，不扩 #9 验收或任何任务授权。目标 TD-02/03/04/05/06/07。第一代 DSH-only 方向 Accepted，以下是详细行为候选；不重开 T02/T03、不增加协议 schema、远程 Agent 适配或 FR。
+输入基准 [a71e67f](https://github.com/LordVenatagon/dsh-worknerve/commit/a71e67f01d742ada8f459da7699d10f15295fefc)，GOV-002 blob 7ba117f217d5dbf532f5d4eabcf7880a13f7b82f，复核 SEM-002/003/005/007A、C08、CTX-01A/B、产品路线及 rc.2。#9 已 [Accepted / closed](https://github.com/LordVenatagon/dsh-worknerve/issues/9)，上文启动时 PR #15 待验收为历史；当前 [SIM04 runtime.ts](https://github.com/LordVenatagon/dsh-worknerve/blob/a71e67f01d742ada8f459da7699d10f15295fefc/src/sim04/runtime.ts) blob bc5a267de532a6f926723ffa96f1e5d40b2066f9 L119–124 的 acquired query 与 personal perception 分离可复用，不将缩窄后的 P 当授权事实或完整 Context。未复跑工程测试，不扩 #9 验收或任何任务授权。目标 TD-02/03/04/05/06/07。第一代 DSH-only 方向 Accepted，以下是详细行为候选；不重开 T02/T03、不增加协议 schema、远程 Agent 适配或 FR。
 
 #### 1. 权威和身份
 

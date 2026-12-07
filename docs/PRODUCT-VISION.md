@@ -1,15 +1,24 @@
-# DSH Workbench — 产品愿景
+# DSH WorkNerve — 产品愿景
 
 状态：2026-12-06 用户确认总体方向；具体后续交互、宿主接口及发行范围仍需验证。本文补充 Architecture Baseline 1.0，不修改冻结资产。
 
 ## 产品定位
 
-面向人和 Agent 的统一业务感知、任务协作与执行工作台。连接企业已有系统而非重建其流程；以可信业务事实为基础，逐步连接业务目标、实际工作和执行结果。感知优先，不永久禁止授权操作。
+**面向人与智能体的开放式、自适应业务感知基础设施。**
 
-### 项目发展方向（2026-12-06 用户明确）
+Open, adaptive business awareness infrastructure for humans and agents.
 
-项目以开源为发展意图，不以与大型商业平台正面竞争为目标。首选 DSH 是为了融入用户现有真实工作、持续获得反馈，并利用其插件架构；待业务能力和实际使用积累后再考虑剥离。当前不新增多宿主或独立应用建设任务；保持原有公共协议、Adapter、Context 与宿主的职责边界。仓库目前仍私有，许可证及公开发布须另行确认。企业定制与相关服务为初步商业化候选，并非已批准收费、许可变更或商业承诺。依据及待验证建议见 [MR-002](research/market/2026-12-06-open-source-and-services.md)。第一代范围及工程授权不变。
+**品牌理念** · Connect. Understand. Perceive. Collaborate.
 
+DSH WorkNerve 连接企业已有系统，以可信业务事实为基础，逐步连接业务目标、实际工作和执行结果。WorkNerve 借用神经系统的隐喻，表达业务连接、理解、感知、响应及持续演进。Workbench 是面向人的业务感知工作空间。项目以感知优先，未来授权操作沿用既有权限、审批和审计边界。
+
+### 项目发展方向
+
+2026-12-07 用户确认 DSH WorkNerve 为当前完整项目品牌，取代 DSH Workbench。GitHub 仓库原地迁移至 [LordVenatagon/dsh-worknerve](https://github.com/LordVenatagon/dsh-worknerve)，工程标识、冻结原件和历史证据沿用原版本。
+
+当前继续依托 DSH 宿主和插件架构，在真实授权企业场景中积累工程及使用证据。**WorkNerve** 是长期独立品牌方向。待证据充分，可另行确认是否建立独立项目，提取成熟的宿主无关能力。当前范围沿用 [产品路线](PRODUCT-ROADMAP.md#长期品牌方向)，独立项目及其他 Agent 宿主能力须另行决策和授权。
+
+2026-12-06 用户确认开源发展意图，许可证及正式公开发布须另行确认。企业定制与相关服务属于初步商业化候选，依据与待验证建议见 [MR-002](research/market/2026-12-06-open-source-and-services.md)。
 
 ## 多层级工作空间
 

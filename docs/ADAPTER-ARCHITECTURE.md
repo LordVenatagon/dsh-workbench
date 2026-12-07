@@ -1,4 +1,4 @@
-# DSH Workbench — Adaptive Adapter 架构
+# DSH WorkNerve — Adaptive Adapter 架构
 
 状态：2026-12-06 Theory Complete；ADP001–007 及 ED01–07/C01–08 已确认，具体局部实现与真实环境仍待工程验证。现行详细行为以 [统一契约](adapter/T02-INTEGRATION-CONTRACT.md) 及 [最终交接审查 §9](adapter/T02-HANDOFF-REVIEW.md) 为准。以 Architecture Baseline 1.0 第 5–8 节为约束，不另造平行协议。
 

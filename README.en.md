@@ -1,8 +1,10 @@
 <div align="center">
 
-# DSH Workbench
+# DSH WorkNerve
 
-**A shared understanding of real business work for people and agents.**
+**Open, adaptive business awareness infrastructure for humans and agents.**
+
+Connect. Understand. Perceive. Collaborate.
 
 [中文](README.md) | English
 
@@ -24,7 +26,7 @@ An enterprise software requirement may span requirements management, development
 
 Enterprise systems manage their own authoritative facts. Developers repeatedly switch between tools, reconcile status and explain requirements, technical systems, tasks and company-specific processes to agents. An agent may produce code without knowing what that work means for business delivery.
 
-DSH Workbench aims to supply the missing connection: **keep existing systems in place while making fragmented business facts observable, related and understandable by both people and agents.**
+DSH WorkNerve connects existing enterprise systems so people and agents can observe, relate and understand fragmented business facts. Workbench is its business awareness workspace for people.
 
 | Today | Intended Workbench experience |
 | --- | --- |
@@ -69,14 +71,14 @@ This is not a rigid four-level data tree: tasks and sessions can have many-to-ma
 
 ## What it is — and what it is not
 
-Workbench combines **business perception and collaboration infrastructure with a unified workspace** for existing enterprise systems, people and DSH agents.
+DSH WorkNerve provides business awareness and collaboration infrastructure for existing enterprise systems, people and DSH agents. Its Workbench gives people a shared workspace.
 
-| System | Relationship to Workbench |
+| System | Relationship to DSH WorkNerve |
 | --- | --- |
 | Jira, ZenTao, custom requirement systems | Sources of existing business management and authoritative status; no migration or replacement required |
 | GitLab, GitHub, Jenkins, testing systems | Sources of distinct code, build, deployment and test facts; individual success does not imply requirement completion |
 | DSH agents and sessions | Sources of execution and activity, and consumers of business context |
-| Workbench | Connects and interprets these facts for observation, context and future authorized collaboration |
+| DSH WorkNerve | Connects and interprets these facts for observation, context and future authorized collaboration |
 
 It is neither another requirement tracker to maintain in parallel nor a dashboard that simply copies API fields. It does not replace DSH execution or grant enterprise access. Generation one prioritizes trustworthy perception; authorized actions can be added later under explicit permission, approval and audit.
 
@@ -115,7 +117,7 @@ When runtime or human feedback reveals an issue, an Evolution Skill proposes a c
 | Agent Activity Bridge | Associate sessions, activities and artifacts using actual host capabilities; expose capability gaps |
 | Workbench | Provide a requirement observation entry point, progressively extending to tasks, sessions and execution details |
 
-Enterprise platforms connect through adapters; DSH host activities and local auxiliary records are independent sources. UI and agents consume the same facts and applicable semantics through different projections. Agent context consumption is intended to work independently of whether the UI is open (actual host capability remains unverified). Source systems retain their business access controls and factual authority. Workbench does not elevate privileges and must prevent leakage and reuse of revoked data at its additional cache, query, relationship and context boundaries.
+Enterprise platforms connect through adapters; DSH host activities and local auxiliary records are independent sources. UI and agents consume the same facts and applicable semantics through different projections. Agent context consumption is intended to work independently of whether the UI is open (actual host capability remains unverified). Source systems retain their business access controls and factual authority. DSH WorkNerve enforces source permissions at its cache, query, relationship and context boundaries to prevent leakage and reuse of revoked data.
 
 ### 4. Explore the architecture
 
@@ -165,11 +167,11 @@ The [market and product research area](docs/research/market/README.md) tracks us
 
 ## Quick start
 
-The prototype and reference implementations can be explored today; there is no released DSH plugin to install. Clone the private repository in an authorized environment:
+The prototype and reference implementations can be explored today; there is no released DSH plugin to install. Clone the project repository:
 
 ```sh
-git clone https://github.com/LordVenatagon/dsh-workbench.git
-cd dsh-workbench
+git clone https://github.com/LordVenatagon/dsh-worknerve.git
+cd dsh-worknerve
 ```
 
 **Explore the UI:** Open the standalone [Atlas HTML prototype](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html) in a browser. No enterprise credentials are needed. Do not modify the frozen original; GitHub file preview is not equivalent to running HTML.
@@ -195,7 +197,7 @@ cd ../..
 | Environment | Verification focus |
 | --- | --- |
 | SIM-01–SIM-08 | Controlled, reproducible synthetic business scenarios, faults and permission boundaries |
-| GitHub self-hosting | DSH Workbench is its own Living Reference Environment, tracking real changes in requirements, tasks, PRs, CI, independent review and human acceptance |
+| GitHub self-hosting | DSH WorkNerve is its own Living Reference Environment, tracking real changes in requirements, tasks, PRs, CI, independent review and human acceptance |
 | Authorized enterprise environments | Heterogeneous platforms, enterprise permissions and authoritative business semantics for real integration acceptance |
 
 Each environment provides distinct evidence. GitHub supplies the development facts for this repository, while the project protocol defines the Canonical Business Model across business environments. Stable identities, relationships, unknown values and evidence follow that protocol. The adapter is independent of the UI and enables perception incrementally based on verified channel capabilities and grants. Future authorized operations require separate verification. Atlas 4.5.6 remains the visual and interaction baseline. See [project self-hosting](docs/SELF-HOSTING.md) for collaboration and Project setup.
@@ -216,7 +218,7 @@ Before development, read [AGENTS.md](AGENTS.md), [Architecture Baseline 1.0](bas
 
 ### Security and licensing
 
-The repository remains private and no open-source license has been selected. It contains synthetic test data, common engineering assets and authorized records of this project's real development. Do not commit real enterprise data, internal endpoints, credentials, enterprise-specific skills or private adaptation assets. Enterprise adaptation projects are maintained separately and individual access remains independent. Public release, real enterprise access, enterprise writes and external data transfer require explicit authorization.
+The repository has no open-source license. It contains synthetic test data, common engineering assets and authorized records of this project's real development. Do not commit real enterprise data, internal endpoints, credentials, enterprise-specific skills or private adaptation assets. Enterprise adaptation projects are maintained separately and individual access remains independent. Public release, real enterprise access, enterprise writes and external data transfer require explicit authorization.
 
 ---
 

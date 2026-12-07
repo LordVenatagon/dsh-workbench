@@ -1,4 +1,4 @@
-# DSH Workbench — 产品与工程路线
+# DSH WorkNerve — 产品与工程路线
 
 状态：2026-12-06 总体方向已确认。阶段名称为工作名称，非发行承诺；未来能力细节待讨论。
 
@@ -35,6 +35,10 @@
 | Collaborative Workbench | 团队观察、知识共享、多 Agent 协作及企业能力生态 |
 
 以上不是严格串行的版本计划；基础 Agent 关联已属于第一代，Adapter 持续贯穿各阶段。具体 UI、操作权限、编排方式及发布门槛需另行设计确认。
+
+## 长期品牌方向
+
+[DSH WorkNerve](PRODUCT-VISION.md#项目发展方向) 继续依托 DSH 验证真实授权企业场景。待工程和使用证据充分，再评估独立 **WorkNerve** 项目及可提取的宿主无关能力。项目独立与其他 Agent 宿主支持各自需要明确的范围、评审和授权，现有第一代交付边界与工程任务继续适用。
 
 ## 当前工程路线
 
@@ -109,19 +113,19 @@ S5 / SIM-05 具备授权审查、独立验证和候选生成能力后，可在�
 
 ## T02 工程化需求及任务
 
-[WB-REQ-003 / #8](https://github.com/LordVenatagon/dsh-workbench/issues/8) 为 T02 工程化需求，关联第一代目标 #2；不是新增需求上层业务模型。权威设计见 [ADP-001–007 与架构图](ADAPTER-ARCHITECTURE.md)。任务为 GitHub Issues：[#9 SIM04](https://github.com/LordVenatagon/dsh-workbench/issues/9)、[#10 SIM05](https://github.com/LordVenatagon/dsh-workbench/issues/10)、[#11 SIM06](https://github.com/LordVenatagon/dsh-workbench/issues/11)、[#12 SIM05/06 反馈](https://github.com/LordVenatagon/dsh-workbench/issues/12)、[#13 SIM07](https://github.com/LordVenatagon/dsh-workbench/issues/13)、[#14 SIM08](https://github.com/LordVenatagon/dsh-workbench/issues/14)。以 Issue 内验收和依赖为权威，不重复建立任务文档。[#4/CODEX-TASK-01](https://github.com/LordVenatagon/dsh-workbench/issues/4) 已验收关闭；#9 / PR #15 已验收关闭，后续按依赖逐项授权，真实来源 #5 单独授权。[Issue #3](https://github.com/LordVenatagon/dsh-workbench/issues/3) 记录了私有 Project 及 #1–#5 原生关系的验证。
+[WB-REQ-003 / #8](https://github.com/LordVenatagon/dsh-worknerve/issues/8) 为 T02 工程化需求，关联第一代目标 #2；不是新增需求上层业务模型。权威设计见 [ADP-001–007 与架构图](ADAPTER-ARCHITECTURE.md)。任务为 GitHub Issues：[#9 SIM04](https://github.com/LordVenatagon/dsh-worknerve/issues/9)、[#10 SIM05](https://github.com/LordVenatagon/dsh-worknerve/issues/10)、[#11 SIM06](https://github.com/LordVenatagon/dsh-worknerve/issues/11)、[#12 SIM05/06 反馈](https://github.com/LordVenatagon/dsh-worknerve/issues/12)、[#13 SIM07](https://github.com/LordVenatagon/dsh-worknerve/issues/13)、[#14 SIM08](https://github.com/LordVenatagon/dsh-worknerve/issues/14)。以 Issue 内验收和依赖为权威，不重复建立任务文档。[#4/CODEX-TASK-01](https://github.com/LordVenatagon/dsh-worknerve/issues/4) 已验收关闭；#9 / PR #15 已验收关闭，后续按依赖逐项授权，真实来源 #5 单独授权。[Issue #3](https://github.com/LordVenatagon/dsh-worknerve/issues/3) 记录了私有 Project 及 #1–#5 原生关系的验证。
 
 ## 长期验证环境
 
 | 环境 | 范围与证据 |
 | --- | --- |
 | SIM-01–SIM-08 | 可控合成业务、独立预期、可重复注入的故障、权限撤销及恢复 |
-| DSH Workbench 自举（Living Reference Environment） | 用 GitHub 私有项目管理真实研发，验证从需求到任务、提交、PR、CI、人工验收与 Agent 交接的演进 |
+| DSH WorkNerve 自举（Living Reference Environment） | 用 GitHub 私有项目管理真实研发，验证从需求到任务、提交、PR、CI、人工验收与 Agent 交接的演进 |
 | 真实授权企业环境 | 通过另行授权的接入验证异构平台、企业权限、业务权威及语义 |
 
-自举以 [项目自举规则](SELF-HOSTING.md) 运行，使用现有 Canonical Business Model 和统一身份、关系、时间、证据及未知值语义。真实业务覆盖持续变化，合成测试提供可复现的异常和恢复证据，企业环境提供实际接入与发布验收证据。GitHub 只读 Adapter 的后续验证由 [Issue #5](https://github.com/LordVenatagon/dsh-workbench/issues/5) 跟踪，以 SIM-03 和治理能力可用为前提。现有 S0–S10、SIM-03–SIM-08 和第一代发布门槛继续适用。
+自举以 [项目自举规则](SELF-HOSTING.md) 运行，使用现有 Canonical Business Model 和统一身份、关系、时间、证据及未知值语义。真实业务覆盖持续变化，合成测试提供可复现的异常和恢复证据，企业环境提供实际接入与发布验收证据。GitHub 只读 Adapter 的后续验证由 [Issue #5](https://github.com/LordVenatagon/dsh-worknerve/issues/5) 跟踪，以 SIM-03 和治理能力可用为前提。现有 S0–S10、SIM-03–SIM-08 和第一代发布门槛继续适用。
 
 Adapter 独立于 Workbench UI，逐步使用已验证的渠道能力及授权范围。缺失能力或数据保持未知。第一代以感知优先，未来业务操作继续遵循独立授权、审批和审计。Atlas 4.5.6 冻结视觉交互基线，产品能力继续按路线演进。
 
 
-T03 工程化入口为 [WB-REQ-004 / #16](https://github.com/LordVenatagon/dsh-workbench/issues/16)，详细设计、任务依赖与验收见 [PER-007](PERCEPTION-ARCHITECTURE.md)。#17–20 均为 Proposed，未授予实施授权；不改变既定 FR/P2 或版本范围。
+T03 工程化入口为 [WB-REQ-004 / #16](https://github.com/LordVenatagon/dsh-worknerve/issues/16)，详细设计、任务依赖与验收见 [PER-007](PERCEPTION-ARCHITECTURE.md)。#17–20 均为 Proposed，未授予实施授权；不改变既定 FR/P2 或版本范围。

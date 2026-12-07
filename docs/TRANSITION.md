@@ -1,4 +1,4 @@
-# 迁移规范与工程边界
+# DSH WorkNerve — 迁移规范与工程边界
 
 ## 优先级冲突
 架构基准取代旧 P2 对整个产品的范围限制（Agent Bridge、智能 Adapter 已进入第一代）；不取代冻结 UI 或 P2 前端验收。S1 OPEN-GATES 中要求早期真实样本的建议由用户最新决策调整为先模拟；正式发布仍须真实授权接入，模拟通过不等于正式验收。SIM02 不替代 S1 Schema；两份 Schema SHA256 均为 711dc82b546c6670696f68164b25fd9487cb3cef07bf2bcdac9769a428c93ea2。P2.1 legacy ID、整数 revision、旧 bridge 不固化为新标准。R01 只是一份候选修复。
