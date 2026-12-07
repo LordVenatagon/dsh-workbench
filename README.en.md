@@ -8,9 +8,9 @@ Connect. Understand. Perceive. Collaborate.
 
 [中文](README.md) | English
 
-**[Workbench Live Demo](https://lordvenatagon.github.io/dsh-worknerve/)**
+**[Workbench Live Demo · Atlas 4.5.6 Full Motion](https://lordvenatagon.github.io/dsh-worknerve/)**
 
-Try the frozen Atlas 4.5.6 interactive prototype with synthetic data in your browser. No download, installation, or sign-in required. The production release is pending.
+Try the full-motion interactive demo based on the frozen Atlas 4.5.6 prototype. The demo enables sustained attention by default, regardless of the operating system's reduced-motion preference; the frozen original and production settings remain unchanged. Synthetic data only; no download, installation, or sign-in required. The production release is pending.
 
 Connect existing enterprise systems. Start with requirements, follow related tasks and agent sessions down to execution, and bring execution evidence back into the business view.
 
@@ -171,7 +171,7 @@ The [market and product research area](docs/research/market/README.md) tracks us
 
 ## Quick start
 
-Open the [Live Demo](https://lordvenatagon.github.io/dsh-worknerve/) to use the Workbench interaction prototype. To inspect the design assets or run the reference implementations, clone the repository:
+Open the [Atlas 4.5.6 Full-Motion Demo](https://lordvenatagon.github.io/dsh-worknerve/) to use the Workbench interaction prototype. To inspect the design assets or run the reference implementations, clone the repository:
 
 ```sh
 git clone https://github.com/LordVenatagon/dsh-worknerve.git
