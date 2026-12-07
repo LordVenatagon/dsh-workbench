@@ -149,6 +149,16 @@ sequenceDiagram
 
 独立验收候选：B01 从业务页与会话页对同一边重复确认仅一条有效关联；B02 对话候选未经可信用户确认不生效；B03 同一 native sessionId 在不同 host/workspace 不误合并；B04 A→B 切换后迟到的 A 执行事件仍归 A 或 unknown；B05 伪造 sessionId/MCP connection id 不获其他会话权限；B06 ACP 不支持 loadSession 或无通道时不声称可读取现有会话；B07 撤权在确认/读取/发送边界发生，拒绝且无未授权对象存在性泄漏；B08 创建成功但绑定失败保持未绑定，不启动自动任务。后续详细设计补固定输入/预期、权限、失败恢复及组合 oracle。实证需两真实 DSH 会话/工作区与原生调用路径，验证 Native/PTC scope、可信确认、重启身份、UI 入口、实际日志保留；若无法可靠识别调用者，不开放会话级查询，FR-10 真实闭环仍待验证。MCP/ACP 实现与版本不预定为首代发布门槛。
 
+### CTX-01A 首代技术选型收敛（Proposed，2026-12-07）
+
+推荐第一代采用 TypeScript Binding Core + DSH Native Bridge/Scoped Tools + 最小只读 MCP facade；ACP 及其他宿主专有执行 Bridge 不在首代实施范围。相较上文 MCP 可选候选，推荐将其作为验证独立 Context 消费的轻量工程切片，而非新增 FR 发布门槛；如成本/隔离/兼容实证不满足，保留 DSH 原生闭环并由用户确认是否延期 MCP。此处是用户询问具体采纳后的推荐，不冒称已批准或授权实施。SQLite 优先复用已有可信存储的迁移/事务机制，Binding 为私有控制记录，不直接写 Adapter 事实表；局部存储组织由 Codex 决定。无第二套业务服务、执行引擎、消息总线、OpenTelemetry 或中心服务。
+
+首代产品入口：业务对象与已有 DSH 会话双向显式关联、解绑、选择当前工作目标；会话创建仅在宿主可靠支持时提供，非独立新增门槛；对话提出关联候选后经可信用户确认，不能由模型直接修改。DSH 原生调用从受信任宿主身份取得当前会话、读取统一 Context，真实 session/event 进入 Host Bridge；宿主缺能力时按上节降级。首代 Agent 消费只保留 get_current_context、query_business_objects、get_evidence 三类逻辑只读操作（具体名称可逆），关系/语义/时间/覆盖作为共享 Context 的有界结果，不再另建查询引擎。关联 propose/confirm/revoke/select 走 DSH 本地可信入口，MCP 不暴露绑定写操作或业务写操作。
+
+MCP 使用官方开源 TS SDK，优先本地 stdio 客户端启动轻量 facade，不开放远程 HTTP，不把外部进程直接接入数据库、凭据或第二份业务缓存。若 facade 与 Core 跨进程，必须经可信本地调用通道连接同一 Context 服务、验证调用者与用户确认的有限授权句柄，逐次校验当前 epoch/guard/scope/目的地；无安全通道不启用，stdio 不是权限机制。UI 关闭仍可在 Core 实际运行时查询；Core 停止返回不可用，不从旧缓存冒充实时。外部 MCP 调用只能读已确认任务范围，不能用任意 sessionId 查询其他会话，不能宣称已自动关联 Codex/Claude 会话或观察其执行。优先官方 [TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)（当前 v2 stable 分包，2026-07-28 协议；历史 v1 维护线），依据目标客户端协商能力、许可证及传递依赖审计固定实际版本，非盲追最新；[stdio 规范](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/transports/stdio.mdx)明确客户端启动子进程。当前只验证公开文档，未安装或运行。
+
+验收增量：B09 同一授权任务从 Native/MCP 得到同源同版本且等价语义结果（允许投影差异），UI 关闭、Core 运行仍可消费；B10 外部客户端不能伪造 session/任务、扩大授权、执行绑定写操作；撤权后旧句柄、在途返回及缓存失效；B11 Core 停机/本地通道不可用明确拒绝，不直读数据库、不泄漏；B12 DSH 绑定、事件归因、感知闭环不依赖 MCP 服务，MCP 故障不破坏原生观察；B13 不支持的协议/客户端安全拒绝或使用经验证的兼容版本，不降低权限。复用 #13 的共享 Context 与 #14 的可靠性；真实 DSH/外部客户端验证未完成，后续细化权限与验收。未修改 FR/P2、schema、代码、任务或实施授权。
+
 ### 推进与 T-DoD
 
 | 设计切片 | TD / 预期退出证据 |
