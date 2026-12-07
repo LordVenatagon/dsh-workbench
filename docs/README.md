@@ -9,7 +9,7 @@
 | 产品定位与长期目标 | [PRODUCT-VISION](PRODUCT-VISION.md) |
 | 产品版本、范围及工程演进 | [PRODUCT-ROADMAP](PRODUCT-ROADMAP.md) |
 | 总体架构基准 | [Architecture Baseline 1.0](../baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)；现行领域修订见下表 |
-| 决策、理论工作流、T-DoD、资产治理、GOV-003 多人共识与核查 | [DEVELOPMENT-GOVERNANCE](DEVELOPMENT-GOVERNANCE.md) |
+| 决策、理论工作流、T-DoD、资产治理、GOV-003 / TEAM-AGENDA-01 团队治理候选 | [DEVELOPMENT-GOVERNANCE](DEVELOPMENT-GOVERNANCE.md) |
 | 第一代发布门槛 | [FIRST-RELEASE-GATES](FIRST-RELEASE-GATES.md) |
 | 共享架构图（可维护原源） | [中文](architecture/README.md) / [English](architecture/README.en.md) |
 | 冻结 UI 及交互 | [Atlas 4.5.6 设计语言](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、[前端交接](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) |
