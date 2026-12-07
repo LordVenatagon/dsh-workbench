@@ -10,7 +10,7 @@ Connect. Understand. Perceive. Collaborate.
 
 **[Workbench Live Demo](https://lordvenatagon.github.io/dsh-worknerve/)**
 
-Try the interactive prototype with synthetic data in your browser. No download, installation, or sign-in required. The production release is pending.
+Try the frozen Atlas 4.5.6 interactive prototype with synthetic data in your browser. No download, installation, or sign-in required. The production release is pending.
 
 Connect existing enterprise systems. Start with requirements, follow related tasks and agent sessions down to execution, and bring execution evidence back into the business view.
 

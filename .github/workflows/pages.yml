@@ -6,7 +6,8 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - 'scripts/build_pages.py'
-      - 'reference/P2.1/candidate/Atlas-4.5.6-R01-preview.html'
+      - 'baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html'
+      - 'baseline/DSH-Handoff-4.5.6/SHA256SUMS.txt'
   workflow_dispatch:
 
 permissions: {}

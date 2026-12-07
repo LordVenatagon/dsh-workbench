@@ -31,9 +31,9 @@ def verify(url: str, channel: str | None) -> None:
         assert response is not None and response.status == 200 and response.url == url, (
             f"Expected HTTP 200 at {url}, got {response.status if response else 'no response'}"
         )
-        expect(page).to_have_title("DSH WorkNerve · Scope Atlas 4.5.6 · Quiet Aggregation")
-        expect(page.get_by_text("交互原型 · 合成数据", exact=True)).to_be_visible()
-        print(f"PASS HTTP 200 and prototype label (Chromium {browser.version})")
+        expect(page).to_have_title("DSH Workbench · Scope Atlas 4.5.6 · Quiet Aggregation")
+        expect(page.locator(".foot").get_by_text("模拟数据 · 非真实交付状态", exact=True)).to_be_visible()
+        print(f"PASS HTTP 200 and synthetic data label (Chromium {browser.version})")
 
         timeline = page.locator("#scroll")
         expect(timeline).to_be_visible()
