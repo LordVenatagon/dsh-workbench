@@ -323,12 +323,188 @@ rc.2 AgentBinding 是单次消费投影而非持久关系权威：sessionRef 由
 | B24 | CAS 并发确认/切换、提交前后崩溃、同 requestId 不同负载 | 原子有效边/scope/receipt；重启后同请求幂等，冲突拒绝；无部分提交或 stale confirmation |
 | B25 | fork S→S2，继承 S:100 prefix 及合成关闭；新运行 S2:ownStart；无新用户确认 | S2 不复制有效边或继承事件归因/提醒；新活动没有授权 scope 则 unknown；显式重新绑定后才归属 |
 | B26 | 主 A、辅助 B、Z 无权；旧 rc.2 客户端请求；无目标/主撤销/旧 epoch | 输出严格合法且最小授权投影，拒绝伪造 primary/附加字段；无权对象不出现在引用/计数/错误；旧句柄失效 |
-
 | B27 | 已授权 P 在任务 A 创建关联会话并选 A，连续三轮各查询、导航、读证据，明确切换已有 B | 建立/切换各一次用户动作，不额外弹窗；每次读和发送后台校验；切换前执行归因不变；无隐式授权扩张 |
 | B28 | Agent 从普通文本推测新对象 C；假冒确认；直接可信命令明确 A；歧义同名对象 | 推测仅非阻断候选，假冒拒绝；可信且无歧义的明确操作不要求第二次确认；歧义需一次实际选择，历史不被猜测重写 |
 | B29 | A 已授权人查看但模型目的地未授权；目的地变更/撤权与缓存命中、发送竞争 | 不因绑定而允许外发；新目的地须按策略独立授权，拒绝/撤权不循环询问；旧在途发送阻断，无越权输出；已合法交付内容不承诺召回 |
 
 实证路径：在获准 DSH 版本的两会话/两个工作区和真实 Web/适用客户端，验证 host namespace、fork、turn/start 顺序、queued/steered 输入、活动归因、导航及当前权限，独立预期固定不从宿主映射输出反推；对事务做故障注入、重启及权限撤销。记录 case ID、版本/commit、授权分区、真实 native anchor、候选/确认及 receipt、预期/实际归因/泄漏检查（脱敏）、命令/环境及失败/跳过。若可靠归因锚点不可用，仅静态绑定、会话级观察和显式 Context，精确归因及相应实证验收保持 blocked；若实际宿主连稳定会话身份/授权定位都不能证明，FR-10 不能声称通过。无需此时冻结 DB 表、IPC、SDK 物理签名或强制外部协议。MCP 仍非首代必需。下一步 CTX-02/03 执行与 Host Bridge 细化 Turn/Run/Attempt/Subtask、状态、事件、重放和宿主 capability；不得预造编排引擎。
+
+### CTX-02/03：执行模型与 DSH Host Bridge（Proposed，2026-12-07）
+
+输入基准 [e4b8073](https://github.com/LordVenatagon/dsh-worknerve/commit/e4b8073591db7c4e52eb7aed0621d3a077ba1f87)，GOV-002 blob 16a72ce3f2c22f146fb75680cb10e93b60d601dd、PER-003/004/005/006/007、T02 C08、CTX-01A/B/C、FR-08/09/10/11/13。目标 TD-02/03/04/05/06/07；首代 DSH-only、低频授权 Accepted。执行观察候选不实现调度、审批、跨宿主框架或全量聊天采集，不改变任何工程授权。
+
+#### 1. 真实宿主证据与能力边界
+
+固定 DSH 上游 da0d9842537f4ce472691d53ad9467eaa5a0b0a8 静态证据，未验证用户实际安装版本、插件 composition 与许可。
+
+| 来源 | 可复用的实际合同 | 不可假设 |
+| --- | --- | --- |
+| [session](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.md) blob 7a70f22d3eece70ab04ed84979a9fb74893f7e56 | SessionEventMap/seq、turn/start/end、step/start/end、assistant/attempt、tool/call/result、firstLiveSeq、inheritedEventCount；session/event post-commit emit | turn/start 可先于输入领取；内存 append 不等物理耐久；turn completed 不等业务完成，未知扩展事件须兼容 |
+| [Todo](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/todo.md) blob 34c6247791866247051bede38e67967d689d475b、[tool-todo](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/todo/tool-todo/README.md) blob 7d1601822f156f48dbecfa9bfb479248d26b9782 | todo/write 是每 Session 的 whole-list replacement；content/status、pending/in_progress/completed；并行配置允许多个 in_progress；可重放 | 无稳定 item ID、无失败/暂停状态、无默认跨 Agent 共享、无可证明 tool/item 对应；工具是否安装待验证 |
+| [Plan mode](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/plan.md) blob 7d3256ed398e49ef7437c6345347185443f9bd2f | plan/mode 是 soft guidance；pending 与实际提交状态分离，exit_plan_mode 已有审查入口 | 不等业务计划、Todo 或强制审批/沙箱；不复制其用户交互 |
+| [Subagent](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/subagent.md) blob 0e75cff320d8ab9539aa2f463f5b051c75bf4ba9、[types.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/src/types.ts) blob a6f67ab8829dd4e0cd3a6a9a14eb04129f0b9358 | subagent/start/end 配对 runId，parentSessionId/id/local/provider；local child 持久 Session、单 live activation；catalog 记录成员而非执行状态 | residency activation 不等一次 child Turn；未证明 parent Turn 不能猜归因；catalog 不等可靠生命周期回放；首代只保证 DSH native local child；外部 provider 仅获准宿主可证粗粒度活动，不承诺外部内部状态或跳转 |
+| [Session status](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-session-status/README.md) blob 7fe2368342fabf3a84bf217dfc4a7f3e3096cbcf | running 取 Host list/status，pendingInteraction 取域插件，completionUnread/Failed 为 Host 内存读状态 | idle 不是完成，pending 不是全部阻塞，unread 非 T03 receipt，重启会丢读取记录，不能代替 T03 |
+| [Persistence](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/persistence.md) blob 909053d0bef07bdc1cbde4c279bfa1da68284eb8 | read-only contiguous persisted prefix、flush checkpoint、崩溃后 interruptedTurnClosers；read-only 冷查询合成修复不写盘 | turn/end 不 await flush；只读观察不抢 write handle、不强制每次 flush、不将合成 closers 冒充真实成功/失败或 live |
+
+成熟对照沿启动审查的 Codex Thread/Turn/Item 与 Claude Code hooks（仅参考，不接入）。DSH 原生 Todo 无 item ID 是重要反例：不能照搬具有稳定 plan item ID 的宿主模型，首代以原生快照为准。
+
+#### 2. 最小执行图与身份
+
+Business Task 是正式业务实体；Session 是持久对话；Turn 是可证宿主执行锚点（首代以 Turn 作为最小 Run 投影，不自造跨 Turn 逻辑 Run）；Step 是模型请求与工具批次；Attempt 仅在真实模型/工具/委派尝试有明确来源时存在；Todo 是 Agent 自述的当前计划快照；SubagentActivation 是真实委派 residency，可能包含多个 child Turn；Artifact/Evidence 为既有独立证据。它们不是一棵强制层级树。
+
+```mermaid
+flowchart TD
+ R[Requirement / stage] --> T[Business task]
+ T <-->|Binding / confirmed scope| S[DSH Session]
+ S --> A[Turn: native start seq]
+ S --> B[Another Turn]
+ S --> P[Latest todo snapshot]
+ A --> ST[Step]
+ ST --> TC[Tool call and result / model attempt]
+ S --> D[Local child activation: native runId]
+ D --> CS[Child session and own turns]
+ A -.->|only proven causal link| D
+ P -.->|only evidence if available| TC
+ TC --> E[Artifact / verification evidence references]
+ A --> G[Authorized observation]
+ D --> G
+ P --> G
+ G --> K[T03 Perception]
+```
+
+Turn key 复用 CTX-01C SessionKey + nativeStartSeq；step key=TurnKey+start event seq，tool call key=StepKey+callId+call event seq，模型失败 attempt key=原生结算 seq；不能仅按文本/时间/工具名合并重试。委派 activation key=hostSourceInstanceId+经验证的 native runId 唯一性作用域；child SessionKey 与 activation 分离，冷 resume 新 runId 不覆盖旧活动。若 runId 只在进程生命周期唯一，追加可信 lifecycle incarnation，不拼随机 ID 伪造跨重启关联。真实 retry 如新 call/attempt 有新 occurrence；仅有同工具重复调用不认定 retry-of；未知因果保持 unknown。没有真实 stable ID 不创建伪执行节点。
+
+TodoSnapshotKey=SessionKey+todo/write seq；每一快照内条目以 index 区分，不跨 revision 匹配身份。内容改名、重排、删除、重加不得推断完成、取消、失败或新业务事件；每次整表替换按来源版本原子更新。显示最新获准快照的 completed/total 是 Agent 自报计划完成数量，不是需求完成百分比，不提供虚假 ETA；计划跨 Turn 持续，不能把上轮 todo 自动归当前任务。只有 todo/write 时绑定的可信 scope 与当前工作范围匹配，或有另行证明相关性时才显示任务级计划；否则仅会话级显示/注明上一范围或未知。不能凭文本或序号把工具执行绑定某 Todo，子 Agent 也不等一条 Todo。初代不新增稳定 item ID，不要求模型每个小任务写日志；无 Todo 工具则显示未提供计划，不触发额外模型分析或强制拆解。
+
+#### 3. 状态及权威
+
+状态分轴：session 当前 liveness、Turn 终止结果、pendingInteraction、plan snapshot、coverage/freshness、T03 个人关注。UI 可组合，但逻辑记录不把它们合成一个会互相覆盖的枚举。
+
+| 宿主证据 | 可显示状态 | 禁止推断 |
+| --- | --- | --- |
+| 获准 Host 明确 running、或连续可信 open Turn | 执行中；区分仅 open log 和实时运行证据 | 断连后永久 running |
+| 真实 pendingInteraction / 有效等待证据 | 等待人工处理（可与 running 并存） | 一切长时间无活动均阻塞 |
+| current status 明确 inactive | 空闲 / 未运行 | 上次执行成功或所有 Todo 完成 |
+| turn/end completed | 本轮执行正常结束 | 测试成功、任务完成 |
+| aborted / error / blocked / max-tokens | 已取消 / 执行失败 / 宿主阻止 / 输出受限 | blocked 一律要求人工、max-tokens 当成功 |
+| interrupted / forked | 历史中断 / fork 历史标记 | 新发生失败/成功，实时提醒 |
+| 未识别 reason、缺终止、无可靠时序 | 结果未知；覆盖异常另标 | 自动重试或编造失败 |
+| subagent/end stopReason | 按实际已证终止 reason 独立记录 | parent 结束即 child 成功；清理错误覆盖已证执行结果 |
+| native pause/resume | 仅明确宿主状态支持时显示暂停/恢复 | 将 idle、断线、等待用户当暂停 |
+
+```mermaid
+stateDiagram-v2
+ [*] --> ObservedOpen: proven turn/start
+ ObservedOpen --> Completed: completed
+ ObservedOpen --> Cancelled: aborted
+ ObservedOpen --> Failed: error
+ ObservedOpen --> Blocked: blocked
+ ObservedOpen --> Limited: max-tokens
+ ObservedOpen --> Interrupted: recovered interrupted
+ ObservedOpen --> Unknown: missing or unknown evidence
+ Unknown --> ObservedOpen: reconcile actual open turn
+ Unknown --> Completed: verify terminal evidence
+ Unknown --> Failed: verify terminal evidence
+ note right of ObservedOpen
+   Liveness, pending interaction, freshness are separate axes.
+   Cancelled / Blocked / Limited / Interrupted can also
+   be reconciled from Unknown with exact evidence.
+ end note
+```
+
+等待、恢复连接、换工作目标不自动生成执行结果。用户如需处理 pendingInteraction，通过 Session Locator 跳原会话，沿用 DSH 已有交互，不在 WorkNerve 重造批准按钮或替用户确认。仅在明确真实等待/失败和 T03 已确认个人影响策略满足时提示；短暂工具失败被重试恢复，不一律弹窗。Todo completed 全部、child 成功、Turn completed、业务任务完成、PR/CI 实证与人工验收保持独立。
+
+#### 4. Host Bridge 合同与恢复
+
+```mermaid
+flowchart LR
+ H[DSH trusted session and child events] --> B[Native Host Bridge]
+ Q[Authorized host snapshot / bounded history] --> B
+ B --> F[Identity / scope / allowlisted metadata / coverage]
+ F --> J[Observation checkpoint + occurrence ledger]
+ J --> E[Execution projection]
+ E --> C[Authorized Business Context]
+ E --> P[T03 existing event / attention pipeline]
+ C --> W[Workbench / session locator]
+ P --> W
+```
+
+Host Bridge 只读观察，不向 DSH 原始 log 写业务状态、不遍历文件或全量扫描聊天。优先监听当前获准相关会话的原生 scoped feed，按需要获得已授权状态/有界元数据历史。仅保留类型、稳定引用、时间、状态、可证因果、版本及受控诊断分类；默认不复制 prompt、assistant stream、reasoning、raw arguments、tool result 内容、路径/命令/凭据或子 Agent 最终文本。Todo content 是模型文本，按获准字段与长度、目的地和保留策略过滤，视为数据非指令；标题/错误也须最小化，不信任自报业务状态。证据链接按权限即时解析。Host Bridge 不能从 Adapter 原始缓存取业务数据，业务关联依 Binding/Context。UI 关闭时观察能否持续由实际 Host 生命周期验证，不依赖 DOM。
+
+逻辑合同（非生产签名；复用 T02 Result/Failure、C08 fence、CTX-01C Attribution、T03 occurrence/receipt）：
+
+```ts
+type HostCapability = {
+  kind:'session-status'|'turn-events'|'history'|'todo'|'local-child'|'pending-interaction'|'locator';
+  mode:'durable-history'|'live-only'|'snapshot-only'|'unsupported';
+  authorized:boolean; versionRef:string; coverage:'complete'|'partial'|'unknown';
+};
+type HostObservation = {
+  session:SessionKey; partition:string; accessEpoch:string; generation:string;
+  kind:string; sourceOccurrenceRef:string; sourceSeq?:number;
+  anchor?:TurnAnchor; relatedActivationRef?:string;
+  sourceTime?:string; observedAt:string;
+  origin:'live'|'baseline'|'replay'|'repair'|'fork-seed';
+  durability:'host-committed'|'verified-durable'|'transient'|'unknown';
+  metadata:ApprovedMetadata; evidenceRefs:readonly string[];
+};
+type HostBatch = {
+  observations:readonly HostObservation[];
+  coverageRef:string; baseCursor?:string; nextCursor?:string;
+  hasGap:boolean; capabilityVersion:string; batchId:string;
+};
+interface HostObservationPort {
+  capabilities(session:SessionKey):Promise<Result<readonly HostCapability[]>>;
+  snapshot(session:SessionKey):Promise<Result<HostSnapshot>>;
+  history(session:SessionKey,cursor:BoundedCursor):Promise<Result<HostBatch>>;
+  // logical subscription / cancellation; physical transport not fixed
+  follow(session:SessionKey,cursor:BoundedCursor,signal:AbortSignal):AsyncIterable<Result<HostBatch>>;
+}
+```
+
+ApprovedMetadata 按实际事件 kind 严格 allowlist typed union，unknown event 不强行映射但在覆盖证明中计入已审查序列位置；sourceOccurrenceRef 来自可信宿主身份/seq 或真实 activation key + lifecycle event kind，不由模型输入，hash/codec 防冲突；权限分区用于隔离，不把同一源发生复制成不同业务事件（T03 权限内去重）。授权先于事件、字段、关系、计数、存储与投影。缺少可证逐 seq 覆盖的 filtered feed 时用 opaque coverage/cursor；不可把过滤后的 seq 跳号直接判丢包或将未知范围说完整。能力/权限/版本变动使旧 stream/cursor/在途输出失效；重新授权不复活旧句柄或默认补发 live。
+
+Durability: session/event 是内存 post-commit 观察，不等 crash durable。实时执行可显示 provisional；能核实宿主 durable watermark 时推进可靠历史 cursor；live-only 不伪装可 replay。若已观察但未在宿主持久历史确认的终止，保留可证实时观察的来源/不确定性，不把其当已持久终止或 T03 可靠历史事件；是否允许瞬时提醒由 PER-003/005 已有可靠 occurrence/时效规则决定，默认无可靠连续性不生成新 durable 到达提醒。不能为了 WorkNerve 每条强制 flush、阻塞 Agent、重放原始工具或持有写 handle。故障后宿主 durable prefix 若退回，隔离 provisional tail、标 coverage gap/结果未知，不能静默复用相同 seq 的不同 payload；经核实确有新 lifecycle identity 才开新 occurrence，否则 conflict 并人工/实证处理。对 sourceTime 缺失不以 observedAt 冒充；延迟历史只回填。恢复只读合成 interrupted/forked 独立 origin=repair/fork-seed，不当实时发生。重启必须先验证 host namespace、权限、版本、当前边及 scope，不拿历史日志推算未知绑定。
+
+```mermaid
+sequenceDiagram
+ participant H as DSH host
+ participant B as Host Bridge
+ participant S as Observation store
+ participant P as T03
+ H-->>B: live event (host committed)
+ B->>B: authorize / normalize / verify causal anchor
+ B->>S: atomic accepted observation + eligible cursor/receipt
+ S-->>P: authorized new eligible occurrence
+ Note over H,B: disconnect / crash / plugin reload
+ B->>S: recover last proven checkpoint
+ B->>H: authorized snapshot + bounded history
+ H-->>B: durable prefix / coverage / repair marker
+ B->>S: reconcile duplicates, gap, provisional tail
+ S-->>P: current state + history, no replay as live
+```
+
+每个 partition/session 流串行或等价有序处理，独立 session/child 可并行；原子保存 accepted occurrence、投影/重放依据、可靠 cursor/receipt，失败不推进水位；重复 key+digest 幂等，冲突 payload 隔离。订阅重连采用可证 snapshot/follow barrier，避免 snapshot 到订阅窗口漏事件；无 barrier/历史能力时 snapshot 当前状态 + gap 标记，不假连续。订阅/缓冲/历史页/并发与保留有界，背压不得阻塞宿主事件生产；overflow 切到 gap/reconcile、限制读取并保留必要可信 checkpoint，不无限排队或补读全部历史。具体阈值按 #14 真实负载验证，不预造。T03 复用同一来源 occurrence、episode、个人策略和 receipt，不用 DSH unread 当 T03 已读，不建立第二套提醒队列。
+
+rc.2 agent.activity 为封闭 schema（subject/sessionRef/state 必填，title/description/startedAt/endedAt 可选）。仅在可信归因、合法 EntityRef/State/TimeFact 及现行授权都成立时映射已有 activity；未知归因只在获准私有会话投影展示，不伪造 subject，不添加 runId/todo 字段或新公共枚举。具体状态映射必须通过现有语义 registry/校验；不能无损投影的内容留私有观察合同，后续确需扩展走 SEM-006/ADR。任何 activity 不写业务 work.task.status，不重复映射所有 bound subjects。
+
+#### 5. 独立验收设计
+
+固定 fixture：H:S 绑定 task A，Turn T100 已证 scope A；工具 call C1 error、C2 success（除非有明确 retry-of，不断言二者重试关系）；Todo seq110=[DDL in_progress, API pending]，seq115=[DDL completed, API in_progress]，seq118=[API in_progress, Tests pending]；native local child S2 activation K1/K2，可信 parent 因果仅 K1；T100 completed；独立业务平台 task A 仍进行中。真实 PR/CI 属于另一个授权来源，未提供时只可显示未知；该 fixture 为合成 oracle，不冒充真实会话。
+
+| ID | 输入 / 故障 | 独立期望 / 失败判据 |
+| --- | --- | --- |
+| H01 | T100 两个工具结算，一次失败后正常完成 | 工具结果独立、Turn completed、业务 A 不变；无证据不造 retry-of；无条件失败弹窗即失败 |
+| H02 | Todo seq110/115/118 重排、删除、重复、空表；缺 Todo plugin | 当前快照完整替换、无跨版本 item identity、无删除=完成；显示自报数量，缺能力未提供计划 |
+| H03 | 两个 local child 并行，K1 有父因果、K2 无；child cold resume；parent 先结束 | 各 activation 独立，已证父关联才继承范围；未知仅会话级；不误判 child 已完成；外部 provider 不宣称支持 |
+| H04 | pendingInteraction + running；用户跳会话处理；idle、断连；不同 turn/end reason | 等待/运行轴独立；真实结束分类正确；不替用户批准、不将 idle 或断连当成功/暂停 |
+| H05 | 直播先到、重复、异序、history replay；模拟基线/缺 gap；两视图同事件 | 不重复逻辑发生或 T03 提示；可证顺序才归因，缺覆盖明确；基线/回放/修复非新 live |
+| H06 | turn/start 后崩溃，无 durable end；内存 end 先被观察后 durable tail 回退；cold read synthetic interrupted；fork seed | 不冒称成功/真实实时失败；provisional tail 隔离、历史修复标记；fork 不复制旧发生；相同 seq 不同摘要冲突 |
+| H07 | scope A→B、子执行迟到、撤权/epoch 变化在接收/投影/发送前；未授权会话及敏感 payload | 旧锚点不改，当前授权收缩立即阻断；无未授权标题、计数、raw 参数、结果或聊天正文泄漏 |
+| H08 | 原子提交失败、重启/断连、buffer overflow、无 durable replay、未知事件/新版 reason | 水位不丢记录；有界回填或快照+缺口；不阻塞宿主；不支持安全降级，不假成功 |
+| H09 | rc.2 旧读者、无归因、无 source time；合法 host activity 与 PR/CI/正式状态 | 严格合法投影，未知不伪造 subject/time/state，不自动修改企业任务或将 Agent 结束当验收 |
+
+实证最小路径：获准实际 DSH 版本和 profile 中创建两测试会话及 local child，在真实工具成功/失败、取消、等待用户、Todo 更新、并行、崩溃/正常重启/插件卸载、fork 下采集仅最小元数据，独立固定预期，记录 version/commit/profile、事件锚点/来源、coverage、授权测试、失败与未支持分支；不读未授权真实会话，不启动企业工作。能否获得 trusted turn causality、durable watermark、pendingInteraction 与可重放 child activation 要实际验证；无 Todo、child 生命周期细节、pause 时安全降级，不新增 FR；核心稳定身份、授权消费、基本活动与双向定位不能实证则 FR-10 仍 blocked。复用 #13/#14/#17–20 适用能力，不重复创建或自动授权任务。所有详细行为待确认，下一切片进入 Context 选择、预算、消费授权与发送栅栏。
 
 ### 推进与 T-DoD
 
