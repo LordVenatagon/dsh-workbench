@@ -16,6 +16,18 @@ Link the single authoritative entry point and record the baseline commit SHA.
 ## Dependencies and executor / 依赖及执行者
 Link native dependencies and any confirmed executor. Use Unknown where evidence is unavailable.
 
+## Readiness / 就绪核查（GOV-003 TR-01–08）
+- [ ] TR-01 Accepted design / 已确认设计及基准
+- [ ] TR-02 Objective, scope, exclusions / 目标、范围、非目标
+- [ ] TR-03 No duplicate/conflict / 查重及冲突
+- [ ] TR-04 Accepted dependencies / 前置依赖
+- [ ] TR-05 Environment and access / 环境、权限、独立验证资源
+- [ ] TR-06 Independent expected results and failure criteria / 独立预期及失败判据
+- [ ] TR-07 Independent handoff / 独立接手
+- [ ] TR-08 Explicit authorization / 实施授权
+Record reviewer, Issue revision, evidence, authorization and decision separately. Checkboxes alone do not authorize work.
+## Claim / 领取
+Human assignee, Agent/session (Unknown if unavailable), baseline SHA, branch, write scope, coordinator confirmation. Do not start until Ready and claim confirmed.
 ## Acceptance and expected evidence / 验收及证据
 - [ ]
 
