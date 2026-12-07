@@ -43,3 +43,9 @@
 ## 工程详细设计衔接
 
 [ED-06 企业制品与生命周期](adapter/ED-06-PACKAGE-AND-LIFECYCLE.md) 已给出 npm 风格不可变已编译制品、外置可信发布/审批记录、个人实例配置、兼容预检、执行隔离和升级/恢复事务的候选契约及 PKG-01–14；最终格式、签名/信任与宿主能力须实证并确认。不得据候选设计自动激活工程任务。性能沿 ED05A 基础可用优先。
+
+## T05 — 团队、企业资产共享、身份与授权专项
+
+状态：Exploring / 启动（2026-12-07）。依据用户确认 T04 整理后进入下一阶段及 GOV-002 专项顺序。输入基准 [3ce7cac](https://github.com/LordVenatagon/dsh-worknerve/commit/3ce7cac3f2847b8ad02d60b158773e4326c4cd4e)，本节为 T05 单一入口，不建立平行文档。首轮目标 TD-01/02/07：审查并收敛同一企业多人复用 Adapter 资产、独立身份/凭据/权限和个人观察的最小闭环，以及团队能力与后续协作边界；不把探索当确认。
+
+复用：本页既有接入流程、[T02 ED06](adapter/ED-06-PACKAGE-AND-LIFECYCLE.md) 制品与信任、[ED07](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 反馈、[C08](adapter/T02-INTEGRATION-CONTRACT.md) 授权与纠偏栅栏、[SEM-007A](BUSINESS-SEMANTICS.md) 个人采集和权限、[T03](PERCEPTION-ARCHITECTURE.md) 个人策略、[T04](BUSINESS-CONTEXT.md) 独立会话与授权消费。按 [产品路线](PRODUCT-ROADMAP.md) 第一代允许企业制品多人独立安装/认证，不要求团队共享观察、中心化组织管理、企业写入、团队 Agent 调度或新权限系统；团队共享资产与共享业务数据严格区分，不改变源 ACL。团队范围及后续能力须另行明确确认。先查现有资产及实际代码/Issue，复用已有工程，按 TD-01–08 逐项推进；#23–26 保持 Proposed，#28/#29 为研发基础设施而非产品 T05，不重复建设。当前仅启动与阅读入口，无新增工程任务、协议或发布门槛，实际企业接入另授权。
