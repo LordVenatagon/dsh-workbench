@@ -1,10 +1,10 @@
-# Architecture diagrams — source index
+# DSH WorkNerve architecture diagrams — source index
 
 [中文](README.md) · [Project README](../../README.en.md)
 
 Editable SVGs have fixed layouts, no scripts or external assets. Mermaid preserves the previous semantic diagrams as text references. Keep both languages and the normative architecture documents aligned; diagrams do not certify implementation.
 
-## 01 · Seven logical layers
+## 01 · DSH WorkNerve · Seven logical layers
 
 [SVG](en/01-logical-layers.svg)
 

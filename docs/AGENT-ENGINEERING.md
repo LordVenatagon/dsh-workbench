@@ -1,4 +1,4 @@
-# DSH Workbench — Agent Engineering Guide
+# DSH WorkNerve — Agent Engineering Guide
 
 状态：2026-12-06 用户确认纳入项目工程指导。适用于 ChatGPT、Codex 及后续工程 Agent。当前以 GPT-6.2 Sol / Codex 作为能力评估场景；不要求固定模型、客户端或推理档位。本指南不是实施任务、安装清单、产品协议或新的发布门槛。
 

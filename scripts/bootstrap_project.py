@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preview or provision the private DSH Workbench Projects v2 reference environment."""
+"""Preview or provision the private DSH WorkNerve Projects v2 reference environment."""
 import argparse
 from collections import Counter
 from datetime import date
@@ -12,7 +12,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 OWNER = "LordVenatagon"
-REPO = f"{OWNER}/dsh-workbench"
+REPO = f"{OWNER}/dsh-worknerve"
 BASE = f"/repos/{REPO}"
 TITLE = "DSH Workbench Development"
 PROJECT = "id number title url public closed viewerCanUpdate owner { ... on User { login } }"

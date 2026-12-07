@@ -1,10 +1,10 @@
-# DSH Workbench — T03 感知与事件体系
+# DSH WorkNerve — T03 感知与事件体系
 
-状态：2026-12-07 **Theory Complete / 理论完成**。PER-001–006 为已确认的第一代设计基线；[PER-007](#per-007最终反向验证与工程交接final--theory-complete) 为最终 T-DoD、成果索引与工程交接入口。用户认可理论及路线，并授权在细化充分时正式退出；静态交接复核无新增阻塞设计缺口。T01 总体方向、T02 Theory Complete 不变。工程候选 [#16](https://github.com/LordVenatagon/dsh-workbench/issues/16) 与 #17–20 仍 Proposed、未授权实施；#9/PR #15 Review Ready，待独立审查及用户验收。实际工程状态以 Issue 为准；不改变协议、Atlas、FR 或既有授权。
+状态：2026-12-07 **Theory Complete / 理论完成**。PER-001–006 为已确认的第一代设计基线；[PER-007](#per-007最终反向验证与工程交接final--theory-complete) 为最终 T-DoD、成果索引与工程交接入口。用户认可理论及路线，并授权在细化充分时正式退出；静态交接复核无新增阻塞设计缺口。T01 总体方向、T02 Theory Complete 不变。工程候选 [#16](https://github.com/LordVenatagon/dsh-worknerve/issues/16) 与 #17–20 仍 Proposed、未授权实施；#9/PR #15 Review Ready，待独立审查及用户验收。实际工程状态以 Issue 为准；不改变协议、Atlas、FR 或既有授权。
 
 ## 启动边界与复用基准
 
-以 [GOV-002 §8](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)（含 §8.7）、[文档导航](README.md)、[产品路线](PRODUCT-ROADMAP.md)、[FR](FIRST-RELEASE-GATES.md) 为约束，启动前读取 main [7024db5](https://github.com/LordVenatagon/dsh-workbench/commit/7024db5a7eda42507de9d036cfe77cf7cd240655)。本页为 T03 唯一入口；现行状态以 PER-007 为准。旧启动与审查过程可通过 [审查基准 51c8578](https://github.com/LordVenatagon/dsh-workbench/blob/51c8578a274d0983e7049f444301060c239aae4a/docs/PERCEPTION-ARCHITECTURE.md) 追溯。优先更新本页及已有权威资产，必要独立资产须按 §8.7 登记；不按轮次新建文件。
+以 [GOV-002 §8](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)（含 §8.7）、[文档导航](README.md)、[产品路线](PRODUCT-ROADMAP.md)、[FR](FIRST-RELEASE-GATES.md) 为约束，启动前读取 main [7024db5](https://github.com/LordVenatagon/dsh-worknerve/commit/7024db5a7eda42507de9d036cfe77cf7cd240655)。本页为 T03 唯一入口；现行状态以 PER-007 为准。旧启动与审查过程可通过 [审查基准 51c8578](https://github.com/LordVenatagon/dsh-worknerve/blob/51c8578a274d0983e7049f444301060c239aae4a/docs/PERCEPTION-ARCHITECTURE.md) 追溯。优先更新本页及已有权威资产，必要独立资产须按 §8.7 登记；不按轮次新建文件。
 
 目标：把可信授权业务事实变成个人可持续观察的状态、真实变化和必要关注事项；在冻结 Atlas 交互与需求最高观察维度内，服务需求、任务和相关活动。第一代覆盖确定性个人范围、业务事件辨识、重要性及影响、排期/风险/阻塞观察、短暂活动与长期关注生命周期、已读/聚合/通知、Atlas 与既有授权 Agent 消费一致性。非目标：全历史重建、智能行为预测、自动业务执行、通用告警中心、团队共享观察、上层业务管理、T04 会话/子任务设计、新中心服务或全新 UI。无新的 FR 门槛、schema 或工程权限；工程候选及依赖见 PER-007。
 
@@ -17,7 +17,7 @@
 | [Business Context](BUSINESS-CONTEXT.md) | 授权消费及反馈；感知输出同样检查授权及失效，不提前定义 T04 |
 | rc.2 / Atlas 4.5.6 / FR | 复用 Event、Delta、TimeFact、State、Resolution、Coverage、FactQuality；保持交互与验收基准，缺口须实证/ADR |
 
-历史启动时工程反馈（2026-12-06，当前状态见 PER-007）：[#4 / PR #7](https://github.com/LordVenatagon/dsh-workbench/pull/7) 未合并，head [07bbacb](https://github.com/LordVenatagon/dsh-workbench/commit/07bbacb3f5c660488dada6a01b0b0a35f666b711)。[交付报告](https://github.com/LordVenatagon/dsh-workbench/blob/07bbacb3f5c660488dada6a01b0b0a35f666b711/docs/reports/WB-TASK-002.md) 报告 17/17 HTTP、12/12 独立投影、526/55/40 参考回归及 [Windows CI](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47661569682) 成功。静态读取报告、runtime.ts 与 rc.2 schema，未自行复跑。留存缺口矛盾 before 被拒绝，旧水位/事实/事件不变；合法缺口仍为 backfill 且历史不完整。T03.3 必须保留此独立反例，不能将回填当实时提醒。SIM03 只是两源回环 HTTP，未验证可靠订阅、宿主、真实 ACL、生产负载或个人感知。独立复验、用户验收待完成。PR #6 未合并，Project 实际配置未核验，不作为真实感知闭环证据。#4 原授权不变，#9–14 不自动激活，#5 真实来源另行授权。
+历史启动时工程反馈（2026-12-06，当前状态见 PER-007）：[#4 / PR #7](https://github.com/LordVenatagon/dsh-worknerve/pull/7) 未合并，head [07bbacb](https://github.com/LordVenatagon/dsh-worknerve/commit/07bbacb3f5c660488dada6a01b0b0a35f666b711)。[交付报告](https://github.com/LordVenatagon/dsh-worknerve/blob/07bbacb3f5c660488dada6a01b0b0a35f666b711/docs/reports/WB-TASK-002.md) 报告 17/17 HTTP、12/12 独立投影、526/55/40 参考回归及 [Windows CI](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/47661569682) 成功。静态读取报告、runtime.ts 与 rc.2 schema，未自行复跑。留存缺口矛盾 before 被拒绝，旧水位/事实/事件不变；合法缺口仍为 backfill 且历史不完整。T03.3 必须保留此独立反例，不能将回填当实时提醒。SIM03 只是两源回环 HTTP，未验证可靠订阅、宿主、真实 ACL、生产负载或个人感知。独立复验、用户验收待完成。PR #6 未合并，Project 实际配置未核验，不作为真实感知闭环证据。#4 原授权不变，#9–14 不自动激活，#5 真实来源另行授权。
 
 ## T03 建设顺序（历史推进索引）
 
@@ -104,7 +104,7 @@ flowchart TB
 
 ### PER-001 详细职责与最小行为闭环
 
-基准 [096f91a](https://github.com/LordVenatagon/dsh-workbench/commit/096f91a51bb4f32a1e0b625f7db20e0c443037c6)，已复读 GOV-002 §8/8.7、SEM-004/005/007A、C08 §4–5、Business Context、[冻结前端设计语言](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)。本轮目标 TD-01/02/07，补充 TD-03/04/05/06 的基础约束，非确认、非新增工程授权。
+基准 [096f91a](https://github.com/LordVenatagon/dsh-worknerve/commit/096f91a51bb4f32a1e0b625f7db20e0c443037c6)，已复读 GOV-002 §8/8.7、SEM-004/005/007A、C08 §4–5、Business Context、[冻结前端设计语言](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)。本轮目标 TD-01/02/07，补充 TD-03/04/05/06 的基础约束，非确认、非新增工程授权。
 
 **业务对象是观察中心，事件只是驱动之一。** 五种触发：业务事实/事件、时间推进、业务关系、个人职责/关注、可见事实的可信度/授权变化。授权及知识隔离是硬栅栏而非普通优先级触发；用户偏好只能改变授权内观察。关系变更可以同时是上游业务事件，但不重复计数。内部触发不等于 rc.2 Event。
 
@@ -170,7 +170,7 @@ sequenceDiagram
 
 关键约束：有连续已验证 Delta 时复用 C08；没有则取 Snapshot，当前态仍可用，不能宣称连续事件或可靠通知恢复。首次加载/恢复/知识修订/新关注不把已有历史批量当实时事件；仍可显示当前成立的风险或活动，提示是否升级由后续策略确定。业务变更与诊断/个人输入交错时重新检查有效视图与当前栅栏，防止旧计算覆盖最新结果；无证据不推断消除风险或业务完成。已知撤权/隔离须即时阻断派生读取、计数和未发送提示，已合法外发不可保证召回。范围及时效建议仅通过 T02 获准控制边界，不直接调用源端，不授予权限。
 
-**静态工程核对**：PR #7 [07bbacb](https://github.com/LordVenatagon/dsh-workbench/commit/07bbacb3f5c660488dada6a01b0b0a35f666b711) 未合并，当前 head 未变。其 [adapter.ts](https://github.com/LordVenatagon/dsh-workbench/blob/07bbacb3f5c660488dada6a01b0b0a35f666b711/src/sim03/adapter.ts#L190-L209) 以来源审计序号和类型生成 Event，区分 live/backfill；[runtime.ts](https://github.com/LordVenatagon/dsh-workbench/blob/07bbacb3f5c660488dada6a01b0b0a35f666b711/src/sim03/runtime.ts#L232-L274) 提供授权 Snapshot query，coverage 与 revision 不是同一概念。故本轮不假定每次健康变化必有新 revision，也不假定具备持久订阅/通知。未来可靠增量须按 C08 实证；不能直接把合成源序号编码推广为所有平台事件身份。
+**静态工程核对**：PR #7 [07bbacb](https://github.com/LordVenatagon/dsh-worknerve/commit/07bbacb3f5c660488dada6a01b0b0a35f666b711) 未合并，当前 head 未变。其 [adapter.ts](https://github.com/LordVenatagon/dsh-worknerve/blob/07bbacb3f5c660488dada6a01b0b0a35f666b711/src/sim03/adapter.ts#L190-L209) 以来源审计序号和类型生成 Event，区分 live/backfill；[runtime.ts](https://github.com/LordVenatagon/dsh-worknerve/blob/07bbacb3f5c660488dada6a01b0b0a35f666b711/src/sim03/runtime.ts#L232-L274) 提供授权 Snapshot query，coverage 与 revision 不是同一概念。故本轮不假定每次健康变化必有新 revision，也不假定具备持久订阅/通知。未来可靠增量须按 C08 实证；不能直接把合成源序号编码推广为所有平台事件身份。
 
 独立预期候选（合成输入，不由实现反推）：
 
@@ -193,9 +193,9 @@ PER-001 保持 Proposed，待明确确认。
 
 ## PER-002：个人业务感知范围与偏好策略（Accepted design）
 
-基准 [40ea9e1](https://github.com/LordVenatagon/dsh-workbench/commit/40ea9e10671f8540eb92eec36f5c989b6b56e089)。复读 GOV-002 §8/8.7、SEM-007A、ED03 个人身份规则、ED05 §3 与 C01/C05/C08、Business Context。目标 TD-02/03/04/05/06，补 TD-07 候选。PR #7 已合并，merge [bbf4e45](https://github.com/LordVenatagon/dsh-workbench/commit/bbf4e450d1898d5293f853741345b676b9f6cb95) 记载用户确认原 WB-TASK-002 范围及独立复审 6211308180，最终集成验证仍待核实；#4 仍 open，#9 proposed。并行 PR #6 合并后核对本页、GOV、SEM、C08 blob 未变；Project 原生登记仍待检查。旧启动记录的未合并为历史。无新增工程授权，本轮未复跑。
+基准 [40ea9e1](https://github.com/LordVenatagon/dsh-worknerve/commit/40ea9e10671f8540eb92eec36f5c989b6b56e089)。复读 GOV-002 §8/8.7、SEM-007A、ED03 个人身份规则、ED05 §3 与 C01/C05/C08、Business Context。目标 TD-02/03/04/05/06，补 TD-07 候选。PR #7 已合并，merge [bbf4e45](https://github.com/LordVenatagon/dsh-worknerve/commit/bbf4e450d1898d5293f853741345b676b9f6cb95) 记载用户确认原 WB-TASK-002 范围及独立复审 6211308180，最终集成验证仍待核实；#4 仍 open，#9 proposed。并行 PR #6 合并后核对本页、GOV、SEM、C08 blob 未变；Project 原生登记仍待检查。旧启动记录的未合并为历史。无新增工程授权，本轮未复跑。
 
-用户于 2026-12-06 对 Agent 是否能确定个人意愿提出反例，并确认对话式渐进感知及分阶段演进（“没有问题”）。现行方向：**个人意图由用户决定，Agent 建议并协助表达，Perception 确定性执行。** 原自动纳入职责/依赖的候选由本节替代；历史见 [PER-002 原设计](https://github.com/LordVenatagon/dsh-workbench/blob/fda0f95c23c12d790b9ee1880615a208c2357519/docs/PERCEPTION-ARCHITECTURE.md#per-002个人业务感知范围proposed)。该次方向确认的范围仅为个人策略；2026-12-07 整体退出确认见 PER-007。SEM-007A、T02 C01/C05/C08 的权限、身份、角色证据与 Runtime 调度保持有效；不重开 T02，不改 #9 原授权候选范围。第一代对话式策略配置作为已有个人感知的实现方式，不新增 FR 门槛；完整行为学习/推荐留 Intelligent Perception。宿主对话接入尚待验证，不预建 T04。
+用户于 2026-12-06 对 Agent 是否能确定个人意愿提出反例，并确认对话式渐进感知及分阶段演进（“没有问题”）。现行方向：**个人意图由用户决定，Agent 建议并协助表达，Perception 确定性执行。** 原自动纳入职责/依赖的候选由本节替代；历史见 [PER-002 原设计](https://github.com/LordVenatagon/dsh-worknerve/blob/fda0f95c23c12d790b9ee1880615a208c2357519/docs/PERCEPTION-ARCHITECTURE.md#per-002个人业务感知范围proposed)。该次方向确认的范围仅为个人策略；2026-12-07 整体退出确认见 PER-007。SEM-007A、T02 C01/C05/C08 的权限、身份、角色证据与 Runtime 调度保持有效；不重开 T02，不改 #9 原授权候选范围。第一代对话式策略配置作为已有个人感知的实现方式，不新增 FR 门槛；完整行为学习/推荐留 Intelligent Perception。宿主对话接入尚待验证，不预建 T04。
 
 ### 范围及权威
 
@@ -379,7 +379,7 @@ P 只提供范围及新鲜度提示，不能直接源调用、自由查询、改
 | P02-15 | 确认特定系统部署成功仅历史、失败提醒 | 投递偏好改变，历史/正式事实/风险不变；其他系统不受影响 |
 | P02-16 | 两用户及撤权；尝试用未经授权会话推断偏好 | 私有策略和证据隔离，阻断未授权输入输出，禁止扩大许可 |
 
-验收复用 #9 已有 MAP/RT 身份、角色、过滤、覆盖、调度测试；T03 仅补感知逻辑，不重复建任务。映射 SIM04/07/08、FR-01/02/03/04/08/09/13，T03.7 补独立 oracle/运行路径。合并后 [runtime.ts](https://github.com/LordVenatagon/dsh-workbench/blob/bbf4e450d1898d5293f853741345b676b9f6cb95/src/sim03/runtime.ts) Access 仅 epoch/source set，存储 workspace/scope/source；未实现完整个人角色、字段 ACL 或 L1–L4 投影。rc.2 已有 Relation 的 responsible_for/depends_on/blocked_by、role/semanticKey、可选有效期/证据及 IdentityBinding active/retired；不能假设可选证据齐全。不扩 schema，证据不足保持未知/合法手动关注。
+验收复用 #9 已有 MAP/RT 身份、角色、过滤、覆盖、调度测试；T03 仅补感知逻辑，不重复建任务。映射 SIM04/07/08、FR-01/02/03/04/08/09/13，T03.7 补独立 oracle/运行路径。合并后 [runtime.ts](https://github.com/LordVenatagon/dsh-worknerve/blob/bbf4e450d1898d5293f853741345b676b9f6cb95/src/sim03/runtime.ts) Access 仅 epoch/source set，存储 workspace/scope/source；未实现完整个人角色、字段 ACL 或 L1–L4 投影。rc.2 已有 Relation 的 responsible_for/depends_on/blocked_by、role/semanticKey、可选有效期/证据及 IdentityBinding active/retired；不能假设可选证据齐全。不扩 schema，证据不足保持未知/合法手动关注。
 
 公开对照（2026-12-06，官方文档、非实测）：[Linear My Issues](https://linear.app/docs/my-issues) 区分 assigned/created/subscribed，[Notifications](https://linear.app/docs/notifications) 自动订阅可因创建、分配、提及产生；订阅不是职责。[Jira JQL](https://support.atlassian.com/jira-software-cloud/docs/jql-functions/) currentUser/关注查询与 [优化](https://support.atlassian.com/jira-software-cloud/docs/jql-optimization-recommendations/) 支持源端收窄，不要求所有平台同语法。[GitHub issue search](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests) involves 合并作者、指派、提及、评论，[REST issues](https://docs.github.com/en/rest/issues/issues) 分别支持 assigned/created/mentioned/subscribed；involvement 不等于当前责任。借鉴实际语义，不引入权限系统或通知中心。
 
@@ -387,7 +387,7 @@ P 只提供范围及新鲜度提示，不能直接源调用、自由查询、改
 
 ## PER-003：业务事件与变化体系（Accepted design）
 
-基准 [1c4b126](https://github.com/LordVenatagon/dsh-workbench/commit/1c4b1268bd4857ae1a3014a1ec035069d5069642)，复读 GOV-002 §8/8.7、SEM-004/005/006、ED05、C05/C07/C08、Business Context 与 rc.2 schema。目标 TD-03/04/05/06/07。最新 [#4](https://github.com/LordVenatagon/dsh-workbench/issues/4) 已关闭 Accepted，最终集成 [CI](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47664730620) 通过；#9 仍 proposed，未新增工程授权。此轮静态审查，不复跑。先复用既有提交及事件登记，不建第二事件库、通用消息总线或 Event Sourcing 权威模型。
+基准 [1c4b126](https://github.com/LordVenatagon/dsh-worknerve/commit/1c4b1268bd4857ae1a3014a1ec035069d5069642)，复读 GOV-002 §8/8.7、SEM-004/005/006、ED05、C05/C07/C08、Business Context 与 rc.2 schema。目标 TD-03/04/05/06/07。最新 [#4](https://github.com/LordVenatagon/dsh-worknerve/issues/4) 已关闭 Accepted，最终集成 [CI](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/47664730620) 通过；#9 仍 proposed，未新增工程授权。此轮静态审查，不复跑。先复用既有提交及事件登记，不建第二事件库、通用消息总线或 Event Sourcing 权威模型。
 
 ### 1. 语义边界与产生条件
 
@@ -496,7 +496,7 @@ sequenceDiagram
 | P03-12 | 消费中断/重启；有或无持久连续证据 | 已处理不重候选；有证据恢复未处理，无证据历史安全降级 |
 | P03-13 | 事件日期/时刻/区间/unknown、历史截断 | 保持精度与覆盖；不以 observedAt 替代或宣称全历史 |
 
-已有 [SIM03 adapter](https://github.com/LordVenatagon/dsh-workbench/blob/1c4b1268bd4857ae1a3014a1ec035069d5069642/src/sim03/adapter.ts#L190-L209) 用 source.id+seq+type 生成 Event（native）；[connector](https://github.com/LordVenatagon/dsh-workbench/blob/1c4b1268bd4857ae1a3014a1ec035069d5069642/src/sim03/connector.ts#L157-L201) 验证源审计序及 before/after，首次/缺口 backfill。此为特定合成源严格契约，不推广其全局序号、时间单调或审计可用假设。已有 schedule.revision 保存 previous/next，rc.2 Event 不含通用 before/after payload；展示优先引用获准 revision/evidence，不从 label 猜，无法取证时只显示支持的摘要。Event arrival/evidenceRefs 可选，新增严谨消费不能冒称所有旧事件具有证据；legacy-fixture 不可当实时。实际 Runtime 仅 Snapshot query，未实现通用持久 Delta/订阅或个人通知 receipt。沿 FR-01/02/03/04/07/08/09/11/13 与 SIM03/04/07/08，既有 T02 MAP/RT/EVO 负责源验证、身份、原子提交、纠偏，本节测试补消费/历史与误提示边界；不重复创建任务，不降低验收。具体 oracle 与工程任务待 T03.7；未运行新增测试。
+已有 [SIM03 adapter](https://github.com/LordVenatagon/dsh-worknerve/blob/1c4b1268bd4857ae1a3014a1ec035069d5069642/src/sim03/adapter.ts#L190-L209) 用 source.id+seq+type 生成 Event（native）；[connector](https://github.com/LordVenatagon/dsh-worknerve/blob/1c4b1268bd4857ae1a3014a1ec035069d5069642/src/sim03/connector.ts#L157-L201) 验证源审计序及 before/after，首次/缺口 backfill。此为特定合成源严格契约，不推广其全局序号、时间单调或审计可用假设。已有 schedule.revision 保存 previous/next，rc.2 Event 不含通用 before/after payload；展示优先引用获准 revision/evidence，不从 label 猜，无法取证时只显示支持的摘要。Event arrival/evidenceRefs 可选，新增严谨消费不能冒称所有旧事件具有证据；legacy-fixture 不可当实时。实际 Runtime 仅 Snapshot query，未实现通用持久 Delta/订阅或个人通知 receipt。沿 FR-01/02/03/04/07/08/09/11/13 与 SIM03/04/07/08，既有 T02 MAP/RT/EVO 负责源验证、身份、原子提交、纠偏，本节测试补消费/历史与误提示边界；不重复创建任务，不降低验收。具体 oracle 与工程任务待 T03.7；未运行新增测试。
 
 公开证据（2026-12-06，官方文档，非实测）：[CloudEvents spec](https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md) 的 source+id 唯一，[primer](https://github.com/cloudevents/spec/blob/main/cloudevents/primer.md) 一次发生可产生多事件；借鉴身份作用域，不替换 rc.2，且不采用其在发生时间未知时可用当前时间的选择。[GitHub webhook](https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks) 重投递共享 delivery ID；不可把交付 ID 普遍等同发生 ID。[Kubernetes API concepts](https://kubernetes.io/docs/reference/using-api/api-concepts/) watch 历史失效 410 后重取 list/get，初始 synthetic Added 并非真实创建；借鉴基线恢复，不照搬删除缓存或 k8s 资源版本。[Azure Event Sourcing](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing) 提醒顺序、幂等与复杂度；DSH 不采用以事件重放为唯一事实源。按来源实际契约审查反例。
 
@@ -504,7 +504,7 @@ sequenceDiagram
 
 ## PER-004：业务影响、风险与状态推导（Accepted design）
 
-基准 [291ce7c](https://github.com/LordVenatagon/dsh-workbench/commit/291ce7c3e1eb21d6c34905dd3c18d09c304a0bba)，复读 GOV-002 §8/8.7、SEM-003/004/005/006/007A、C05/C07/C08、Business Context、FR 与[冻结 Atlas §6/7](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、rc.2 schema。目标 TD-03/04/05/06/07；复用已确认 PER-002 个人意图方向。#4 已验收关闭，#9 和真实来源 #5 仍 proposed，未改变授权。首代仅可证条件与直接必要影响，不建设风险概率/综合健康分、关键路径调度、自动改期、递归全图影响或模型预测；正常评估零模型调用。
+基准 [291ce7c](https://github.com/LordVenatagon/dsh-worknerve/commit/291ce7c3e1eb21d6c34905dd3c18d09c304a0bba)，复读 GOV-002 §8/8.7、SEM-003/004/005/006/007A、C05/C07/C08、Business Context、FR 与[冻结 Atlas §6/7](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、rc.2 schema。目标 TD-03/04/05/06/07；复用已确认 PER-002 个人意图方向。#4 已验收关闭，#9 和真实来源 #5 仍 proposed，未改变授权。首代仅可证条件与直接必要影响，不建设风险概率/综合健康分、关键路径调度、自动改期、递归全图影响或模型预测；正常评估零模型调用。
 
 ### 1. 三轴独立与权威
 
@@ -686,7 +686,7 @@ stateDiagram-v2
 | P04-19 | 断连跨阈值、休眠恢复、未知起点、迟到/回填 | 不把未知间隔算已证实持续，不重放历史；重核当前状态、资格及覆盖 |
 | P04-20 | 角色/计划/个人策略变化、多角色并存、撤权与旧 due 并发 | 按当前授权、目标、策略重评并取消旧意图；允许的最高及时性聚合，不多次提醒、不跨用户泄漏 |
 
-静态工程证据：[SIM03 adapter.ts L135–186](https://github.com/LordVenatagon/dsh-workbench/blob/291ce7c3e1eb21d6c34905dd3c18d09c304a0bba/src/sim03/adapter.ts#L135-L186) 提供需求状态、delivery milestone/currentPlan、可证 originalPlan、schedule.revision、部署状态及 environmentRef/retries/reverts，未提供普适阶段门槛、工作日历、实际影响或优先级引擎；不能以此声称已实现 PER-004。rc.2 State.condition 单值，多个独立信号不挤入该字段；FactQuality/Resolution 区分质量、冲突、授权，TimeFact 保留精度。沿 FR-01/03/04/08/09/13、SIM04/07/08 和原 P2，T02 #9 MAP/RT 负责异构事实与覆盖，T03 复用而不重复实现；真实来源验证 #5 另授权。未执行新测试，T03.7 补可复现 oracle/命令/交接；图源未实际渲染检查。
+静态工程证据：[SIM03 adapter.ts L135–186](https://github.com/LordVenatagon/dsh-worknerve/blob/291ce7c3e1eb21d6c34905dd3c18d09c304a0bba/src/sim03/adapter.ts#L135-L186) 提供需求状态、delivery milestone/currentPlan、可证 originalPlan、schedule.revision、部署状态及 environmentRef/retries/reverts，未提供普适阶段门槛、工作日历、实际影响或优先级引擎；不能以此声称已实现 PER-004。rc.2 State.condition 单值，多个独立信号不挤入该字段；FactQuality/Resolution 区分质量、冲突、授权，TimeFact 保留精度。沿 FR-01/03/04/08/09/13、SIM04/07/08 和原 P2，T02 #9 MAP/RT 负责异构事实与覆盖，T03 复用而不重复实现；真实来源验证 #5 另授权。未执行新测试，T03.7 补可复现 oracle/命令/交接；图源未实际渲染检查。
 
 官方对照（2026-12-06，公开文档非平台实测）：[Jira Plans dependencies](https://support.atlassian.com/jira-software-cloud/docs/what-are-dependencies-in-advanced-roadmaps) 与[同迭代顺序/并行配置](https://support.atlassian.com/jira-software-cloud/docs/use-sequential-or-concurrent-dependencies-in-your-plan/) 表明依赖日期冲突提示受实际计划语义影响，不普遍等于阻塞；[Azure Boards Delivery Plans](https://learn.microsoft.com/en-us/azure/devops/boards/plans/track-dependencies) 使用 predecessor/successor 与目标/迭代日期判断冲突；借鉴直接、可解释条件，不引入规划系统。[Prometheus alerting practices](https://prometheus.io/docs/practices/alerting/) 强调可行动影响及减少无效告警，[rules](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/) 区分条件及持续性；不照搬告警基础设施或延迟全部事件。[GitLab deployment safety](https://docs.gitlab.com/ci/environments/deployment_safety/) 的旧部署和验证约束说明执行成功不等于当前环境可靠；不通用推断版本顺序。
 
@@ -694,7 +694,7 @@ stateDiagram-v2
 
 ## PER-005：注意力与生命周期（Accepted design）
 
-基准 [40630f8](https://github.com/LordVenatagon/dsh-workbench/commit/40630f88ae358e75fa70061c50f6e0a5b44489e5)，复读 GOV-002 §8/8.7、PER-001–004（特别是 PER-004 §4.1 时序影响）、C05/C07/C08、Business Context、[Atlas 设计语言 §7/8](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、[P2 工程交接](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)。目标 TD-03/04/05/06/07，复用已确认个人策略方向；PER-004 时序影响仍待明确确认，不将“继续”解释为批准。#4 已验收关闭，#5/#9/#13/#14 仍 proposed；不改变工程授权。仅个人只读观察和现有 Atlas 提示，不建设独立消息中心、on-call 系统、组织广播、通用外部通知编排、全历史重放或 T04 执行能力。工作台时间线/对象原位为主，动态列表仅补充；常态不打扰。
+基准 [40630f8](https://github.com/LordVenatagon/dsh-worknerve/commit/40630f88ae358e75fa70061c50f6e0a5b44489e5)，复读 GOV-002 §8/8.7、PER-001–004（特别是 PER-004 §4.1 时序影响）、C05/C07/C08、Business Context、[Atlas 设计语言 §7/8](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、[P2 工程交接](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)。目标 TD-03/04/05/06/07，复用已确认个人策略方向；PER-004 时序影响仍待明确确认，不将“继续”解释为批准。#4 已验收关闭，#5/#9/#13/#14 仍 proposed；不改变工程授权。仅个人只读观察和现有 Atlas 提示，不建设独立消息中心、on-call 系统、组织广播、通用外部通知编排、全历史重放或 T04 执行能力。工作台时间线/对象原位为主，动态列表仅补充；常态不打扰。
 
 ### 1. 三类独立生命周期和呈现
 
@@ -851,7 +851,7 @@ sequenceDiagram
 
 ## PER-006：感知消费与投影（Accepted design）
 
-基准 [ec88760](https://github.com/LordVenatagon/dsh-workbench/commit/ec887604e896cb6d1044953b61e701417c8f57b1)，2026-12-07 复读 GOV-002 §8/8.7、PER-001–005、[Business Context](BUSINESS-CONTEXT.md)、SEM-006A/007A、C05/C07/C08、[Atlas 设计语言](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) 与 [P2 工程交接](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)。目标 TD-02/03/04/05/06；TD-07 仍待明确确认。#4 已验收关闭，#5/#9/#13/#14 仍 proposed。本轮只收敛 T03 感知消费与原 Atlas 映射，沿用 Business Context、P2 Provider/Projection/ObservationState；不建设平行事实 API、Adapter 缓存旁路、完整 Agent 会话/运行/子任务、源端业务操作或视觉重做。工程授权不变。
+基准 [ec88760](https://github.com/LordVenatagon/dsh-worknerve/commit/ec887604e896cb6d1044953b61e701417c8f57b1)，2026-12-07 复读 GOV-002 §8/8.7、PER-001–005、[Business Context](BUSINESS-CONTEXT.md)、SEM-006A/007A、C05/C07/C08、[Atlas 设计语言](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) 与 [P2 工程交接](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)。目标 TD-02/03/04/05/06；TD-07 仍待明确确认。#4 已验收关闭，#5/#9/#13/#14 仍 proposed。本轮只收敛 T03 感知消费与原 Atlas 映射，沿用 Business Context、P2 Provider/Projection/ObservationState；不建设平行事实 API、Adapter 缓存旁路、完整 Agent 会话/运行/子任务、源端业务操作或视觉重做。工程授权不变。
 
 ### 1. 统一事实，差异化消费
 
@@ -973,19 +973,19 @@ rc.2 AgentBinding 有 sessionRef、primarySubject、contextRefs、可选 related
 | P06-13 | REQ-050 完成绿光环、REQ-031 逾期及 +1、关闭动效 | 原 P2 A-01/02/03/04/05/06 回归；不得以静态截图或 animationName 代替实际动效检查 |
 | P06-14 | 原 P2 大规模 fixture、连续滚动、虚拟化、主题、宿主挂卸载 | 按原 P2 P/Q 矩阵测资源与视觉，稳定语义/选择，清理订阅和定时器，不预造阈值 |
 
-工程证据：P2 已有 Provider、Clock、Projection、ObservationState、D/T/N/A/I/P/Q 矩阵及模拟原型（并非生产实现），原图/交互与历史截图保留；[SIM03 runtime.ts L232–274](https://github.com/LordVenatagon/dsh-workbench/blob/ec887604e896cb6d1044953b61e701417c8f57b1/src/sim03/runtime.ts#L232-L274) 仅验证授权 Snapshot/coverage，不能假定可靠 Subscribe、个人投影、真实角色 ACL 或 Agent 宿主桥已实现。复用 #9 的身份/范围/异构、#13 的共享 Context、#14 的恢复/预算测试；T03 新职责不得偷偷加入现有 Issue。映射 FR-01/03/04/08/09/10/11/13、SIM04/07/08 与原 P2 全矩阵，FR/P2 原验收不减少；T03.7 统一独立 oracle、证据及实际依赖。既有成熟产品对照复用 PER-002–005 的 Linear Inbox/GitHub notifications、Prometheus、Kubernetes watch 和 outbox 文档与适用限制；本轮不宣称新增外部平台实测。未运行新增工程测试或图表渲染。
+工程证据：P2 已有 Provider、Clock、Projection、ObservationState、D/T/N/A/I/P/Q 矩阵及模拟原型（并非生产实现），原图/交互与历史截图保留；[SIM03 runtime.ts L232–274](https://github.com/LordVenatagon/dsh-worknerve/blob/ec887604e896cb6d1044953b61e701417c8f57b1/src/sim03/runtime.ts#L232-L274) 仅验证授权 Snapshot/coverage，不能假定可靠 Subscribe、个人投影、真实角色 ACL 或 Agent 宿主桥已实现。复用 #9 的身份/范围/异构、#13 的共享 Context、#14 的恢复/预算测试；T03 新职责不得偷偷加入现有 Issue。映射 FR-01/03/04/08/09/10/11/13、SIM04/07/08 与原 P2 全矩阵，FR/P2 原验收不减少；T03.7 统一独立 oracle、证据及实际依赖。既有成熟产品对照复用 PER-002–005 的 Linear Inbox/GitHub notifications、Prometheus、Kubernetes watch 和 outbox 文档与适用限制；本轮不宣称新增外部平台实测。未运行新增工程测试或图表渲染。
 
 现行决策：统一事实与差异化消费、跨层共享查看状态、安全降级及反馈分流方向与详细契约均纳入最终确认；真实宿主/订阅/性能待 #19/#20 及依赖实证。
 
 ## PER-007：最终反向验证与工程交接（Final / Theory Complete）
 
-审查日期 2026-12-07；输入基准 [0d08112](https://github.com/LordVenatagon/dsh-workbench/commit/0d081120d39b3a6f8eec7a785839533d0246123c) / 本页原 blob 0c4bede7620a6f97966055f26358260496deefa4。复读 GOV-002 §8/8.7、文档导航、T01/T02/FR/P2、Issue 全列表、实际 package.json 与 PR #15 交付源码、报告和 oracle。用户已明确认可理论及路线，2026-12-07 授权在细化充分时退出；最终静态接手复核未发现阻塞设计缺口。以下为最终退出审查，非独立 Agent 或工程实测。保持原授权与协议。
+审查日期 2026-12-07；输入基准 [0d08112](https://github.com/LordVenatagon/dsh-worknerve/commit/0d081120d39b3a6f8eec7a785839533d0246123c) / 本页原 blob 0c4bede7620a6f97966055f26358260496deefa4。复读 GOV-002 §8/8.7、文档导航、T01/T02/FR/P2、Issue 全列表、实际 package.json 与 PR #15 交付源码、报告和 oracle。用户已明确认可理论及路线，2026-12-07 授权在细化充分时退出；最终静态接手复核未发现阻塞设计缺口。以下为最终退出审查，非独立 Agent 或工程实测。保持原授权与协议。
 
 ### 1. 当前工程边界和逆向审查
 
-- #3/#4 已验收关闭（[最终整合](https://github.com/LordVenatagon/dsh-workbench/commit/40ea9e10671f8540eb92eec36f5c989b6b56e089)、[最终 CI](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47664730620)）；之前各轮未合并等记录仅为历史。SIM03 当前事实/证据/事件/覆盖提交可复用，不把 HTTP 切片等同持久 Delta、真实企业 ACL 或通知能力。
-- #9 有 2026-12-07 Codex 明确记录已收到实施授权；[PR #15](https://github.com/LordVenatagon/dsh-workbench/pull/15) Review Ready / open / head a4e2c35afde9171cddc5c8adac7bbcb2b0b2b10a，未合并、未验收。[报告](https://github.com/LordVenatagon/dsh-workbench/blob/a4e2c35afde9171cddc5c8adac7bbcb2b0b2b10a/docs/reports/WB-TASK-004.md) 自报 HTTP 24/24、独立 schema 12/12 与 5/5、参考526/55/40；本轮未复跑。两模拟企业 Orchid/Cedar 的 Resolved 异义、同名账号、明确关联及部分覆盖可作为后续实证输入，不能用被测输出反推 oracle。
-- [SIM04 runtime.ts L113–139](https://github.com/LordVenatagon/dsh-workbench/blob/a4e2c35afde9171cddc5c8adac7bbcb2b0b2b10a/src/sim04/runtime.ts#L113-L139) 区分 query 与 perception；后者直接按已配置账号责任/参与、follows、belongs_to 过滤并降 partial。此是 #9 合成范围切片，不等于 T03 用户确认的 Profile、直接必要依赖和提醒策略。复用 query、可信身份、关系、显式范围、证据和覆盖；T03 不将 perception 结果冒充 A 或 X，不把自动纳入当用户意愿，不从被滤掉的关系推断没有影响。若源 view 已因采集计划缩窄，合法 P 外任务须经 Context 按需获准查询或明确能力/覆盖不足；不得越权或假全量。#9 是否满足其原验收单独审查，不以 T03 新需求倒逼未授权范围；T03 接入待其正式验收后优先审计已有代码。
+- #3/#4 已验收关闭（[最终整合](https://github.com/LordVenatagon/dsh-worknerve/commit/40ea9e10671f8540eb92eec36f5c989b6b56e089)、[最终 CI](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/47664730620)）；之前各轮未合并等记录仅为历史。SIM03 当前事实/证据/事件/覆盖提交可复用，不把 HTTP 切片等同持久 Delta、真实企业 ACL 或通知能力。
+- #9 有 2026-12-07 Codex 明确记录已收到实施授权；[PR #15](https://github.com/LordVenatagon/dsh-worknerve/pull/15) Review Ready / open / head a4e2c35afde9171cddc5c8adac7bbcb2b0b2b10a，未合并、未验收。[报告](https://github.com/LordVenatagon/dsh-worknerve/blob/a4e2c35afde9171cddc5c8adac7bbcb2b0b2b10a/docs/reports/WB-TASK-004.md) 自报 HTTP 24/24、独立 schema 12/12 与 5/5、参考526/55/40；本轮未复跑。两模拟企业 Orchid/Cedar 的 Resolved 异义、同名账号、明确关联及部分覆盖可作为后续实证输入，不能用被测输出反推 oracle。
+- [SIM04 runtime.ts L113–139](https://github.com/LordVenatagon/dsh-worknerve/blob/a4e2c35afde9171cddc5c8adac7bbcb2b0b2b10a/src/sim04/runtime.ts#L113-L139) 区分 query 与 perception；后者直接按已配置账号责任/参与、follows、belongs_to 过滤并降 partial。此是 #9 合成范围切片，不等于 T03 用户确认的 Profile、直接必要依赖和提醒策略。复用 query、可信身份、关系、显式范围、证据和覆盖；T03 不将 perception 结果冒充 A 或 X，不把自动纳入当用户意愿，不从被滤掉的关系推断没有影响。若源 view 已因采集计划缩窄，合法 P 外任务须经 Context 按需获准查询或明确能力/覆盖不足；不得越权或假全量。#9 是否满足其原验收单独审查，不以 T03 新需求倒逼未授权范围；T03 接入待其正式验收后优先审计已有代码。
 - C08 仍为唯一共享提交/授权契约，T03 只维护派生及个人控制状态。无可靠 Delta 时只承诺获准当前观察/历史，不声称连续推送；PER-003 的 live 候选要求已证明连续性，不由 source arrival 单独决定。PER-005 负责个人候选与水位一致性，不重建 T02 Store。
 - PER-004 的客观条件/目标影响/个人注意力三轴及时间资格、PER-005 的已查看/风险/投递独立，避免短暂异常升级为全局失败；PER-006 投影不得重算另一套风险。同一用户多角色合并同目标同阶段，跨层共用 Event ID；不同 episode/真实 occurrence 不误合并。
 - 已核对现有 SEM-007A/PRODUCT-ROADMAP 的确定性相关性与后续 Intelligent Perception：首代对话确认结构化规则是个人感知配置方式，不提前训练推荐模型；已确认用户意图优先，旧范围筛选仅为候选/经确认规则。全局文档历史状态及 T02 不重开。本次同步 GOV/ROADMAP 当前状态及必要引用，不另建事实权威。
@@ -1008,14 +1008,14 @@ P01–P06 原有 85 个唯一 ID（6/16/13/20/16/14）是独立预期；保留�
 
 ### 3. 工程切片与实证分支
 
-已核查 #1–15 不存在重复 T03 专项任务，按真实依赖建立 [#16 · WB-REQ-004](https://github.com/LordVenatagon/dsh-workbench/issues/16) 及以下四个 **Proposed / 未授权实施** 切片，不按 7 轮机械拆分；#2、#8 是横向关联，不新增需求上层产品模型。Issue 为任务状态与实施范围权威；当前仅写入文本 parent/dependency，GitHub Projects 原生关系尚未核验/登记，沿既有项目治理交 Codex 在获准时维护，不声称原生连边完成。
+已核查 #1–15 不存在重复 T03 专项任务，按真实依赖建立 [#16 · WB-REQ-004](https://github.com/LordVenatagon/dsh-worknerve/issues/16) 及以下四个 **Proposed / 未授权实施** 切片，不按 7 轮机械拆分；#2、#8 是横向关联，不新增需求上层产品模型。Issue 为任务状态与实施范围权威；当前仅写入文本 parent/dependency，GitHub Projects 原生关系尚未核验/登记，沿既有项目治理交 Codex 在获准时维护，不声称原生连边完成。
 
 | 任务 | 独立依赖与职责 | 验收设计 / 原门槛 |
 | --- | --- | --- |
-| [#17 WB-TASK-010](https://github.com/LordVenatagon/dsh-workbench/issues/17) | 纯内核+确认策略合同、事件资格、时序/条件；#4 已验收，#9 正式验收后接入；先固定合成输入亦须授权 | P01–04、P07-01/02；FR-01/02/03/04/08 |
-| [#18 WB-TASK-011](https://github.com/LordVenatagon/dsh-workbench/issues/18) | #17；个人 journal、持久策略/receipt/提醒恢复；真实连续性依 #13/#14，先模拟与 Snapshot 降级 | P03/04 恢复、P05、P07-02/03/04；FR-03/08/09/11 |
-| [#19 WB-TASK-012](https://github.com/LordVenatagon/dsh-workbench/issues/19) | #17/#18；Atlas P2 Provider/投影/观察及明确管理入口，现有 P2 先复用；实际接入按 #13/#14 | P06-01–09/13–14、原全 P2、P07-03/04/05；FR-01/08/09/13 |
-| [#20 WB-TASK-013](https://github.com/LordVenatagon/dsh-workbench/issues/20) | #17/#18、#13 验收；对话候选确认/Agent 感知消费；#19 联合闭环验证，不重复 #13 的 Adapter Context | P02-11–16、P06-01/02/09–12、P07-01/05；FR-07/08/09/10 |
+| [#17 WB-TASK-010](https://github.com/LordVenatagon/dsh-worknerve/issues/17) | 纯内核+确认策略合同、事件资格、时序/条件；#4 已验收，#9 正式验收后接入；先固定合成输入亦须授权 | P01–04、P07-01/02；FR-01/02/03/04/08 |
+| [#18 WB-TASK-011](https://github.com/LordVenatagon/dsh-worknerve/issues/18) | #17；个人 journal、持久策略/receipt/提醒恢复；真实连续性依 #13/#14，先模拟与 Snapshot 降级 | P03/04 恢复、P05、P07-02/03/04；FR-03/08/09/11 |
+| [#19 WB-TASK-012](https://github.com/LordVenatagon/dsh-worknerve/issues/19) | #17/#18；Atlas P2 Provider/投影/观察及明确管理入口，现有 P2 先复用；实际接入按 #13/#14 | P06-01–09/13–14、原全 P2、P07-03/04/05；FR-01/08/09/13 |
+| [#20 WB-TASK-013](https://github.com/LordVenatagon/dsh-worknerve/issues/20) | #17/#18、#13 验收；对话候选确认/Agent 感知消费；#19 联合闭环验证，不重复 #13 的 Adapter Context | P02-11–16、P06-01/02/09–12、P07-01/05；FR-07/08/09/10 |
 
 ```mermaid
 flowchart TD
@@ -1064,7 +1064,7 @@ flowchart TD
 
 ### 5. 正式退出与决策基线
 
-2026-12-07，用户在 PER-007 完整评审及限制披露之后明确表示：“理论以及路线方面没有问题 细化够了的话 可以退出”。据此执行条件式退出授权：复核最终契约、图源、样例、独立验收及工程边界，未发现需要再作重大产品/架构决策的阻塞项。此前的 Review Open 版本完整保留于 [51c8578](https://github.com/LordVenatagon/dsh-workbench/blob/51c8578a274d0983e7049f444301060c239aae4a/docs/PERCEPTION-ARCHITECTURE.md)。不将普通“继续”当批准，本次用户明确认可理论/路线且授权充分时退出。
+2026-12-07，用户在 PER-007 完整评审及限制披露之后明确表示：“理论以及路线方面没有问题 细化够了的话 可以退出”。据此执行条件式退出授权：复核最终契约、图源、样例、独立验收及工程边界，未发现需要再作重大产品/架构决策的阻塞项。此前的 Review Open 版本完整保留于 [51c8578](https://github.com/LordVenatagon/dsh-worknerve/blob/51c8578a274d0983e7049f444301060c239aae4a/docs/PERCEPTION-ARCHITECTURE.md)。不将普通“继续”当批准，本次用户明确认可理论/路线且授权充分时退出。
 
 PER-001–006 全部为现行 Accepted design：对象中心、五驱动及单向事实权威；用户确认个人策略、结构化候选、冲突及版本行为；稳定事件身份、可证差分与实时资格；客观条件/影响/个人关注三轴、四值、角色与目标时间敏感性；独立活动/事件/持续条件生命周期、一次提示、恢复取消与安全幂等；统一授权事实、差异化投影、最小上下文和反馈分流。原图中的身份/责任/关注输入均指已核实证据与已确认 Profile，不能绕过 PER-002；任一简图与详细契约冲突时以对应 PER 详细行为为准。局部算法/结构/测试组织由 Codex 自主；工程实证不能改变已确认重大语义，确有冲突按 GOV-002 提出 ADR。
 

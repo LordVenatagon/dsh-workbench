@@ -1,4 +1,4 @@
-# DSH Workbench — 文档与理论资产导航
+# DSH WorkNerve — 文档与理论资产导航
 
 本页是全项目文档的统一导航（documentation map），不复制正式契约、决策、验收或任务状态。各领域权威文件与 GitHub Issue 才是事实来源；[开发治理 §8](DEVELOPMENT-GOVERNANCE.md) 规定理论退出和文档维护规则。技术规范目前以中文为主；项目介绍见 [中文 README](../README.md) / [English README](../README.en.md)。
 
@@ -33,7 +33,7 @@
 | 用途 | 入口 |
 | --- | --- |
 | Agent 协作、授权、交付 | [AGENTS.md](../AGENTS.md) |
-| 现行工程任务 | [CODEX-TASK-01](CODEX-TASK-01.md)、[GitHub Issues](https://github.com/LordVenatagon/dsh-workbench/issues) |
+| 现行工程任务 | [CODEX-TASK-01](CODEX-TASK-01.md)、[GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) |
 | 迁移及复用边界 | [TRANSITION](TRANSITION.md) |
 | 工程能力建设指导 | [AGENT-ENGINEERING](AGENT-ENGINEERING.md) |
 | 历史原始交接 | [ENGINEERING-HANDOFF](ENGINEERING-HANDOFF.md)、[archives](../archives/)、[历史完整性清单](engineering-transition-1.0.SHA256SUMS.txt) |
