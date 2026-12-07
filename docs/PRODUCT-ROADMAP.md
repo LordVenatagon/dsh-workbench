@@ -67,13 +67,13 @@
 
 ## 并行研发与持续决策
 
-遵循 [双轨研发与决策治理](DEVELOPMENT-GOVERNANCE.md)（GOV-001）：理论专项与已授权工程切片并行，工程反馈驱动理论修订。T01 总体架构方向已确认；T02 智能 Adapter 于 2026-12-06 Theory Complete（工程验证开放）。[T03 感知事件体系](PERCEPTION-ARCHITECTURE.md) 前置理论暂停已解除，保留草案，下一专项另行启动；GitHub 自用验证为候选场景。此机制不改变 SIM-03 当前任务、S0–S10、原 P2 或发布门槛；新增实施范围须独立确认并归档。
+遵循 [双轨研发与决策治理](DEVELOPMENT-GOVERNANCE.md)（GOV-001）：理论专项与已授权工程切片并行，工程反馈驱动理论修订。T01 总体架构方向已确认；T02 智能 Adapter 于 2026-12-06 Theory Complete（工程验证开放）。[T03 感知事件体系](PERCEPTION-ARCHITECTURE.md) 于 2026-12-07 Theory Complete（最终状态、验收设计与限制见 PER-007，工程验证开放）；T04 另行启动；GitHub 自用验证为候选场景。此机制不改变 SIM-03 当前任务、S0–S10、原 P2 或发布门槛；新增实施范围须独立确认并归档。
 
 理论专项统一遵循 [GOV-002 / T-DoD](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)。现行理论入口与资产归属见 [项目文档导航](README.md)，具体退出证据见各专项最终审查，不在产品路线重复维护历史状态、图表数量或验收清单。T02 权威交接见 [专项成果入口](ADAPTER-ENGINEERING-DESIGN.md)；工程授权及真实验收不因理论退出改变。
 
 ## T02 工程化需求及任务
 
-[WB-REQ-003 / #8](https://github.com/LordVenatagon/dsh-workbench/issues/8) 为 T02 工程化需求，关联第一代目标 #2；不是新增需求上层业务模型。权威设计见 [ADP-001–007 与架构图](ADAPTER-ARCHITECTURE.md)。任务为 GitHub Issues：[#9 SIM04](https://github.com/LordVenatagon/dsh-workbench/issues/9)、[#10 SIM05](https://github.com/LordVenatagon/dsh-workbench/issues/10)、[#11 SIM06](https://github.com/LordVenatagon/dsh-workbench/issues/11)、[#12 SIM05/06 反馈](https://github.com/LordVenatagon/dsh-workbench/issues/12)、[#13 SIM07](https://github.com/LordVenatagon/dsh-workbench/issues/13)、[#14 SIM08](https://github.com/LordVenatagon/dsh-workbench/issues/14)。以 Issue 内验收和依赖为权威，不重复建立任务文档。#4/CODEX-TASK-01 仍是当前工程入口；后续按依赖逐项授权，真实来源 #5 单独授权。[Issue #3](https://github.com/LordVenatagon/dsh-workbench/issues/3) 记录了私有 Project 及 #1–#5 原生关系的验证。
+[WB-REQ-003 / #8](https://github.com/LordVenatagon/dsh-workbench/issues/8) 为 T02 工程化需求，关联第一代目标 #2；不是新增需求上层业务模型。权威设计见 [ADP-001–007 与架构图](ADAPTER-ARCHITECTURE.md)。任务为 GitHub Issues：[#9 SIM04](https://github.com/LordVenatagon/dsh-workbench/issues/9)、[#10 SIM05](https://github.com/LordVenatagon/dsh-workbench/issues/10)、[#11 SIM06](https://github.com/LordVenatagon/dsh-workbench/issues/11)、[#12 SIM05/06 反馈](https://github.com/LordVenatagon/dsh-workbench/issues/12)、[#13 SIM07](https://github.com/LordVenatagon/dsh-workbench/issues/13)、[#14 SIM08](https://github.com/LordVenatagon/dsh-workbench/issues/14)。以 Issue 内验收和依赖为权威，不重复建立任务文档。[#4/CODEX-TASK-01](https://github.com/LordVenatagon/dsh-workbench/issues/4) 已验收关闭；#9 已提交 PR #15 待审，后续按依赖逐项授权，真实来源 #5 单独授权。[Issue #3](https://github.com/LordVenatagon/dsh-workbench/issues/3) 记录了私有 Project 及 #1–#5 原生关系的验证。
 
 ## 长期验证环境
 
@@ -86,3 +86,6 @@
 自举以 [项目自举规则](SELF-HOSTING.md) 运行，使用现有 Canonical Business Model 和统一身份、关系、时间、证据及未知值语义。真实业务覆盖持续变化，合成测试提供可复现的异常和恢复证据，企业环境提供实际接入与发布验收证据。GitHub 只读 Adapter 的后续验证由 [Issue #5](https://github.com/LordVenatagon/dsh-workbench/issues/5) 跟踪，以 SIM-03 和治理能力可用为前提。现有 S0–S10、SIM-03–SIM-08 和第一代发布门槛继续适用。
 
 Adapter 独立于 Workbench UI，逐步使用已验证的渠道能力及授权范围。缺失能力或数据保持未知。第一代以感知优先，未来业务操作继续遵循独立授权、审批和审计。Atlas 4.5.6 冻结视觉交互基线，产品能力继续按路线演进。
+
+
+T03 工程化入口为 [WB-REQ-004 / #16](https://github.com/LordVenatagon/dsh-workbench/issues/16)，详细设计、任务依赖与验收见 [PER-007](PERCEPTION-ARCHITECTURE.md)。#17–20 均为 Proposed，未授予实施授权；不改变既定 FR/P2 或版本范围。
