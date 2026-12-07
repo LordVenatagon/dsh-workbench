@@ -21,7 +21,9 @@ Windows 11 Pro 的 Hyper-V 服务可用，当前进程调用 `Get-VM` 和 `Get-V
 
 宿主所有者与 QEMU 管理层属于信任边界。正式验收开始时需终止高权限 Builder 工具会话的工作，保留来宾内独立低权限 Builder。独立性以正式启动入口的权限实测为准。同宿主管理员可管理虚拟化属于已知信任前提。参考 [QEMU 网络后端](https://www.qemu.org/docs/master/system/qemu-manpage.html) 和 [Codex 权限配置](https://learn.chatgpt.com/docs/permissions)。
 
-2026-12-07 已用用户提供的公钥建立全新的正式 Validator。其 SSH 只允许所有者密钥；主机 ED25519 指纹由 QEMU 可信控制台及 SSH 握手交叉核对。正式 Builder 有独立密钥，来宾启动完成，已实测工作区可写、工作区外写入被拒以及 Validator 拒绝该密钥。完整 12 项正反例在同配置的公开来宾执行。用户的正式登录、正式业务入口正控、隐藏封存及模型工具链的最终权限复核需要继续回读。当前可用本地模型预置未运行，Builder 无任意网络出口。正式模型供应与 Playwright 浏览器仍须在受限来宾内落实并验证，或经独立验收方批准配置仅访问模型的专用出口。
+2026-12-07 已用用户提供的公钥建立全新的正式 Validator。其 SSH 只允许所有者密钥；主机 ED25519 指纹由 QEMU 可信控制台及 SSH 握手交叉核对。正式 Builder 有独立密钥，来宾启动完成，已实测工作区可写、工作区外写入被拒以及 Validator 拒绝该密钥。完整 12 项正反例在同配置的公开来宾执行。独立验收方的登录回执、正式业务入口正控、隐藏封存及模型工具链的最终权限复核需要继续回读。当前可用本地模型预置未运行，Builder 无任意网络出口。正式模型供应需要配置并验证专用出口。
+
+正式 Builder 已离线装入 Node 24.16.0 和 Chrome Headless Shell 159.0.8154.6，核验的传输包 SHA-256 为 `f21c60c392d0b863896332eddd4eff55c3ee401a18f6ace707bd329e4c3d3249`。公开 Builder 上，Playwright 1.65.2 通过 Codex 的 `:workspace` 派生网络权限配置实际启动浏览器。获准业务端点返回 200，控制面和宿主入口均被拒。来宾中原生 Chromium 沙箱在嵌套执行时初始化失败；该公开用例使用 VM 与 Codex 边界，以不启用 Chromium 内部沙箱的方式运行。正式目标仍需复核所选浏览器保护及实际业务入口。
 
 ### 候选执行实测
 
@@ -58,6 +60,17 @@ python3 scripts/sim05/vm_lab.py --state /var/lib/dsh-sim05/labs/sim05-verify pow
 日常使用先确认两端 `cloud-init status --wait` 返回 done，防火墙 active，Validator 的执行器可用。初次引导如出现错误，检查该角色串口日志和 `cloud-init status --long`。曾在公开运行中复现 ISO 卸载 busy，修正引导脚本退出 ISO 工作目录后新建两台来宾复验均返回 done。可在新命名目录重建公开环境，保留旧磁盘供审计。正式来宾故障由验收方诊断，密钥及封存状态更换后重新验证边界。
 
 公开探针可复制至对应来宾运行。在 Validator 启动 `python3 vm_boundary.py serve`，验证本机 8081 正控。在 Builder 执行 `python3 vm_boundary.py probe`，检查 12 项结果。独立用 Builder 的密钥连接 Validator 管理端，必须明确返回 `Permission denied (publickey)`。运行可信 SSH 时使用 `IdentitiesOnly=yes`、绑定各自私钥、禁止 agent forwarding、固定主机指纹。
+
+可用 [离线浏览器打包脚本](../../scripts/sim05/prepare_browser.sh) 将锁文件中 Playwright 1.65.2 的包目录和已拉取的 Node 镜像转换为公开来宾资产。上传后核对 tar 摘要并解包到 `/home/builder/browser`，将 [真实浏览器探针](../../tests/sim05/builder-browser.mjs) 放在公开夹具的 Builder workspace。只在公开夹具执行下列探针。
+
+```bash
+export CODEX_HOME=/home/builder/codex-home
+export PLAYWRIGHT_BROWSERS_PATH=/home/builder/browser/browsers
+export LD_LIBRARY_PATH=/home/builder/browser/sysroot/usr/lib/x86_64-linux-gnu
+codex sandbox -c 'permissions.sim05-net.extends=":workspace"' \
+  -c permissions.sim05-net.network.enabled=true -P sim05-net -C /home/builder/workspace -- \
+  /home/builder/browser/node builder-browser.mjs /home/builder/browser/playwright-core
+```
 
 ```bash
 # Builder shell，在受限来宾内执行
