@@ -663,6 +663,151 @@ sequenceDiagram
 
 实证必须使用获准真实 DSH 版本/profile、合成业务数据、受控本地或获准测试模型目的地/捕获端，记录可信消费身份、实际获准目的地及保留方式、WorkNerve payload 最小化/交付与重试栅栏、撤权竞争、严格来源策略拒绝、宿主历史保留/重送限制、预期与实际、覆盖与时效、取消及漏发行为；不得用真实企业敏感数据做试错。若自身交付安全或核心真实闭环无法证明，保持受影响任务/FR blocked；不把宿主全局历史治理缺失本身作为首代通用阻塞，严格策略数据仍须按来源限制；不擅自改造 DSH 核心或扩大工程范围。性能参数及提示具体样式留实证反馈，不建立完整 Agent 记忆/编排系统。下一切片 CTX-05 归并产物、验证与 T03/Atlas 回流，再做 T-DoD/任务依赖/资产收尾审查。
 
+### CTX-05：Agent 产物、验证证据与业务感知回流（Proposed，2026-12-07）
+
+输入基准 [42a4afc](https://github.com/LordVenatagon/dsh-worknerve/commit/42a4afcb7ef68ccec375865393f8dbe5ba40dcb8)，GOV-002 §8/8.7、SEM-003/005/006A/007A、C08、PER-003–007、FR-01/02/07/08/09/10/11/13，rc.2 schema blob 943f53f97df6ddc1e965c9e77eeba790d4eeab0b。目标 TD-02/03/04/05/06/07。#9 Accepted/closed；#13 Adapter Context、#19 Atlas 工程候选仍 open/Proposed，本轮实读其范围；不增加其已授权工作。CTX-01–04 的权限/事件/归因/消费规则复用，尤其 CTX-04 §4 已确认交付责任边界。不新增发布门槛或协议类型，不建设产物仓库、测试执行器、代码审查/CI/部署系统、通用数据血缘平台、自动验收或企业写入。首代最低闭环为真实 DSH 活动、最小可用证据引用及双向定位；结构化产物/验证按实际宿主与来源支持渐进增强，不要求接入全部工具/企业平台。
+
+#### 1. 证据阶梯与来源权威
+
+| 证据层 | 可证明 | 不可证明 |
+| --- | --- | --- |
+| Agent 自述完成、Todo completed、文本报告 | Agent 声称的计划或结果 | 真实文件修改、测试成功、交付、业务完成 |
+| DSH 已证原生工具调用和结果、文件操作、job settlement | 某次确切操作的开始/结算、可信元数据所表达的结果 | 所有文件都已修改、修改仍存在、工具成功等于测试/构建成功 |
+| 经授权独立读取本地产物版本/测试结构化报告 | 特定 workspace/repo/worktree、版本/内容摘要、特定检查目标/运行的可核实结果 | 远端已提交、部署完成、所有验收条件通过 |
+| Git/PR/CI/CD/文档等来源 Adapter | 来源权威记录的 commit、PR 状态、workflow/job/run、部署环境、文档版本及验收记录 | 单凭 PR merge、CI green 推断任意企业任务完成 |
+| 企业正式业务来源及实际验收权威 | 按 SEM-005 属性级权威核实的业务状态、验收/关闭/重开 | 根据 Agent 自报或本地确认替代源事实 |
+
+这是并列的证明范围，不是全局信任分数或自动升级状态机。正式业务对象与 Agent observation 可以同时显示不同状态；人工核实关联/证据不默认提升为企业正式事实。测试成功仅限实际检查对象、版本、环境、结果和覆盖；缺证据明确未知，非 failure。局部证据、工具操作、源事实、候选和派生保持隔离。
+
+上游静态证据固定 DSH da0d9842537f4ce472691d53ad9467eaa5a0b0a8：[session.md](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.md) 7a70f22d3eece70ab04ed84979a9fb74893f7e56 的 tool/call 与 tool/result 通过 callId 关联、tool-private meta 非通用契约；[tool-fs](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/tool-fs/README.md) 27f6d7a010cf5cde0a2392ed94c0e1045ef1c0df 提供 operation-time canonical path 与 write/edit diff-card meta（仅对实际安装、可验证版本和获准字段解释）；[tool-bash](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/tool-bash/README.md) f07fc8061e69529017355f80a9a539834aa6585c 明确 non-zero exit 可作为普通 tool result 文本，background job admission 返回 ID 并非结束，timeout 可转后台，输出可能截断。因此不得用 tool/result 的成功标志、任意输出中的“PASS”、job ID、模型描述或文件名识别真实验收。实际 job lifecycle/structured exit metadata/文件版本能力待验证；不解析任意工具私有 meta 为通用事实，不读全日志。
+
+成熟对照复用 SEM-005 的 W3C PROV 实体/活动/主体、GitHub webhook 幂等及 GitLab deployment safety 的版本乱序反例；真实来源还可通过 [GitHub Actions workflow runs](https://docs.github.com/en/rest/actions/workflow-runs) 的 run/attempt/commit/conclusion 语义验证，而不是以聊天文本为权威。本项目 #9 自身采用交付 SHA、独立 oracle、CI、ChatGPT 审查及用户验收相分离的真实治理流程，可作为贯穿业务案例（本轮只读 #9 状态/说明，不重验工程）。
+
+#### 2. 证据关联与最小私有契约
+
+```mermaid
+flowchart TD
+ H[DSH native host events] --> B[Host Bridge / attributed observations]
+ B --> X[Operation and artifact evidence candidates]
+ A[Git / PR / CI / enterprise adapters] --> S[T02 Store / Resolution]
+ X --> J[Evidence association and provenance]
+ S --> J
+ U[Explicit user confirmed local link] --> J
+ J --> C[Shared authorized Business Context]
+ J --> P[T03 authorized events and perception]
+ P --> W[Atlas / task observation]
+ C --> H
+ W --> L[Authorized source or session locator]
+ S --> F[Formal business state from authoritative source]
+ F --> W
+```
+
+复用 Binding / Attribution 锚点：会话与任务已绑定仅证明关联范围，不等于每个文件、测试、PR 或构建都产生于该任务。宿主可证操作与其确切 Turn/activation/step/call anchor 关联；无法证明时仅在获准会话级展示。外部记录通过 Adapter 既有身份/Relation、已核实的结构化关联（例如受信任 repo/commit + explicit PR/task link）、或用户明确确认的本地关联建立。关联不授予权限、不改变正式关系权威。分支名、标题、时间邻近、Agent 自报 URL、相同文件名仅可作为候选；不盲扫文件系统、仓库、PR、其它会话或远端平台进行自动关联。对候选采用低频授权策略：普通建议不打断；明确 UI 操作一次确认；已有获准稳定关系可自动复用；未核实不写正式事实。无外部 Adapter 时只保留当地可证操作/获准引用、标明外部未知，不发额外网络请求，不宣称 GitHub/Jenkins 已接入。
+
+最小私有记录（逻辑合同，不锁物理表；共享事实、Resolution/Evidence 仍由 T01/T02 所有者维护）：
+
+```ts
+type EvidenceLinkCandidate = {
+  candidateRef:string; partition:string; session:SessionKey;
+  anchor?:TurnAnchor; activationRef?:string;
+  occurrenceRef:string; scopeRef?:{scopeId:string;scopeVersion:number};
+  subjectRef?:EntityRef;
+  kind:'agent-claim'|'host-operation'|'artifact-reference'|'verification-reference';
+  source:SourceRef; sourceRevision?:string;
+  target?:{source:SourceRef; entityRef?:EntityRef; exactVersionRef?:string};
+  evidenceRefs:readonly string[];
+  basis:'native-observed'|'source-verified'|'user-confirmed-link'|'unverified';
+  observedAt:string; mappingVersion:string;
+};
+type EvidenceLinkView = {
+  linkRef:string; subjectRef?:EntityRef;
+  basis:EvidenceLinkCandidate['basis'];
+  lifecycle:'candidate'|'linked'|'rejected'|'revoked';
+  verification:'verified'|'unknown'|'conflicting';
+  quality:FactQuality;
+  exactVersionRef?:string; evidenceRefs:readonly string[];
+  locator?:AuthorizedLocator;
+};
+interface ArtifactEvidencePort {
+  observe(candidate:EvidenceLinkCandidate):Promise<Result<ObservationReceipt>>;
+  proposeLink(candidateRef:string,target:EntityRef,expectedRevision:number):Promise<Result<Proposal>>;
+  confirmLink(candidateRef:string,confirmation:ConfirmationHandle,requestId:string):Promise<Result<LinkReceipt>>;
+  listForSubject(subject:EntityRef,page:BoundedPage):Promise<Result<AuthorizedPage>>;
+}
+```
+
+observe 仅可信 Host Bridge 或经既有授权 Adapter/Context 查询产生，非任意模型写入；source/sourceRevision/occurrence/anchor 验证，candidate 内容不得自报 authority。confirmLink 复用 Binding 的可信候选、CAS、幂等与安全失败规则；人工确认链接只使本地关联生效，verification 仍按证据，Agent 文本仍是 claim。listForSubject 当前权限过滤后分页与计数，双端点、事实字段、证据及目标 locator 都要验证；失效 cursor 不继续泄漏。已关联记录后续失效/撤销/版本改变不自动改写历史；若目标不存在、权限不足或引用不可访问，按当前许可输出 unknown/unavailable 或抑制。禁止自动打开任意 URL/执行命令、下载未经授权的文件、解析模型生成的路径越过沙箱；定位由可信原生 locator/已核实源链接生成，点击前再核实。
+
+产物身份与证据：本地文件操作用实际宿主 source namespace、session/call/result occurrence 与 operation-time path 的授权稳定引用；path 不是内容版本、不等仓库/commit 身份，worktree/workspace 不同隔离；仅在获准独立版本/hash 或源版本可证时建立 exactVersionRef。读不到 hash 不造版本。Git commit/PR/CI/部署 identity 采用经验证 Adapter SourceRef/resourceScope/instance/incarnation/revision；repo 同名、fork、run attempt、环境及构建版本分别隔离。PR merge 的 commit 不必等于测试 head；不同 SHA/环境/attempt 的成功不能覆盖当前版本失败或未知。关联支持同一结果多个明确业务对象，但不默认复制为多个事件或自动归因所有持久 bindings。
+
+验证结果：宿主可信结构化 exit code 或 job terminal 只证明该命令/作业结算；只有已核实测试运行 identity、目标（版本/范围/环境）、可信报告解释及实际结论才可称相应验证成功，否则只显示命令结果或候选说明。不从 shell command text 猜测测试类型，不以非空/空输出判断成功，不为验证自动执行命令。后台启动/超时转后台后保留运行中或 unknown，实际 settlement 才结算；异常/取消/截断独立，重复领取输出不重计结果；无结构化 job 能力时降级。默认最小化元数据、不复制源码、原始 diff/stdout/stderr/报告正文、凭据或模型聊天；字段权限和保留按 CTX-04 §4。模型/用户提交的报告链接只作为候选，不能自证测试通过。
+
+#### 3. 生命周期、幂等与协议兼容
+
+```mermaid
+stateDiagram-v2
+ [*] --> Candidate: report or discovered reference
+ Candidate --> Linked: proven association or trusted explicit confirmation
+ Candidate --> Rejected: denied / invalid / conflict
+ Linked --> Revoked: unlink or corrected relation
+ note right of Linked
+  Verification, freshness, access and exact version
+  remain independent of link state.
+ end note
+ Rejected --> [*]
+ Revoked --> [*]
+```
+
+正式事实路径沿 C08：来源观察→可信映射/校验→Store/Resolution→授权 Context/Perception；Host Bridge 本地 observation 只能在已核实本地权威/语义范围内进入合法共享投影，不直接更新企业 work.task、work.requirement、阶段/排期、risk 或 approval。引用不可表达时保留私有证据视图，不强塞 Entity。
+
+rc.2 已有 agent.activity、work.activity、artifact.document/version、quality.verification、delivery.build/deployment/release、Evidence、SourceRef、Relation(implements/verifies/produces/version_of等)。在已批准语义、稳定 EntityRef、合法必填字段、授权及真实来源依据全部满足时使用对应类型，不能把代码 commit/PR 强行映射成 document、将本地候选变成 quality.verification、将缺日期填观察时间。State 的 execution/outcome/completion/validity 各独立；不新增枚举或额外字段，不能无损表达的内容保持私有投影，后续确有必要按 SEM-006/ADR。原类型和旧读者验证不降低。
+
+来源 occurrence、关系 identity、观察 receipt、verification revision 分离。Host Bridge 同一操作重投按 CTX-02/03 key+digest 幂等；外部事实用 T02 原 source identity/revision；同时从宿主观察“已提交”和 Adapter 取得真实 PR/commit，并不等同两个同类正式业务事件。仅经证明同一来源 occurrence 时关联/去重，无法证明则保留不同类型证据、不得计为两次正式交付或生成第二次同类提示。用户确认关系、补链/回填、重启、重算、纠偏、规则升级不是新发生的业务动作。处理与 checkpoint/receipt 可原子或等价可靠重放，权限/guard 失效即时阻断，状态/关联查询及投递共享 C08。外部记录不可达不等于删除；已有合法历史在授权及保留允许时可见并注明时效；当前版本或权威不明时标 unknown/conflict，不因旧成功覆盖新失败。无连续证据重取授权 Snapshot、缺口显式，不重放历史 live。
+
+#### 4. T03 / Atlas 回流与业务样例
+
+```mermaid
+sequenceDiagram
+ participant H as DSH Session
+ participant B as Host Bridge
+ participant A as Authorized source adapter
+ participant C as Context / evidence projection
+ participant P as T03 Perception
+ participant W as Workbench
+ H-->>B: actual turn, operation, result metadata
+ B->>C: attributed observation / candidate link
+ C-->>P: eligible authorized observation
+ P-->>W: current activity or applicable attention
+ A->>C: verified PR / CI / enterprise state
+ C->>C: resolve exact version and evidence link
+ C-->>P: authoritative event if eligible
+ P-->>W: update existing view, no duplicate alert
+ W->>C: select evidence or session
+ C-->>W: current authorized locator
+ Note over A,W: only authoritative source updates formal task state
+```
+
+感知按 T03 PER-003–006，不增加 Agent 专属第二通知系统、固定重试提醒或自动业务风险规则。Agent 正在运行/等待/结束为原位轻量活动；独立经证真实失败/阻塞/恢复按个人角色和影响条件决定是否提示，正常工具操作及短暂可恢复错误不全量刷屏。初次 baseline/补链/历史回填不造到达提醒；同事件多视图/多绑定复用 occurrence/episode/receipt。用户可沿原 Atlas 需求→阶段→系统/现有详情路径查看获准活动、验证证据和原会话，保持位置、缩放、返回及冻结布局；不要求完整 L2–L4 新 UI，不把所有 Agent 事件挤进主时间线；沿原 P2 及 #19 适用投影消费，不把新功能偷偷加到原任务。对 Agent 的业务变更走 CTX-04 dirty/snapshot/按需读取，不因自己的结果触发新执行循环。反馈如证据错误、语义映射歧义走既有反馈候选/人工核实、T02 guard/纠偏，不自动改写来源。
+
+合成贯穿：REQ-050/TASK-A 数据库改造，DSH S:T100 已证 scope A。Agent 编写 DDL（原生 write 成功，路径 P1），第一次命令 exit 1，第二次命令 exit 0，但无可核实测试报告则仅显示命令退出结果；随后获准测试报告 R1 证实版本 K1 的局部测试通过，Agent Turn 正常结束，自述完成。GitHub Adapter 后续观测 PR7 merge、CI run8 attempt1 对 SHA K2 成功；除非有精确关系，不把 K1 本地测试当 K2 CI，不以 PR/CI 推断企业正式任务完成。企业平台仍开发中；以后权威状态真的变为测试中时才更新主线。界面可显示“Agent 本轮结束 / 本地验证 K1 / CI K2 / 业务开发中”，点击获准证据或原会话。若来源缺失，只显示真实可证活动、外部未知；若用户撤权，相关事实、关联、计数、提示及定位立即不可见，已交付宿主历史按 CTX-04 §4 边界处理。
+
+#### 5. 独立验收候选
+
+| ID | 固定输入 / 故障 | 独立期望 / 失败判据 |
+| --- | --- | --- |
+| A01 | S:T100 完成、Todo 全 completed、自报“测试通过”，正式 task A 仍 active | 仅 Agent 自述/本轮结束，测试未知；企业状态不变；不造测试通过/验收事件 |
+| A02 | 已授权 DSH write/edit 成功；同路径不同 worktree、无 hash、后续文件变更 | 只记录确切操作和获准引用；不同来源不合并；不伪造版本/当前文件状态；不复制原始 diff |
+| A03 | bash 普通 tool result 携 nonzero exit、背景 job ID、超时转后台、实际 terminal；输出截断或假 PASS | 区分工具、命令及作业状态；启动不等成功；无可信结构化测试报告不说验证通过 |
+| A04 | 测试 R1 针对 K1 成功；PR merge K2、CI K2 attempt1 success/attempt2 fail；部署环境 E1/E2 | 每次验证、版本、环境、attempt 独立；旧成功不覆盖新失败，不把 PR/CI 当正式完成 |
+| A05 | 同名任务、PR 标题/Agent URL、两个已绑定对象；已证 source relation 或人工确认本地边 | 无证据只候选、建议不打断；授权且明确关联才生效；人工链接不提升事实权威；无归因仅会话级 |
+| A06 | 宿主观察与 Adapter 记录同一可证发生，重复/乱序、历史补链、恢复 | 同发生幂等、不同语义证据保留、不重复正式交付/提醒；缺口标明，不重放历史 live |
+| A07 | 撤权/guard 变化与投影、缓存、计数、定位、待发送 Context 竞争；恶意 URL/路径 | 即时阻断相关受控输出，无存在性泄漏，不越权导航/执行或外发；不承诺清理已合法交付宿主历史 |
+| A08 | 无 Adapter、无 Todo、无结构化报告、旧 rc.2 读者、引用失效或来源冲突 | 安全降级且 core activity/locator 仍按能力工作；合法旧投影、无新字段/伪造类型/日期/状态；不以部分支持宣称 FR 通过 |
+| A09 | T03 个人影响规则、重复失败→恢复、同一事件多层查看；Agent 本身产生结果 | 原位/提醒按既有 PER；不为每个工具调用弹窗、不复制 seen/receipt、不自动启动 Agent 或改变 Atlas 基线 |
+| A10 | 权威企业状态后续真实变化、Agent 自述与正式事实冲突 | 主线仅从权威源更新；来源/版本/冲突可追溯；业务闭环不自动执行、验收或回写 |
+
+实证：使用获准 DSH profile、合成本地 repo/worktree、真实 write/edit、shell 非零退出与后台 job（如果支持）、独立固定测试报告和获准 GitHub/CI 测试 fixture/Adapter（不访问未授权企业），对版本、来源关系、崩溃/重复、撤权、真实定位及原 P2 投影做独立测试。记录 case ID、真实宿主版本/commit、scope、occurrence、sourceRef/revision、预期/实际最小脱敏结果、来源权威与证据路径、执行命令、失败/跳过。实际宿主是否提供可核实结构化 exit/job/文件版本和证据定位待验证，不预定每种产物必须支持。FR-08/09/10/11/13 仍按原门槛，核心真实闭环不成立则相应阻塞；#13/#14/#17–20 只复用其实际职责，不自动扩大授权。此为 CTX-05 核心详细设计候选，下一步进行 T-DoD、独立接手视角、现行/历史状态与图表完整性审查、任务依赖收敛及用户确认，不宣称 Theory Complete。
+
 ### 推进与 T-DoD
 
 | 设计切片 | TD / 预期退出证据 |
