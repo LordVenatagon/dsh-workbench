@@ -50,7 +50,7 @@ SIM-03 仅需最小授权查询切片与即时撤权等现有任务要求；关�
 ### 启动审查与证据
 
 - rc.2 [schema](../reference/S1-RC02-05/schemas/protocol.json)：AgentBinding 含 sessionRef、primarySubject、contextRefs、可选 relatedSubjects、contextPolicyRef；AgentContextRequest 含 binding、maxEntities、可选 requestedProperties；agent.activity 含 subject/sessionRef/state、可选 title/description/startedAt/endedAt。三者封闭 schema，尚无持久 Session/Run/Attempt/Plan item 实体、绑定版本及宿主执行 ID。不能假定加字段兼容。沿 SEM-006 验证旧投影和必要扩展，暂不改协议。
-- main [SIM03 Runtime](../src/sim03/runtime.ts) 已有 workspace/scope/source、epoch、generation、SQLite、Snapshot query；无完整字段 ACL、持续 Delta、Agent Bridge、独立 session scope。#3/#4 已验收关闭，最终 CI [47664730620](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47664730620)。#9/PR #15 open 未验收；最新整改交付自报 bbbd46c89802def985391f4484332a90d4086cfa、HTTP 33/33、独立校验 12/12+9/9、参考 526/55/40、[CI](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47733012946)，本轮未复跑或独立验收。#13 负责 Adapter 授权事实/语义消费和纠偏，#14 可靠性，#17–20 T03 内核/提醒/Atlas/对话消费均 Proposed，不重复实现或激活。#5 真实来源另授权。
+- main [SIM03 Runtime](../src/sim03/runtime.ts) 已有 workspace/scope/source、epoch、generation、SQLite、Snapshot query；无完整字段 ACL、持续 Delta、Agent Bridge、独立 session scope。#3/#4 已验收关闭，最终 CI [47664730620](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47664730620)。#9/PR #15 在启动审查时 open 未验收（现已 Accepted，见 CTX-01C）；当时最新整改交付自报 bbbd46c89802def985391f4484332a90d4086cfa、HTTP 33/33、独立校验 12/12+9/9、参考 526/55/40、[CI](https://github.com/LordVenatagon/dsh-workbench/actions/runs/47733012946)，本轮未复跑或独立验收。#13 负责 Adapter 授权事实/语义消费和纠偏，#14 可靠性，#17–20 T03 内核/提醒/Atlas/对话消费均 Proposed，不重复实现或激活。#5 真实来源另授权。
 - DSH 官方上游 [da0d984](https://github.com/deepseek-ai/deepseek-harness/commit/da0d9842537f4ce472691d53ad9467eaa5a0b0a8)，2026-12-07 查阅 [session](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.md)（blob 7a70f22d3eece70ab04ed84979a9fb74893f7e56）、[cookbook](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/extension-cookbook.md)（blob b86bce8f97dee3fad5bdd5740cd383d50e5919e3）、[SDK](https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sdk/protocol)。公开契约存在 session/event（含 per-session seq、turn/start/end、step/start/end、tool/call/result）、agent/assistant-stream（临时）、作用域分发、system prompt section、SDK 状态及子 Agent 扩展；入队 receipt 不等执行终止，不能按消息邻接猜关联，SDK 全流非天然授权。实际安装版本/profile、读取其他会话、定位、历史 replay、子任务、context 注入与模型目的地均未本地验证。优先原生插件只读/显式按需路径，缺能力安全降级；不使用未授权全量日志。
 - 2026-12-07 对照：[Codex App Server](https://developers.openai.com/codex/app-server) Thread/Turn/Item，终止不等业务完成；[Claude Code Hooks](https://code.claude.com/docs/en/hooks) Session/Subagent/Tool 生命周期，hook 缺失不能当成功；[OpenCode](https://opencode.ai/docs/api) session/event/执行状态及实验性 durable log，断连不保证回放；[ACP v1](https://agentclientprotocol.com/protocol/v1/prompt-turn) session/update、plan/tool/subagent、stop reason，能力协商且客户端发起不等被动观察已有会话；[MCP resources](https://modelcontextprotocol.io/specification/2025-11-25/server/resources) URI、可选订阅和[授权](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)，传输授权不替代企业对象 ACL。以上是公开文档对照，不证明当前 DSH 版本或生产可用，不引入外部依赖；未来采用须免费、开源、源码审查。
 
@@ -181,6 +181,137 @@ flowchart LR
 ```
 
 未来独立工作台的 Host Locator Provider 可解析宿主认可的 deep link 或可信 IPC/Bridge；不同宿主支持程度分别声明，不强制 ACP；仅有 MCP 工具调用的外部 Agent 无可信 session identity/locator，不声称可跳转。首代真实 DSH 双向定位必需，DSH 子任务精确锚点按宿主实际能力；外部宿主跳转及兼容性第二大版本再评估，不构成新 FR。独立验收候选 B14 两任务多会话、同名会话按稳定 id 打开准确原会话；B15 跨 workspace/权限撤销/归档/删除/断线不误跳、不自动恢复/执行；B16 从会话返回获准业务对象并保持观察位置，未授权不泄漏；B17 连续点击 A/B 不打开迟到 A，导航失败保留原位和可解释提示；B18（如实施 MCP 时适用）仅 MCP 的外部调用不能宣称真实会话定位。后续按实际 DSH 安装版本验证真实浏览器/桌面、原 P2、FR-08/10/13；若公开 API 不可用，优先寻找版本适用的官方入口，不能靠私有 URL、绕过访问控制或伪造通过降低 FR-10。未修改代码、schema、FR、Issue 或工程授权，待用户确认详细设计。
+
+### CTX-01C：Binding 身份、生命周期、工作范围与执行归因（Proposed，2026-12-07）
+
+输入基准 [a71e67f](https://github.com/LordVenatagon/dsh-workbench/commit/a71e67f01d742ada8f459da7699d10f15295fefc)，GOV-002 blob 7ba117f217d5dbf532f5d4eabcf7880a13f7b82f，复核 SEM-002/003/005/007A、C08、CTX-01A/B、产品路线及 rc.2。#9 已 [Accepted / closed](https://github.com/LordVenatagon/dsh-workbench/issues/9)，上文启动时 PR #15 待验收为历史；当前 [SIM04 runtime.ts](https://github.com/LordVenatagon/dsh-workbench/blob/a71e67f01d742ada8f459da7699d10f15295fefc/src/sim04/runtime.ts) blob bc5a267de532a6f926723ffa96f1e5d40b2066f9 L119–124 的 acquired query 与 personal perception 分离可复用，不将缩窄后的 P 当授权事实或完整 Context。未复跑工程测试，不扩 #9 验收或任何任务授权。目标 TD-02/03/04/05/06/07。第一代 DSH-only 方向 Accepted，以下是详细行为候选；不重开 T02/T03、不增加协议 schema、远程 Agent 适配或 FR。
+
+#### 1. 权威和身份
+
+三层关联独立：Binding 是显式、可撤销的长久在线关系；WorkScope 是对未来执行的明确目标选择；ExecutionAttribution 是可证执行锚点固定的历史归因。UI 导航、默认个人关注、绑定、目标选择、读取授权、执行控制分别处理。绑定不建立源系统 Relation，不授予企业或宿主权限，不触发业务完成、启动/停止 Agent 或通知。T02 的 BindingCandidate 是外部身份与 Canonical 身份映射，不是这里的 AgentBinding。
+
+```mermaid
+flowchart TD
+ B["Binding: persistent links to A and B"] --> W["WorkScope: selected A, optionally explicit supporting B"]
+ W --> X["ExecutionAttribution: actual Turn start anchor + immutable scope version"]
+ X --> O["Evidence-linked observations"]
+ O --> P["T03 authorized perception"]
+ W --> C["Context: current access + task scope + budget"]
+ B --> L["Session Locator: current authorized native target"]
+```
+
+- Canonical SubjectRef 使用既有 EntityRef(namespaceId,type,id)，由可信 Context 解析；外部编号、名字、URL 仅用于选择/展示，不充当身份。对象迁移按 T01 已验证 identity 规则；无法证明等价不自动替换历史边。关系上下级、共享系统、同名需求不自动继承绑定或授权。
+- SessionKey 由可信 Host Bridge 形成：稳定 hostSourceInstanceId + durable nativeSessionId；仅在已证明 native ID 存在复用风险且能区分时增加 incarnation。hostSourceInstanceId 代表实际持久会话命名空间，不是插件进程 ID、端口、token、cwd、agent preset 或 workspace 显示名。重新启动/Agent resume 不产生新身份；不同宿主源的同 ID 不合并。若迁移/导入、复制或重建导致命名空间或身份连续性无法证明，隔离并要求重新关联，不猜测。
+- workspace/principal/security partition 属于访问及本地控制记录边界，与 SessionKey 分离；同一会话移动目录或工作区不机械改名为新会话。只有同一身份得到验证且当前目标 workspace 和业务/宿主访问均允许时，用户才可显式重新确认关系；默认不跨分区搬运旧数据、关联或个人配置。第一代不建设团队共享绑定。
+- 证据：[DSH session.md](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.md) blob 7a70f22d3eece70ab04ed84979a9fb74893f7e56 L496–497 身份从 durable header 派生，L812–824 fork 产生新 childId、继承 prefix 及 inheritedEventCount/ownEvents/isOwnSeq；[core.md](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/core.md) blob e552faecfee623a9ca713af606a00763e58783f9 L24/49/62–63、491/497、718–743 提供 create/resume、turn start seq 及 initiator（非授权）。DSH fork/复制会话不继承有效绑定或历史活动身份；用户可确认新边；继承日志及合成闭合不得当新执行或新事件。具体同宿主并发、持久命名空间、插件调用与事件顺序仍需实测。成熟对照沿启动节 Codex Thread/Turn 与 DSH Schedule 原始 Session ID，ACP 仅作语义对照，不实现。
+- 唯一活动边键为可信 partition + SessionKey + SubjectRef；结构化 tuple/canonical codec 不直接字符串拼接。每条确认产生不可变 bindingId，撤销后重绑是新边及 lineage，不复活旧版本；同一有效边重复提交返回同一 receipt。索引/视图按授权过滤后聚合，禁止将隐含跨分区存在性泄漏为数字或错误。
+
+#### 2. 逻辑接口及持久状态
+
+以下 TypeScript 为行为合同而非生产源码/固定物理表；复用 C08 Result/Failure、EntityRef、可信授权协调及存储机制。所有字段的可见性需当前授权。私有 formatVersion 独立于 rc.2，版本不支持或迁移失败安全拒绝相关功能，不破坏事实存储。
+
+```ts
+type SessionKey = { hostSourceInstanceId:string; nativeSessionId:string; incarnation?:string };
+type BindingRecord = {
+  formatVersion:number; bindingId:string; partition:string;
+  session:SessionKey; subject:EntityRef;
+  status:'active'|'revoked'; version:number;
+  confirmedBy:string; confirmationRef:string; validFrom:string; validTo?:string;
+  supersedes?:string;
+};
+type BindingRef = { bindingId:string; version:number };
+type ScopeRevision = {
+  scopeId:string; scopeVersion:number; session:SessionKey; partition:string;
+  primary:BindingRef; supporting:readonly BindingRef[];
+  policyRef:string; confirmedBy:string; confirmedAt:string;
+};
+type TurnAnchor = { session:SessionKey; nativeStartSeq:number };
+type Attribution = {
+  anchor:TurnAnchor; partition:string;
+  origin:'confirmed-scope'|'unknown';
+  scope?:{scopeId:string;scopeVersion:number;
+    primary:BindingRef;supporting:readonly BindingRef[]};
+  evidenceRefs:readonly string[];
+};
+type MutationReceipt = { requestId:string; revision:number; bindingRef?:BindingRef;
+  scopeRef?:{scopeId:string;scopeVersion:number} };
+interface BindingPort {
+  propose(session:SessionKey, subject:EntityRef, intent:'link'|'revoke'|'select',
+    expectedRevision:number):Promise<Result<Proposal>>;
+  confirm(candidateRef:string, trustedConfirmation:ConfirmationHandle,
+    requestId:string):Promise<Result<MutationReceipt>>;
+  listBySession(session:SessionKey, page:BoundedPage):Promise<Result<AuthorizedPage>>;
+  listBySubject(subject:EntityRef, page:BoundedPage):Promise<Result<AuthorizedPage>>;
+  getScope(session:SessionKey):Promise<Result<ScopeRevision|null>>;
+}
+```
+
+Proposal/ConfirmationHandle 是可信服务生成、按 partition/session/精确对象与候选操作/基准版本/到期时间绑定的不透明句柄；调用身份来自可信宿主/用户认证层，模型传入的 session 参数只能作候选，不能指定或冒充调用者。propose(select) 的明确主目标、辅助边列表及 policy 属于精确候选负载；允许等价结构化签名。确认绑定 exact candidate、用户意图、当前权限、expectedRevision 与 requestId；候选不是有效记录。撤销和切换同样通过可信确认路径（直接 UI 明确操作可生成确认，无需重复弹窗；模型提出的候选需用户可信确认）。权限策略、epoch/generation/guard 由 T02 统一协调，不能用模型自报确认、旧 token、MCP 会话 ID、scope ambient 或标题替代。查询分页受限，授权后计数及签发 cursor，当前权限变化失效。未授权/不存在对外不区分，诊断仅授权内部。
+
+事务行为：在可信分区锁/CAS 或等价原子操作中校验候选当前版本及权限、唯一 active 边、幂等 receipt、必要 scope 变更，原子提交。相同请求及负载重试返回原 receipt（仅当前仍授权时可回显）；相同 requestId 不同负载 conflict；并发同边由唯一性及版本协调，不产生两条 active 边；不同对象的冲突保守重新预览，不静默覆盖。失败不推进 revision、不部分建立关联；重启先恢复提交/receipt、当前授权与身份，不根据 UI 缓存补写。绑定本地撤销不删企业事实、宿主会话或历史归因，也不自动取消正在运行的 Agent；立即阻断后续通过该边读取/发送，已交付内容不能召回。当前主目标撤销则清除默认 scope，不自动选择另一任务；辅助边撤销则新 scope revision 移除，历史快照不改，受影响在途读取 fail closed。业务授权/宿主授权撤销与本地解绑分离；可保留合规隔离记录但不可访问，授权恢复后按当前政策重新核验，已撤销边不能自动恢复。临时断连/归档/部分采集不是解绑、删除或完成。
+
+```mermaid
+stateDiagram-v2
+ [*] --> Proposed
+ Proposed --> Active: trusted confirm / CAS
+ Proposed --> Rejected: deny / expiry / conflict / cancel
+ Active --> Revoked: trusted unlink
+ Revoked --> [*]
+ Rejected --> [*]
+ note right of Active
+  Authorization, availability and archive
+  are separate current projection axes
+ end note
+```
+
+#### 3. 当前目标与不可变执行锚点
+
+第一代推荐用户显式选择一个 primary 及零到多个已确认 supporting（不是必填；用户可明确声明同一次工作同时服务多个对象）。会话可无目标；不因唯一绑定自动认定正在执行，也不把查询其他已授权相关事实当工作归因。首次显式绑定操作可同时由用户确认设为当前目标，避免重复步骤。切换 UI 只更新未来执行的默认 WorkScope，不改已经开始的执行；不要求每条消息重复确认，已有范围持续有效直到显式切换或失效。模型可建议改目标，不从自然语言悄悄改变 scope。子 Agent/并行尝试只有已证因果及授权时使用父锚点的限定投影；后续 CTX 执行模型细化，不将所有会话子项当新业务任务。
+
+Host Bridge 优先在可证明的 DSH turn/start（session + start event seq，不仅 turn number）边界读取并持久化当时的 scope revision 和因果来源；读取/固化必须和可信目标变更有可证顺序。不是简单监听后用“当前最新范围”补写：若异步投递、断连、重启或排序歧义无法证明 turn 开始前生效的 scope，Attribution.origin=unknown，最多展示获准会话级活动。可用宿主原生有序事件/受控 admission fence 或等价有证 causal receipt；具体方案须实际安装版本验证。Turn 是宿主执行边界，不等于产品 Run 或某条用户消息；排队/steer 可能在 scope 切换前接受、之后执行或在同一 Turn 内改变内容，不凭消息邻接推断归属。若可信 admission 能将 scope 意图与实际 turn 关联，使用该意图；否则跨切换的排队输入/混合工作只能标 unknown，或要求显式用户选择下一轮并等待已有输入/执行安全边界，不擅自改变队列、执行或追加 prompt。执行锚点证据持久化幂等，重复事件/迟到结果沿锚点归因；仅基于已保存证据恢复，历史 replay/fork seed 不造 live。不得因 scope 改变而重写历史、将旧操作归新目标、自动将每个活动同时归全部关联对象；supporting 表示该执行的上下文范围，不等同已实际修改/完成每个对象，精确结果归属需另有证据。
+
+```mermaid
+sequenceDiagram
+ participant U as User
+ participant B as Binding and scope service
+ participant H as DSH host
+ participant X as Trusted attribution
+ participant P as T03
+ U->>B: confirm A and B links, select A rev1
+ H->>X: turn/start S:100 + proven scope ordering
+ X->>B: resolve scope at admitted boundary
+ B-->>X: A rev1
+ X->>X: persist immutable anchor S:100
+ U->>B: select B rev2 for future work
+ H->>X: delayed result from S:100
+ X->>P: authorized observation attributed to A rev1
+ H->>X: next turn S:120 with proven B rev2
+ X->>X: persist S:120 -> B rev2
+ Note over H,X: if ordering/queue intent unproven, attribution unknown
+```
+
+读与归因分离：执行时固定的 scope 是上限与历史依据，Context 每次读取/发送仍取当前权限/有效绑定/guard 与目标范围交集。切换未来目标不自动给当前执行 B 的信息；若当前执行 A 的绑定仍有效且安全，可按固定 A scope 查询；撤销 A 或授权收紧则阻断旧读取，不要求自动终止宿主；已交付的模型历史不可保证删除。无可信执行锚点时，仅获准当前显式选择的静态 Context/会话级关联，不将其当具体执行归因。工作结束不撤销绑定，也不推进正式任务状态。
+
+#### 4. 兼容及验收
+
+rc.2 AgentBinding 是单次消费投影而非持久关系权威：sessionRef 由可信 codec/registry 形成、primarySubject 是当前明确主对象、relatedSubjects/contextRefs 仅放获准且与该 Scope 相关的引用，contextPolicyRef 是匹配版本策略，AgentContextRequest 保持 maxEntities 范围（1..1000）；不得塞入额外字段、伪造 primary 或把历史全部边自动当 Context。无法表达无目标、未知归因、版本和生命周期时不输出误导性 AgentBinding，返回明确不可用/空 scope；私有记录保存相应信息，旧读者经既有严格 schema+语义验收。无新 Canonical 类型；若后续执行模型必须扩展共享协议，经 SEM-006/ADR 处理。
+
+贯穿合成样例：同一 DSH 会话 S 绑定 A=数据库改造、B=接口改造；用户确认 A 为 primary，rev1，S:100 开始且因果可证；用户选 B rev2 后，S:100 迟到测试结果仍关联 A；下一可证执行 S:120 使用 B；持久边仍是 A/B，跳转同一 S，A/B 正式状态不变；B 未授权时不得暴露 B 的引用、数量或提示。A 已撤销后 S:100 历史归因仍在合规记录内，读取/投影按现时授权；无可靠 start/cut 的旧历史保持 unknown。对话中的三层及切换演示语义由本节图与 fixture 保留，非真实 UI 验证。
+
+在 B01–08、B14–17 既有预期上补以下固定独立 oracle（B09–13/18 仅获准 MCP 切片适用）。预先固定 host H、host H2、session S、workspace W/W2、principal P/P2、对象 A/B/Z、clock、scope versions 和 event seq；Z 无权，A/B 在 W/P 可见；H2:S 是不同会话。实现不得生成或改写预期。
+
+| ID | 输入与操作 | 必须结果 / 失败判据 |
+| --- | --- | --- |
+| B19 | H:S 同时绑定 A、B，重复同请求及不同请求确认 A；双向查询 | 2 条 active 边，A/B 指向同一 S；重复无新边；一侧列表、历史或计数不一致即失败 |
+| B20 | H:S 改标题、cwd、正常重启；H2:S 同名；W2/P2 请求旧边 | 身份不随重启/名称变化；H2 不合并；跨分区默认拒绝，无存在性泄漏；移动后只有验证及重新确认才可关联 |
+| B21 | S:100 已证 A rev1；B rev2 后迟到 S:100，S:120 明确 B；重复回放 | A/B 分别正确归因，旧锚点不改，重复不增历史；无已证顺序或 queue intent 的分支 unknown，不猜当前 B |
+| B22 | 未绑定 S；绑定 A/B 后未选主；查询 A 或点击其定位；随后选 A，辅助 B | 未选主不造 context/执行归因；查询/定位不隐式切换；新目标经确认，辅助 B 不等实际完成 |
+| B23 | S:100 运行时撤销 A；同时旧候选确认/在途 Context；分别恢复源权限或重绑 A | 主目标清除，旧读取/发送阻断，不取消宿主或改历史；新绑定 ID，仅当前权限满足才能确认；旧句柄不复活 |
+| B24 | CAS 并发确认/切换、提交前后崩溃、同 requestId 不同负载 | 原子有效边/scope/receipt；重启后同请求幂等，冲突拒绝；无部分提交或 stale confirmation |
+| B25 | fork S→S2，继承 S:100 prefix 及合成关闭；新运行 S2:ownStart；无新用户确认 | S2 不复制有效边或继承事件归因/提醒；新活动没有授权 scope 则 unknown；显式重新绑定后才归属 |
+| B26 | 主 A、辅助 B、Z 无权；旧 rc.2 客户端请求；无目标/主撤销/旧 epoch | 输出严格合法且最小授权投影，拒绝伪造 primary/附加字段；无权对象不出现在引用/计数/错误；旧句柄失效 |
+
+实证路径：在获准 DSH 版本的两会话/两个工作区和真实 Web/适用客户端，验证 host namespace、fork、turn/start 顺序、queued/steered 输入、活动归因、导航及当前权限，独立预期固定不从宿主映射输出反推；对事务做故障注入、重启及权限撤销。记录 case ID、版本/commit、授权分区、真实 native anchor、候选/确认及 receipt、预期/实际归因/泄漏检查（脱敏）、命令/环境及失败/跳过。若可靠归因锚点不可用，仅静态绑定、会话级观察和显式 Context，精确归因及相应实证验收保持 blocked；若实际宿主连稳定会话身份/授权定位都不能证明，FR-10 不能声称通过。无需此时冻结 DB 表、IPC、SDK 物理签名或强制外部协议。MCP 仍非首代必需。下一步 CTX-02/03 执行与 Host Bridge 细化 Turn/Run/Attempt/Subtask、状态、事件、重放和宿主 capability；不得预造编排引擎。
 
 ### 推进与 T-DoD
 
