@@ -14,7 +14,7 @@ Link the single authoritative entry point and record the baseline commit SHA.
 ## Objective and authorized scope / 目标及授权范围
 ## Exclusions / 禁止事项
 ## Dependencies and executor / 依赖及执行者
-Link native dependencies and any confirmed executor. Use Unknown where evidence is unavailable.
+Link the shared engineering plan and stage objective, native blocking dependencies, provided/consumed contract versions, integration/resource dependencies and any confirmed executor. Distinguish start and completion prerequisites. Record expected outputs, read/write scopes, shared changes, affected maintainers, reviewer and integration tests. Use Unknown where evidence is unavailable.
 
 ## Readiness / 就绪核查（GOV-003 TR-01–08）
 - [ ] TR-01 Accepted design / 已确认设计及基准
