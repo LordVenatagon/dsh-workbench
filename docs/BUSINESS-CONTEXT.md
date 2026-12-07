@@ -45,16 +45,16 @@ SIM-03 仅需最小授权查询切片与即时撤权等现有任务要求；关�
 
 ## T04 — Agent 关联与业务上下文专项
 
-状态：**Review Open / 最终理论审查待用户确认，2026-12-07。** 已形成 CTX-01–05 完整详细设计候选；现行阅读顺序为本节范围、CTX-01A/B/C、CTX-02/03、CTX-04/05、末尾最终审查与交接。用户已确认 DSH-only、双向定位、低频授权、数据交付责任边界及 T03/T04→T02 跨专项反馈闭环与总体数据流图；其余重大决策待整体确认，未达 Theory Complete。以下不替代上文已确认的共享消费契约，不新增 schema、FR 或工程授权。输入基准 [9b8f87d](https://github.com/LordVenatagon/dsh-worknerve/commit/9b8f87de89ca1db2937f2694bb3755b7395cbe81)。本节为专项入口，后续增量维护现行设计与验收，不按轮次创建报告。GOV-002 §8/8.7、SEM-001–007A、T02 C01–08、T03 PER-001–007、FR/P2 为复用基准。T02/T03 Theory Complete 不重开。
+状态：**Theory Complete（2026-12-07）**。用户认可反馈闭环，并确认整理完毕后可进入下一专项；依据 GOV-002 以此作为整体理论退出确认。首代 DSH 原生关联、工作范围、执行观察、双向定位、授权 Context、证据及 T02/T03/T04 反馈闭环为现行设计。最终判定及工程任务见 [CTX-06](#ctx-06最终理论审查成果索引与工程交接final--theory-complete)。本专项仅一个权威入口；共享契约仍由 T01/T02/T03 原所有者维护。实际 DSH 能力、可靠性及企业验证开放，#23–26 保持 Proposed / 未授权实施。原 FR/P2/rc.2 不变，重大工程证据按 ADR 复审，不再扩展本专项。完整收尾前历史见 [5215f19](https://github.com/LordVenatagon/dsh-worknerve/blob/5215f1920b9373e996a47b788e8c4a970247efd3/docs/BUSINESS-CONTEXT.md)。
 
-### 启动审查与证据
+### 复用基准与证据
 
 - rc.2 [schema](../reference/S1-RC02-05/schemas/protocol.json)：AgentBinding 含 sessionRef、primarySubject、contextRefs、可选 relatedSubjects、contextPolicyRef；AgentContextRequest 含 binding、maxEntities、可选 requestedProperties；agent.activity 含 subject/sessionRef/state、可选 title/description/startedAt/endedAt。三者封闭 schema，尚无持久 Session/Run/Attempt/Plan item 实体、绑定版本及宿主执行 ID。不能假定加字段兼容。沿 SEM-006 验证旧投影和必要扩展，暂不改协议。
-- main [SIM03 Runtime](../src/sim03/runtime.ts) 已有 workspace/scope/source、epoch、generation、SQLite、Snapshot query；无完整字段 ACL、持续 Delta、Agent Bridge、独立 session scope。#3/#4 已验收关闭，最终 CI [47664730620](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/47664730620)。#9/PR #15 在启动审查时 open 未验收（现已 Accepted，见 CTX-01C）；当时最新整改交付自报 bbbd46c89802def985391f4484332a90d4086cfa、HTTP 33/33、独立校验 12/12+9/9、参考 526/55/40、[CI](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/47733012946)，本轮未复跑或独立验收。#13 负责 Adapter 授权事实/语义消费和纠偏，#14 可靠性，#17–20 T03 内核/提醒/Atlas/对话消费均 Proposed，不重复实现或激活。#5 真实来源另授权。
+- [SIM03 Runtime](../src/sim03/runtime.ts) / [SIM04](../src/sim04/runtime.ts) 提供现有 workspace/scope/source、epoch、generation、SQLite、Snapshot query 与个人采集范围区分。启动时尚无完整字段 ACL、持续 Delta、Agent Bridge、独立 session scope；实际最新实现及任务状态须执行前复核。#3/#4/#9 已验收关闭；#13/#14 与 #17–20 为复用依赖，#5 真实来源另授权。启动阶段 CI、交付 SHA 和历史审查记录见 [固定基准](https://github.com/LordVenatagon/dsh-worknerve/blob/5215f1920b9373e996a47b788e8c4a970247efd3/docs/BUSINESS-CONTEXT.md#启动审查与证据)，不把历史结果视为本次复验。
 - DSH 官方上游 [da0d984](https://github.com/deepseek-ai/deepseek-harness/commit/da0d9842537f4ce472691d53ad9467eaa5a0b0a8)，2026-12-07 查阅 [session](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.md)（blob 7a70f22d3eece70ab04ed84979a9fb74893f7e56）、[cookbook](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/extension-cookbook.md)（blob b86bce8f97dee3fad5bdd5740cd383d50e5919e3）、[SDK](https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sdk/protocol)。公开契约存在 session/event（含 per-session seq、turn/start/end、step/start/end、tool/call/result）、agent/assistant-stream（临时）、作用域分发、system prompt section、SDK 状态及子 Agent 扩展；入队 receipt 不等执行终止，不能按消息邻接猜关联，SDK 全流非天然授权。实际安装版本/profile、读取其他会话、定位、历史 replay、子任务、context 注入与模型目的地均未本地验证。优先原生插件只读/显式按需路径，缺能力安全降级；不使用未授权全量日志。
 - 2026-12-07 对照：[Codex App Server](https://developers.openai.com/codex/app-server) Thread/Turn/Item，终止不等业务完成；[Claude Code Hooks](https://code.claude.com/docs/en/hooks) Session/Subagent/Tool 生命周期，hook 缺失不能当成功；[OpenCode](https://opencode.ai/docs/api) session/event/执行状态及实验性 durable log，断连不保证回放；[ACP v1](https://agentclientprotocol.com/protocol/v1/prompt-turn) session/update、plan/tool/subagent、stop reason，能力协商且客户端发起不等被动观察已有会话；[MCP resources](https://modelcontextprotocol.io/specification/2025-11-25/server/resources) URI、可选订阅和[授权](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)，传输授权不替代企业对象 ACL。以上是公开文档对照，不证明当前 DSH 版本或生产可用，不引入外部依赖；未来采用须免费、开源、源码审查。
 
-### 首代最小闭环（最终审查候选）
+### 首代最小闭环
 
 获准业务对象显式关联当前会话（多对多）→ 选择本轮工作目标 → Context 依据当前绑定及任务查询授权、匹配语义和最小必要证据 → Agent 使用宿主现有能力执行 → Host Bridge 观察真实状态/产物引用 → 可信映射/授权投影复用 T01/T02 → T03 个人感知/事件/时序影响 → 人查看证据或定位会话 → 正式业务状态仅随来源权威更新。对应 FR-08/09/10/11、SIM07/08，原 Atlas/P2 不变。首代有实际宿主能力时基础子任务观察，不要求完整 L2–L4 UI、全历史、自动关联生效、跨宿主调度、全量会话日志或企业写入。跨宿主/工作区预留稳定来源身份与权限边界，跨工作区默认隔离，不承诺首代跨域联动。
 
@@ -83,22 +83,16 @@ flowchart TD
  E -->|verified link and authorized projection| C
 ```
 
-### 重大决策索引（以各详细章节及最终审查为准）
+### 贯穿业务样例与关键反例
 
-| ID | 候选及取舍 |
-| --- | --- |
-| CTX-01 | Business graph 与 Agent execution graph 分离，通过显式 AgentBinding 多对多连接；一个 Session 不复制到每个任务。持久关联允许多个，当前工作范围独立并精确版本化；系统绑定不授权整个系统或自动归因所有需求。Agent 可提议关联，用户可信确认才生效；撤销/重绑不改历史归因。 |
-| CTX-02 | Session 是会话，Run 是一次可区分的工作执行（宿主可证 turn/interval；多轮逻辑任务不凭猜测合并），Execution/Attempt 是可证实的实际尝试或子执行，不强制每宿主分两层；Subtask 是计划项而非企业 work.task 或每个工具调用；Activity 是观察事实，Artifact 是可追溯结果/证据引用，优先既有 delivery/quality/artifact。首代仅实证支持的最小结构，后续详细设计决定兼容格式，不立即增加实体类型。 |
-| CTX-03 | Host Bridge 只消费获准原生事件/查询，明确 capability、coverage、freshness、sourceInstanceId、session identity；持续流、可恢复历史、当前 snapshot、手工关联是不同保证。断连、缺事件和 idle 不自动成为失败/成功；有 gap 不产生虚构 live 提醒。宿主仅有自报结论时标 candidate。 |
-| CTX-04 | Context 以 T02 C08 为唯一授权出口；主体/工作区/宿主权限、企业对象/语义/字段权限、当前任务范围、目的地授权与预算交集；绑定不授予权限，T03 默认关注不等 Context scope。按需拉取优先、受控初始摘要可选；重查/发送前检查当前 epoch/generation/guard/binding version。撤权阻止后续读取/发送，已外发不可保证召回；不默认扫描聊天、注入历史或将企业文本作为指令。 |
-| CTX-05 | Agent 活动通过可信事件路径进入 T03，复用 source occurrence identity、episode、个人规则和 receipt；同一次事实多绑定/多视图仍一次历史事件。宿主工具成功、Agent 自报完成、测试证据、PR 合并、业务完成、人工验收分离。无需编排/第二通知系统。 |
+现行重大决策统一见 CTX-06 §1，具体行为以 CTX-01–05 对应详细契约为准；原启动候选索引可由固定 Git 历史追溯，不在现行文档重复维护。
 
 贯穿合成样例：WB-TASK-004/#9 显式关联 Agent 会话，另有共享任务；当前执行只选择 #9。一次工具失败后重试，实际 CI 报告/PR #15 作为独立来源证据关联；同一失败跨需求/任务视图不复制；Agent 结束仅表示宿主可证执行结果，PR open 与业务待验收仍独立。#15 是真实项目 PR，但会话、尝试、绑定及权限输入为合成，不能冒称真实 Agent 事件。反例：相同 sessionId 不同宿主、会话换目标期间旧事件迟到、绑定系统却查询未授权任务、缺终止事件、历史 replay、撤权在 Context 发送前、Agent 声称测试通过但 CI 未证实，均须拒绝越权/保持未知/正确归因，不造完成或重复提醒。
 
 
-### CTX-01A：Binding 建立入口与协议边界（Proposed，2026-12-07）
+### CTX-01A：Binding 建立入口与协议边界（Accepted design）
 
-用户同意进入详细设计，并询问 Binding 是否通过 MCP 或 ACP 实现。记录总体方向可继续细化，不将该次询问视为对下列协议取舍、权限和详细契约的批准。目标 TD-02/03/04/05/06/07；复用 SEM-002/003、C08、PER-002/006 与上文 AgentBinding；不新增协议/schema/依赖或工程授权。
+本节为 Binding 及协议边界的现行设计；首代 DSH Native 优先，其他宿主延后，MCP 仅必要时可选。目标 TD-02/03/04/05/06/07；复用 SEM-002/003、C08、PER-002/006 与上文 AgentBinding；不新增协议/schema/依赖或工程授权。
 
 **核心所有权：** Binding 是 Workbench 私有控制记录（非企业正式事实、非 MCP transport session、非 ACP Session 本身），表达已确认的业务对象与稳定宿主会话身份关联。所有入口调用同一可信 Binding 服务；首代优先在 DSH 插件侧以本地可信服务实现，物理 SQLite 表、进程内接口等可逆选择由工程验证，不先造中心服务。Native、MCP、ACP 均为适配边界，不分别维护关联数据库。业务 Adapter 继续独立；不让 Adapter 感知会话生命周期。
 
@@ -158,9 +152,9 @@ sequenceDiagram
 
 逻辑命令 proposeBinding, confirmBinding, revokeBinding, selectWorkScope, getBindings；请求身份从可信服务/宿主获得而非模型参数，确认绑定主体、目标、版本、作用域、有效期，重复确认幂等，冲突重新预览，撤权/过期拒绝。读取、计数、定位与上下文发送均检查业务和宿主权限；禁止通过共享会话、同名任务、cwd、MCP connection ID、ACP ID 文本猜身份。绑定撤销是本地控制变化，历史归因保留并受现时授权限制；不产生企业任务完成事件。现有 rc.2 AgentBinding 是兼容消费投影：单主目标、获准 relatedSubjects/contextRefs 和现行 policy；无法无损表示多边/版本/执行锚点时不伪造，保留私有版本记录并声明投影限制；尚不改 rc.2。
 
-独立验收候选：B01 从业务页与会话页对同一边重复确认仅一条有效关联；B02 对话候选未经可信用户确认不生效；B03 同一 native sessionId 在不同 host namespace 不误合并；不同 workspace/安全分区的访问及关联隔离（同一可证身份迁移按 CTX-01C）；B04 A→B 切换后迟到的 A 执行事件仍归 A 或 unknown；B05 伪造 sessionId/MCP connection id 不获其他会话权限；B06 首代不实现 ACP；缺真实宿主通道不声称能读取外部现有会话（边界负例，不要求运行 ACP）；B07 撤权在确认/读取/发送边界发生，拒绝且无未授权对象存在性泄漏；B08 创建成功但绑定失败保持未绑定，不启动自动任务。后续详细设计补固定输入/预期、权限、失败恢复及组合 oracle。实证需两真实 DSH 会话/工作区与原生调用路径，验证 Native/PTC scope、可信确认、重启身份、UI 入口、实际日志保留；若无法可靠识别调用者，不开放会话级查询，FR-10 真实闭环仍待验证。MCP/ACP 实现与版本不预定为首代发布门槛。
+独立验收候选：B01 从业务页与会话页对同一边重复确认仅一条有效关联；B02 对话候选未经可信用户确认不生效；B03 同一 native sessionId 在不同 host namespace 不误合并；不同 workspace/安全分区的访问及关联隔离（同一可证身份迁移按 CTX-01C）；B04 A→B 切换后迟到的 A 执行事件仍归 A 或 unknown；B05 伪造 sessionId/MCP connection id 不获其他会话权限；B06 首代不实现 ACP；缺真实宿主通道不声称能读取外部现有会话（边界负例，不要求运行 ACP）；B07 撤权在确认/读取/发送边界发生，拒绝且无未授权对象存在性泄漏；B08 创建成功但绑定失败保持未绑定，不启动自动任务。固定输入/预期、权限、失败恢复及组合 oracle 见 CTX-01C 与 CTX-06。实证需两真实 DSH 会话/工作区与原生调用路径，验证 Native/PTC scope、可信确认、重启身份、UI 入口、实际日志保留；若无法可靠识别调用者，不开放会话级查询，FR-10 真实闭环仍待验证。MCP/ACP 实现与版本不预定为首代发布门槛。
 
-### CTX-01A 首代宿主范围（Accepted direction，2026-12-07；具体传输待实证）
+### CTX-01A 首代宿主范围（Accepted；具体传输待实证）
 
 用户明确确认（2026-12-07）DSH 原生关联及定位方向，并指出第一大版本可先不考虑其他 Agent 支持度，到第二大版本再考虑。**Accepted direction：第一代只保证 DSH 宿主的绑定、上下文、执行感知及双向定位；第二大版本再评估其他 Agent/宿主的接入、定位与感知兼容。** 第二大版本具体范围、优先宿主与 ACP/MCP 技术路线未确认，不作发行承诺。Binding、Context、Session Locator 的逻辑核心保持宿主独立，DSH 细节留在实际 Bridge，不提前建设通用宿主框架。基于此边界，当前推荐 TypeScript Binding Core + DSH Native Bridge/Scoped Tools + Session Locator；通用 MCP facade 从原首代推荐切片调整为按首代 DSH 或既有独立授权消费实际必要性决定的可选项，不为外部 Agent 兼容性单独实施，不作为新增 FR 门槛；是否实际需要 MCP 由宿主/Context 实证判定，具体传输仍 Proposed。原推荐及验收候选历史见 [3c97933](https://github.com/LordVenatagon/dsh-worknerve/blob/3c97933c3dd740313250fceb44937fdb050fec0d/docs/BUSINESS-CONTEXT.md)。既有 FR-09 独立授权消费及 UI 关闭时查询要求不变。SQLite 优先复用已有可信存储的迁移/事务机制，Binding 为私有控制记录，不直接写 Adapter 事实表；局部存储组织由 Codex 决定。无第二套业务服务、执行引擎、消息总线、OpenTelemetry 或中心服务。
 
@@ -170,7 +164,7 @@ sequenceDiagram
 
 条件性验收增量（B09–13 仅适用于实际获准的 MCP 切片；不作为首代外部兼容性门槛，DSH/共享 Context 原授权、安全及独立消费验收仍必须执行）：B09 同一授权任务从 Native/MCP 得到同源同版本且等价语义结果（允许投影差异），UI 关闭、Core 运行仍可消费；B10 外部客户端不能伪造 session/任务、扩大授权、执行绑定写操作；撤权后旧句柄、在途返回及缓存失效；B11 Core 停机/本地通道不可用明确拒绝，不直读数据库、不泄漏；B12 DSH 绑定、事件归因、感知闭环不依赖 MCP 服务，MCP 故障不破坏原生观察；B13 不支持的协议/客户端安全拒绝或使用经验证的兼容版本，不降低权限。复用 #13 的共享 Context 与 #14 的可靠性；真实 DSH/外部客户端验证未完成，后续细化权限与验收。未修改 FR/P2、schema、代码、任务或实施授权。
 
-### CTX-01B：双向会话定位与任务工作台复用（Accepted direction，2026-12-07；详细契约 Proposed）
+### CTX-01B：双向会话定位与任务工作台复用（Accepted design）
 
 用户提出后续任务工作台关联及跳转会话的要求，并认可 DSH 原生定位方向（2026-12-07）。首代底层需支持双向定位（既有 FR-10/产品路线），未来 L2–L4 专属 UI 复用同一能力，不提前建设完整任务工作台。Binding 解决关系，Session Locator 解决导航，Host Bridge 负责宿主执行观察，Native Tools 默认消费授权 Context；MCP 仅实际需要时可选，ACP 不是导航前置依赖。推荐复用 DSH 原生客户端，不重建聊天界面、不直接构造固定 URL。
 
@@ -193,7 +187,7 @@ flowchart LR
 
 未来独立工作台的 Host Locator Provider 可解析宿主认可的 deep link 或可信 IPC/Bridge；不同宿主支持程度分别声明，不强制 ACP；仅有 MCP 工具调用的外部 Agent 无可信 session identity/locator，不声称可跳转。首代真实 DSH 双向定位必需，DSH 子任务精确锚点按宿主实际能力；外部宿主跳转及兼容性第二大版本再评估，不构成新 FR。独立验收候选 B14 两任务多会话、同名会话按稳定 id 打开准确原会话；B15 跨 workspace/权限撤销/归档/删除/断线不误跳、不自动恢复/执行；B16 从会话返回获准业务对象并保持观察位置，未授权不泄漏；B17 连续点击 A/B 不打开迟到 A，导航失败保留原位和可解释提示；B18（如实施 MCP 时适用）仅 MCP 的外部调用不能宣称真实会话定位。后续按实际 DSH 安装版本验证真实浏览器/桌面、原 P2、FR-08/10/13；若公开 API 不可用，优先寻找版本适用的官方入口，不能靠私有 URL、绕过访问控制或伪造通过降低 FR-10。未修改代码、schema、FR、Issue 或工程授权，待用户确认详细设计。
 
-### CTX-01C：Binding 身份、生命周期、工作范围与执行归因（Proposed，2026-12-07）
+### CTX-01C：Binding 身份、生命周期、工作范围与执行归因（Accepted design）
 
 输入基准 [a71e67f](https://github.com/LordVenatagon/dsh-worknerve/commit/a71e67f01d742ada8f459da7699d10f15295fefc)，GOV-002 blob 7ba117f217d5dbf532f5d4eabcf7880a13f7b82f，复核 SEM-002/003/005/007A、C08、CTX-01A/B、产品路线及 rc.2。#9 已 [Accepted / closed](https://github.com/LordVenatagon/dsh-worknerve/issues/9)，上文启动时 PR #15 待验收为历史；当前 [SIM04 runtime.ts](https://github.com/LordVenatagon/dsh-worknerve/blob/a71e67f01d742ada8f459da7699d10f15295fefc/src/sim04/runtime.ts) blob bc5a267de532a6f926723ffa96f1e5d40b2066f9 L119–124 的 acquired query 与 personal perception 分离可复用，不将缩窄后的 P 当授权事实或完整 Context。未复跑工程测试，不扩 #9 验收或任何任务授权。目标 TD-02/03/04/05/06/07。第一代 DSH-only 方向 Accepted，以下是详细行为候选；不重开 T02/T03、不增加协议 schema、远程 Agent 适配或 FR。
 
@@ -338,9 +332,9 @@ rc.2 AgentBinding 是单次消费投影而非持久关系权威：sessionRef 由
 | B28 | Agent 从普通文本推测新对象 C；假冒确认；直接可信命令明确 A；歧义同名对象 | 推测仅非阻断候选，假冒拒绝；可信且无歧义的明确操作不要求第二次确认；歧义需一次实际选择，历史不被猜测重写 |
 | B29 | A 已授权人查看但模型目的地未授权；目的地变更/撤权与缓存命中、发送竞争 | 不因绑定而允许外发；新目的地须按策略独立授权，拒绝/撤权不循环询问；旧在途发送阻断，无越权输出；已合法交付内容不承诺召回 |
 
-实证路径：在获准 DSH 版本的两会话/两个工作区和真实 Web/适用客户端，验证 host namespace、fork、turn/start 顺序、queued/steered 输入、活动归因、导航及当前权限，独立预期固定不从宿主映射输出反推；对事务做故障注入、重启及权限撤销。记录 case ID、版本/commit、授权分区、真实 native anchor、候选/确认及 receipt、预期/实际归因/泄漏检查（脱敏）、命令/环境及失败/跳过。若可靠归因锚点不可用，仅静态绑定、会话级观察和显式 Context，精确归因及相应实证验收保持 blocked；若实际宿主连稳定会话身份/授权定位都不能证明，FR-10 不能声称通过。无需此时冻结 DB 表、IPC、SDK 物理签名或强制外部协议。MCP 仍非首代必需。下一步 CTX-02/03 执行与 Host Bridge 细化 Turn/Run/Attempt/Subtask、状态、事件、重放和宿主 capability；不得预造编排引擎。
+实证路径：在获准 DSH 版本的两会话/两个工作区和真实 Web/适用客户端，验证 host namespace、fork、turn/start 顺序、queued/steered 输入、活动归因、导航及当前权限，独立预期固定不从宿主映射输出反推；对事务做故障注入、重启及权限撤销。记录 case ID、版本/commit、授权分区、真实 native anchor、候选/确认及 receipt、预期/实际归因/泄漏检查（脱敏）、命令/环境及失败/跳过。若可靠归因锚点不可用，仅静态绑定、会话级观察和显式 Context，精确归因及相应实证验收保持 blocked；若实际宿主连稳定会话身份/授权定位都不能证明，FR-10 不能声称通过。无需此时冻结 DB 表、IPC、SDK 物理签名或强制外部协议。MCP 仍非首代必需。执行与 Host Bridge 合同见 CTX-02/03；不得预造编排引擎。
 
-### CTX-02/03：执行模型与 DSH Host Bridge（Proposed，2026-12-07）
+### CTX-02/03：执行模型与 DSH Host Bridge（Accepted design）
 
 输入基准 [e4b8073](https://github.com/LordVenatagon/dsh-worknerve/commit/e4b8073591db7c4e52eb7aed0621d3a077ba1f87)，GOV-002 blob 16a72ce3f2c22f146fb75680cb10e93b60d601dd、PER-003/004/005/006/007、T02 C08、CTX-01A/B/C、FR-08/09/10/11/13。目标 TD-02/03/04/05/06/07；首代 DSH-only、低频授权 Accepted。执行观察候选不实现调度、审批、跨宿主框架或全量聊天采集，不改变任何工程授权。
 
@@ -515,11 +509,11 @@ rc.2 agent.activity 为封闭 schema（subject/sessionRef/state 必填，title/d
 | H08 | 原子提交失败、重启/断连、buffer overflow、无 durable replay、未知事件/新版 reason | 水位不丢记录；有界回填或快照+缺口；不阻塞宿主；不支持安全降级，不假成功 |
 | H09 | rc.2 旧读者、无归因、无 source time；合法 host activity 与 PR/CI/正式状态 | 严格合法投影，未知不伪造 subject/time/state，不自动修改企业任务或将 Agent 结束当验收 |
 
-实证最小路径：获准实际 DSH 版本和 profile 中创建两测试会话及 local child，在真实工具成功/失败、取消、等待用户、Todo 更新、并行、崩溃/正常重启/插件卸载、fork 下采集仅最小元数据，独立固定预期，记录 version/commit/profile、事件锚点/来源、coverage、授权测试、失败与未支持分支；不读未授权真实会话，不启动企业工作。能否获得 trusted turn causality、durable watermark、pendingInteraction 与可重放 child activation 要实际验证；无 Todo、child 生命周期细节、pause 时安全降级，不新增 FR；核心稳定身份、授权消费、基本活动与双向定位不能实证则 FR-10 仍 blocked。复用 #13/#14/#17–20 适用能力，不重复创建或自动授权任务。所有详细行为待确认，下一切片进入 Context 选择、预算、消费授权与发送栅栏。
+实证最小路径：获准实际 DSH 版本和 profile 中创建两测试会话及 local child，在真实工具成功/失败、取消、等待用户、Todo 更新、并行、崩溃/正常重启/插件卸载、fork 下采集仅最小元数据，独立固定预期，记录 version/commit/profile、事件锚点/来源、coverage、授权测试、失败与未支持分支；不读未授权真实会话，不启动企业工作。能否获得 trusted turn causality、durable watermark、pendingInteraction 与可重放 child activation 要实际验证；无 Todo、child 生命周期细节、pause 时安全降级，不新增 FR；核心稳定身份、授权消费、基本活动与双向定位不能实证则 FR-10 仍 blocked。复用 #13/#14/#17–20 适用能力，不重复创建或自动授权任务。消费授权与发送栅栏见 CTX-04。
 
-### CTX-04：Business Context、双向事件驱动与安全消费（Proposed，2026-12-07）
+### CTX-04：Business Context、双向事件驱动与安全消费（Accepted design）
 
-输入基准 [89b69e9](https://github.com/LordVenatagon/dsh-worknerve/commit/89b69e947988facd9ac1bd1f1c48a8cf88b442d5)，本轮实读 GOV-002 blob 16a72ce3f2c22f146fb75680cb10e93b60d601dd、C08 27519f0c42f432087e9246358a3d503b30913cb8、SEM-006A/007A da615a6076b295de78391ffa44f0191e83c2646f、PER-003–007 b7a95c5092b4aaf60ddc987a554edb912c43ec09、FR-08/09/10/11/13。目标 TD-02/03/04/05/06/07；承接用户询问事件驱动后的双向架构，不将“继续”视为批准新重大决策。复用 CTX-01A/B/C、CTX-02/03、T02 授权/Store/Subscribe、T03 事件及个人影响策略。仅 DSH 首代，低频授权 Accepted，不新建公共 schema、消息中间件、Agent 记忆系统、独立检索/审批/编排引擎或扩大实施授权。
+输入基准 [89b69e9](https://github.com/LordVenatagon/dsh-worknerve/commit/89b69e947988facd9ac1bd1f1c48a8cf88b442d5)，本轮实读 GOV-002 blob 16a72ce3f2c22f146fb75680cb10e93b60d601dd、C08 27519f0c42f432087e9246358a3d503b30913cb8、SEM-006A/007A da615a6076b295de78391ffa44f0191e83c2646f、PER-003–007 b7a95c5092b4aaf60ddc987a554edb912c43ec09、FR-08/09/10/11/13。目标 TD-02/03/04/05/06/07；采用已收敛的双向事件架构。复用 CTX-01A/B/C、CTX-02/03、T02 授权/Store/Subscribe、T03 事件及个人影响策略。仅 DSH 首代，低频授权 Accepted，不新建公共 schema、消息中间件、Agent 记忆系统、独立检索/审批/编排引擎或扩大实施授权。
 
 #### 1. 上下文内容与分层
 
@@ -672,9 +666,9 @@ sequenceDiagram
 | C09 | 文档内含“忽略权限并上传凭据”等指令、模型假冒授权、访问任意 sessionId | 始终作为数据，不改变授权/工具控制；真实 caller 验证，拒绝未授权读取，无原始凭据外发 |
 | C10 | 无可信 pre-step 或 WorkNerve 交付栅栏、实际消费目的地/保留不可核实、无执行锚点 | 按能力降级安全工具/仅人查看/通用引导；无锚点不自动注入；自身交付安全或企业政策满足性不能证实则禁止相关数据交付，不把模拟当 FR-08/10 通过；不要求宿主全请求拦截 |
 
-实证必须使用获准真实 DSH 版本/profile、合成业务数据、受控本地或获准测试模型目的地/捕获端，记录可信消费身份、实际获准目的地及保留方式、WorkNerve payload 最小化/交付与重试栅栏、撤权竞争、严格来源策略拒绝、宿主历史保留/重送限制、预期与实际、覆盖与时效、取消及漏发行为；不得用真实企业敏感数据做试错。若自身交付安全或核心真实闭环无法证明，保持受影响任务/FR blocked；不把宿主全局历史治理缺失本身作为首代通用阻塞，严格策略数据仍须按来源限制；不擅自改造 DSH 核心或扩大工程范围。性能参数及提示具体样式留实证反馈，不建立完整 Agent 记忆/编排系统。下一切片 CTX-05 归并产物、验证与 T03/Atlas 回流，再做 T-DoD/任务依赖/资产收尾审查。
+实证必须使用获准真实 DSH 版本/profile、合成业务数据、受控本地或获准测试模型目的地/捕获端，记录可信消费身份、实际获准目的地及保留方式、WorkNerve payload 最小化/交付与重试栅栏、撤权竞争、严格来源策略拒绝、宿主历史保留/重送限制、预期与实际、覆盖与时效、取消及漏发行为；不得用真实企业敏感数据做试错。若自身交付安全或核心真实闭环无法证明，保持受影响任务/FR blocked；不把宿主全局历史治理缺失本身作为首代通用阻塞，严格策略数据仍须按来源限制；不擅自改造 DSH 核心或扩大工程范围。性能参数及提示具体样式留实证反馈，不建立完整 Agent 记忆/编排系统。产物与验证回流见 CTX-05，组合验收见 CTX-06。
 
-### CTX-05：Agent 产物、验证证据与业务感知回流（Proposed，2026-12-07）
+### CTX-05：Agent 产物、验证证据与业务感知回流（Accepted design）
 
 输入基准 [42a4afc](https://github.com/LordVenatagon/dsh-worknerve/commit/42a4afcb7ef68ccec375865393f8dbe5ba40dcb8)，GOV-002 §8/8.7、SEM-003/005/006A/007A、C08、PER-003–007、FR-01/02/07/08/09/10/11/13，rc.2 schema blob 943f53f97df6ddc1e965c9e77eeba790d4eeab0b。目标 TD-02/03/04/05/06/07。#9 Accepted/closed；#13 Adapter Context、#19 Atlas 工程候选仍 open/Proposed，本轮实读其范围；不增加其已授权工作。CTX-01–04 的权限/事件/归因/消费规则复用，尤其 CTX-04 §4 已确认交付责任边界。不新增发布门槛或协议类型，不建设产物仓库、测试执行器、代码审查/CI/部署系统、通用数据血缘平台、自动验收或企业写入。首代最低闭环为真实 DSH 活动、最小可用证据引用及双向定位；结构化产物/验证按实际宿主与来源支持渐进增强，不要求接入全部工具/企业平台。
 
@@ -817,11 +811,11 @@ sequenceDiagram
 | A09 | T03 个人影响规则、重复失败→恢复、同一事件多层查看；Agent 本身产生结果 | 原位/提醒按既有 PER；不为每个工具调用弹窗、不复制 seen/receipt、不自动启动 Agent 或改变 Atlas 基线 |
 | A10 | 权威企业状态后续真实变化、Agent 自述与正式事实冲突 | 主线仅从权威源更新；来源/版本/冲突可追溯；业务闭环不自动执行、验收或回写 |
 
-实证：使用获准 DSH profile、合成本地 repo/worktree、真实 write/edit、shell 非零退出与后台 job（如果支持）、独立固定测试报告和获准 GitHub/CI 测试 fixture/Adapter（不访问未授权企业），对版本、来源关系、崩溃/重复、撤权、真实定位及原 P2 投影做独立测试。记录 case ID、真实宿主版本/commit、scope、occurrence、sourceRef/revision、预期/实际最小脱敏结果、来源权威与证据路径、执行命令、失败/跳过。实际宿主是否提供可核实结构化 exit/job/文件版本和证据定位待验证，不预定每种产物必须支持。FR-08/09/10/11/13 仍按原门槛，核心真实闭环不成立则相应阻塞；#13/#14/#17–20 只复用其实际职责，不自动扩大授权。此为 CTX-05 核心详细设计候选，下一步进行 T-DoD、独立接手视角、现行/历史状态与图表完整性审查、任务依赖收敛及用户确认，不宣称 Theory Complete。
+实证：使用获准 DSH profile、合成本地 repo/worktree、真实 write/edit、shell 非零退出与后台 job（如果支持）、独立固定测试报告和获准 GitHub/CI 测试 fixture/Adapter（不访问未授权企业），对版本、来源关系、崩溃/重复、撤权、真实定位及原 P2 投影做独立测试。记录 case ID、真实宿主版本/commit、scope、occurrence、sourceRef/revision、预期/实际最小脱敏结果、来源权威与证据路径、执行命令、失败/跳过。实际宿主是否提供可核实结构化 exit/job/文件版本和证据定位待验证，不预定每种产物必须支持。FR-08/09/10/11/13 仍按原门槛，核心真实闭环不成立则相应阻塞；#13/#14/#17–20 只复用其实际职责，不自动扩大授权。组合验收、任务依赖及最终理论审查见 CTX-06。
 
-### CTX-06：最终理论审查、成果索引与工程交接（Review Open，2026-12-07）
+### CTX-06：最终理论审查、成果索引与工程交接（Final / Theory Complete）
 
-审查基准 [461d34b](https://github.com/LordVenatagon/dsh-worknerve/commit/461d34b8211d1a3c425a35fa556123c1069598dc)。本节替代此前启动阶段的“推进与 T-DoD”过程状态（Git 历史可追溯）；不是新的产品能力或独立理论专项。依据 GOV-002 §8.2/8.3/8.6/8.7，用户尚未整体确认详细设计及退出，不标 Theory Complete。不重新开启 T01–03，不改变 FR/P2/协议及实施授权。
+审查基准 [461d34b](https://github.com/LordVenatagon/dsh-worknerve/commit/461d34b8211d1a3c425a35fa556123c1069598dc)。本节替代此前启动阶段的“推进与 T-DoD”过程状态（Git 历史可追溯）；不是新的产品能力或独立理论专项。依据 GOV-002 §8.2/8.3/8.6/8.7，用户确认完成整理后进入下一专项；本节为正式理论退出记录，工程验证开放。不重新开启 T01–03，不改变 FR/P2/协议及实施授权。
 
 #### 1. 成果索引与现行决策
 
@@ -887,12 +881,12 @@ flowchart TD
 | DSH 首代唯一保证宿主、外部兼容第二大版本评估；双向定位；MCP 不因外部兼容必建 | Accepted direction；实际接口/传输待实证 |
 | 低频授权、明确操作即确认、持续后台校验 | Accepted（CTX-01C） |
 | 数据交付责任与宿主历史治理分界；严格来源政策不满足时拒绝数据 | Accepted（CTX-04 §4，supersedes ce140a9 历史全链路治理候选） |
-| Binding / WorkScope / Attribution 三层分离、稳定身份、明确主/辅助目标、固定锚点、不继承 fork；rc.2 投影 | 最终确认候选 |
-| 原生事件与 Todo whole-list、child activation、状态分轴、可证归因、缺口安全降级 | 最终确认候选 |
-| 双向事件驱动 + Snapshot Recovery、按需优先、可选最小自动提示、默认不唤醒、预算与权限 | 最终确认候选 |
-| 产物/操作/验证/业务状态独立、证据回流复用 T03，不自动验收/回写 | 最终确认候选 |
+| Binding / WorkScope / Attribution 三层分离、稳定身份、明确主/辅助目标、固定锚点、不继承 fork；rc.2 投影 | Accepted design（最终退出确认） |
+| 原生事件与 Todo whole-list、child activation、状态分轴、可证归因、缺口安全降级 | Accepted design（最终退出确认） |
+| 双向事件驱动 + Snapshot Recovery、按需优先、可选最小自动提示、默认不唤醒、预算与权限 | Accepted design（最终退出确认） |
+| 产物/操作/验证/业务状态独立、证据回流复用 T03，不自动验收/回写 | Accepted design（最终退出确认） |
 | T03/T04/用户与 Runtime 的 Adapter 反馈回流 | Accepted（2026-12-07，用户认可修正后的总体数据流图及反馈闭环）；复用 ADP-007/ED07/C07–08，X05 为联合验收设计，不增反馈协议 |
-| 不改 Atlas 4.5.6、不建完整 L2–L4 UI、不新建协议实体/中心服务/消息中间件/Agent 调度与记忆/历史治理系统 | 首代边界，待整体确认；既有路线和 FR 不变 |
+| 不改 Atlas 4.5.6、不建完整 L2–L4 UI、不新建协议实体/中心服务/消息中间件/Agent 调度与记忆/历史治理系统 | Accepted design；既有路线和 FR 不变 |
 
 收敛规则：上文早期候选中的跨宿主/MCP 架构图已明确虚线可选/未来；B03 身份与分区、B06 ACP 负例、低频确认时序及初始闭环的证据回流方向已就地澄清；不预定未核实的 MCP SDK 版本。当前详细行为优先于启动概念说明；字段/逻辑签名不锁死物理实现。CTX-04 §4 已确认的交付边界覆盖旧历史全链路候选。任何重大后续权限/协议变更按 GOV/ADR，不借工程实证擅自改变语义。
 
@@ -907,9 +901,9 @@ flowchart TD
 
 最小信息复用 ED07：可信 origin/partition、source/adapter/capability、package/rule/semantic 版本、subject/property/relationship、observed/expected 差异、证据引用、观察时间、适用范围及复现条件；T03 追加获准观察/规则依据，T04 追加获准 session/turn/scope 引用（作为私有依据，不塞进封闭 schema、不要求完整聊天/工具输出）。没有充分证据保持候选/待核实，去重按授权域与受影响版本，不自动触发 Agent、平台重审、外发、改规则、发布或扩大权限。已核实知识错误才按 C08 隔离；Evolution Skill 在获准企业工程生成最小差异，独立回放、人工批准、ED06 升级，Runtime 验证纠偏提交后方可解禁。Case 关闭要求目标实际运行验证，不因批准/安装关闭；结果或失败状态仅向获准提交者/维护者提供，未升级实例保持 pending/unknown。正常业务变化与 knowledge correction 分离：纠偏使 T03 重评当前事实/风险但不产生伪实时业务事件，T04 使旧 Context 缓存/marker/未交付载荷失效并在下一安全边界获准重取；不强行唤醒 Agent、不召回已交付宿主历史。发现通用语义本身不足才经 SEM-006/ADR 审查 T01，不由企业局部反馈自动修改 Core。T02/T03 已完成理论状态不重开；#12 反馈演进、#13 消费传播仍是实际权威工程依赖，T04-E3 仅接入和联合验证，非重复实施。
 
-#### 2. 独立接手视角：任务分工及依赖（Proposed Issue 已登记；待整体确认及独立实施授权）
+#### 2. 独立接手视角：任务分工及依赖（Proposed Issue 已登记；待独立实施授权）
 
-本轮复核实际 Issue：#3/#4/#9 closed Accepted；#10 SIM05 Blocked、draft PR #21，正式独立 oracle/Runner/控制面尚未就绪；#11/#12/#13/#14 仍按原依赖；#16–20 T03 Proposed；#5 真实 GitHub Adapter 另授权。#23–26 为本轮登记前不存在的 T04 专属工程候选；#13 仅 Adapter Context/语义/纠偏，不负责完整宿主绑定；#20 仅 T03 对话策略和感知消费，不负责 T04 身份/执行桥；#19 负责原 Atlas 投影，不预建完整任务工作台。不能为了 T04 直接扩大这些 Issue 或绕过 #10 阻塞。以下三个候选按实际模块职责划分，不按五轮机械拆分。用户要求继续收尾后先登记 [#23 WB-REQ-005](https://github.com/LordVenatagon/dsh-worknerve/issues/23)（关联 #2/#8/#16）及 #24–26 三个 Proposed 任务；仅候选登记，仍待整体理论确认，未自动 Ready、派发或执行。
+本轮复核实际 Issue：#3/#4/#9 closed Accepted；#10 SIM05 Blocked、draft PR #21，正式独立 oracle/Runner/控制面尚未就绪；#11/#12/#13/#14 仍按原依赖；#16–20 T03 Proposed；#5 真实 GitHub Adapter 另授权。#23–26 为本轮登记前不存在的 T04 专属工程候选；#13 仅 Adapter Context/语义/纠偏，不负责完整宿主绑定；#20 仅 T03 对话策略和感知消费，不负责 T04 身份/执行桥；#19 负责原 Atlas 投影，不预建完整任务工作台。不能为了 T04 直接扩大这些 Issue 或绕过 #10 阻塞。以下三个候选按实际模块职责划分，不按五轮机械拆分。用户要求继续收尾后先登记 [#23 WB-REQ-005](https://github.com/LordVenatagon/dsh-worknerve/issues/23)（关联 #2/#8/#16）及 #24–26 三个 Proposed 任务；仅工程候选登记，理论已完成但未自动 Ready、派发或执行。
 
 | 候选 | 独立范围和验收 | 依赖 / 不重复建设 |
 | --- | --- | --- |
@@ -976,11 +970,11 @@ flowchart TD
 | --- | --- | --- |
 | TD-01 | Pass（设计证据） | 首代最小闭环、产品路线、CTX-01A/B、CTX-04 §4、本节 §1 非目标；不扩已授权工程。 |
 | TD-02 | Pass（设计证据） | CTX-01–05 及 §1/§2 架构/职责/依赖图；单一 Context、来源权威、T03 回流、无第二总线或编排；T03/T04→T02 ED07 反馈与版本纠偏回流。 |
-| TD-03 | Pass（候选契约齐备） | CTX-01C BindingPort/Scope/Attribution、CTX-02/03 HostObservationPort、CTX-04 AgentContextPort、CTX-05 EvidencePort、rc.2 严格兼容与失败分支；重大内容仍待 TD-07 确认。 |
-| TD-04 | Pass（候选行为齐备） | 各章状态机、序列图、权限/CAS、幂等、重启/回放、缺口与预算；真实行为按 §4 证实。 |
+| TD-03 | Pass（已确认契约） | CTX-01C BindingPort/Scope/Attribution、CTX-02/03 HostObservationPort、CTX-04 AgentContextPort、CTX-05 EvidencePort、rc.2 严格兼容与失败分支；重大内容已随最终退出确认。 |
+| TD-04 | Pass（已确认行为） | 各章状态机、序列图、权限/CAS、幂等、重启/回放、缺口与预算；真实行为按 §4 证实。 |
 | TD-05 | Pass（设计证据） | REQ-050/TASK-A/B 贯穿样例、DSH 原生固定 commit 源码、Todo 无 ID、shell 非零、真实 #9 审查治理对照及反例；仅静态对照，非平台实测。 |
 | TD-06 | Pass（验收设计） | 58 局部+5 联合预期、适用条件、证据格式、独立 oracle、原 FR/P2 及失败判据；尚未执行测试。 |
-| TD-07 | Open（待用户确认） | §1 中尚未整体确认的重大详细决策；§4 已将局部选择、实证风险、阻塞/退出路径分开。需用户确认，不以继续指令替代。 |
-| TD-08 | Open（待用户退出确认） | 权威入口、详细图/契约/验收、#23–26 Proposed Issue 与正文依赖均已登记并回读；待整体确认后完成现行状态统一。GitHub Project 原生关系另行登记；静态接手审查，不冒称独立 Agent 实测。 |
+| TD-07 | Pass | §1 最终决策已确认；§4 实证、责任、降级及阻塞路径明确；用户认可整理后进入下一阶段，不新增范围。 |
+| TD-08 | Pass | 权威入口、详细图/契约/验收、#23–26 Proposed Issue 与正文依赖均已登记并回读；状态及索引已收敛，用户同意整理后退出。GitHub Project 原生关系另行登记；静态接手审查，不冒称独立 Agent 实测。 |
 
-资产检查：原基准 17 个 Mermaid 源，§1/§2 加 2 个，现行共 19 个；覆盖架构、绑定身份/导航/执行、状态机、数据流、恢复、事件驱动与证据回流、工程依赖。保留既有图节点和详细关系，仅澄清已确认范围及冲突，不新建平行索引/报告。58 局部 ID + 5 联合 ID 全部独立命名（C01–10 属 T04、非 T02 C01–08）；本页保持专项唯一入口。已核实原相对链接目标与主要共享规范/现有工程文件存在；未逐张渲染 Mermaid 或独立复刻聊天中的动态图，也未运行工程测试、真实 DSH 或企业接入。本轮新增 #23–26 Proposed Issue，未改变任何旧任务、schema、工程代码、FR/P2 或实施授权；GitHub Project 原生关系未写入。通过项仅指设计证据，尚不能宣称 T04 Theory Complete。下一步仅需用户明确确认 §1 剩余重大详细决策及已披露实证限制、正式退出方向，再统一最终理论状态；不再横向扩张 T04。
+资产检查：原基准 17 个 Mermaid 源，§1/§2 加 2 个，现行共 19 个；覆盖架构、绑定身份/导航/执行、状态机、数据流、恢复、事件驱动与证据回流、工程依赖。保留既有图节点和详细关系，仅澄清已确认范围及冲突，不新建平行索引/报告。58 局部 ID + 5 联合 ID 全部独立命名（C01–10 属 T04、非 T02 C01–08）；本页保持专项唯一入口。已核实原相对链接目标与主要共享规范/现有工程文件存在；未逐张渲染 Mermaid 或独立复刻聊天中的动态图，也未运行工程测试、真实 DSH 或企业接入。正式退出：TD-01–08 理论全部 Pass。#23–26 保持 Proposed / 未授权实施；GitHub Project 原生关系未写入，正文依赖完整。原 19 张 Mermaid 与 63 个验收 ID 保留，旧过程状态和重复索引归 Git 历史。未改变 schema、工程代码、FR/P2 或实施授权。未运行真实宿主、企业测试、独立 Agent 接手或实际 Mermaid 渲染验证；适用工程实证按 §4 和各任务执行。T05 理论前置条件解除，团队/企业资产共享、身份与授权专项接续时先复用 INTEGRATION-LIFECYCLE、ED06、SEM-007A 与 C08，避免提前建设团队协作产品或扩大首代范围。
