@@ -45,7 +45,7 @@ SIM-03 仅需最小授权查询切片与即时撤权等现有任务要求；关�
 
 ## T04 — Agent 关联与业务上下文专项
 
-状态：Exploring / 启动审查，2026-12-07。用户正式启动 T04，以下为待确认架构候选，不替代上文已确认的共享消费契约，不新增 schema、FR 或工程授权。输入基准 [9b8f87d](https://github.com/LordVenatagon/dsh-workbench/commit/9b8f87de89ca1db2937f2694bb3755b7395cbe81)。本节为专项入口，后续增量维护现行设计与验收，不按轮次创建报告。GOV-002 §8/8.7、SEM-001–007A、T02 C01–08、T03 PER-001–007、FR/P2 为复用基准。T02/T03 Theory Complete 不重开。
+状态：Exploring / 详细设计推进，2026-12-07。用户正式启动 T04 并同意继续细化，以下含待确认架构候选，不替代上文已确认的共享消费契约，不新增 schema、FR 或工程授权。输入基准 [9b8f87d](https://github.com/LordVenatagon/dsh-workbench/commit/9b8f87de89ca1db2937f2694bb3755b7395cbe81)。本节为专项入口，后续增量维护现行设计与验收，不按轮次创建报告。GOV-002 §8/8.7、SEM-001–007A、T02 C01–08、T03 PER-001–007、FR/P2 为复用基准。T02/T03 Theory Complete 不重开。
 
 ### 启动审查与证据
 
@@ -88,6 +88,67 @@ flowchart TD
 
 贯穿合成样例：WB-TASK-004/#9 显式关联 Agent 会话，另有共享任务；当前执行只选择 #9。一次工具失败后重试，实际 CI 报告/PR #15 作为独立来源证据关联；同一失败跨需求/任务视图不复制；Agent 结束仅表示宿主可证执行结果，PR open 与业务待验收仍独立。#15 是真实项目 PR，但会话、尝试、绑定及权限输入为合成，不能冒称真实 Agent 事件。反例：相同 sessionId 不同宿主、会话换目标期间旧事件迟到、绑定系统却查询未授权任务、缺终止事件、历史 replay、撤权在 Context 发送前、Agent 声称测试通过但 CI 未证实，均须拒绝越权/保持未知/正确归因，不造完成或重复提醒。
 
+
+### CTX-01A：Binding 建立入口与协议边界（Proposed，2026-12-07）
+
+用户同意进入详细设计，并询问 Binding 是否通过 MCP 或 ACP 实现。记录总体方向可继续细化，不将该次询问视为对下列协议取舍、权限和详细契约的批准。目标 TD-02/03/04/05/06/07；复用 SEM-002/003、C08、PER-002/006 与上文 AgentBinding；不新增协议/schema/依赖或工程授权。
+
+**核心所有权：** Binding 是 Workbench 私有控制记录（非企业正式事实、非 MCP transport session、非 ACP Session 本身），表达已确认的业务对象与稳定宿主会话身份关联。所有入口调用同一可信 Binding 服务；首代优先在 DSH 插件侧以本地可信服务实现，物理 SQLite 表、进程内接口等可逆选择由工程验证，不先造中心服务。Native、MCP、ACP 均为适配边界，不分别维护关联数据库。业务 Adapter 继续独立；不让 Adapter 感知会话生命周期。
+
+| 边界 | 职责及限制 |
+| --- | --- |
+| DSH Native（首代推荐） | 通过获准原生 Agent/Session 标识及 scoped tools 确定调用者，插件服务建立/查询关联、消费 Context；原生 session/event 观察工作活动。作用域是调用归因线索，不替代鉴权。 |
+| MCP（通用消费候选） | 同一 Context 的 tools/resources 外观；可提供查询及关联候选提交，不由模型自报 sessionId 或 MCP 会话 ID 直接建立可信绑定。外部客户端若无法证明真实宿主会话，使用经用户确认、服务端限定的工作目标授权句柄，只承诺任务上下文查询；不冒称真实会话绑定/执行感知。 |
+| ACP（跨宿主候选） | 当 Workbench 或获准桥接客户端确实拥有 ACP 通道时，映射 session/new 或受支持 session/load 的 sessionId、session/update、prompt stop reason，创建宿主身份映射与执行观察；ACP 不会自动监听另一个独立 IDE/CLI 已运行的会话，亦不替代 Binding。首代不要求实现 ACP client 或自动编排。 |
+| 其他宿主专有 Bridge | Codex App Server、Claude Code Hooks、OpenCode 等按实际能力提供可验证身份/活动；不强制 ACP。首代不承诺所有宿主。 |
+
+公开依据 2026-12-07：[DSH core](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/core.md)（blob e552faecfee623a9ca713af606a00763e58783f9）明确 Agent.id 是 SessionId，agent.ctx 有 scoped 注册，initiator 是本地调用归因而非授权；[tools](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/tools.md)（4ef742c14d50136682bd75c6b0d296c2090fe19d）提供 ctx.tools.register、scope、Native/PTC 不同工具根及限制；[system-prompt](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/system-prompt.md)（403cdbcb9847fc9c121bc241f47a8d8f47372d41）支持 scope-aware assembly/section，但其内容可能持久化进 session log，不能默认持续注入企业敏感事实；[conversation](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/conversation.md)（fcab4a382e11b44fb5fab48bd4a09266c9a7ee20）提供可选 UI contribution，不能据此宣称已有工作台按钮。[MCP 2025-11-25 tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)、[transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)为固定版本对照，MCP 工具调用非宿主真实业务身份；[ACP v1 setup](https://agentclientprotocol.com/protocol/v1/session-setup)、[prompt turn](https://agentclientprotocol.com/protocol/v1/prompt-turn)区分独立会话、可选 loadSession、更新通知；ACP 可配置 MCP servers，两者互补，不把预览版本当必需依赖。上述为公开契约/源码静态证据，尚未实测实际安装版本、权限及客户端交互。
+
+入口候选（非 Atlas UI 定稿）：从需求/阶段/任务发起创建并关联会话或选择已有获准会话；从 DSH 当前会话主动选择业务对象；用户通过对话要求关联，Agent 调用候选工具解析稳定业务引用，可信 UI/宿主确认精确候选后生效。所有路径共用确认、版本、校验；首代不主动扫描其他聊天，不自动绑定猜测对象，不需要完整 L2–L4 页面。若创建会话能力不存在则退化为显式已有会话关联；若创建成功而关联失败，保持未绑定，不自动删除或执行该会话。无可信确认能力时仅允许手动控制入口，不接受模型自报批准。
+
+```mermaid
+flowchart TD
+ U[User: business view or session view] --> Q[Select authorized object and session]
+ D[Dialogue / Agent proposal] --> Q
+ Q --> H[Trusted confirmation of exact candidate]
+ H --> B[Workbench Binding service and local control record]
+ N[DSH native scoped caller] --> B
+ B --> X[Current work scope]
+ X --> C[Shared authorized Business Context]
+ C --> N
+ C --> M[MCP tools/resources facade]
+ A[ACP or host-specific bridge] --> B
+ N --> O[Real host activity observations]
+ A --> O
+ O --> P[T03 Perception via trusted evidence path]
+```
+
+逻辑契约候选（非 wire schema）：BindingRecord 包含 bindingId、workspace/principal 安全分区、host source instance + native sessionId（仅有证据时加入复用代次）、subjectRef (现有 EntityRef)、createdAt/confirmedBy/confirmationRef、status active/revoked、version、validFrom/validTo；每条边独立确认，可多对多。ActiveWorkScope 独立包含 scopeId、sessionKey、获准 bindingRefs/version、明确主目标及可选辅助对象、scopeVersion 与实际执行锚点；首代同一会话可有一个默认工作范围，已进入执行的范围固定于可信 turn/run 开始；并行子执行仅在真实关联可证实且授权许可时继承限定范围，切换只影响未来执行，不按当前绑定重写迟到的旧活动。无可证执行锚点仅展示会话级关联，不猜具体归因。具体 Run/子任务生命周期留 B 切片。
+
+```mermaid
+sequenceDiagram
+ participant U as User
+ participant H as DSH host / trusted UI
+ participant B as Binding service
+ participant C as Business Context
+ U->>H: Link current session to task A
+ H->>B: verified session identity + candidate subjectRef
+ B->>C: resolve authorized subject and applicable scope
+ C-->>B: authorized reference or indistinguishable denial
+ B-->>H: preview exact candidate and base version
+ U->>H: confirm
+ H->>B: trusted confirmation + expected version
+ B->>B: recheck permission and CAS; persist link
+ B-->>H: binding receipt and version
+ H->>C: scoped tool request from actual caller
+ C->>B: resolve active work scope
+ C-->>H: minimal authorized facts / semantics
+```
+
+逻辑命令 proposeBinding, confirmBinding, revokeBinding, selectWorkScope, getBindings；请求身份从可信服务/宿主获得而非模型参数，确认绑定主体、目标、版本、作用域、有效期，重复确认幂等，冲突重新预览，撤权/过期拒绝。读取、计数、定位与上下文发送均检查业务和宿主权限；禁止通过共享会话、同名任务、cwd、MCP connection ID、ACP ID 文本猜身份。绑定撤销是本地控制变化，历史归因保留并受现时授权限制；不产生企业任务完成事件。现有 rc.2 AgentBinding 是兼容消费投影：单主目标、获准 relatedSubjects/contextRefs 和现行 policy；无法无损表示多边/版本/执行锚点时不伪造，保留私有版本记录并声明投影限制；尚不改 rc.2。
+
+独立验收候选：B01 从业务页与会话页对同一边重复确认仅一条有效关联；B02 对话候选未经可信用户确认不生效；B03 同一 native sessionId 在不同 host/workspace 不误合并；B04 A→B 切换后迟到的 A 执行事件仍归 A 或 unknown；B05 伪造 sessionId/MCP connection id 不获其他会话权限；B06 ACP 不支持 loadSession 或无通道时不声称可读取现有会话；B07 撤权在确认/读取/发送边界发生，拒绝且无未授权对象存在性泄漏；B08 创建成功但绑定失败保持未绑定，不启动自动任务。后续详细设计补固定输入/预期、权限、失败恢复及组合 oracle。实证需两真实 DSH 会话/工作区与原生调用路径，验证 Native/PTC scope、可信确认、重启身份、UI 入口、实际日志保留；若无法可靠识别调用者，不开放会话级查询，FR-10 真实闭环仍待验证。MCP/ACP 实现与版本不预定为首代发布门槛。
+
 ### 推进与 T-DoD
 
 | 设计切片 | TD / 预期退出证据 |
@@ -100,4 +161,4 @@ flowchart TD
 
 本轮 TD-01/02/05/07 已有启动证据但均未最终 Pass；TD-03/04/06/08 Open，待详细设计、反例及独立验收。后续按实际依赖收敛，不以五个切片机械创建任务；复用 #13/#14/#17–20，必要新增任务在理论确认后按独立职责提出，未获授权不得执行。若宿主不提供可靠状态或上下文入口，只交付安全手动关联、获准查询和明确未知/历史覆盖；真实 FR-10 不得以模拟通过替代。真实版本需获准本地 probe：两会话及工作区、重启/断连/回放、真实失败和终止、子 Agent、授权撤销、上下文发送与定位，独立记录版本/事件/缺失/拒绝及复现路径。无法证明首代核心真实宿主闭环时保留 FR-10 blocked；若证据改变重大契约则按 GOV ADR 复审，不擅自降门槛。
 
-本轮未运行项目测试或 DSH、本地/企业环境，未审查完整 PR diff 或进行独立 Agent 实测，不宣称工程验收。无 schema、代码、Issue 或实施授权变更。待用户确认 CTX-01–05 总体方向后进入详细设计；启动记录不是 Theory Complete。
+本轮未运行项目测试或 DSH、本地/企业环境，未审查完整 PR diff 或进行独立 Agent 实测，不宣称工程验收。无 schema、代码、Issue 或实施授权变更。用户已同意进入详细设计；CTX-01–05 及 CTX-01A 的重大具体决策仍须明确收敛，不将继续视为全部批准。启动及详细设计记录不是 Theory Complete。
