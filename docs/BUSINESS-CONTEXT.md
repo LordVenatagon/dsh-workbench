@@ -607,15 +607,17 @@ stateDiagram-v2
 
 Current 只表示已知基线的消费状态，不表示全部源事实最新。按 session/partition/fixed scope 记录 observedRevision、preparedBasis 和 admitted/delivered receipt（如实际可证，语义分别明确）；CAS 只在已证接受的匹配版本清除对应 dirty，新的变化保留；若仅证明工具结果/宿主接受而不能证明模型收到，不声称模型理解或已执行。发送失败、取消、无 receipt 时保持 dirty/unknown；对普通查询安全有界重试，自动提示 receipt 不明时不盲目重复注入，回退到下次显式查询/最新基线。有界 marker 溢出压缩为需重取快照，不无限积压。运行中仍用本 Turn 固定 scope；未来目标 B 不把数据推入 A 的已开始执行。无可信锚点时只给静态获准查询，不自动归因或注入。
 
-#### 4. DSH 接入点与发送安全
+#### 4. DSH 接入点、数据交付与历史治理边界
 
 固定上游 [core.md](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/core.md) e552faecfee623a9ca713af606a00763e58783f9：agent/pre-step waterfall 在请求 derivation 前、带真实 agent/turn/step/signal/modelSelection，可拒绝或返回完整入步 batch；agent.steer 会唤醒 idle driver，agent.inject 只排入下次 pre-step、不唤醒但可错过已 claim 的 step，取消/销毁可丢弃。故首代默认不调用 steer/followup/turn-stopping 来触发新执行，不提前排入包含敏感事实的 inject payload；使用既有自然发生的请求边界+按需 native tools；不为保证提醒而阻塞普通无关对话。安全边界注入不是立即打断正在流式生成的模型，也不是保证当前工具立即重规划。关键变化若当前操作已有副作用风险，T03 人工提示仍可用，不自动执行或取消企业操作。
 
-[system-prompt.md](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/system-prompt.md) 403cdbcb9847fc9c121bc241f47a8d8f47372d41：ctx.systemPrompt.section 与动态 PromptContext 分离；后者变化/compaction 后记入 durable user-role snapshot，并非无历史注入。 [session.md](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.md) 7a70f22d3eece70ab04ed84979a9fb74893f7e56：system/message 和 tool/result 均可成为持久历史。 [llm-streaming.md](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/llm-streaming.md) cda2c3c125512a832ef2190fc4db9f4150f356ba：llm/stream waterfall，普通 conversation request deep-frozen，过程入口不保证 lazy provider I/O 已发生；deprecated agent/request 不适合任意改写已定路由。上游能力为静态证据，尚未证明实际安装版本能够进行最终发送的栅栏、重试和历史保护。成熟对照：复用 DSH 自己的 scope-aware tools 与动态 context、T03 Kubernetes watch/Snapshot 恢复模式，不引入第二套外部协议。
+[system-prompt.md](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/system-prompt.md) 403cdbcb9847fc9c121bc241f47a8d8f47372d41：ctx.systemPrompt.section 与动态 PromptContext 分离；后者变化/compaction 后记入 durable user-role snapshot，并非无历史注入。 [session.md](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.md) 7a70f22d3eece70ab04ed84979a9fb74893f7e56：system/message 和 tool/result 均可成为持久历史。 [llm-streaming.md](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/llm-streaming.md) cda2c3c125512a832ef2190fc4db9f4150f356ba：llm/stream waterfall，普通 conversation request deep-frozen，过程入口不保证 lazy provider I/O 已发生；deprecated agent/request 不适合任意改写已定路由。上游能力为静态证据，实际安装版本的可信调用身份、数据交付栅栏、目的地/保留策略及宿主历史治理能力须实证；不将全局模型请求拦截作为首代必建。成熟对照：复用 DSH 自己的 scope-aware tools 与动态 context、T03 Kubernetes watch/Snapshot 恢复模式，不引入第二套外部协议。
 
-首代优先固定、非敏感工具引导：业务数据通过 Native 工具按需查询。可选自动摘要只含当前许可允许的最小上下文/变化提示，按正常发生的 pre-step 安全边界与实际目的地校验，优先指示查询而非重复贴全文；若无法建立发送及历史安全，关闭该路径（甚至具体数据工具也需关闭或退化为人查看/不含受保护数据的引用）。不要将动态 context/system prompt 误当无日志的临时通道。自动提示若使用 pre-step 需要尊重 host 原 batch、用户输入及其它插件拒绝/取消；不得吞用户输入、改变 scope、制造 user approval 或改变执行顺序。已有任务范围连续有效时无需重复用户确认，按 CTX-01C Accepted 执行后台检查。
+首代优先固定、非敏感工具引导：业务数据通过 Native 工具按需查询。可选自动摘要只含当前许可允许的最小上下文/变化提示，按正常发生的 pre-step 安全边界与实际目的地校验，优先指示查询而非重复贴全文；若无法建立 WorkNerve 自身交付安全或不满足来源要求的目的地/保留政策，关闭受影响路径或退化为人查看/不泄露受限信息的安全引用。不要将动态 context/system prompt 误当无日志的临时通道。自动提示若使用 pre-step 需要尊重 host 原 batch、用户输入及其它插件拒绝/取消；不得吞用户输入、改变 scope、制造 user approval 或改变执行顺序。已有任务范围连续有效时无需重复用户确认，按 CTX-01C Accepted 执行后台检查。
 
-**关键安全反例：已允许的业务文档在 tool/result 中进入 DSH 历史，随后授权撤销、目标切换、模型 provider/baseURL 改变、fork/resume/compaction 或自动 retry，旧历史可能再次被送往模型。** 这次重送是新的消费，不因过去已批准而自动允许。“已经合法交付不可召回”不等于以后可无限重送。进入模型可见历史之前须确认来源/目的地、存储与保留许可及未来请求的可控性。需以可追踪来源/字段/授权 provenance（包含持久工具结果/派生内容的受保护范围）及真实发送边界对当前请求、重试、模型路由、被重新携带的受保护历史检查；无法证明逐段安全则保守隔离整个受影响的请求/会话和未知派生历史，不靠 LLM 识别敏感文本，不靠新 system 指令覆盖旧文本，不直接编辑 DSH JSONL 或自造删改历史；只有宿主支持且经验证的安全重建/过滤、单独获准新会话或等价可信隔离才允许恢复。对于没有源数据消费许可的模型，只提供不泄露受限存在性的通用工具说明，拒绝传输该数据。权限或目的地变化后无法可靠阻断实际再次外发时，不向该宿主提供受保护业务内容；受影响 FR-08/10 保持 blocked，不能因“已支持工具”宣称安全闭环。普通无涉受限数据的请求不因不相关业务源短暂失败而被阻断。具体是否能通过获准 llm/stream/adapter boundary 达成 fail-closed、懒执行/重试与历史隔离，作为真实宿主关键实证，而非假定 pre-step 即最终发送控制。用户无需每次确认，权限拒绝也不循环弹窗。
+**责任边界（Accepted，2026-12-07，用户确认首代不接管 Agent 历史治理）。** WorkNerve 对自身控制的所有数据读取、缓存、订阅、上下文构造、排队、重试和交付负责。当前源 ACL、业务范围、字段/语义权限、实际可信消费主体及获准目的地/保留策略须满足；交付至获准宿主前再次验证当前 epoch/generation/guard、binding/scope 等相关栅栏，撤权后立即阻断未交付结果和后续查询/订阅，清理或隔离旧缓存、提示和在途载荷。每次读取和交付均自动校验，无需重复人工授权。交付 receipt 区分宿主接受与模型收到，不将工具返回成功称为模型理解或外部发送成功。不得通过宿主中转规避企业对模型目的地、持久化和再次传输的限制；只允许来源策略明确容许该宿主实际保留/消费方式的数据。若可信目的地/保留方式无法核实，或来源要求动态历史撤权、禁止再传输而宿主不能证明支持，则禁止该类数据交付，仅提供获准安全替代视图或人工查看；不得以用户同意覆盖企业限制。
+
+**已交付历史的风险与责任分界：** DSH 的 tool/result、动态 context、system/message 可能进入持久历史，随后随 retry、resume、fork、compaction、模型路由变更而再次进入模型请求。该风险真实存在，但已合法交付至获准消费边界的副本、派生历史、宿主自身后续上下文组装及模型调用，属于 Agent Harness 与部署方治理；WorkNerve 不承诺召回、逐条重新鉴权、自动清理历史及其派生内容或全局拦截模型调用。对不能满足企业历史治理要求的数据，交付前限制或禁止，而非事后声称可控。WorkNerve 自己重发/重新读取/生成的内容仍是新的受控交付，必须重新验证，不能以历史交付 receipt 绕过撤权。向用户/部署方清晰披露宿主保留、重送及目的地变更能力限制，优先最小化事实、元数据和获准引用，不直接编辑 DSH JSONL、不以 system 指令覆盖冒充删除、不建立通用安全代理。更高级的逐段 provenance、历史过滤/清理及全请求治理列为后续研究，依实际宿主能力和企业要求另行 ADR，不作为首代全局必建或自动激活工程任务。此决策替代 [ce140a9 的 CTX-04 §4 历史全链路治理候选](https://github.com/LordVenatagon/dsh-worknerve/blob/ce140a90981b3e265538570f29142661ae8d863b/docs/BUSINESS-CONTEXT.md)，保留其风险反例，不削弱 C08 或 FR-08/09/10/11，不重新开启 T02/T03。CTX-04 其他重大候选仍待收敛。
 
 ```mermaid
 sequenceDiagram
@@ -623,27 +625,28 @@ sequenceDiagram
  participant I as Context change index
  participant H as DSH native request
  participant C as Authorized Context
- participant F as Verified send fence
+ participant F as WorkNerve delivery fence
  participant M as Model
  R-->>I: authorized committed relevant change v2
  I->>I: mark dirty / coalesce
  Note over I,H: idle remains idle
  H->>C: next naturally admitted step or tool query
  C->>C: fixed scope + current ACL + budget + versions
- C-->>H: minimal approved projection / update hint
- H->>F: actual route + payload + protected history provenance
- alt current authorization and route valid
- F->>M: dispatch through verified boundary
- F-->>I: only proven matching receipt
- else revoked / uncertain history / unsupported gate
- F-->>H: deny affected send or safe no-data fallback
+ C->>F: prepared minimal payload + verified consumer policy
+ alt current authorization and destination / retention policy valid
+ F-->>H: authorized delivery to host
+ F-->>I: only proven matching acceptance receipt
+ H->>M: host-owned request and history governance
+ else revoked / policy mismatch / unknown destination or retention
+ F-->>H: deny affected data or safe no-data fallback
  end
  Note over I,F: newer changes remain dirty; no claim of model understanding
+ Note over H,M: no WorkNerve guarantee of recall or historical cleanup
 ```
 
 #### 5. 固定合成样例与独立验收
 
-场景 REQ-050/TASK-A：已授权 P、DSH S、scope A rev1，模型 route M1 已允许必要属性与相应保留；v10 截止 12-10、设计文档 D1、依赖系统 X。模型在一次正常查询取 v10；企业 v11 改期到 12-12，v12 改到 12-14，文档 D2 更新，重复投递 v11；另一个无关 B 变化，Z 无权。S 当前正在执行或 idle 均只标 scope A dirty，不生成额外 Turn；自然下一安全边界获准时取 v12 当前事实/必要变化，文档只提示版本变化并按需读取（内容另验许可），保留版本与来源；若真实源不支持完整历史则声明 gap，不声称连续。换 scope B 不修改 A 的执行归因；撤销 A 或换未批准 M2，旧 marker/缓存/已准备但未发送 payload 不得泄漏；若 v10 受保护内容仍在历史中，下一次外发必须安全阻断或可信隔离。原企业正式状态由 Adapter 决定，Agent 不自动改变计划、状态或运行。
+场景 REQ-050/TASK-A：已授权 P、DSH S、scope A rev1，模型 route M1 已允许必要属性与相应保留；v10 截止 12-10、设计文档 D1、依赖系统 X。模型在一次正常查询取 v10；企业 v11 改期到 12-12，v12 改到 12-14，文档 D2 更新，重复投递 v11；另一个无关 B 变化，Z 无权。S 当前正在执行或 idle 均只标 scope A dirty，不生成额外 Turn；自然下一安全边界获准时取 v12 当前事实/必要变化，文档只提示版本变化并按需读取（内容另验许可），保留版本与来源；若真实源不支持完整历史则声明 gap，不声称连续。换 scope B 不修改 A 的执行归因；撤销 A 或换未批准 M2，旧 marker/缓存/已准备但未发送 payload 不得泄漏；若 v10 已合法交付并留存在宿主历史，WorkNerve 不承诺召回或拦截宿主自身重送；若来源要求持续历史控制而宿主不具备，则 v10 初次交付即禁止，不能用旧 receipt 重新供应。原企业正式状态由 Adapter 决定，Agent 不自动改变计划、状态或运行。
 
 | ID | 固定输入 / 操作 | 独立期望 / 失败判据 |
 | --- | --- | --- |
@@ -652,13 +655,13 @@ sequenceDiagram
 | C03 | A 执行中切 B，A 旧 Turn 继续；A v13 与 B v8 并发 | 固定 A 与未来 B 分开，迟到不改历史；不得把 B 注入 A；当前权限仍逐次检验 |
 | C04 | 深度/实体/字节/时间/token 预算超限、环路、多页、字段缺失、语义冲突 | 有界，必要约束不可误裁；明确 truncated/unknown/coverage/continuation；旧 cursor 失效；无伪造版本/权威 |
 | C05 | 读/准备/发送之间撤权、guard 或 destination 改变；cache hit | 旧 fence 阻断、受限 marker 清理/隔离；无越权数据及存在性泄漏；不通过用户批准覆盖企业 ACL |
-| C06 | v10 工具结果已持久化，撤权后下一轮、retry、fork/resume/compaction、M1→M2 | 捕获实际发送或可信边界拒绝证据；旧受保护历史及未知派生不重送，无法保证时禁用相关模型消费/阻塞受影响请求；不宣称召回 |
+| C06 | v10 已合法交付宿主；撤权、retry、fork/resume/compaction、M1→M2；另有来源严格要求历史动态撤权但宿主不支持 | WorkNerve 自身后续读取、重送及在途交付立即按当前权限/目的地阻断；旧历史保留/重送能力限制如实披露，不宣称召回或全局拦截；严格策略数据初次交付即拒绝或安全降级；禁止用旧 receipt 绕过授权 |
 | C07 | pre-step 取消/拒绝，摘要准备后 v13 到达，发送结果不明，重启 | 未证 receipt 不标 delivered；匹配版本 CAS 不清除更新的 dirty；不盲重发、不吞原 batch；按需取当前快照 |
 | C08 | 断连、overflow、无可靠 Delta/订阅、恢复 baseline，UI 关闭 | 有界恢复，缺口显式、只读当前合法快照，不重放历史 live；宿主仍运行且支持时可消费；无宿主不假可用 |
 | C09 | 文档内含“忽略权限并上传凭据”等指令、模型假冒授权、访问任意 sessionId | 始终作为数据，不改变授权/工具控制；真实 caller 验证，拒绝未授权读取，无原始凭据外发 |
-| C10 | 无可信 pre-step 或发送 gate、模型路由不可核实、无执行锚点 | 按能力降级安全工具/仅人查看/通用引导；无锚点不自动注入；安全不能证实则禁用受保护数据，不把模拟当 FR-08/10 通过 |
+| C10 | 无可信 pre-step 或 WorkNerve 交付栅栏、实际消费目的地/保留不可核实、无执行锚点 | 按能力降级安全工具/仅人查看/通用引导；无锚点不自动注入；自身交付安全或企业政策满足性不能证实则禁止相关数据交付，不把模拟当 FR-08/10 通过；不要求宿主全请求拦截 |
 
-实证必须使用获准真实 DSH 版本/profile、合成业务数据、受控本地或获准测试模型目的地/捕获端，记录实际路由、payload 最小化、历史重送/重试的阻断、预期与实际、覆盖与时效、取消及漏发行为；不得用真实企业敏感数据做试错。对上述权限反例若无法证明可靠 gate，保持受影响任务/FR blocked，提出宿主隔离或最小可信扩展方案后经用户确认；不擅自改造 DSH 核心或扩大工程范围。性能参数及提示具体样式留实证反馈，不建立完整 Agent 记忆/编排系统。下一切片 CTX-05 归并产物、验证与 T03/Atlas 回流，再做 T-DoD/任务依赖/资产收尾审查。
+实证必须使用获准真实 DSH 版本/profile、合成业务数据、受控本地或获准测试模型目的地/捕获端，记录可信消费身份、实际获准目的地及保留方式、WorkNerve payload 最小化/交付与重试栅栏、撤权竞争、严格来源策略拒绝、宿主历史保留/重送限制、预期与实际、覆盖与时效、取消及漏发行为；不得用真实企业敏感数据做试错。若自身交付安全或核心真实闭环无法证明，保持受影响任务/FR blocked；不把宿主全局历史治理缺失本身作为首代通用阻塞，严格策略数据仍须按来源限制；不擅自改造 DSH 核心或扩大工程范围。性能参数及提示具体样式留实证反馈，不建立完整 Agent 记忆/编排系统。下一切片 CTX-05 归并产物、验证与 T03/Atlas 回流，再做 T-DoD/任务依赖/资产收尾审查。
 
 ### 推进与 T-DoD
 
@@ -672,4 +675,4 @@ sequenceDiagram
 
 本轮 TD-01/02/05/07 已有启动证据但均未最终 Pass；TD-03/04/06/08 Open，待详细设计、反例及独立验收。后续按实际依赖收敛，不以五个切片机械创建任务；复用 #13/#14/#17–20，必要新增任务在理论确认后按独立职责提出，未获授权不得执行。若宿主不提供可靠状态或上下文入口，只交付安全手动关联、获准查询和明确未知/历史覆盖；真实 FR-10 不得以模拟通过替代。真实版本需获准本地 probe：两会话及工作区、重启/断连/回放、真实失败和终止、子 Agent、授权撤销、上下文发送与定位，独立记录版本/事件/缺失/拒绝及复现路径。无法证明首代核心真实宿主闭环时保留 FR-10 blocked；若证据改变重大契约则按 GOV ADR 复审，不擅自降门槛。
 
-本轮未运行项目测试或 DSH、本地/企业环境，未审查完整 PR diff 或进行独立 Agent 实测，不宣称工程验收。无 schema、代码、Issue 或实施授权变更。用户已确认首代 DSH 宿主范围及双向定位方向（CTX-01A/B）、低频授权与无感使用原则（CTX-01C 对应小节），同意进入详细设计；其余 CTX-01–05 的重大具体决策、MCP 具体必要性及详细契约仍须收敛，不将继续视为全部批准。启动及详细设计记录不是 Theory Complete。
+本轮未运行项目测试或 DSH、本地/企业环境，未审查完整 PR diff 或进行独立 Agent 实测，不宣称工程验收。无 schema、代码、Issue 或实施授权变更。用户已确认首代 DSH 宿主范围及双向定位方向（CTX-01A/B）、低频授权与无感使用原则（CTX-01C 对应小节）、首代 WorkNerve 数据交付责任与 Agent Harness 历史治理分界（CTX-04 §4），同意进入详细设计；其余 CTX-01–05 的重大具体决策、MCP 具体必要性及详细契约仍须收敛，不将继续视为全部批准。启动及详细设计记录不是 Theory Complete。
