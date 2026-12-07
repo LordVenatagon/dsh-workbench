@@ -9,7 +9,7 @@
 | 产品定位与长期目标 | [PRODUCT-VISION](PRODUCT-VISION.md) |
 | 产品版本、范围及工程演进 | [PRODUCT-ROADMAP](PRODUCT-ROADMAP.md) |
 | 总体架构基准 | [Architecture Baseline 1.0](../baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)；现行领域修订见下表 |
-| 决策、理论工作流、T-DoD、资产治理 | [DEVELOPMENT-GOVERNANCE](DEVELOPMENT-GOVERNANCE.md) |
+| 决策、理论工作流、T-DoD、资产治理、GOV-003 多人共识与核查 | [DEVELOPMENT-GOVERNANCE](DEVELOPMENT-GOVERNANCE.md) |
 | 第一代发布门槛 | [FIRST-RELEASE-GATES](FIRST-RELEASE-GATES.md) |
 | 共享架构图（可维护原源） | [中文](architecture/README.md) / [English](architecture/README.en.md) |
 | 冻结 UI 及交互 | [Atlas 4.5.6 设计语言](../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、[前端交接](../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) |
@@ -32,10 +32,10 @@
 
 | 用途 | 入口 |
 | --- | --- |
-| Agent 协作、授权、交付 | [AGENTS.md](../AGENTS.md) |
+| Agent 协作、授权、交付与任务领取 | [AGENTS.md](../AGENTS.md) |
 | 现行工程任务 | [CODEX-TASK-01](CODEX-TASK-01.md)、[GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) |
 | 迁移及复用边界 | [TRANSITION](TRANSITION.md) |
-| 工程能力建设指导 | [AGENT-ENGINEERING](AGENT-ENGINEERING.md) |
+| 工程能力建设指导及四类可复用工作流 | [AGENT-ENGINEERING](AGENT-ENGINEERING.md) |
 | 历史原始交接 | [ENGINEERING-HANDOFF](ENGINEERING-HANDOFF.md)、[archives](../archives/)、[历史完整性清单](engineering-transition-1.0.SHA256SUMS.txt) |
 | 测试、审计实证 | [reference](../reference/)、[evidence](../evidence/) |
 | 市场/技术研究（不直接成为设计） | [research/market](research/market/README.md) |
