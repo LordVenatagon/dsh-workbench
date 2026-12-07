@@ -22,7 +22,7 @@ type Event = {
   detection: 'native'; arrival: 'live' | 'backfill'; label: string;
 };
 type Relation = {
-  id: string; type: 'retries' | 'reverts'; from: Ref; to: Ref; sourceRefs: SourceRef[]; evidenceRefs: string[];
+  id: string; type: 'retries' | 'reverts' | 'responsible_for' | 'belongs_to'; from: Ref; to: Ref; role?: string; sourceRefs: SourceRef[]; evidenceRefs: string[];
 };
 type Binding = {
   id: string; canonicalRef: Ref; externalIdentity: SourceRef; state: 'active'; evidenceRefs: string[];
@@ -35,7 +35,7 @@ export type CoverageState = 'complete' | 'partial' | 'forbidden' | 'error' | 'un
 export type Coverage = { sourceInstanceId: string; scope: string; state: CoverageState; cursor?: string };
 type Capability = {
   key: string; platform: 'supported' | 'unknown'; access: 'allowed' | 'denied' | 'unknown';
-  implementation: 'ready'; health: 'ready' | 'stale' | 'error' | 'unknown'; coverage: CoverageState;
+  implementation: 'ready'; health: 'ready' | 'stale' | 'error' | 'unknown'; coverage: string;
 };
 export type Snapshot = Fragment & {
   protocolVersion: '1.0.0-rc.2'; namespaceId: string; workspaceId: string; accessEpoch: string;

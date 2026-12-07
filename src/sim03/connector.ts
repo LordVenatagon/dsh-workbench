@@ -3,6 +3,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 export type SourceKind = 'demand' | 'pipeline';
 
 type RowIdentity = { key: string; rev: number };
+export type SourceRow = RowIdentity & { table: string };
 export type Demand = RowIdentity & {
   table: 'demand';
   caption: string;
@@ -25,17 +26,17 @@ export type Job = RowIdentity & {
   retry_of?: string;
 };
 export type RawRow = Demand | Target | Job;
-export type Audit = { seq: number; at: string; before: RawRow | null; after: RawRow };
-export type Observation = {
-  entry: Audit;
+export type Audit<Row extends SourceRow = RawRow> = { seq: number; at: string; before: Row | null; after: Row };
+export type Observation<Row extends SourceRow = RawRow> = {
+  entry: Audit<Row>;
   observedAt: string;
   arrival: 'live' | 'backfill';
 };
-export type Checkpoint = {
+export type Checkpoint<Row extends SourceRow = RawRow> = {
   upper: number;
   at: string;
-  rows: RawRow[];
-  audit: Observation[];
+  rows: Row[];
+  audit: Observation<Row>[];
   historyIncomplete: boolean;
 };
 
@@ -140,21 +141,23 @@ function rawRow(input: unknown, kind: SourceKind): RawRow {
   };
 }
 
-function auditRow(input: unknown, kind: SourceKind): Audit {
+function auditRow<Row extends SourceRow>(input: unknown, decode: (input: unknown) => Row): Audit<Row> {
   const row = object(input);
   valid(integer(row.seq, 1) && instant(row.at));
-  const before = row.before === null ? null : rawRow(row.before, kind);
-  const after = rawRow(row.after, kind);
+  const before = row.before === null ? null : decode(row.before);
+  const after = decode(row.after);
   valid(after.rev === row.seq, 'conflict');
   valid(!before || (before.key === after.key && before.table === after.table && before.rev < after.rev), 'conflict');
   return { seq: row.seq, at: row.at, before, after };
 }
 
-function sameRow(a: RawRow | null | undefined, b: RawRow | null | undefined): boolean {
+function sameRow(a: SourceRow | null | undefined, b: SourceRow | null | undefined): boolean {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
 
-function reconcile(previous: Checkpoint | undefined, rows: RawRow[], audit: Audit[], floor: number, upper: number, at: string): Checkpoint {
+function reconcile<Row extends SourceRow>(
+  previous: Checkpoint<Row> | undefined, rows: Row[], audit: Audit<Row>[], floor: number, upper: number, at: string,
+): Checkpoint<Row> {
   const old = new Map(previous?.rows.map(row => [row.key, row]));
   const inventory = new Map(rows.map(row => [row.key, row]));
   valid(inventory.size === rows.length && rows.every(row => row.rev <= upper), 'conflict');
@@ -169,7 +172,7 @@ function reconcile(previous: Checkpoint | undefined, rows: RawRow[], audit: Audi
   const missingPrefix = cursor < floor - 1;
   let sequence = Math.max(cursor, floor - 1);
   let auditTime = previous?.audit.at(-1)?.entry.at;
-  const reconstructed = missingPrefix ? new Map<string, RawRow>() : new Map(old);
+  const reconstructed = missingPrefix ? new Map<string, Row>() : new Map(old);
   for (const entry of audit) {
     valid(entry.seq === ++sequence && entry.seq <= upper, 'audit-gap');
     valid(Date.parse(entry.at) <= Date.parse(at) && (!auditTime || Date.parse(entry.at) >= Date.parse(auditTime)), 'conflict');
@@ -193,7 +196,7 @@ function reconcile(previous: Checkpoint | undefined, rows: RawRow[], audit: Audi
   if (missingPrefix) {
     for (const row of rows) valid(row.rev < floor || reconstructed.has(row.key), 'audit-gap');
   }
-  const observations: Observation[] = audit.map(entry => ({
+  const observations: Observation<Row>[] = audit.map(entry => ({
     entry, observedAt: at, arrival: previous && !missingPrefix ? 'live' : 'backfill',
   }));
   const history = [...(previous?.audit ?? []), ...observations];
@@ -201,7 +204,7 @@ function reconcile(previous: Checkpoint | undefined, rows: RawRow[], audit: Audi
   return { upper, at, rows, audit: history, historyIncomplete: Boolean(previous?.historyIncomplete || missingPrefix) };
 }
 
-function originOf(source: Source): URL {
+function originOf(source: Pick<Source, 'origin'>): URL {
   const origin = new URL(source.origin);
   valid(origin.protocol === 'http:' && origin.hostname === '127.0.0.1' && origin.port
     && origin.pathname === '/' && !origin.username && !origin.password && !origin.search && !origin.hash);
@@ -249,7 +252,17 @@ async function payload(response: Response): Promise<unknown> {
 }
 
 export function connector(source: Source, options: ConnectorOptions = {}) {
-  valid(name(source.id));
+  return loopbackConnector(source, input => rawRow(input, source.kind), options);
+}
+
+export function loopbackConnector<Row extends SourceRow>(
+  source: Pick<Source, 'id' | 'origin'> & { kind: string },
+  decode: (input: unknown) => Row,
+  options: ConnectorOptions = {},
+  selection?: { view: string; account: string },
+) {
+  const view = selection?.view;
+  valid(name(source.id) && (!selection || (name(selection.view) && name(selection.account))));
   const origin = originOf(source);
   const { timeoutMs = 1500, retries = 2, retryBudgetMs = 2000 } = options;
   valid(integer(timeoutMs, 1) && timeoutMs <= 30_000 && integer(retries) && retries <= 3
@@ -288,9 +301,11 @@ export function connector(source: Source, options: ConnectorOptions = {}) {
   }
 
   async function manifest(token: string, signal?: AbortSignal): Promise<Manifest> {
-    const m = object(await request('/v1/manifest', token, signal));
+    const query = view === undefined ? '' : '?' + new URLSearchParams({view});
+    const m = object(await request('/v1/manifest' + query, token, signal));
     valid(m.version === '1', 'version');
     valid(m.source === source.id && m.kind === source.kind, 'conflict');
+    valid(!selection || (m.view === view && m.account === selection.account), 'forbidden');
     valid(name(m.snapshot) && integer(m.upper) && integer(m.auditFloor, 1)
       && m.auditFloor <= m.upper + 1 && instant(m.at));
     return { snapshot: m.snapshot, upper: m.upper, auditFloor: m.auditFloor, at: m.at };
@@ -301,9 +316,11 @@ export function connector(source: Source, options: ConnectorOptions = {}) {
     const entries: unknown[] = [];
     for (let page = 0; page < MAX_PAGES; page++) {
       const query = new URLSearchParams({ snapshot: m.snapshot, offset: String(offset) });
+      if (view !== undefined) query.set('view', view);
       if (path === '/v1/audit') query.set('after', String(after));
       const response = object(await request(path + '?' + query, token, signal));
-      valid(response.snapshot === m.snapshot && response.offset === offset, 'conflict');
+      valid(response.snapshot === m.snapshot && response.offset === offset
+        && (view === undefined || response.view === view), 'conflict');
       valid(Array.isArray(response.entries) && entries.length + response.entries.length <= MAX_RECORDS);
       entries.push(...response.entries);
       if (response.next === null) return entries;
@@ -313,14 +330,14 @@ export function connector(source: Source, options: ConnectorOptions = {}) {
     throw new SyncFault('invalid');
   }
 
-  return async function read(token: string, previous?: Checkpoint, signal?: AbortSignal): Promise<Checkpoint> {
+  return async function read(token: string, previous?: Checkpoint<Row>, signal?: AbortSignal): Promise<Checkpoint<Row>> {
     valid(/^[A-Za-z0-9._~-]{1,512}$/.test(token), 'unauthorized');
     for (let attempt = 0; ; attempt++) {
       try {
         const m = await manifest(token, signal);
-        const rows = (await pages('/v1/items', token, m, 0, signal)).map(row => rawRow(row, source.kind));
+        const rows = (await pages('/v1/items', token, m, 0, signal)).map(decode);
         const after = Math.max(previous?.upper ?? 0, m.auditFloor - 1);
-        const audit = (await pages('/v1/audit', token, m, after, signal)).map(row => auditRow(row, source.kind));
+        const audit = (await pages('/v1/audit', token, m, after, signal)).map(row => auditRow(row, decode));
         return reconcile(previous, rows, audit, m.auditFloor, m.upper, m.at);
       } catch (error) {
         if (!(error instanceof SyncFault) || error.code !== 'snapshot-expired' || attempt > 0) throw error;

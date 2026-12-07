@@ -1,25 +1,24 @@
 import { DatabaseSync } from 'node:sqlite';
 import {
   connector, name, SyncFault, type Checkpoint, type ConnectorOptions,
-  type CredentialProvider, type Fault, type Source,
+  type CredentialProvider, type Fault, type Source, type RawRow, type SourceRow,
 } from './connector.ts';
 import {
   mapSource, snapshot, validateFragment, type Coverage, type CoverageState, type Fragment,
   type MappingVersion, type Snapshot,
 } from './adapter.ts';
 
-type Access = { epoch: string; sources: ReadonlySet<string> };
-type RuntimeOptions = {
+export type Access = { epoch: string; sources: ReadonlySet<string> };
+type RuntimeOptions<Input extends RuntimeSource = Source> = {
   dbPath: string;
   namespaceId: string;
   workspaceId: string;
-  sources: readonly Source[];
+  sources: readonly Input[];
   authorize: (scope: string) => Access | undefined;
   credentials: CredentialProvider;
   connectorOptions?: ConnectorOptions;
-  mappingVersion?: MappingVersion;
 };
-type SyncOptions = {
+export type SyncOptions = {
   signal?: AbortSignal;
   beforeCommit?: (source: string) => void;
 };
@@ -30,11 +29,23 @@ export type SyncResult = {
   historyIncomplete?: boolean;
 };
 type Stored = {
-  epoch: string; generation: number; identity: string; rule: MappingVersion;
+  epoch: string; generation: number; identity: string; rule: string;
   cursor: number; at: string; checkpoint: string; projection: string;
 };
 type Status = { result: SyncResult; epoch: string };
-type BoundSource = { source: Source; identity: string; read: ReturnType<typeof connector> };
+export type RuntimeSource = Pick<Source, 'id' | 'origin' | 'credentialRef'>;
+type BoundSource<Input> = { source: Input; identity: string };
+type RuntimeAdapter<Input extends RuntimeSource, Row extends SourceRow> = {
+  version: string;
+  storageDomain?: string;
+  identify(source: Input): string;
+  selection?(source: Input, scope: string): string;
+  open(source: Input, scope: string, options?: ConnectorOptions): (
+    token: string, previous?: Checkpoint<Row>, signal?: AbortSignal,
+  ) => Promise<Checkpoint<Row>>;
+  map(namespace: string, source: Input, cp: Checkpoint<Row>, scope: string): Fragment;
+  describe?(source: Input, scope: string): { scope: string; key: string; partial: boolean; privateCursor: boolean };
+};
 
 function scopeKey(scope: string, source: string) {
   return JSON.stringify([scope, source]);
@@ -44,31 +55,26 @@ function faultCode(error: unknown): SyncResult['code'] {
   return error instanceof SyncFault ? error.code : 'commit-failed';
 }
 
-export class Sim03Runtime {
+export class AdapterRuntime<Input extends RuntimeSource, Row extends SourceRow> {
   private readonly db: DatabaseSync;
-  private readonly options: RuntimeOptions;
-  private readonly sources: BoundSource[];
-  private readonly version: MappingVersion;
+  private readonly options: RuntimeOptions<Input>;
+  private readonly sources: BoundSource<Input>[];
+  private readonly adapter: RuntimeAdapter<Input, Row>;
   private readonly inFlight = new Map<string, AbortController>();
   private readonly verified = new Map<string, {epoch: string; generation: number}>();
   private readonly status = new Map<string, Status>();
   private closed = false;
 
-  constructor(options: RuntimeOptions) {
+  constructor(options: RuntimeOptions<Input>, adapter: RuntimeAdapter<Input, Row>) {
     if (!name(options.namespaceId) || !name(options.workspaceId)) throw new SyncFault('invalid');
     this.options = { ...options };
-    this.version = options.mappingVersion ?? 'sim03-v1';
-    if (this.version !== 'sim03-v1' && this.version !== 'sim03-v2') throw new SyncFault('invalid');
-    const known = new Map(options.sources.map(source => [source.id, source.kind]));
+    this.adapter = adapter;
+    const known = new Set(options.sources.map(source => source.id));
     if (known.size !== options.sources.length || !known.size || known.size > 20) throw new SyncFault('invalid');
     this.sources = options.sources.map(input => {
       const source = { ...input };
-      if ((source.kind !== 'demand' && source.kind !== 'pipeline') || !name(source.credentialRef)
-        || source.kind === 'pipeline' && (!source.demandSource || known.get(source.demandSource) !== 'demand')) {
-        throw new SyncFault('invalid');
-      }
-      const identity = JSON.stringify([source.kind, new URL(source.origin).origin, source.demandSource]);
-      return { source, identity, read: connector(source, options.connectorOptions) };
+      if (!name(source.id) || !name(source.credentialRef)) throw new SyncFault('invalid');
+      return { source, identity: adapter.identify(source) };
     });
 
     this.db = new DatabaseSync(options.dbPath);
@@ -95,7 +101,9 @@ export class Sim03Runtime {
   }
 
   private get workspaceKey() {
-    return JSON.stringify([this.options.namespaceId, this.options.workspaceId]);
+    const parts = [this.options.namespaceId, this.options.workspaceId];
+    if (this.adapter.storageDomain) parts.unshift(this.adapter.storageDomain);
+    return JSON.stringify(parts);
   }
 
   private access(scope: string): Access | undefined {
@@ -116,6 +124,11 @@ export class Sim03Runtime {
     `).get(this.workspaceKey, scope, source) as Stored | undefined;
   }
 
+  private identity(entry: BoundSource<Input>, scope: string): string {
+    const selection = this.adapter.selection?.(entry.source, scope);
+    return selection === undefined ? entry.identity : JSON.stringify([entry.identity, selection]);
+  }
+
   private allowed(scope: string, expected: string, source: string, signal: AbortSignal) {
     if (signal.aborted) throw new SyncFault('cancelled');
     const current = this.access(scope);
@@ -132,7 +145,7 @@ export class Sim03Runtime {
   }
 
   private commit(
-    scope: string, entry: BoundSource, epoch: string, cp: Checkpoint, fragment: Fragment,
+    scope: string, entry: BoundSource<Input>, epoch: string, cp: Checkpoint<Row>, fragment: Fragment,
     previousGeneration: number | undefined, signal: AbortSignal, beforeCommit?: SyncOptions['beforeCommit'],
   ): number {
     this.db.exec('BEGIN IMMEDIATE');
@@ -148,7 +161,7 @@ export class Sim03Runtime {
           epoch = excluded.epoch, generation = excluded.generation, identity = excluded.identity,
           rule = excluded.rule, cursor = excluded.cursor, at = excluded.at,
           checkpoint = excluded.checkpoint, projection = excluded.projection
-      `).run(this.workspaceKey, scope, source, epoch, generation, entry.identity, this.version,
+      `).run(this.workspaceKey, scope, source, epoch, generation, this.identity(entry, scope), this.adapter.version,
         cp.upper, cp.at, JSON.stringify(cp), JSON.stringify(fragment));
       beforeCommit?.(source);
       this.allowed(scope, epoch, source, signal);
@@ -160,7 +173,7 @@ export class Sim03Runtime {
     }
   }
 
-  private async syncSource(scope: string, access: Access, entry: BoundSource, options: SyncOptions): Promise<SyncResult> {
+  private async syncSource(scope: string, access: Access, entry: BoundSource<Input>, options: SyncOptions): Promise<SyncResult> {
     const { source } = entry;
     const id = scopeKey(scope, source.id);
     this.inFlight.get(id)?.abort();
@@ -171,8 +184,8 @@ export class Sim03Runtime {
     try {
       this.allowed(scope, access.epoch, source.id, signal);
       prior = this.stored(scope, source.id);
-      const previous = prior?.epoch === access.epoch && prior.identity === entry.identity
-        ? JSON.parse(prior.checkpoint) as Checkpoint : undefined;
+      const previous = prior?.epoch === access.epoch && prior.identity === this.identity(entry, scope)
+        ? JSON.parse(prior.checkpoint) as Checkpoint<Row> : undefined;
       let token: string | undefined;
       try {
         token = await this.options.credentials(scope, source.credentialRef);
@@ -181,15 +194,16 @@ export class Sim03Runtime {
       }
       this.allowed(scope, access.epoch, source.id, signal);
       if (!token) throw new SyncFault('unauthorized');
-      const cp = await entry.read(token, previous, signal);
+      const read = this.adapter.open(source, scope, this.options.connectorOptions);
+      const cp = await read(token, previous, signal);
       this.allowed(scope, access.epoch, source.id, signal);
-      const data = mapSource(this.options.namespaceId, source, cp, this.version);
+      const data = this.adapter.map(this.options.namespaceId, source, cp, scope);
       validateFragment({
         namespaceId: this.options.namespaceId, workspaceId: this.options.workspaceId,
         accessEpoch: access.epoch, revision: 0, generatedAt: cp.at,
       }, data);
       const rawUnchanged = previous && cp.upper === previous.upper && cp.historyIncomplete === previous.historyIncomplete;
-      const unchanged = rawUnchanged && prior?.rule === this.version ? prior : undefined;
+      const unchanged = rawUnchanged && prior?.rule === this.adapter.version ? prior : undefined;
       if (unchanged && this.stored(scope, source.id)?.generation !== unchanged.generation) throw new SyncFault('conflict');
       const generation = unchanged ? unchanged.generation : this.commit(scope, entry, access.epoch, cp, data,
         prior?.generation, signal, options.beforeCommit);
@@ -237,8 +251,10 @@ export class Sim03Runtime {
     const fragments: Fragment[] = [];
     let revision = 0;
     let generatedAt = '1970-01-01T00:00:00Z';
-    for (const { source, identity } of this.sources) {
+    for (const entry of this.sources) {
+      const { source } = entry;
       if (!access.sources.has(source.id)) continue;
+      const description = this.adapter.describe?.(source, scope);
       const id = scopeKey(scope, source.id);
       const status = this.status.get(id);
       const result = status?.epoch === access.epoch ? status.result : undefined;
@@ -249,10 +265,10 @@ export class Sim03Runtime {
         state = 'forbidden';
       } else if (verified?.epoch === access.epoch) {
         const row = this.stored(scope, source.id);
-        if (row?.epoch === access.epoch && row.identity === identity && row.rule === this.version
+        if (row?.epoch === access.epoch && row.identity === this.identity(entry, scope) && row.rule === this.adapter.version
           && row.generation === verified.generation) {
           fragments.push(JSON.parse(row.projection) as Fragment);
-          state = result?.state === 'ready' && !result.historyIncomplete ? 'complete' : 'partial';
+          state = result?.state === 'ready' && !result.historyIncomplete && !description?.partial ? 'complete' : 'partial';
           cursor = String(row.cursor);
           revision = Math.max(revision, row.generation);
           if (Date.parse(row.at) > Date.parse(generatedAt)) generatedAt = row.at;
@@ -260,12 +276,13 @@ export class Sim03Runtime {
       } else if (result?.state === 'stale') {
         state = 'error';
       }
-      coverage.push({sourceInstanceId: source.id, scope: 'all', state, ...(cursor === undefined ? {} : {cursor})});
+      coverage.push({sourceInstanceId: source.id, scope: description?.scope ?? 'all', state, ...(cursor === undefined || description?.privateCursor ? {} : {cursor})});
+      const healthy = result?.state === 'ready' && cursor !== undefined;
       capabilities.push({
-        key: source.id + '.read', platform: result?.code === 'version' ? 'unknown' : 'supported',
+        key: description?.key ?? source.id + '.read', platform: result?.code === 'version' ? 'unknown' : 'supported',
         access: state === 'forbidden' ? 'denied' : cursor !== undefined ? 'allowed' : 'unknown',
-        implementation: 'ready', health: state === 'complete' ? 'ready' : state === 'partial' ? 'stale'
-          : state === 'error' ? 'error' : 'unknown', coverage: state,
+        implementation: 'ready', health: state === 'complete' || (description && healthy) ? 'ready' : state === 'partial' ? 'stale'
+          : state === 'error' ? 'error' : 'unknown', coverage: description?.scope ?? state,
       });
     }
     return snapshot({
@@ -279,5 +296,24 @@ export class Sim03Runtime {
     this.closed = true;
     for (const controller of this.inFlight.values()) controller.abort();
     this.db.close();
+  }
+}
+
+export class Sim03Runtime extends AdapterRuntime<Source, RawRow> {
+  constructor(options: RuntimeOptions & { mappingVersion?: MappingVersion }) {
+    const version = options.mappingVersion ?? 'sim03-v1';
+    if (version !== 'sim03-v1' && version !== 'sim03-v2') throw new SyncFault('invalid');
+    const readers = new Map(options.sources.map(source => {
+      const related = options.sources.find(candidate => candidate.id === source.demandSource);
+      if ((source.kind !== 'demand' && source.kind !== 'pipeline')
+        || source.kind === 'pipeline' && related?.kind !== 'demand') throw new SyncFault('invalid');
+      return [source.id, connector(source, options.connectorOptions)] as const;
+    }));
+    super(options, {
+      version,
+      identify: source => JSON.stringify([source.kind, new URL(source.origin).origin, source.demandSource]),
+      open: source => readers.get(source.id)!,
+      map: (namespace, source, cp) => mapSource(namespace, source, cp, version),
+    });
   }
 }

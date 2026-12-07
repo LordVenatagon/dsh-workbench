@@ -1,9 +1,10 @@
-name: SIM-03 HTTP verification
+name: Adapter HTTP verification
 
 on:
   push:
     branches:
       - engineering/sim03-http
+      - codex/sim04
 
 permissions:
   contents: read
