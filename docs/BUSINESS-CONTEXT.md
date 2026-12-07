@@ -149,19 +149,19 @@ sequenceDiagram
 
 独立验收候选：B01 从业务页与会话页对同一边重复确认仅一条有效关联；B02 对话候选未经可信用户确认不生效；B03 同一 native sessionId 在不同 host/workspace 不误合并；B04 A→B 切换后迟到的 A 执行事件仍归 A 或 unknown；B05 伪造 sessionId/MCP connection id 不获其他会话权限；B06 ACP 不支持 loadSession 或无通道时不声称可读取现有会话；B07 撤权在确认/读取/发送边界发生，拒绝且无未授权对象存在性泄漏；B08 创建成功但绑定失败保持未绑定，不启动自动任务。后续详细设计补固定输入/预期、权限、失败恢复及组合 oracle。实证需两真实 DSH 会话/工作区与原生调用路径，验证 Native/PTC scope、可信确认、重启身份、UI 入口、实际日志保留；若无法可靠识别调用者，不开放会话级查询，FR-10 真实闭环仍待验证。MCP/ACP 实现与版本不预定为首代发布门槛。
 
-### CTX-01A 首代技术选型收敛（Proposed，2026-12-07）
+### CTX-01A 首代宿主范围（Accepted direction，2026-12-07；具体传输待实证）
 
-推荐第一代采用 TypeScript Binding Core + DSH Native Bridge/Scoped Tools + 最小只读 MCP facade；ACP 及其他宿主专有执行 Bridge 不在首代实施范围。相较上文 MCP 可选候选，推荐将其作为验证独立 Context 消费的轻量工程切片，而非新增 FR 发布门槛；如成本/隔离/兼容实证不满足，保留 DSH 原生闭环并由用户确认是否延期 MCP。此处是用户询问具体采纳后的推荐，不冒称已批准或授权实施。SQLite 优先复用已有可信存储的迁移/事务机制，Binding 为私有控制记录，不直接写 Adapter 事实表；局部存储组织由 Codex 决定。无第二套业务服务、执行引擎、消息总线、OpenTelemetry 或中心服务。
+用户明确确认（2026-12-07）DSH 原生关联及定位方向，并指出第一大版本可先不考虑其他 Agent 支持度，到第二大版本再考虑。**Accepted direction：第一代只保证 DSH 宿主的绑定、上下文、执行感知及双向定位；第二大版本再评估其他 Agent/宿主的接入、定位与感知兼容。** 第二大版本具体范围、优先宿主与 ACP/MCP 技术路线未确认，不作发行承诺。Binding、Context、Session Locator 的逻辑核心保持宿主独立，DSH 细节留在实际 Bridge，不提前建设通用宿主框架。基于此边界，当前推荐 TypeScript Binding Core + DSH Native Bridge/Scoped Tools + Session Locator；通用 MCP facade 从原首代推荐切片调整为按首代 DSH 或既有独立授权消费实际必要性决定的可选项，不为外部 Agent 兼容性单独实施，不作为新增 FR 门槛；是否实际需要 MCP 由宿主/Context 实证判定，具体传输仍 Proposed。原推荐及验收候选历史见 [3c97933](https://github.com/LordVenatagon/dsh-workbench/blob/3c97933c3dd740313250fceb44937fdb050fec0d/docs/BUSINESS-CONTEXT.md)。既有 FR-09 独立授权消费及 UI 关闭时查询要求不变。SQLite 优先复用已有可信存储的迁移/事务机制，Binding 为私有控制记录，不直接写 Adapter 事实表；局部存储组织由 Codex 决定。无第二套业务服务、执行引擎、消息总线、OpenTelemetry 或中心服务。
 
 首代产品入口：业务对象与已有 DSH 会话双向显式关联、解绑、选择当前工作目标；会话创建仅在宿主可靠支持时提供，非独立新增门槛；对话提出关联候选后经可信用户确认，不能由模型直接修改。DSH 原生调用从受信任宿主身份取得当前会话、读取统一 Context，真实 session/event 进入 Host Bridge；宿主缺能力时按上节降级。首代 Agent 消费只保留 get_current_context、query_business_objects、get_evidence 三类逻辑只读操作（具体名称可逆），关系/语义/时间/覆盖作为共享 Context 的有界结果，不再另建查询引擎。关联 propose/confirm/revoke/select 走 DSH 本地可信入口，MCP 不暴露绑定写操作或业务写操作。
 
-MCP 使用官方开源 TS SDK，优先本地 stdio 客户端启动轻量 facade，不开放远程 HTTP，不把外部进程直接接入数据库、凭据或第二份业务缓存。若 facade 与 Core 跨进程，必须经可信本地调用通道连接同一 Context 服务、验证调用者与用户确认的有限授权句柄，逐次校验当前 epoch/guard/scope/目的地；无安全通道不启用，stdio 不是权限机制。UI 关闭仍可在 Core 实际运行时查询；Core 停止返回不可用，不从旧缓存冒充实时。外部 MCP 调用只能读已确认任务范围，不能用任意 sessionId 查询其他会话，不能宣称已自动关联 Codex/Claude 会话或观察其执行。优先官方 [TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)（当前 v2 stable 分包，2026-07-28 协议；历史 v1 维护线），依据目标客户端协商能力、许可证及传递依赖审计固定实际版本，非盲追最新；[stdio 规范](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/transports/stdio.mdx)明确客户端启动子进程。当前只验证公开文档，未安装或运行。
+如后续实证需要 MCP，候选实现使用官方开源 TS SDK，优先本地 stdio 客户端启动轻量 facade，不开放远程 HTTP，不把外部进程直接接入数据库、凭据或第二份业务缓存。若 facade 与 Core 跨进程，必须经可信本地调用通道连接同一 Context 服务、验证调用者与用户确认的有限授权句柄，逐次校验当前 epoch/guard/scope/目的地；无安全通道不启用，stdio 不是权限机制。UI 关闭仍可在 Core 实际运行时查询；Core 停止返回不可用，不从旧缓存冒充实时。外部 MCP 调用只能读已确认任务范围，不能用任意 sessionId 查询其他会话，不能宣称已自动关联 Codex/Claude 会话或观察其执行。优先官方 [TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)（当前 v2 stable 分包，2026-07-28 协议；历史 v1 维护线），依据目标客户端协商能力、许可证及传递依赖审计固定实际版本，非盲追最新；[stdio 规范](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/transports/stdio.mdx)明确客户端启动子进程。当前只验证公开文档，未安装或运行。
 
-验收增量：B09 同一授权任务从 Native/MCP 得到同源同版本且等价语义结果（允许投影差异），UI 关闭、Core 运行仍可消费；B10 外部客户端不能伪造 session/任务、扩大授权、执行绑定写操作；撤权后旧句柄、在途返回及缓存失效；B11 Core 停机/本地通道不可用明确拒绝，不直读数据库、不泄漏；B12 DSH 绑定、事件归因、感知闭环不依赖 MCP 服务，MCP 故障不破坏原生观察；B13 不支持的协议/客户端安全拒绝或使用经验证的兼容版本，不降低权限。复用 #13 的共享 Context 与 #14 的可靠性；真实 DSH/外部客户端验证未完成，后续细化权限与验收。未修改 FR/P2、schema、代码、任务或实施授权。
+条件性验收增量（B09–13 仅适用于实际获准的 MCP 切片；不作为首代外部兼容性门槛，DSH/共享 Context 原授权、安全及独立消费验收仍必须执行）：B09 同一授权任务从 Native/MCP 得到同源同版本且等价语义结果（允许投影差异），UI 关闭、Core 运行仍可消费；B10 外部客户端不能伪造 session/任务、扩大授权、执行绑定写操作；撤权后旧句柄、在途返回及缓存失效；B11 Core 停机/本地通道不可用明确拒绝，不直读数据库、不泄漏；B12 DSH 绑定、事件归因、感知闭环不依赖 MCP 服务，MCP 故障不破坏原生观察；B13 不支持的协议/客户端安全拒绝或使用经验证的兼容版本，不降低权限。复用 #13 的共享 Context 与 #14 的可靠性；真实 DSH/外部客户端验证未完成，后续细化权限与验收。未修改 FR/P2、schema、代码、任务或实施授权。
 
-### CTX-01B：双向会话定位与任务工作台复用（Proposed，2026-12-07）
+### CTX-01B：双向会话定位与任务工作台复用（Accepted direction，2026-12-07；详细契约 Proposed）
 
-用户提出后续任务工作台关联及跳转会话的要求。首代底层需支持双向定位（既有 FR-10/产品路线），未来 L2–L4 专属 UI 复用同一能力，不提前建设完整任务工作台。Binding 解决关系，Session Locator 解决导航，Host Bridge 负责宿主执行观察，MCP 负责授权 Context 消费，ACP 不是导航前置依赖。推荐复用 DSH 原生客户端，不重建聊天界面、不直接构造固定 URL。
+用户提出后续任务工作台关联及跳转会话的要求，并认可 DSH 原生定位方向（2026-12-07）。首代底层需支持双向定位（既有 FR-10/产品路线），未来 L2–L4 专属 UI 复用同一能力，不提前建设完整任务工作台。Binding 解决关系，Session Locator 解决导航，Host Bridge 负责宿主执行观察，MCP 负责授权 Context 消费，ACP 不是导航前置依赖。推荐复用 DSH 原生客户端，不重建聊天界面、不直接构造固定 URL。
 
 实际公开源码依据（DSH da0d984，2026-12-07 静态读取）：[ui-workspace navigation.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-workspace/src/client/navigation.ts)（blob 4a7051e1ce510842771da9cd8ed2c8fce4db10f3）公开 UiWorkspace.openSession(target: SessionTarget): void，SessionTarget 支持已知 session 或可证明的 direct-parent subagent address；[ui-schedule session-link.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-schedule/src/client/session-link.ts)（f23eb3fa9c02f1140a73d023d42cbe56e38775d2）已有定时任务原始会话引用及 available/loading/archived/unavailable 检测，使用 Host list 而非本地残留 row；[ui-session](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-session/README.md)（f3a39e7803cd2c8e4f7fa2212c85d3f1113ad14a）有会话资源级 access hooks。上游 [document-relative routes](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/notes/implemented/architecture/2026-09-14-web-document-relative-app-routes.md) 明确 deep direct loads/reloads 非入口，因此不得拼接未经验证的固定 Web deep link；dsh-session: mention 是上下文引用语法，不能直接当 OS 跳转协议。以上仅源码证据，未在用户实际版本运行，需验证插件依赖、Web/Desktop/多工作区权限及导航行为。
 
@@ -180,7 +180,7 @@ flowchart LR
  B -.-> M[MCP context only]
 ```
 
-未来独立工作台的 Host Locator Provider 可解析宿主认可的 deep link 或可信 IPC/Bridge；不同宿主支持程度分别声明，不强制 ACP；仅有 MCP 工具调用的外部 Agent 无可信 session identity/locator，不声称可跳转。首代真实 DSH 双向定位必需，外部宿主跳转/子任务精确锚点在实际支持时扩展，不构成新 FR。独立验收候选 B14 两任务多会话、同名会话按稳定 id 打开准确原会话；B15 跨 workspace/权限撤销/归档/删除/断线不误跳、不自动恢复/执行；B16 从会话返回获准业务对象并保持观察位置，未授权不泄漏；B17 连续点击 A/B 不打开迟到 A，导航失败保留原位和可解释提示；B18 仅 MCP 的外部调用不能宣称真实会话定位。后续按实际 DSH 安装版本验证真实浏览器/桌面、原 P2、FR-08/10/13；若公开 API 不可用，优先寻找版本适用的官方入口，不能靠私有 URL、绕过访问控制或伪造通过降低 FR-10。未修改代码、schema、FR、Issue 或工程授权，待用户确认详细设计。
+未来独立工作台的 Host Locator Provider 可解析宿主认可的 deep link 或可信 IPC/Bridge；不同宿主支持程度分别声明，不强制 ACP；仅有 MCP 工具调用的外部 Agent 无可信 session identity/locator，不声称可跳转。首代真实 DSH 双向定位必需，DSH 子任务精确锚点按宿主实际能力；外部宿主跳转及兼容性第二大版本再评估，不构成新 FR。独立验收候选 B14 两任务多会话、同名会话按稳定 id 打开准确原会话；B15 跨 workspace/权限撤销/归档/删除/断线不误跳、不自动恢复/执行；B16 从会话返回获准业务对象并保持观察位置，未授权不泄漏；B17 连续点击 A/B 不打开迟到 A，导航失败保留原位和可解释提示；B18（如实施 MCP 时适用）仅 MCP 的外部调用不能宣称真实会话定位。后续按实际 DSH 安装版本验证真实浏览器/桌面、原 P2、FR-08/10/13；若公开 API 不可用，优先寻找版本适用的官方入口，不能靠私有 URL、绕过访问控制或伪造通过降低 FR-10。未修改代码、schema、FR、Issue 或工程授权，待用户确认详细设计。
 
 ### 推进与 T-DoD
 
@@ -194,4 +194,4 @@ flowchart LR
 
 本轮 TD-01/02/05/07 已有启动证据但均未最终 Pass；TD-03/04/06/08 Open，待详细设计、反例及独立验收。后续按实际依赖收敛，不以五个切片机械创建任务；复用 #13/#14/#17–20，必要新增任务在理论确认后按独立职责提出，未获授权不得执行。若宿主不提供可靠状态或上下文入口，只交付安全手动关联、获准查询和明确未知/历史覆盖；真实 FR-10 不得以模拟通过替代。真实版本需获准本地 probe：两会话及工作区、重启/断连/回放、真实失败和终止、子 Agent、授权撤销、上下文发送与定位，独立记录版本/事件/缺失/拒绝及复现路径。无法证明首代核心真实宿主闭环时保留 FR-10 blocked；若证据改变重大契约则按 GOV ADR 复审，不擅自降门槛。
 
-本轮未运行项目测试或 DSH、本地/企业环境，未审查完整 PR diff 或进行独立 Agent 实测，不宣称工程验收。无 schema、代码、Issue 或实施授权变更。用户已同意进入详细设计；CTX-01–05 及 CTX-01A 的重大具体决策仍须明确收敛，不将继续视为全部批准。启动及详细设计记录不是 Theory Complete。
+本轮未运行项目测试或 DSH、本地/企业环境，未审查完整 PR diff 或进行独立 Agent 实测，不宣称工程验收。无 schema、代码、Issue 或实施授权变更。用户已确认首代 DSH 宿主范围及双向定位方向（CTX-01A/B），同意进入详细设计；其余 CTX-01–05 的重大具体决策、MCP 具体必要性及详细契约仍须收敛，不将继续视为全部批准。启动及详细设计记录不是 Theory Complete。
