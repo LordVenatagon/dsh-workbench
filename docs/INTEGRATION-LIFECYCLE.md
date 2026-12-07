@@ -103,6 +103,27 @@ flowchart TD
 
 **未来扩展边界：** 用户同时明确系统级 Adapter 远期方向，权威范围见 [产品路线 · 系统级 Adapter](PRODUCT-ROADMAP.md#系统级-adapter后续任务工作台专项)。T05 只确保资产空间、来源/版本与授权边界不绑定需求或单一平台 Adapter 类型；不预建系统资产模型、动态流程、任务划分或执行接口。系统级资产复用不构成业务权限继承，不改变首代范围。
 
+**A03 — 跨层身份与授权兼容边界（Proposed，2026-12-07）：** 用户提出 T05 与未来系统级 Adapter 的身份/授权关系尚未考虑充分。建议 T05 确定共同安全语义而非新建通用 IAM：主体（可信本地用户、经核实的各权威账号、可归因的 Agent 调用者）、目标资源（权威域内稳定引用）、操作、来源权威、当前许可及用途/执行上下文。首代只落实既有企业制品获取/治理、授权只读来源与本地 Context 的适用项；未来系统资源接入复用同一语义，具体资源类型、授权接口及执行机制待任务工作台专项。资产归属、依赖/复用、业务关系、授权关系彼此独立；禁止通过成员身份、依赖链、需求关联或维护角色自动授予资源权限。共享身份关联不是共享凭据或权限并集。
+
+```mermaid
+flowchart TD
+ I["T05 共同身份 / 资产归属 / 授权语义 / 信任治理"]
+ I --> E["企业 Adapter：制品访问、来源业务只读"]
+ I -.未来复用.-> S["系统级 Adapter：资产读取、资源引用、任务执行"]
+ E --> P["个人 / Agent：可信调用者与当前作用域"]
+ S --> P
+ P --> G["按资源、操作、权威域独立核验"]
+ G --> A["制品库 ACL"]
+ G --> B["来源平台 ACL"]
+ G -.未来.-> C["数据库 / 环境 / 工具真实授权"]
+```
+
+候选语义：资产空间可表达治理来源而不是强制权限树；企业与系统可有多对多资源依赖，系统无需归属需求。个人与来源账号绑定有权威及证据，Agent 以已核实调用者、当前绑定及获准能力归因，不凭 Agent 自述扩权；系统资产的安装/读取、具体资源连接、操作执行、数据交付分别校验，所有适用条件均须满足。来源权威未知或拒绝时不得进行对应访问；不得假定任何新资源已经有通用权限接口。配置模板和秘密引用分离；若同一制品包含不同保密等级的资产，不以包内软过滤声称隔离，未来需分别分发或权威受控按需读取。系统资产维护者不能自动取得生产执行权；任务绑定、动态工作流和共享规则只能收窄、请求授权，不能自行授予权限。现有 C08 分区/epoch/generation、SEM-007A 与 CTX 安全边界保持权威，不另建栅栏或改 schema。未来资源授权撤销与资产撤销分别核验，已知撤权阻断；严格执行和在线撤销机制留未来专项。
+
+候选反例：同一用户拥有需求、GitLab、测试数据库三个独立权限，安装支付系统资产后可以读获准系统文档及测试连接描述，但不能获得生产库凭据/数据或部署授权；退款需求关联支付系统不等于该任务获得全系统资源权限。撤销数据库授权不自动撤销合法制品访问，源业务权限不得因安装或关系变化扩大。系统级资源/执行用例仅为远期兼容反例，不新增第一代验收门槛。
+
+官方对照（2026-12-07，文档证据）：[Backstage catalog relations](https://backstage.io/docs/next/features/software-catalog/well-known-relations/) 将目录所有权与运行时授权分离；[Kubernetes RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) 区分可复用角色定义和实际作用域绑定；[GitLab protected environments](https://docs.gitlab.com/ci/environments/protected_environments/) 将环境部署许可与普通项目访问区分。仅借鉴职责划分，不引入这些产品或其权限引擎，不假定所有产品能力免费可用，未做运行实证。
+
 **身份与权限待下一轮细化：** 资产获取/发布权由资产来源验证，源业务访问由源系统验证，本地消费和 Agent 外发由可信宿主及既有 Context 验证；不得互相替代。业务身份映射优先源稳定账号 ID；OIDC 使用经验证 issuer+subject 且注意 pairwise subject 不可跨 client 任意合并。资产维护者不获得其他成员业务权限，Agent 不继承团队或维护者身份。保持 C08 authorizationPartition/accessEpoch/generation 的权威，不创造第二套授权栅栏。
 
 **公开产品对照（2026-12-07，官方文档，非运行实证）：** [GitLab Package Registry](https://docs.gitlab.com/user/packages/package_registry/) 及 [npm registry](https://docs.gitlab.com/user/packages/npm_registry/) 支持项目/组分发及不同 token，不能将 registry token 当业务凭据；[GitHub Packages 权限](https://docs.github.com/en/packages/learn-github-packages/about-permissions-for-github-packages) 存在独立权限或继承仓库权限两类，不能假定统一 ACL；[OpenProject Memberships](https://www.openproject.org/docs/system-admin-guide/users-permissions/memberships/) 以用户/组、项目和角色表达成员关系，不能将角色跨项目无条件继承；[OIDC Core](https://openid.net/specs/openid-connect-core-1_0.html) 的 iss/sub 稳定身份及 pairwise 反例。不依赖这些产品作为必须组件或要求付费服务，真实企业权限和可用渠道待授权实证。
