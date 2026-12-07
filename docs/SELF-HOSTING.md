@@ -125,7 +125,7 @@ Seed records: [#1](https://github.com/LordVenatagon/dsh-worknerve/issues/1), [#2
 
 ## 7. 多人协作与 Development Lab
 
-依据 [GOV-003](DEVELOPMENT-GOVERNANCE.md#9-gov-003--共同理论建设与多参与者工程治理)，扩展现有私有 Project 而非另建任务数据库。2026-12-07 仓库元数据为 Public，Project 仍按私有设计管理，实际成员权限须独立读取验证。历史 bootstrap 的私有仓库前置断言需审查后调整为明确校验目标仓库及私有 Project，禁止自动改仓库可见性、复制 Project 或重置已有字段。未适配前不要盲目执行 --apply。
+以下为 TEAM-AGENDA-01 共同评审后方可启用的配置及环境候选，不替代现行自举授权。依据 [GOV-003](DEVELOPMENT-GOVERNANCE.md#9-gov-003--共同理论建设与多参与者工程治理)，扩展现有私有 Project 而非另建任务数据库。2026-12-07 仓库元数据为 Public，Project 仍按私有设计管理，实际成员权限须独立读取验证。历史 bootstrap 的私有仓库前置断言需审查后调整为明确校验目标仓库及私有 Project，禁止自动改仓库可见性、复制 Project 或重置已有字段。未适配前不要盲目执行 --apply。
 
 ### 7.1 配置与操作
 
@@ -157,8 +157,8 @@ flowchart LR
 
 ### 7.3 #10 首个试点
 
-复用 [#10](https://github.com/LordVenatagon/dsh-worknerve/issues/10)、[PR #21](https://github.com/LordVenatagon/dsh-worknerve/pull/21) 与 ED04，保持 Blocked 直至独立性实证。验收人员管理独立 VM/机器或等效远端隔离环境（Builder 无宿主/控制面/私有仓库凭据），只暴露授权合成业务入口。可信 runner 与不可信候选执行域分隔；候选执行无秘密、无宿主挂载/Docker socket、最小权限、有限网络、资源/时间/输出配额、可销毁实例，不能通过共享 root 管理。私有场景、oracle、seed、runner 与版本摘要在正式观察/生成前封存；同一验收轮次不泄露隐藏答案；冻结候选按精确字节摘要交接，记录实际运行证据。公开托管 CI 只跑公开回归，不把隐藏测试或持久化自托管 runner 暴露给任意公开 PR。
+复用 [#10](https://github.com/LordVenatagon/dsh-worknerve/issues/10)、[PR #21](https://github.com/LordVenatagon/dsh-worknerve/pull/21) 与 ED04，按最新 Issue 状态及独立性实证推进（本候选不改变现行状态）。验收人员管理独立 VM/机器或等效远端隔离环境（Builder 无宿主/控制面/私有仓库凭据），只暴露授权合成业务入口。可信 runner 与不可信候选执行域分隔；候选执行无秘密、无宿主挂载/Docker socket、最小权限、有限网络、资源/时间/输出配额、可销毁实例，不能通过共享 root 管理。私有场景、oracle、seed、runner 与版本摘要在正式观察/生成前封存；同一验收轮次不泄露隐藏答案；冻结候选按精确字节摘要交接，记录实际运行证据。公开托管 CI 只跑公开回归，不把隐藏测试或持久化自托管 runner 暴露给任意公开 PR。
 
-启用验收：① 列明受信身份与资源所有者；② 从独立实例访问获准业务 API；③ 验证 Builder 不能访问隐藏答案、管理端点、文件/密钥及控制面；④ 可信 runner 验证候选沙箱逃逸防护、资源约束及网络限制；⑤ 记录候选和环境/runner/oracle 封存摘要、测试结果、失败判据；⑥ 测试重置与可重复执行；⑦ 按 ED04、FR05 独立盲测，由非实施方报告并由用户验收。无实际资源/权限或任一隔离项失败则保留 Blocked。不能由公共测试、不同会话或换模型替代。
+启用验收：① 列明受信身份与资源所有者；② 从独立实例访问获准业务 API；③ 验证 Builder 不能访问隐藏答案、管理端点、文件/密钥及控制面；④ 可信 runner 验证候选沙箱逃逸防护、资源约束及网络限制；⑤ 记录候选和环境/runner/oracle 封存摘要、测试结果、失败判据；⑥ 测试重置与可重复执行；⑦ 按 ED04、FR05 独立盲测，由非实施方报告并由用户验收。无实际资源/权限或任一隔离项失败则对应验收 Blocked。不能由公共测试、不同会话或换模型替代。
 
 实际主机来源、网络、账号、成员名单、成本、部署与 readback 仍待确认；禁止在仓库记录秘密。环境配置试点需基于真实资源与获准权限，不自动激活 #11 或其他现有任务。
