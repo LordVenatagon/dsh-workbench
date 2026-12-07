@@ -10,7 +10,7 @@ Connect. Understand. Perceive. Collaborate.
 
 **[在线体验 Workbench](https://lordvenatagon.github.io/dsh-worknerve/)**
 
-直接在浏览器体验合成数据交互原型，无需下载、安装或登录。生产版尚未发布。
+直接在浏览器体验冻结的 Atlas 4.5.6 交互原型。页面使用合成数据，无需下载、安装或登录。生产版尚未发布。
 
 连接企业已有系统，以需求为入口感知业务进展，向下连接任务、Agent 会话和执行过程，让执行证据回到业务视角。
 

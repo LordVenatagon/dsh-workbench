@@ -2,10 +2,10 @@
 17638c2dd4e9dabe7a2cc2b3bfaf15683c0b7f742a7c71d3a6161e70aa4343fb  ./.github/ISSUE_TEMPLATE/requirement.md
 9d306be30014359354bc335e65867b6f84bb6d8828e909e4658aa5f119d83adf  ./.github/ISSUE_TEMPLATE/task.md
 e93b26a02bfdf3d7948133ff6debc1230db870a74d8ee4652075bc9f8b21d7a6  ./.github/pull_request_template.md
-6cf033b935a2a68748ed174ff2952c94894f21ca9535bc48c55fb26aae2b9258  ./.github/workflows/pages.yml
+96b45597e92f215c829f908d89ce435adfb994bf9d74a4602a1f314f20c381e1  ./.github/workflows/pages.yml
 d238cae6d22024c3b82d5fa7433ce56cd871e6ffcfbac36184365a1ddfec5d59  ./AGENTS.md
-86c3f33fcce301944ef7a0226dfca34a36a15e3da57c290251f1ae506e3cfcc2  ./README.en.md
-eebc61fe7dc61402276c0fbb6744b6052ebd038158ff15e0591d48c837659edf  ./README.md
+1d66985e63d9e6d19502960b493c930f0937f806706e5bd3b2da4d39048c9aad  ./README.en.md
+372dd3fc7607b2753f777539e0b009670ab900b964c03831e3017de32303060d  ./README.md
 e311bbc860697d1650087f419fc091330b116d8d74d17697500945dc5a81a46d  ./archives/DSH-Workbench-Architecture-Baseline-1.0.zip
 57bcb74d23976f39e670c7599fcf04784ad2e5a9cda097e4c820dc788d6a9e36  ./archives/DSH-Workbench-P2.0-Audit.zip
 ac0cf88c9d21a42e30bfad7ef1aa85fb2aa7ad86536e8cbbac0cbccd54a8ddd2  ./archives/DSH-Workbench-P2.1-Iteration-01.zip
@@ -70,7 +70,7 @@ e21219fcd19cbe1c234edb9f3df9ef6b75c552f9d2e60ad6b7d0f66024d53c96  ./docs/researc
 2fa6421dc132a32a2e38b672a4a2e9a461a913032204416b5cdaa9dd10e69edf  ./evidence/p21.tap
 130daaf873f2de51a34a59aabf553d6855c47f5e336cdedb1313acd56c21e0ab  ./evidence/s1.txt
 0216d063e44442d54d7ea94fb824fb0f0be025e1af57b07a6e8e263a68ffc6a0  ./evidence/sim02.txt
-76c05f56374bdc53c48617e1216fa89d2b98f0f7dad62416f7c53d019e459c4e  ./reference/P2.1/README.md
+68f13e486d1821b3c1d3b6608a5af765af4efd4bc1690c70bdd1d5d8da0cad34  ./reference/P2.1/README.md
 e4b91d583e551e4d99eebe0790a215066b3a485c96f98611c860f5fde9e47bd6  ./reference/P2.1/candidate/Atlas-4.5.6-R01-preview.html
 87430420573680d372986b092316b32e09f40e55097f37a57f8235b260ab6738  ./reference/P2.1/candidate/R01.diff
 27de2506dc774a089c8f6336f091137725d80cd4cedcb9f27d8444274e193d77  ./reference/P2.1/evidence/node-test.tap
@@ -155,6 +155,6 @@ df5893086b1dd04ad141c1a070031f4dcfa06fe5eb8fc9a4c19bb4c2066813c9  ./reference/S2
 bc13ceb4fb9e343f51113883eaa92928fd93faddf74d1cbfa7b2ce0c35e8abd7  ./reference/S2-SIM02/tests/test_sim.py
 d01a355dd622169cc70b563e785b24f371aa74da4d542f92e521787eab8cd128  ./reference/S2-SIM02/validate.py
 b57114ca066f3c5562070c88b22636185e6b0604c755b0a311f3d866eb810d80  ./scripts/bootstrap_project.py
-4bddd6e44a171de308e46bdfbb499626b9461e1edfd9fbee73ea629af9857d23  ./scripts/build_pages.py
+5ed32063e0d8741d701e9e731b5debb9b10f63bb5ad421d893d341149d193c4a  ./scripts/build_pages.py
 4789b8e3f8c61cc3fa31e8d5f42ce7cbebef260d6d5ad716318b4712d76c767a  ./scripts/tests/test_bootstrap_project.py
-571dae7f234bce43a2b251f493f9376dd30f980a9d930fe92a18fc79b7dba864  ./scripts/verify_pages.py
+53f817b35f55fe63d33ea16e6c76d50798be2414c8a3d33f32f0f6e81520c6a8  ./scripts/verify_pages.py
