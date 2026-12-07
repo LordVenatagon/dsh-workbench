@@ -45,7 +45,7 @@ SIM-03 仅需最小授权查询切片与即时撤权等现有任务要求；关�
 
 ## T04 — Agent 关联与业务上下文专项
 
-状态：**Review Open / 最终理论审查待用户确认，2026-12-07。** 已形成 CTX-01–05 完整详细设计候选；现行阅读顺序为本节范围、CTX-01A/B/C、CTX-02/03、CTX-04/05、末尾最终审查与交接。用户已确认 DSH-only、双向定位、低频授权及数据交付责任边界；其余重大决策待整体确认，未达 Theory Complete。以下不替代上文已确认的共享消费契约，不新增 schema、FR 或工程授权。输入基准 [9b8f87d](https://github.com/LordVenatagon/dsh-worknerve/commit/9b8f87de89ca1db2937f2694bb3755b7395cbe81)。本节为专项入口，后续增量维护现行设计与验收，不按轮次创建报告。GOV-002 §8/8.7、SEM-001–007A、T02 C01–08、T03 PER-001–007、FR/P2 为复用基准。T02/T03 Theory Complete 不重开。
+状态：**Review Open / 最终理论审查待用户确认，2026-12-07。** 已形成 CTX-01–05 完整详细设计候选；现行阅读顺序为本节范围、CTX-01A/B/C、CTX-02/03、CTX-04/05、末尾最终审查与交接。用户已确认 DSH-only、双向定位、低频授权、数据交付责任边界及 T03/T04→T02 跨专项反馈闭环与总体数据流图；其余重大决策待整体确认，未达 Theory Complete。以下不替代上文已确认的共享消费契约，不新增 schema、FR 或工程授权。输入基准 [9b8f87d](https://github.com/LordVenatagon/dsh-worknerve/commit/9b8f87de89ca1db2937f2694bb3755b7395cbe81)。本节为专项入口，后续增量维护现行设计与验收，不按轮次创建报告。GOV-002 §8/8.7、SEM-001–007A、T02 C01–08、T03 PER-001–007、FR/P2 为复用基准。T02/T03 Theory Complete 不重开。
 
 ### 启动审查与证据
 
@@ -841,6 +841,11 @@ flowchart TD
  subgraph T02["T02: business facts and adapters"]
  A[Enterprise source] --> B[Adapter Runtime]
  B --> C[Canonical Store / Resolution]
+ subgraph EV["T02 ADP-007 / ED07: adapter evolution"]
+ Q[Shared authorized Feedback / triage] --> R[Impact / Evolution Skill]
+ R --> V[Independent validation and human approval]
+ V --> U[ED06 versioned upgrade / C08 correction]
+ end
  end
  subgraph T04["T04: Agent integration"]
  D[Binding Core and fixed WorkScope]
@@ -868,11 +873,6 @@ flowchart TD
  L <-->|authorized bidirectional navigation| G
  G --> K
  C -.->|relevant committed changes / dirty| E
- subgraph EV["T02 ADP-007 / ED07: adapter evolution"]
- Q[Shared authorized Feedback / triage] --> R[Impact / Evolution Skill]
- R --> V[Independent validation and human approval]
- V --> U[ED06 versioned upgrade / C08 correction]
- end
  B -.->|runtime diagnostics| Q
  I -.->|suspected mapping / coverage discrepancy| Q
  L -.->|explicit feedback| Q
@@ -891,12 +891,12 @@ flowchart TD
 | 原生事件与 Todo whole-list、child activation、状态分轴、可证归因、缺口安全降级 | 最终确认候选 |
 | 双向事件驱动 + Snapshot Recovery、按需优先、可选最小自动提示、默认不唤醒、预算与权限 | 最终确认候选 |
 | 产物/操作/验证/业务状态独立、证据回流复用 T03，不自动验收/回写 | 最终确认候选 |
-| T03/T04/用户与 Runtime 的 Adapter 反馈回流 | ADP-007/ED07/C07–08 已确认权威；本节明确跨专项消费端接线及 X05 联合验收候选，不增反馈协议 |
+| T03/T04/用户与 Runtime 的 Adapter 反馈回流 | Accepted（2026-12-07，用户认可修正后的总体数据流图及反馈闭环）；复用 ADP-007/ED07/C07–08，X05 为联合验收设计，不增反馈协议 |
 | 不改 Atlas 4.5.6、不建完整 L2–L4 UI、不新建协议实体/中心服务/消息中间件/Agent 调度与记忆/历史治理系统 | 首代边界，待整体确认；既有路线和 FR 不变 |
 
 收敛规则：上文早期候选中的跨宿主/MCP 架构图已明确虚线可选/未来；B03 身份与分区、B06 ACP 负例、低频确认时序及初始闭环的证据回流方向已就地澄清；不预定未核实的 MCP SDK 版本。当前详细行为优先于启动概念说明；字段/逻辑签名不锁死物理实现。CTX-04 §4 已确认的交付边界覆盖旧历史全链路候选。任何重大后续权限/协议变更按 GOV/ADR，不借工程实证擅自改变语义。
 
-**跨专项反馈闭环（2026-12-07，回应用户指出 T03/T04→T02 链路缺失；复用已确认契约，跨专项接线/联合预期待整体确认）。** 反馈权威归 [ADP-007](ADAPTER-ARCHITECTURE.md)、[ED07 §2–6](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 及 C07/C08，使用已有 FeedbackController.submit / 私有 FeedbackCase，不新建第二套反馈服务或改变 rc.2。T03/T04 是问题发现与消费验证方，不持有规则写入、发布或事实修正权；人主动反馈、Runtime 诊断、Agent 上下文冲突/缺失候选均经同一授权入口。
+**跨专项反馈闭环（Accepted，2026-12-07，用户认可将反馈链路及 Adapter Evolution 纳入 T02 的总体数据流图；复用已确认契约，X05 为工程联合验收设计）。** 反馈权威归 [ADP-007](ADAPTER-ARCHITECTURE.md)、[ED07 §2–6](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 及 C07/C08，使用已有 FeedbackController.submit / 私有 FeedbackCase，不新建第二套反馈服务或改变 rc.2。T03/T04 是问题发现与消费验证方，不持有规则写入、发布或事实修正权；人主动反馈、Runtime 诊断、Agent 上下文冲突/缺失候选均经同一授权入口。
 
 | 发现者/问题 | 分流及责任 |
 | --- | --- |
