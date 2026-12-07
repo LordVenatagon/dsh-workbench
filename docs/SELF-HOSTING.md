@@ -122,3 +122,43 @@ Record host, channel, identity, grant, operation, observed response and prerequi
 - [ ] Use #4 for the real SIM-03 execution and evidence. Label controlled failures as synthetic. Reserve #5 for separately authorized reference Adapter testing.
 
 Seed records: [#1](https://github.com/LordVenatagon/dsh-worknerve/issues/1), [#2](https://github.com/LordVenatagon/dsh-worknerve/issues/2), [#3](https://github.com/LordVenatagon/dsh-worknerve/issues/3), [#4](https://github.com/LordVenatagon/dsh-worknerve/issues/4), [#5](https://github.com/LordVenatagon/dsh-worknerve/issues/5).
+
+## 7. 多人协作与 Development Lab
+
+依据 [GOV-003](DEVELOPMENT-GOVERNANCE.md#9-gov-003--共同理论建设与多参与者工程治理)，扩展现有私有 Project 而非另建任务数据库。2026-12-07 仓库元数据为 Public，Project 仍按私有设计管理，实际成员权限须独立读取验证。历史 bootstrap 的私有仓库前置断言需审查后调整为明确校验目标仓库及私有 Project，禁止自动改仓库可见性、复制 Project 或重置已有字段。未适配前不要盲目执行 --apply。
+
+### 7.1 配置与操作
+
+复用 Business Type / Stage / Execution / Module / Executor / Assignees；RFC 用现有 Research 类型、Design/Review Stage，PR/ADR 为决策权威，Execution Accepted 仅在实际确认后更新。建议保存 Architecture Review（Research + Design/Review）、Task Pool（Task/Defect + Ready，未领取）、Verification（Review Ready/Blocked/Accepted）视图。现有 Execution、Acceptance 若能满足则调整/复用，不重复创建。由获准 Project 管理者先 inspect、再配置并读回；同步单写者，保留真实已有值。Issue 的人类批准及依赖为任务权威，Project 是投影；自动化不得仅因 PR 合并、CI 成功或状态拖动就 Accepted/关闭。
+
+main 保护建议：PR 必须、禁止直接/强推、至少一名非作者批准、重大变更重新批准、必需 CI、解决 review threads；关键路径 CODEOWNERS 待真实名册确定。治理文件、审批名册、CI 定义和安全策略为关键路径。所有者检查并授权实际 Ruleset；避免 bootstrap 时锁死单人维护者。组织迁移为后续选项，不在本轮执行。
+
+确定性 governance-check 先 advisory；在可信 base 版本或受保护独立执行域读取实际 PR/Issue 状态、真实批准者身份与当前 head SHA，验证级别、名册、唯一领取、就绪授权、依赖、验收证据与 required checks。PR 自述、可任意编辑的 label/字段或 Agent 文本不能单独充当授权。不得在有管理凭据的上下文 checkout/执行不可信 PR；若用 pull_request_target，仅处理 metadata，严格不执行 PR 内容，输出脱敏，最小 token。检查缺失/失败 fail closed（正式启用后）；先测试自我批准、旧 SHA、未授权账号、缺失依赖、篡改政策、重复领取与 blocked，验证通过后再开启 required。当前未启用。
+
+### 7.2 统一环境（候选部署拓扑，未实证）
+
+共享环境定义、服务与验证能力，而非共享成员电脑、管理员密码或个人 Agent 的本地目录。优先 pnpm 锁定、容器化公开开发服务、可重复初始化/重置的任务级实例、GitHub 托管 CI；无需 Kubernetes。按业务验证需求逐步部署 GitLab/OpenProject/Jenkins，优先复用已有场景；真实平台访问另行授权。开发资源选用免费开源组件，不预设付费云或机器。公开 repo 存部署定义和合成公开样例；隐藏 oracle、seed、私钥、内部地址和敏感日志不进入公开 repo/CI，独立受限存储由验收方管理。
+
+```mermaid
+flowchart LR
+  D[成员与各自 Agent] --> G[公开 GitHub: 代码和任务]
+  G --> C[托管 CI: 公开回归]
+  D --> P[隔离实例: 公开模拟/业务 API]
+  D --> B[冻结候选及摘要]
+  B --> I[验收方受控入口]
+  subgraph V[独立验收控制域]
+    O[封存 Oracle/Seed/控制面] --> R[可信 Runner]
+    I --> S[低权限候选沙箱]
+    R --> S
+    R --> E[脱敏结果与证据]
+  end
+  E --> G
+```
+
+### 7.3 #10 首个试点
+
+复用 [#10](https://github.com/LordVenatagon/dsh-worknerve/issues/10)、[PR #21](https://github.com/LordVenatagon/dsh-worknerve/pull/21) 与 ED04，保持 Blocked 直至独立性实证。验收人员管理独立 VM/机器或等效远端隔离环境（Builder 无宿主/控制面/私有仓库凭据），只暴露授权合成业务入口。可信 runner 与不可信候选执行域分隔；候选执行无秘密、无宿主挂载/Docker socket、最小权限、有限网络、资源/时间/输出配额、可销毁实例，不能通过共享 root 管理。私有场景、oracle、seed、runner 与版本摘要在正式观察/生成前封存；同一验收轮次不泄露隐藏答案；冻结候选按精确字节摘要交接，记录实际运行证据。公开托管 CI 只跑公开回归，不把隐藏测试或持久化自托管 runner 暴露给任意公开 PR。
+
+启用验收：① 列明受信身份与资源所有者；② 从独立实例访问获准业务 API；③ 验证 Builder 不能访问隐藏答案、管理端点、文件/密钥及控制面；④ 可信 runner 验证候选沙箱逃逸防护、资源约束及网络限制；⑤ 记录候选和环境/runner/oracle 封存摘要、测试结果、失败判据；⑥ 测试重置与可重复执行；⑦ 按 ED04、FR05 独立盲测，由非实施方报告并由用户验收。无实际资源/权限或任一隔离项失败则保留 Blocked。不能由公共测试、不同会话或换模型替代。
+
+实际主机来源、网络、账号、成员名单、成本、部署与 readback 仍待确认；禁止在仓库记录秘密。环境配置试点需基于真实资源与获准权限，不自动激活 #11 或其他现有任务。
