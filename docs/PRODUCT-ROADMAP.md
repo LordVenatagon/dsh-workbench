@@ -55,7 +55,7 @@
 
 | 切片 | 依赖及验收重点 |
 | --- | --- |
-| SIM-03（当前） | 参考回归 → 真实本地 HTTP → 最小 Adapter/Runtime/授权 Context；严格遵循 CODEX-TASK-01 |
+| SIM-03 | 参考回归 → 真实本地 HTTP → 最小 Adapter/Runtime/授权 Context；严格遵循 CODEX-TASK-01 |
 | SIM-04 | 基于最小切片扩展独立异构模拟企业，验证跨平台关系、权威、部分能力及公共组合扩展 |
 | SIM-05 | 独立预期的 Builder/Evolution 验证，已知平台复用与指定未知平台候选生成；人工确认 |
 | SIM-06 | 制品信任、控制平面、安装/多实例/升级回滚及个人授权，结合 S6–S7 反馈治理 |
@@ -65,15 +65,49 @@
 
 依赖非机械串行；尽早用最小场景暴露身份、关系、授权及宿主限制，禁止为未来能力提前创建大量空模块。先模拟的当前决策优先；真实企业接入需单独授权。各切片以 [第一代发布验收矩阵](FIRST-RELEASE-GATES.md) 追踪，不将全部发布要求强加于当前任务。
 
+## 企业平台试接入就绪（Enterprise Pilot Ready）
+
+状态：2026-12-07 用户认可试接入里程碑与复用现有 GitHub 场景方向。此为第一代之前的内部工程就绪检查点，不是新产品版本、正式发布门槛、独立理论专项或工程实施授权。原 FR-01–13、P2、S0–S10 不变。平台组合为实施规划，具体访问与任务仍须独立授权。
+
+S5 / SIM-05 具备授权审查、独立验证和候选生成能力后，可在获准隔离环境开展指定真实未知平台的探索性审查；不得将候选直接投入持续运行。S6–S7 核心链路、公共平台实证、最小 Atlas 感知和真实宿主必要能力通过后，才可进入受控日常试用（S8）。不等待全部长期产品能力；也不跳过权限、制品信任或知识纠偏安全约束。
+
+### 公共平台验证组合
+
+至少三个真实公开产品平台完成各自获准能力验收，推荐四个；真实产品的授权自建实例或实际托管实例均可，不能用模拟同名 API、GitHub 仓库中的源码或 API 文档代替运行证据。GitHub 首先复用本项目现有仓库、Projects v2、Issue、PR、CI 与人工验收记录，不新建重复业务场景；平台无历史或权限时保持 unknown。平台组合按业务差异而非数量堆叠：
+
+| 平台 | 主要验证职责 | 工程入口 |
+| --- | --- | --- |
+| GitHub | 真实研发需求/任务、Project 字段、PR/CI、身份/权限、变化与证据 | 复用 #5，不重复立项 |
+| OpenProject | 工作包、企业自定义状态/角色、计划与关系 | 后续独立公共 Adapter 实证候选；Jira 可作为替代 |
+| Jenkins | 构建/部署、短时事件、失败及恢复；不把流水线结果当正式需求完成 | 后续独立公共 Adapter 实证候选 |
+| GitLab | 第四个推荐平台；验证自建研发平台、MR/Pipeline、公共能力复用和权限差异 | 非最小三平台硬门槛；后续按实际差异立项 |
+
+公共平台可复用现有开源实现、SDK、官方接口与自建/已有环境，但须审核许可证、依赖、安全及实际行为，不强制重造。先用现有 #5 验证真实来源，再按其证据和 #9/#10 公共能力成熟度拆分其他平台实施任务；联合业务验收跨平台协同，不为每个平台复制 Runtime、Builder 或 UI。
+
+### 试接入验收（八项均须有可定位证据）
+
+| ID | 退出条件 | 既有依赖与验收来源 |
+| --- | --- | --- |
+| EP-01 | 至少三个不同业务特征的真实公共平台 Adapter 经独立验收；记录实际版本、能力、授权、证据与限制 | #5、#9、#10；后续公共平台实证；FR-02/03/04 |
+| EP-02 | 至少一个贯穿需求、开发、构建/部署的跨平台业务感知样例，验证关联、排期、事件、业务权威及未知；源系统未完成不能被 PR/CI 成功覆盖 | #5、#13、#17–19；FR-01/02/03/09/13 |
+| EP-03 | 指定无文档模拟平台的真实 HTTP/授权观察、生成候选、独立封存 oracle 及未见样本通过；已知平台复用另行验证 | #10，ED04 / GEN，FR-05 |
+| EP-04 | 实际 DSH 宿主与授权浏览器审查、认证、会话失效及本地运行路径验证；无法可靠执行的能力明确阻塞或受控降级 | #10、#13、#14 及 T04 适用任务；ED02、FR-08/10/11 |
+| EP-05 | 独立企业工程、可审查制品、最小权限批准、安装与升级失败回滚通过；不可信代码无隔离不得执行 | #11，ED06，FR-06/08 |
+| EP-06 | 个人身份及授权范围、两用户隔离、即时撤权、旧 epoch 在途阻断、缓存及 Context 无泄漏；基本常驻恢复和资源边界经实证 | #9、#11、#13、#14，FR-08/09/11 |
+| EP-07 | 最小 Atlas 工程界面使用真实授权数据，基础个人感知、来源定位、变化与提醒恢复可用；Agent 最小授权 Context/宿主定位按确认范围验证，不提前要求完整会话子任务视图 | #13、#17–20 及 T04 适用任务，FR-09/10/13、原 P2 |
+| EP-08 | 人工语义核实、反馈、独立复验、重新发布与运行验证；错误隔离、修正不生成伪业务事件、失败可恢复 | #12、#13，ED07，FR-07 |
+
+以上为里程碑聚合检查，不重复定义详细测试或减免原 FR/P2。已有切片只覆盖适用范围，不能将任务关闭直接等同 EP 通过。每项须关联 Issue、PR/commit、环境、输入/独立期望/实际结果、权限及残余风险，用户确认后才可认定 Pilot Ready；未完成项必须明确阻塞。实际未知企业接入始终需要单独的本地访问、数据处理和模型外发授权，企业资料及凭据不进入公共资产。试接入成功不是 FR-12 或第一代整体自动通过，正式发布仍按原矩阵审查。
+
 ## 并行研发与持续决策
 
-遵循 [双轨研发与决策治理](DEVELOPMENT-GOVERNANCE.md)（GOV-001）：理论专项与已授权工程切片并行，工程反馈驱动理论修订。T01 总体架构方向已确认；T02 智能 Adapter 于 2026-12-06 Theory Complete（工程验证开放）。[T03 感知事件体系](PERCEPTION-ARCHITECTURE.md) 于 2026-12-07 Theory Complete（最终状态、验收设计与限制见 PER-007，工程验证开放）；T04 另行启动；GitHub 自用验证为候选场景。此机制不改变 SIM-03 当前任务、S0–S10、原 P2 或发布门槛；新增实施范围须独立确认并归档。
+遵循 [双轨研发与决策治理](DEVELOPMENT-GOVERNANCE.md)（GOV-001）：理论专项与已授权工程切片并行，工程反馈驱动理论修订。T01 总体架构方向已确认；T02 智能 Adapter 于 2026-12-06 Theory Complete（工程验证开放）。[T03 感知事件体系](PERCEPTION-ARCHITECTURE.md) 于 2026-12-07 Theory Complete（最终状态、验收设计与限制见 PER-007，工程验证开放）；T04 另行启动；GitHub 自用验证沿用现有 #5，作为试接入首个公共平台实证入口。此机制不改变 SIM-03 当前任务、S0–S10、原 P2 或发布门槛；新增实施范围须独立确认并归档。
 
 理论专项统一遵循 [GOV-002 / T-DoD](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)。现行理论入口与资产归属见 [项目文档导航](README.md)，具体退出证据见各专项最终审查，不在产品路线重复维护历史状态、图表数量或验收清单。T02 权威交接见 [专项成果入口](ADAPTER-ENGINEERING-DESIGN.md)；工程授权及真实验收不因理论退出改变。
 
 ## T02 工程化需求及任务
 
-[WB-REQ-003 / #8](https://github.com/LordVenatagon/dsh-workbench/issues/8) 为 T02 工程化需求，关联第一代目标 #2；不是新增需求上层业务模型。权威设计见 [ADP-001–007 与架构图](ADAPTER-ARCHITECTURE.md)。任务为 GitHub Issues：[#9 SIM04](https://github.com/LordVenatagon/dsh-workbench/issues/9)、[#10 SIM05](https://github.com/LordVenatagon/dsh-workbench/issues/10)、[#11 SIM06](https://github.com/LordVenatagon/dsh-workbench/issues/11)、[#12 SIM05/06 反馈](https://github.com/LordVenatagon/dsh-workbench/issues/12)、[#13 SIM07](https://github.com/LordVenatagon/dsh-workbench/issues/13)、[#14 SIM08](https://github.com/LordVenatagon/dsh-workbench/issues/14)。以 Issue 内验收和依赖为权威，不重复建立任务文档。[#4/CODEX-TASK-01](https://github.com/LordVenatagon/dsh-workbench/issues/4) 已验收关闭；#9 已提交 PR #15 待审，后续按依赖逐项授权，真实来源 #5 单独授权。[Issue #3](https://github.com/LordVenatagon/dsh-workbench/issues/3) 记录了私有 Project 及 #1–#5 原生关系的验证。
+[WB-REQ-003 / #8](https://github.com/LordVenatagon/dsh-workbench/issues/8) 为 T02 工程化需求，关联第一代目标 #2；不是新增需求上层业务模型。权威设计见 [ADP-001–007 与架构图](ADAPTER-ARCHITECTURE.md)。任务为 GitHub Issues：[#9 SIM04](https://github.com/LordVenatagon/dsh-workbench/issues/9)、[#10 SIM05](https://github.com/LordVenatagon/dsh-workbench/issues/10)、[#11 SIM06](https://github.com/LordVenatagon/dsh-workbench/issues/11)、[#12 SIM05/06 反馈](https://github.com/LordVenatagon/dsh-workbench/issues/12)、[#13 SIM07](https://github.com/LordVenatagon/dsh-workbench/issues/13)、[#14 SIM08](https://github.com/LordVenatagon/dsh-workbench/issues/14)。以 Issue 内验收和依赖为权威，不重复建立任务文档。[#4/CODEX-TASK-01](https://github.com/LordVenatagon/dsh-workbench/issues/4) 已验收关闭；#9 / PR #15 已验收关闭，后续按依赖逐项授权，真实来源 #5 单独授权。[Issue #3](https://github.com/LordVenatagon/dsh-workbench/issues/3) 记录了私有 Project 及 #1–#5 原生关系的验证。
 
 ## 长期验证环境
 
