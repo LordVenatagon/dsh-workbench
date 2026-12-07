@@ -87,6 +87,12 @@ Keep custom automation in versioned scripts or GitHub Actions. CI should run tes
 5. The user decides merge and acceptance separately. Record the explicit decision before setting Execution=Accepted, filling an observed end date or closing the approved Issue. Obtain separate acceptance for the parent requirement.
 6. The future read-only GitHub Adapter in #5 captures available fields, relationships, PR/CI and supported history after separate authorization. Preserve source IDs, evidence and unknowns. File a defect with raw evidence, intended semantics and an independently verified correction when needed.
 
+### Standing authorization for acceptance sync / 验收状态同步默认授权
+
+The repository owner approved this standing authorization on 2026-12-07 for [DSH Workbench Development, Project #1](https://github.com/users/LordVenatagon/projects/1) and its existing items from `LordVenatagon/dsh-workbench`. After an Issue records the owner's explicit acceptance, Codex may set that item's custom `Execution` field to `Accepted` and read it back without asking again. Verify the repository, Project, stable work item ID and acceptance record first. [WB-TASK-004 / Issue #9](https://github.com/LordVenatagon/dsh-workbench/issues/9) is the first verified example.
+
+Use a currently authorized owner channel. The signed-in GitHub web session is a fallback when the available API or credential lacks Projects access. GitHub CLI's [`project` OAuth scope](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps#available-scopes) grants read and write access to user and organization Projects. The default operational authorization here is restricted to Project #1 and the single field above. Changes to credentials or grants, acceptance decisions, dependent task activation, Issue closure, merging, publishing and access changes retain their separate authorization requirements.
+
 ### Activity comment format
 
 ```text
