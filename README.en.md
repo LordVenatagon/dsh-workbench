@@ -8,9 +8,13 @@ Connect. Understand. Perceive. Collaborate.
 
 [中文](README.md) | English
 
+**[Workbench Live Demo](https://lordvenatagon.github.io/dsh-worknerve/)**
+
+Try the interactive prototype with synthetic data in your browser. No download, installation, or sign-in required. The production release is pending.
+
 Connect existing enterprise systems. Start with requirements, follow related tasks and agent sessions down to execution, and bring execution evidence back into the business view.
 
-[Why](#why-build-it) · [Example](#a-requirement-through-the-workbench) · [How it works](#how-it-works) · [Vision](#from-perception-to-collaboration) · [Try the prototype](#quick-start)
+[Why](#why-build-it) · [Example](#a-requirement-through-the-workbench) · [How it works](#how-it-works) · [Vision](#from-perception-to-collaboration) · [Quick start](#quick-start)
 
 </div>
 
@@ -167,14 +171,14 @@ The [market and product research area](docs/research/market/README.md) tracks us
 
 ## Quick start
 
-The prototype and reference implementations can be explored today; there is no released DSH plugin to install. Clone the project repository:
+Open the [Live Demo](https://lordvenatagon.github.io/dsh-worknerve/) to use the Workbench interaction prototype. To inspect the design assets or run the reference implementations, clone the repository:
 
 ```sh
 git clone https://github.com/LordVenatagon/dsh-worknerve.git
 cd dsh-worknerve
 ```
 
-**Explore the UI:** Open the standalone [Atlas HTML prototype](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html) in a browser. No enterprise credentials are needed. Do not modify the frozen original; GitHub file preview is not equivalent to running HTML.
+**View the frozen design asset:** Open the standalone [Atlas HTML prototype](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html) in a browser. No enterprise credentials are needed. Do not modify the frozen original; GitHub file preview is not equivalent to running HTML.
 
 **Run reference regressions:** Verified environment: Node.js 22.16.0, Python 3.13.5, jsonschema 4.26.0. Use an existing Python environment or install jsonschema from an organization-approved mirror. From the repository root:
 

@@ -8,9 +8,13 @@ Connect. Understand. Perceive. Collaborate.
 
 中文 | [English](README.en.md)
 
+**[在线体验 Workbench](https://lordvenatagon.github.io/dsh-worknerve/)**
+
+直接在浏览器体验合成数据交互原型，无需下载、安装或登录。生产版尚未发布。
+
 连接企业已有系统，以需求为入口感知业务进展，向下连接任务、Agent 会话和执行过程，让执行证据回到业务视角。
 
-[为什么做](#为什么做) · [使用场景](#一个需求如何贯穿工作台) · [实现方式](#它是如何实现的) · [愿景](#从感知走向协作) · [体验原型](#快速开始)
+[为什么做](#为什么做) · [使用场景](#一个需求如何贯穿工作台) · [实现方式](#它是如何实现的) · [愿景](#从感知走向协作) · [快速开始](#快速开始)
 
 </div>
 
@@ -167,14 +171,14 @@ DSH WorkNerve 采用可扩展的 Canonical Protocol：用稳定身份、实体�
 
 ## 快速开始
 
-目前可体验原型和参考工程，而非安装正式 DSH 插件。先克隆项目仓库：
+打开 [在线体验](https://lordvenatagon.github.io/dsh-worknerve/) 即可使用 Workbench 交互原型。查看设计资产或运行参考工程时，可克隆项目仓库：
 
 ```sh
 git clone https://github.com/LordVenatagon/dsh-worknerve.git
 cd dsh-worknerve
 ```
 
-**体验界面：** 用浏览器打开独立的 [Atlas HTML 原型](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html)。无需企业凭据，不修改冻结原件；GitHub 文件预览不等于浏览器运行。
+**查看冻结设计资产：** 用浏览器打开独立的 [Atlas HTML 原型](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html)。无需企业凭据，不修改冻结原件；GitHub 文件预览不等于浏览器运行。
 
 **运行参考回归：** 已验证环境为 Node.js 22.16.0、Python 3.13.5、jsonschema 4.26.0。使用现有 Python 环境或从组织允许的镜像安装 jsonschema。以下命令从根目录开始：
 
