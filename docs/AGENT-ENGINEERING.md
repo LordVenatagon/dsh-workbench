@@ -85,3 +85,18 @@ AGENTS.md 保持必要约束与知识入口，不重复大段规范；长期知�
 沿用 ChatGPT（产品架构与独立审计）、Codex（工程实施与实证）、GitHub（共享事实源）及用户（最终决策）的分工。项目真实研发活动可作为后续授权的产品 dogfooding 场景：真实 GitHub 需求与任务 → Agent 工作及交付 → PR/CI 证据 → Workbench 感知 → 发现缺口 → 反馈下一轮工程改进。区分真实研发事件、合成业务事件及人工确认状态；Agent/PR/CI 完成不自动代表业务需求完成。未授权自动化不启动，真实研发场景不替代独立模拟验证或授权真实企业验收。
 
 当前仍执行 [CODEX-TASK-01 / SIM-03](CODEX-TASK-01.md)，原 [发布矩阵](FIRST-RELEASE-GATES.md) 不变。能力审计、专项试验、可观测性增强及产品级接入按后续授权任务安排，不为建设 Harness 而延迟当前必要交付。不强制新增插件、Skills、配置、任务管理数据库或 CI 服务。
+
+## 9. 多人多 Agent 可复用工作流
+
+以下是统一 Markdown 工作流入口，可由任何获准 Agent 直接使用；按 [GOV-003](DEVELOPMENT-GOVERNANCE.md#9-gov-003--共同理论建设与多参与者工程治理) 执行，不依赖特定模型或付费插件。无工具/权限时记录限制，不虚构检查；不要读取非必要历史或隐藏验收材料。只在实际授权范围写入 GitHub。
+
+| 工作流 | 输入 | 操作与输出 |
+| --- | --- | --- |
+| architecture-review | RFC/Design PR、当前 main 与受影响契约 | 识别 L0–L3；独立比较方案、反例、兼容、安全、范围及 TD 缺口；逐项指出来源、风险、阻塞/非阻塞、修订条件；输出 Recommend / Changes Requested / Blocked，绑定 head SHA；不得代人批准 |
+| task-readiness | Issue、最新架构、依赖、环境 | 对 TR-01–08 逐项检查；查重、实际依赖状态、授权、资源隔离；输出 Ready candidate / Blocked / Proposed 建议及证据；获授权人类才可确认 Ready |
+| task-execution | 已授权 Ready Issue、领取记录、基准 | 核实唯一主执行者及写入范围；独立分支或 worktree、复用现有实现、实际测试；记录证据及限制，提交 PR 与 Review Ready/Blocked 建议；不得自行验收 |
+| task-verification | Issue、PR head/base、CI、独立环境 | 独立按 V1–V4 与任务既有验收逐项 Pass/Fail/Blocked/Not Run/N/A；区分静态/模拟/真实/盲测证据，核对实际运行 SHA、制品摘要、失败判据；输出缺陷、阻塞及验收建议，不直接改实现、合并或关闭 |
+
+通用调用语句：读取本仓库最新 AGENTS.md、GOV-003 及对应任务权威资产，执行 <工作流名称>，目标为 <Issue/PR>，报告人类责任人、基准 SHA、证据链接、逐项结果、风险和下一步；不越权。详细验收矩阵继续引用原所有者文档，不重复建立。报告直接进入关联 Issue/PR；审查结论需由明确授权的人类本人核实、批准。Agent 输出不是人类审批记录。
+
+#10 实施者仅读取公开开发材料；验收 Agent 仅在独立验收人员授权域内工作。避免将 oracle、seed、管理凭据或隐藏测试结果明细放入 Builder 可访问的聊天、仓库、日志、缓存或 CI artifact。详见 [Development Lab](SELF-HOSTING.md#7-多人协作与-development-lab)。
