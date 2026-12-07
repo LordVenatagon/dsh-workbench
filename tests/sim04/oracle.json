@@ -1,0 +1,12 @@
+{
+  "initial": {
+    "orchid": {"sourceState": "Resolved", "phase": "acceptance", "execution": "active", "completion": "not-complete"},
+    "cedar": {"sourceState": "Resolved", "phase": "closure", "execution": "ended", "completion": "complete"}
+  },
+  "orchidPersonalInitial": ["FOLLOW", "R1", "T1", "T2"],
+  "orchidPersonalAfter": ["FOLLOW", "R2", "T2"],
+  "bobWork": ["R4", "T3"],
+  "initialAssociations": [["T1", "R1"]],
+  "afterAssociations": [["T1", "R1"], ["T2", "R2"]],
+  "reopened": {"externalId": "R1", "source": "cedar", "at": "2026-12-02T09:00:00.000Z"}
+}

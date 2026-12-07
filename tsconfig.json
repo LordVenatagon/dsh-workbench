@@ -9,5 +9,5 @@
     "strict": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "tests/sim03/**/*.ts"]
+  "include": ["src/**/*.ts", "tests/sim03/**/*.ts", "tests/sim04/**/*.ts"]
 }

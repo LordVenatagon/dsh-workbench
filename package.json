@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --disable-warning=ExperimentalWarning --test tests/sim03/*.test.ts"
+    "test": "node --disable-warning=ExperimentalWarning --test tests/sim03/*.test.ts tests/sim04/*.test.ts"
   },
   "dependencies": {
     "ajv": "8.18.0",
