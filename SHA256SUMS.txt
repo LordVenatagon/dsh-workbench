@@ -66,7 +66,7 @@ f52a7b252585dd95c2898c2a70215829d6804b10b4a540946068138a17648ebc  ./docs/enginee
 40cdbd17c990ae493769459c65859d87edb0fe49dcaf7e8c8992b35e77287244  ./docs/reports/WB-TASK-001.md
 6d2356e0d4218f68101b8fb7d39fb56e55abe611470bd876c3b01075c7793ba3  ./docs/research/market/2026-12-06-market-landscape.md
 b2cb2f40ac05aea96f512c7e01eb0d709434e1bab335f5d8677fc35f4df03827  ./docs/research/market/2026-12-06-open-source-and-services.md
-e412c00b187d90b0bf60b10c9ab47522286cc1696aec04507e8c560b9f192e3a  ./docs/research/market/README.md
+433733cb2ad54dce93b8b2d5afee9857d18be15607524bd31bf8bd116d170dde  ./docs/research/market/README.md
 2fa6421dc132a32a2e38b672a4a2e9a461a913032204416b5cdaa9dd10e69edf  ./evidence/p21.tap
 130daaf873f2de51a34a59aabf553d6855c47f5e336cdedb1313acd56c21e0ab  ./evidence/s1.txt
 0216d063e44442d54d7ea94fb824fb0f0be025e1af57b07a6e8e263a68ffc6a0  ./evidence/sim02.txt
@@ -159,3 +159,4 @@ f418eb1b15486212c027c89621de6fce8a0e61969711117a17b7f05a9a6180b0  ./scripts/buil
 4789b8e3f8c61cc3fa31e8d5f42ce7cbebef260d6d5ad716318b4712d76c767a  ./scripts/tests/test_bootstrap_project.py
 53f817b35f55fe63d33ea16e6c76d50798be2414c8a3d33f32f0f6e81520c6a8  ./scripts/verify_pages.py
 57d45dfc2fafc6653a045fdb90291da6f01f60949dd6b21a69b04d13cc288dac  ./docs/research/market/2026-12-07-open-source-workspaces.md
+63c97484e89854a3ca6170a591dd3ad987ccc8e5504efcad66387b7f2d2fd97f  ./docs/research/market/2026-12-07-source-license-audit.md
