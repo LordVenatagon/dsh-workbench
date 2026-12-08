@@ -185,3 +185,47 @@ flowchart TD
 合成反例：企业 A/B 同用公共 GitHub Adapter，A 将 closed 映射待测试、B 将其映射完成（按各企业真实权威核实）；共享公共采集组件、各自精确扩展及规则版本，独立身份/授权/水位。A 升级映射不改变 B；旧版本在途结果受 generation/epoch 栅栏阻断；未完成分页不准宣称全量；验证失败不得发布候选。后续系统知识资产不需要改现有读取 SDK；未来写能力单独批准及设计，不扩展当前 ReadPort 为任意 execute。验收候选：版本不兼容拒绝、未知能力安全回退、重名不能覆盖、缺依赖独立拒绝、插件无 DB/秘密访问、撤权后不提交/发布、旧只读 Adapter 在新核心兼容范围内仍正常。沿用 C08/ED06 独立验收，不增加 FR/EP；实际隔离、包格式、运行边界和性能未实证。
 
 研究状态：上述为静态源码对照，未执行上游代码、未引入依赖、未锁定新 SDK ABI。下一轮研究持久化/增量/事务（CouchDB、OpenMetadata 等），以完整第一大版本和长期原则反向检验。
+
+## 4. DSH 原生软件架构与 WorkNerve 宿主承接
+
+研究状态：2026-12-08，静态源码对照 / Proposed；宿主能力优先复用，不扩大第一大版本 DSH 原生范围，不重开 T04，不改变 FR/P2/EP。DeepSeek Harness 官方 [da0d984](https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8)，另一个桌面项目 Dataelement DSH Desktop [edcbafc](https://github.com/dataelement/dsh-desktop/tree/edcbafcdd8e792a87d3029865ed4c4fe977df06b)，两仓根许可声明 MIT，不视为所有子包或商业功能许可已经核实。固定源码不是用户实际安装版本或发行 tag，不能推断旧版本 API 兼容。
+
+### 原生架构证据
+- [官方架构](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md)、[Cordis 入门](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md)：服务注入、可替换插件、类型化事件、可逆 effect，Profile/Bundle 有序 patch；[base patch](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/cordis.patch.yml) 激活依赖服务就绪而非 YAML 行序；[web-app patch](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/web-app/cordis.patch.yml) 组合 Web 特有能力。宿主 Profile 可组合，核心 AgentLoop 也可替换。借鉴 capability seam、显式依赖、可撤销注册和装配入口；不将 Cordis 变成 WorkNerve 业务领域的必需框架。
+- [AgentLoop](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/index.ts#L284-L352) 注入 agents/sessions/llm/tools/systemPrompt/sessionProjections/sessionData，effect 注册 factory 与 ownership.dispose；[SessionStore](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session-store/src/index.ts) 持久会话 append 与插件记录；[Scope](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/scope/src/index.ts) 作用域身份及可等待 dispose。区分持久 session/event、活跃 agent/*、能力拦截事件，非所有事件都持久；DSH Scope 管 Agent 注册可见性与生命周期，不等同企业 ACL。
+- [WebServer](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host/webserver/src/index.ts) 路由注册、默认 required admission 与 Peer；[Gateway](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/src/index.ts) typert/remoteAccess、请求与事件授权；[Client Modules](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/src/index.ts) 扫描 dsh.client 双端入口并装配浏览器图。复用已有可信宿主入口候选，不再造通用 HTTP/RPC、插件市场和会话 UI；宿主准入后还需 WorkNerve 对业务数据、授权分区、模型交付进行独立校验。不得用旧 profile 默认信任推断当前权限。
+- [Jobs](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/jobs.zh.md) 通用后台执行记录和终态，可能在 turn/end 后结算，缺终态不得补造；[Schedule](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/src/index.ts) 宿主级任务、时间及持久状态，官方 [文档](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/schedule.zh.md) 说明其核心投递语义为 Session inbox 与回执而非任意后台采集调度；[Workflow](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/workflow.zh.md) 是可选执行引擎，模型 JS 脚本+JSON meta/args+parent Agent，通过 PTC 运行并启动 subagent，支持取消、结果状态和子 Agent 上限，phases 只供进度展示。后续业务工作流的任务分解、系统知识、授权/审批、证据和正式事实仍由 WorkNerve 负责；DSH 承接执行机制候选，不先造第二 AgentLoop/通用 Agent 调度器，不把 DSH Workflow result 当企业验收。是否适合确定性 Adapter 调度须实测，不能每次同步唤醒 LLM。
+- Dataelement Desktop [workbench index.js](https://github.com/dataelement/dsh-desktop/blob/edcbafcdd8e792a87d3029865ed4c4fe977df06b/packages/dsh-desktop-workbenches/index.js) 注册 connection.fetch 路由、可选工具/管理器；[client.js](https://github.com/dataelement/dsh-desktop/blob/edcbafcdd8e792a87d3029865ed4c4fe977df06b/packages/dsh-desktop-workbenches/client.js#L1339-L1430) register/ownsSession/open 等；[package.json](https://github.com/dataelement/dsh-desktop/blob/edcbafcdd8e792a87d3029865ed4c4fe977df06b/packages/dsh-desktop-workbenches/package.json) 双端入口及精确宿主 peer 范围；[内置开发规范](https://github.com/dataelement/dsh-desktop/blob/edcbafcdd8e792a87d3029865ed4c4fe977df06b/packages/dsh-desktop-workbenches/development-guide.zh.md) 是 2026-10-27 离线快照，本次未核实官网最新版，不作为安装验收规范。desktopWorkbenches.register 与原生会话 ownership 只在该宿主确认，不假定普通 DSH Web 具有此服务或与当前 Harness master 相容。Workbench ownership 不替代 CTX 的多对多 Binding。
+
+### 综合宿主候选
+```mermaid
+flowchart TD
+ subgraph D[DSH 原生能力]
+ HOST[Profile / Cordis]
+ WEB[Web / Gateway / Client Modules]
+ AG[Agent / Session / Tool / Workflow / Jobs]
+ HOST --> WEB
+ HOST --> AG
+ end
+ subgraph W[WorkNerve]
+ CLIENT[Atlas client / optional Desktop registration]
+ BR[DSH Host Bridge / composition]
+ CORE[可信领域内核]
+ PER[Perception / Context]
+ RT[Adapter Runtime / Control]
+ F[Canonical / Evidence]
+ CLIENT --> BR
+ BR --> CORE
+ CORE --> PER
+ CORE --> RT
+ RT --> F
+ PER --> F
+ end
+ WEB <-->|受控调用 / UI| CLIENT
+ AG <-->|真实执行与会话证据| BR
+ HOST --> BR
+ RT <-->|窄 SDK / ReadPort| EXT[获准企业 Adapter]
+```
+候选原则：Cordis 仅用于当前 DSH adapter/装配入口和宿主生命周期；领域模块构造函数与端口可独立测试，不在核心导入 ctx/DSH 包；Adapter SDK 不依赖 DSH，更不让企业 Adapter 直接挂入全权 Cordis context。UI 和后台运行有独立生命周期，宿主插件卸载必须解除注册、停止新运行、取消或排空受控在途工作并回收，已知撤权立即阻断交付。DSH 自身 sandbox 用于实际获准执行场景；能否隔离企业生成代码需 ED06 真实 Windows/目标宿主负例，未验证不得执行不可信代码。未来工作流通过 WorkNerve 业务规划与授权执行端口复用 DSH workflow/subagent（实际兼容后），而非绑定 DSH workflow script 为唯一业务计划格式。
+
+宿主实证仍需确认：实际安装 DSH/Node/profile/插件 API 和 Web/另一个 Desktop 版本；可用的 scoped session/event replay 与定位、可信 Peer 和实际模型目的地、UI 关闭后后台持续性、卸载/重载资源清理、企业 Adapter 安全隔离、凭据与持久化。复用宿主能力不降低现有 FR/EP/CTX 预期；没有能力时依据原契约降级/阻断。只读源码审查，未运行或安装任何上游包，未选定 Cordis 为 WorkNerve 核心框架，未更改工程授权。后续数据内核、事件及 UI 研究加入 DSH 的 storage/session projection、gateway 和 client 模块源码对照，仍以领域职责和真实适用性决策。
