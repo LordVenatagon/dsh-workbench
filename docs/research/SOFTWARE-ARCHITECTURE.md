@@ -234,6 +234,40 @@ flowchart TD
 
 宿主实证仍需确认：实际安装 DSH/Node/profile/插件 API 和 Web/另一个 Desktop 版本；可用的 scoped session/event replay 与定位、可信 Peer 和实际模型目的地、UI 关闭后后台持续性、卸载/重载资源清理、企业 Adapter 安全隔离、凭据与持久化。复用宿主能力不降低现有 FR/EP/CTX 预期；没有能力时依据原契约降级/阻断。只读源码审查，未运行或安装任何上游包，未选定 Cordis 为 WorkNerve 核心框架，未更改工程授权。后续数据内核、事件及 UI 研究加入 DSH 的 storage/session projection、gateway 和 client 模块源码对照，仍以领域职责和真实适用性决策。
 
+
+### 第一大版本 DSH-native 深度融合策略（决策候选，2026-12-08）
+
+用户提出第一大版本与 DSH 的绑定深度问题；结合本节宿主源码证据及 §9 开放业务空间/会话 UI，推荐 **产品原生深度融合、运行能力优先复用、领域权威与依赖方向独立**，待用户确认。不是将 WorkNerve 降为 MCP 外围工具，也不是要求第一大版本提供独立可发行应用或其他 Agent 宿主；遵循产品路线现行边界。区分产品、运行、代码、数据四个维度：DSH 是第一大版本主应用入口、原生会话与 Agent 执行权威、客户端装配及插件生命周期宿主；WorkNerve 负责业务目标、事实、关系、感知、企业资产与授权、业务工作范围、执行归因及结果核实。原生 UI/Conversation Node/slots、Session/Turn/Step、Tools/Context、Agent/Subagent/Jobs/Workflow 等由实际可用 DSH 能力承接；不是提前承诺这些全部在 Connected Perception 实施。业务计划不能以宿主脚本为唯一存档格式，宿主真实执行状态不被 WorkNerve 重写；正式业务状态仍以来源权威为准。
+
+```mermaid
+flowchart TD
+ subgraph HOST[DSH-native product and execution host]
+ UI[Native app / workspace / conversation / slots]
+ EXEC[Agent / Session / Tools / Jobs / Workflow]
+ BOOT[Cordis / plugin composition / gateway]
+ end
+ subgraph INTEG[WorkNerve DSH integration family]
+ CLIENT[Native UI contributions and presentation adapters]
+ BRIDGE[Session / execution / delivery bridge]
+ ROOT[DSH composition and infrastructure adapters]
+ end
+ UI <--> CLIENT
+ EXEC <--> BRIDGE
+ BOOT --> ROOT
+ CLIENT --> PORT[WorkNerve public capability contracts]
+ BRIDGE --> PORT
+ ROOT --> CORE[WorkNerve domain runtime]
+ PORT --> CORE
+ CORE --> DATA[Owned business data / authorized reactive views]
+ CORE <-->|controlled contracts| ADP[Enterprise Adapter SDK / isolated executor]
+ TEST[Independent test composition] --> CORE
+ ```
+
+图为运行与装配，不是严格 import 图。代码依赖方向 Host implementation→application/domain ports→domain/contracts；核心领域不能 import DSH/Cordis context、原生 UI 或会话具体类型。DSH bridge 可充分使用公开原生 API，无需先做所有宿主的最小公分母或为每个 DSH service 造空抽象；仅在涉及业务调用者、会话定位、执行结果、交付权限、资源生命周期、数据/通信设施等跨边界位置建窄 ports。UI 组件可直接使用批准的 DSH slots，纯业务投影和状态不依赖 renderer；第一大版本默认候选是 DSH 内装配可信后台 + 原生客户端（进程内/独立进程属实证决定），需要隔离的 Adapter 执行、长任务或存储可有独立运行边界，不以部署独立作为领域独立证明。可复用宿主凭据、安全路径、RPC、配置等，但须满足原契约；工作台业务数据库/事实权威、企业制品格式及权限不能变成宿主会话附属数据。共享 DSH 基础设施需可导出/迁移的合法数据路径；不承诺自动搬迁所有 DSH 会话历史。
+
+优先级：公开稳定原生 extension seam > 版本适配/官方可扩展点贡献 > 有期限并可维护的必要补丁（另行审查授权）；默认不维护长期 DSH fork，不以修改私有内部 API 作为交付前提。兼容策略围绕一个真实可支持的 DSH 版本/明确版本区间及能力探测、契约测试；范围待真实环境验证。独立性验收不要求现在交付 standalone 产品，而要求纯领域测试入口无需 DSH、企业 SDK 不依赖 DSH、宿主替换不会迫使更改 EntityRef/业务事实/权限权威/知识制品；未来迁移仍需新的客户端装配、会话/执行 bridge、实际能力适配及可能的数据迁移。DSH 停止时不承诺后台常驻；UI 关闭和宿主停止语义分离。实际 DSH 无安全交付/隔离/可靠定位等能力时，按既有 FR/CTX/C08 降级或阻断，不凭深度绑定免除验收。具体技术和范围未确认，无新增工程授权。
+
+
 ## 5. 扩大源码对照：运行资源、数据提交、权限与持久工作流（Research / Proposed）
 
 2026-12-08；在 §1–4 基础上扩大独立样本，目标是反证总体结构而非增加依赖。基准 76039950f5c28f87fe9d7b0745d59d83d835a450。遵循产品愿景的长期不变量、第一大版本完整闭环与当前交付切片。未改变 T01–06、Atlas、rc.2、FR/P2/EP 或工程授权。
