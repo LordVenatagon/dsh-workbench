@@ -1240,3 +1240,159 @@ sequenceDiagram
 
 未决：Effect A/B H1–H4 对照（§12），真实 DSH client/build/peer 兼容、业务权限送达与隔离，数据库单独选型（驱动、事务、迁移、日志、恢复），本地运行拓扑性能 H3/H5。若 Effect 不满足条件，只更改 runtime 实现与组合层，不改纯 core/SDK/DTO；若 TanStack 未证收益则不引入。TD-02 有包/依赖/责任证据，TD-03/04 部分接口和运行时序，TD-05/06 后续以现有 oracle/反例补细节，TD-07 领域优先软件组织方向已确认，仍需收敛数据库、关键接口及实证分支，TD-08 待详细设计及最终交接；不宣称理论完成、工程 Ready 或改变授权。下一轮集中完成数据库选型、核心类型/端口、实际提交/授权/感知调用链及失败恢复；局部可逆文件名由 Codex 实施。
 
+
+## 14. DD-01 数据内核与持久化详细设计（Proposed，2026-12-08）
+
+基准 75ea24ac6bb24f68ae026c0a76ebd9d9cfb379b8。用户确认 §13 纵向领域模块化后进入核心软件详细设计。承接 §6 数据内核研究，不另立 Canonical 或 C08 权威。以 SEM-002/003/005、[C05/C08](../adapter/T02-INTEGRATION-CONTRACT.md)、PER-003/005、CTX-04、T05、ED06/07、FR/P2/EP 和 [rc.2 原始 schema](../../reference/S1-RC02-05/schemas/protocol.json)（本轮实读 blob 943f53f97df6ddc1e965c9e77eeba790d4eeab0b）为基线；rc.2 已定义 EntityRef/SourceRef/Relation/Evidence/Assertion/Resolution/Event/FactQuality/Snapshot/Delta，不以私有表改变其语义。范围当前 Connected Perception，验证后续 V1 系统知识/任务/执行的接缝而不提前建表。目标 TD-02/03/04/05/06/07 的数据部分，非整体 Theory Complete 或新工程授权。
+
+### 1. 数据库选择与部署
+
+首选 SQLite（本地嵌入、关系事务、索引与有界关系查询），PostgreSQL 为实际多客户端共享数据服务/写并发需求出现后的候选，PGlite 为本地 PG 备选，DuckDB 后续只读分析，图/向量库仅在有实证查询需求时作可重建的授权派生索引。不能以多系统关系多就引入多套写权威。PGlite 官方 [about](https://pglite.dev/docs/about)、[getting started](https://pglite.dev/docs/) 表明 WASM PG 可 npm 分发与本地持久化但单连接，尚未检验该工作负载的 fsync/恢复/资源；[DuckDB concurrency](https://duckdb.org/docs/stable/connect/concurrency.html) 偏分析、不同写入并发模型；[PG isolation](https://www.postgresql.org/docs/18/transaction-iso.html) 与 [RLS](https://www.postgresql.org/docs/18/ddl-rowsecurity.html) 是未来服务端候选，RLS 不是 WorkNerve scope/fence 的替代。§6 源码证据复用。
+
+驱动优先 node:sqlite（[Node SQLite API](https://nodejs.org/api/sqlite.html)，现有 ADR0001 已有 Windows 合成切片实证），备选 better-sqlite3（[source/README](https://github.com/WiseLibs/better-sqlite3)，[release notes](https://github.com/WiseLibs/better-sqlite3/releases)，发布版本的预编译分发实际闭包须核实）；不按 npm 包版本推断内含 SQLite 版本。真实 DSH/Node 可用性、SQLite 修复版本、取消/故障、离线依赖闭包均为准入条件。SQLite [WAL](https://www.sqlite.org/wal.html) 公告 WAL-reset corruption 修复 3.51.3 及后续（也有指定回补分支）；运行时核实 SELECT sqlite_version() 及适用修复/维护版本，不能以旧测试代替安全验证。无实际合规驱动则阻断选型，不能下载未审二进制、用户端编译或绕过内网。现有 ADR0001 仍适用其切片，不为理论改现有代码。
+
+建议 WorkNerve 自有 DB 文件，单个受信 runtime 所有者维护全部必须原子提交的表族，不放入 DSH 会话库、不将数据库开放给 Adapter/Agent/UI。单 writer admission，默认选择一个连接由可信所有者管理；短读事务可按真实负载增加 read-only connections，但同主机、受保护路径、WAL checkpoint/长读预算及版本修复验证必需。同步 SQL 若占用 DSH 事件循环超出 P2/宿主交互预算，应将**事务协调与当前 fence 所有者一同**移至专用 trusted worker/进程，不能只拆 DB writer 然后以异步 RPC 猜测撤权顺序。Effect 内存队列不持有事实权威。当前不以 DB 文件建立每源独立库（跨域原子组不能拆），默认本地安全环境一库；多企业产品后置、安全分区仍强制。凭据秘密独立由 Broker 管理，SQLite 默认明文，不等同加密；DB/WAL/SHM/备份/日志都受企业允许的 OS ACL/目录、磁盘保护及保留规则保护，若企业要求加密且无法证明，则不得持久化该数据。禁止把 WAL 数据库放共享网络路径；备份采用一致快照/官方 backup 机制，不只复制活跃 .db；恢复后重新验证身份、权限和 guard，不回滚授权。
+
+SQLite 初始候选配置：foreign_keys=ON（每连接核实）；journal_mode=WAL（真实文件系统验证）；synchronous=FULL（持久回执优先，[PRAGMA](https://www.sqlite.org/pragma.html)）；busy_timeout/队列预算有限且不阻塞宿主长时间；禁加载扩展、参数化预编译 SQL、受信静态 migration。STRICT/CHECK/复合 FK 在目标版本验证后使用。索引基于真实查询，避免把每个 JSON 字段索引化。数据库物理 formatVersion、语义/规则版本、rc.2 protocolVersion、view revision 独立。采用显式 SQL migration + 小型 typed repository（先不引入重 ORM，也不造通用数据库框架）；可逆查询构建器及驱动包装按实际实现证据选。SQLite→PG 不是仅换连接串，需 schema、隔离/锁、索引、迁移/回归；保留业务端口而非承诺 SQL 方言透明。
+
+### 2. 数据结构及所有权（私有 schema 候选）
+
+关键原则：来源事实分区与消费视图作用域不同。Source partition 由可信 C08 生成，包含 workspace/principal/sourceInstance/授权范围安全域；一名获准用户可有多个来源分区。跨源身份对齐、Resolution 及关系只在可证授权的消费上下文中建立，不默认把不同 principal 的数据合并。统一 EntityRef 不等于统一授权。私有键 `p` = authorizationPartition；`v` = 可信视图 scope key（principal/workspace/allowed partitions/operation scope + policy 等必要约束；实际版本/fence 独立）；`ek` = canonical EntityRef 的稳定无歧义 codec，或者等价复合键。每个跨记录引用含所属分区/视图和本地逻辑键，禁止仅凭 id join；对外仍用现行 rc.2 ID。源身份不含 revision、credentials 或 generation；logical collection key 遵 C08。内部整数 revision 用安全编码/BigInt 严格检查，不静默截断到 JS 安全整数之外；外部沿原 schema 允许的 revision 表达。
+
+| 表族（示意名） | 逻辑主键 / 关键字段 | 所有权 |
+| --- | --- | --- |
+| source_identity | (p, source logical key); sourceInstanceId/resourceType/resourceScope/externalId/incarnation, entity ref, approved identity lineage | Data / identity |
+| entity_material | (p,ek); type, validated material, source and revision, evidence references | Data / source material |
+| assertion | (p,assertionId); ek, property, typed value, formation, authority classification, observed/valid time, rule version, evidence | Data / assertion |
+| evidence | (p,evidenceId); SourceRef, observedAt, minimal approved locator/digest, ruleRef | Data / provenance |
+| resolution / entity_view | (v,ek,property)/(v,ek); state, selected assertions qualified refs, quality, policy version, canonical payload; exact basis | Data / trusted resolution, view implementation; not two authorities |
+| relation_material / identity_binding | (p,id); typed endpoints, context/validity, evidence/source refs | Data / relations; cross-source derived relation requires explicit verified authority and v scope |
+| authorized_relation_view | (v,id); authorized endpoints and evidence-safe projection, basis | Data/Context authorized projection; rebuildable |
+| business_event | (p,id); type, subject, occurredAt (typed TimeFact), observedAt, source/evidence/detection, lineage | Data / durable occurrence |
+| read_checkpoint | (p,ReadUnitKey); cursorContractVersion, cursor, checkpointVersion, source read continuity | Adapter domain |
+| capability_coverage | (p,instance,stream,capability,scope equivalent keys); source quality and approved coverage | Adapter domain |
+| control_fence / knowledge_guard | (p,scope/instance/group); epoch, generation, guardVersion, approved digest and state | Authorization/Integration Control |
+| commit_receipt / commit_change | (p or trusted transaction scope,commitId); digest, revision, outcome; durable bounded journal ordered by internal sequence and affected keys | Transaction coordination |
+| authorized_view_state / authorized_view_delta | (v,viewRevision); base, current fence/semantic basis, durable projection when continuity can be proved | Context, rebuildable except retained delivery/continuity obligations |
+| perception_state / attention_receipt / consumer_progress | (v,observationId or consumerKey); episode/seen/intent/outcome/cursor, nextDueAt, evaluation basis | Perception; durable non-rebuildable read/notification history separated from derived risk |
+| agent_binding / integration_asset / instance / feedback_case | scoped stable record ID, domain state, version, evidence/approval refs | CTX/T05/T06 respectively |
+
+Above is a logical storage design, not executable DDL or final key codec. Relations within source use composite FK where structurally appropriate; cross-source references are qualified material references plus trusted identity/closure validation, not a fake single-source FK. Use normalized identity, references, property resolution, event and index columns plus validated canonical/extension payload JSON for variable domain shapes; one write authority. Store/assertion evidence many-to-many link tables where required (no unvalidated JSON refs). Do not manufacture event timestamps; null, unknown, missing, deletion distinct per rc.2. Public canonical entity projection and resolution atomically coherent, or invalidate public basis until correct; not two independently writable truths. Internal derived/rebuildable tables clearly marked; authority data, user seen/receipts and unresolved trusted control must not be casually discarded.
+
+Primary query indices: assertion(p,ek,property), entity_material(p,type,ek), source_identity(p,source logical key), relation_material(p,type,fromKey)/(p,type,toKey), authorized_relation_view(v,type,fromKey)/(v,type,toKey), business_event(p,subjectKey,observedAt,id) (business occurrence sorting respects TimeFact), commit_change(internalSequence,scope), read_checkpoint exact key, perception nextDueAt by scope and due state. More indices by EXPLAIN/actual load; public queries never traverse unauthorized vertices then hide them, use trusted authorized projection first. Cross-source materialization with missing authority cannot elevate fallback source. No FTS/vector in initial design; derived index must obey current authorized graph and current guard.
+
+```mermaid
+flowchart TD
+ A[Authorized source material / Adapter] --> B[Validated unit]
+ B --> T[Transaction owner and fence]
+ subgraph DB[One trusted durable DB boundary]
+ S[Source identity / entity material]
+ E[Assertions / evidence / relation / event]
+ R[Trusted resolution and authorized view basis]
+ C[Checkpoint / coverage / capability]
+ F[Control fence / knowledge guard]
+ J[Commit receipt / durable change journal]
+ O[Perception seen / intent / receipt / cursor]
+ K[Binding / Integration / Feedback records]
+ end
+ T --> S
+ T --> E
+ T --> R
+ T --> C
+ T --> F
+ T --> J
+ T --> O
+ T --> K
+ J -.wakeup only.-> V[Authorized Context]
+ R --> V
+ V --> P[Reactive and Perception]
+ P --> T
+ V --> U[Capability / UI / Agent delivery guard]
+```
+
+### 3. Data Kernel + Transaction 的代码位置和接口
+
+```text
+packages/worknerve/src/
+  kernels/data/
+    domain/          # identity, authority resolution, relation/evidence/event invariants
+    application/     # reconcile/materialize/read authorized facts
+    ports/           # fact reader, qualified references, owned repository interfaces
+  kernels/transaction/
+    commit-read-unit.ts
+    commit-observation.ts
+    receipt.ts
+    journal.ts
+    ports/           # atomic store / recovery, narrow transaction commands
+  kernels/authorization/
+    domain/          # policy/decision
+    application/     # mint scoped handles, revoke, coordinate fences
+    ports/           # current fence and trusted caller
+  infrastructure/persistence/
+    sqlite/          # connection owner, repositories, prepared SQL
+    migrations/      # static, versioned, checksum, verification
+  domains/adapter/   # ReadUnitKey / checkpoint and coverage semantics
+  domains/context/   # authorized query, projection, subscriptions
+  domains/perception/# evaluation, personal state, receipts and due work
+```
+
+File names illustrative; `kernels/transaction` is Data Kernel shared commit mechanism, not a second domain authority. Infrastructure implements ports, pure domain does not import DB driver/Effect. Application invokes narrow transactions via Effect runtime bridge; no DB handle exposed. Commands typed in trusted boundary, not public wire schema, no general execute SQL/transaction callback to external modules. Interface shape (reuse exact C08 types; these labels are not new protocol):
+
+```ts
+interface CommitPort {
+  commit(unit: ValidatedReadUnit): Promise<Result<CommitReceipt>>;
+  lookupReceipt(key: TrustedReceiptKey): Promise<Result<ReceiptLookup>>;
+}
+interface AuthorizedFactReader {
+  snapshot(scope: VerifiedReadScope, query: BoundedQuery):
+    Promise<Result<AuthorizedSnapshot>>;
+  neighborhood(scope: VerifiedReadScope, query: BoundedRelationQuery):
+    Promise<Result<AuthorizedNeighborhood>>;
+  changes(scope: VerifiedReadScope, base: ViewRevision):
+    Promise<Result<VerifiedDeltaBatch | ResnapshotRequired>>;
+}
+```
+
+VerifiedReadScope, ValidatedReadUnit, TrustedReceiptKey internally minted/nonserializable runtime capabilities or equivalent verified handles; branded TS alone not security. Receipt lookup checks current authority and digest/partition so no hidden outcome disclosure; trusted recovery may inspect private receipt without making it public. All I/O outside write transaction. Large pure reconciliation can be precomputed from a consistent authorized input and committed only if **all** relevant material/policy/fence basis still matches (including empty membership/competing assertion insertions); otherwise bounded re-evaluation. Cross-domain transaction is explicitly defined command with participants owning their writes, not generic repository giving permission to mutate all tables.
+
+### 4. Commit, projection, and fault behavior
+
+```mermaid
+sequenceDiagram
+ participant A as Adapter application
+ participant V as Trusted validation
+ participant T as Transaction owner
+ participant D as SQLite
+ participant C as Authorized Context
+ participant P as Perception
+ A->>V: Read unit / approved versions / source observations
+ V->>V: Normalize, validate, calculate candidate outside write transaction
+ V->>T: ValidatedReadUnit / id / digest / expected basis
+ T->>D: BEGIN IMMEDIATE, verify current epoch/generation/guard and checkpoint
+ T->>D: Check exact receipt and all input versions
+ alt same committed id and digest, currently allowed
+ D-->>T: Existing receipt; no new write/event
+ else valid new unit and current basis
+ T->>D: Apply facts/relations/evidence/resolution/events/checkpoint/coverage/journal/receipt atomically
+ T->>D: COMMIT
+ D-->>T: Durable success
+ T-->>C: Wakeup, not authoritative delivery
+ C->>D: Consistent authorized basis / journal
+ C->>P: Eligible events and affected dependencies
+ P->>T: CAS personal state + intent/receipt + cursor
+ else stale/conflict/invalid
+ T->>D: Rollback; do not advance cursor
+ end
+ Note over T,D: Uncertain commit outcome: reconcile durable receipt before retry
+ Note over C,P: Final fence recheck before delivery; old views invalidated
+```
+
+Commit steps: trusted admission→bounded network/map→validation→single owner transaction admission→durable fence, exact receipt identity and digest, checkpoint & version comparisons→reconcile safe qualified records/closed references→write all required authoritative changes & internal journal and receipt→commit→notify outside txn. Duplicate replay of same digest returns authorized prior outcome, not a new event; mismatching digest integrity failure. Reject stale basis/epoch/generation/guard before write, no partial watermarks. No network/model/long worker wait inside transaction. Known revoke closes local admission/delivery immediately; writer and persistent revoke are serialized in one trusted boundary; already-linearized commit may complete privately, cannot be newly served under old permission. Ack revoke only on proven durable update, persistence failure fail closed across restart. Cancel is not rollback evidence; unknown outcome lookup receipt, if no receipt and state recovery proven safe, retry same unit key/digest/current authorization; no blind advance. Source failure doesn't invalidate independent others; no unauthorized replay. Corruption/failing rollback isolate owner, no silent reset of authority; derived index rebuild only from safe input, not clearing seen/receipt.
+
+Internal journal sequence not public revision. Initial authorized baseline + durable delta only if compatible current scope/fence/semantic lineage and continuity verified; rc.2 baseRevision must match, revision monotonic not necessarily +1. Initial implementation may use snapshot invalidation fallback where reliable delta not yet proven, but final PER/CTX requirements and FR not waived. Internal journal wakeups may coalesce; business occurrence/receipt durable. Consumer cursor, due work and attention intent atomically persisted; compaction only after relevant durable obligations and retention policy, gap -> authorized resnapshot/recovery (history only when live continuity unproven). Restore from backup reverify current guard/epoch and cannot resurrect old permissions or claim all missing notifications were sent.
+
+### 5. Example and test gates (same C08/PER/FR/P2/EP)
+
+Synthetic REQ-050 deployment: authoritative demand source schedule Dec18→20, test platform says Dec19 without schedule authority. Commit holds separate assertion/evidence and authoritative resolution, event only when comparable business change, checkpoint and receipt same transaction. Agent/UI get allowed view; another user's unseen partition does not affect visible count/path/revision. Later same observation corrected Dec20→21 = knowledge, no business occurrence and no parent cursor advance; quarantine suppresses until verified CAS. DEP-7 failure updates relevant user's view, Perception reevaluation stores own observation/intent/cursor without modifying formal requirement. New system knowledge/task plan may reference this identity but retains separate own state, no invented write scope.
+
+Independent expected tests: (1) inject crash before/after COMMIT/after response lost; exact receipt & fact/checkpoint/event atomic; (2) same digest repeat/no extra event, different digest same key conflict; (3) stale checkpoint/epoch/guard plus revoke race and unknown commit; (4) missing evidence, hidden intermediate edge, hidden authority conflict, different principal / source, no leaked public revisions or counts; (5) graph cycles, empty predicate→new item, bounded query, snapshot/delta base mismatch and journal truncation; (6) full-disk / SQLITE_BUSY / IO error / failed migration / backup recovery, authority fails closed and revocation not restored; (7) baseline P2 500 requirements plus existing §10 synthetic 1k/10k/100k entities at measured relation densities, realistic concurrent DSH generation, measure p50/95/99, RSS, event-loop delay, WAL, transaction hold/queue, index query plan; (8) actual Windows/npm-only approved host, DB file access and credentials isolation, secure backup/retention. No arbitrary timing promise; use existing P2/EP/FR conditions, benchmark before locking runtime placement. Check WAL actual patched engine, driver API, no user compiler, prepared SQL/extension disable; test fixture and independent oracle kept separate. Database schema details next: exact physical fields/codecs/migrations for all current domains after user approves DB direction and core data model; no full executable schema, dependency install, workload benchmark, test or engineering change performed this round. Candidate DB SQLite + node:sqlite primary driver, alternate only based on evidence; no extra release requirements.
