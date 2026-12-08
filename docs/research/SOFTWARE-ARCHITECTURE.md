@@ -1190,3 +1190,219 @@ sequenceDiagram
 已核对基准仓库 tree 与 [ADR0001](../adr/0001-sim03-production-stack.md)：现有 src/sim03/runtime.ts 含 node:sqlite DatabaseSync、AdapterRuntime/Sim03Runtime；connector.ts 管 HTTP 及源类型、adapter.ts 有 mapSource/snapshot/Ajv；src/sim04/runtime.ts 直接复用 sim03 runtime/connector，rules.ts 持异构企业映射。现有测试 oracle 独立保留，已验收切片与在途任务不重写或移动。可审计复用 connector/mapping/schema 验证、事务和回归数据，逐项检查正式 C08/SEM/PER/CTX 的差异，不能把现有模拟结构当生产最终架构。上述候选目录未创建；独立依赖检查只执行了逻辑 DAG 拓扑验证，未执行代码或宿主实验。
 
 未决：Effect A/B H1–H4 对照（§12），真实 DSH client/build/peer 兼容、业务权限送达与隔离，数据库单独选型（驱动、事务、迁移、日志、恢复），本地运行拓扑性能 H3/H5。若 Effect 不满足条件，只更改 runtime 实现与组合层，不改纯 core/SDK/DTO；若 TanStack 未证收益则不引入。TD-02 有包/依赖/责任证据，TD-03/04 部分接口和运行时序，TD-05/06 后续以现有 oracle/反例补细节，TD-07 需用户确认重大边界和实证分支，TD-08 待详细设计及最终交接；不宣称理论完成、工程 Ready 或改变授权。下一轮在用户认可结构方向后，集中完成数据库选型、核心类型/端口、实际提交/授权/感知调用链及失败恢复；局部可逆文件名由 Codex 实施。
+
+### 6. 横向分层与纵向领域模块化的对照（方案 A/B，Proposed）
+
+基准 00ef23399e613a2ffafd108e2c9765e781ce9fd1，用户要求与 SW-01 对比并给出详细架构图。§13.1–5 的 core/runtime 横向分包为 A；以下 B 是进一步收敛候选，未替代已确认设计。两方案保持 §11 五组职责、七层产品逻辑、同一第一大版本范围、DSH-native、TS-first、Rust 按需、§12 Effect 优先实证、TanStack 纯投影候选、C08/PER/CTX、Atlas 与 FR/P2/EP 不变。比较的是源码组织、所有权与维护方式，不是产品方案、语言、数据库或部署方案之间的比较。
+
+**A：横向技术分层（原 §13 候选）。** 下图为职责与运行衔接，不是 import DAG（严格 DAG 见 §13.1）。
+
+```mermaid
+flowchart TD
+ subgraph HOST[DSH Host]
+ AG[Agent Runtime]
+ CV[Conversation]
+ CO[Cordis plugin host]
+ end
+ subgraph HP[dsh-plugin]
+ G[Gateway / caller and delivery guard]
+ HB[Agent bridge / host adapter]
+ SL[UI slots]
+ LC[Composition / lifecycle]
+ end
+ subgraph UI[presentation]
+ AT[Atlas / Observation Engine]
+ TASK[Task Workspace - later]
+ CHAT[Conversation UI / professional modules]
+ ST[Authorized External Store]
+ end
+ subgraph RUN[runtime]
+ CAP[Open Capability Facades / registration / authorization]
+ subgraph APP[Application services]
+ IN[Integration service]
+ AD[Adapter Runtime]
+ CT[Context service]
+ PE[Perception service]
+ BI[Binding service]
+ EV[Evolution service]
+ AU[Authorization service]
+ RE[Reactive scheduler]
+ end
+ EF[Effect Runtime / Scope / Layer / Fiber / Queue / Stream / Schedule]
+ IF[Data and infrastructure / transaction / persistence / worker / credentials / diagnostics]
+ end
+ subgraph CORE[core - pure TS]
+ CA[Canonical identity / facts / relations / evidence]
+ IC[Integration asset and lifecycle]
+ AC[Adapter mapping / validation / commit rules]
+ CC[Context query and evidence semantics]
+ PC[Perception signal / impact / attention]
+ BC[Binding and attribution]
+ AP[Authorization policy]
+ EC[Evolution feedback and review]
+ RC[Reactive dependency / dirty / basis]
+ FU[System Knowledge / Planning / Workflow / Action - later]
+ end
+ P[contracts / Canonical Protocol / Capability DTO / Adapter Wire]
+ SDK[Adapter SDK]
+ EX[Controlled Adapter Executor]
+ EXT[Public / enterprise Adapter artifacts]
+ HOST <--> HP
+ HP <--> UI
+ HP <--> CAP
+ UI <--> CAP
+ CAP --> APP
+ APP --> EF
+ APP --> IF
+ IN --> IC
+ AD --> AC
+ CT --> CC
+ PE --> PC
+ BI --> BC
+ EV --> EC
+ AU --> AP
+ RE --> RC
+ IF --> CA
+ CORE --> P
+ RUN --> P
+ SDK --> P
+ EX --> SDK
+ EXT --> SDK
+ AD <-->|controlled IPC| EX
+ EX --> EXT
+```
+
+A 优点：物理 package 阻断 core→Effect/DSH/React/IO；便于纯规则单独复用。代价：各领域横跨 core/runtime，应用层/领域层分别膨胀，接口与测试容易跨包分散。已有 §13 文件树不重复。不能仅凭目录判断性能、独立性或正确性。
+
+**B：纵向领域模块化（本轮推荐候选）。** 一个内部可信 worknerve package 容纳领域、共享核心、应用能力、runtime primitives、infrastructure 和唯一 composition root，保留外部 contracts/SDK/executor/presentation/DSH package 物理边界。每领域内部 Domain/Application/Ports/Tests 内聚；纯 Domain 仍禁止 Effect/DSH/React/IO。Shared Runtime 只负责通用执行机制，不拥有业务权威。Authorization 与 Data/Transaction 归共享核心；Transaction 是 Data Kernel 的通用原子提交机制，非第二事实所有者。数据库实现待选，事务协调与 fence 仍同线性化边界。
+
+```mermaid
+flowchart TD
+ subgraph HOST[DSH Host]
+ AG[Agent Runtime]
+ CV[Conversation]
+ CO[Cordis plugin host]
+ end
+ subgraph HP[dsh-plugin]
+ G[Gateway / caller and delivery guard]
+ HB[Agent bridge / host adapter]
+ SL[UI slots]
+ LC[Composition / lifecycle]
+ end
+ subgraph UI[presentation]
+ AT[Atlas / Observation Engine]
+ TASK[Task Workspace - later]
+ CHAT[Conversation UI / professional modules]
+ ST[Authorized External Store]
+ end
+ subgraph W[worknerve - trusted business package]
+ CAP[Open Capability Layer / trusted registry / authorized invoke / subscription / locator / contribution]
+ subgraph DOM[Business domains - each Domain / Application / Ports / Tests]
+ IN[Integration / assets / instances]
+ AD[Adapter / collection / mapping / commit]
+ CT[Context / query / relations / evidence]
+ PE[Perception / relevance / impact / attention]
+ BI[Agent Binding / scope / attribution]
+ EV[Evolution / feedback / review]
+ FU[System Knowledge / Task Planning / Workflow Control / Action and Verification - later]
+ end
+ subgraph K[Shared kernels]
+ CA[Data Kernel / canonical identity / facts / relations / evidence]
+ AU[Authorization / policy / scope / fence]
+ RE[Reactive Kernel / dependency index / dirty / basis]
+ TX[Transaction / atomic commit / journal / recovery]
+ end
+ EF[Shared Runtime / Effect Scope / Layer / Fiber / Queue / Stream / Schedule]
+ IF[Infrastructure / persistence driver / Worker / transport / credentials / diagnostics]
+ ROOT[Single internal composition root]
+ end
+ P[contracts / Canonical Protocol / Capability DTO / Adapter Wire]
+ SDK[Adapter SDK]
+ EX[Controlled Adapter Executor]
+ EXT[Public / enterprise Adapter artifacts]
+ HOST <--> HP
+ HP <--> UI
+ HP <--> CAP
+ UI <--> CAP
+ CAP --> DOM
+ CAP --> AU
+ DOM <--> K
+ DOM --> EF
+ K --> EF
+ TX --> IF
+ CA --> TX
+ AU --> TX
+ RE --> TX
+ ROOT -.compose.-> CAP
+ ROOT -.compose.-> DOM
+ ROOT -.compose.-> K
+ ROOT -.compose.-> EF
+ ROOT -.compose.-> IF
+ W --> P
+ SDK --> P
+ EX --> SDK
+ EXT --> SDK
+ AD <-->|controlled IPC| EX
+ EX --> EXT
+```
+
+以上为运行职责图，箭头非源码 import；客户端通过宿主 gateway 访问 capability，不直接 import 后台 worknerve；Presentation 的注册/渲染在客户端，可信 capability 的声明/授权/订阅/消费在服务端，不能退化为 DTO 或通用 service locator。开放模块只能调用声明的最小操作；不把运行时容器、全部业务数据或内部 journal 暴露给外部。
+
+```text
+packages/
+  worknerve/src/
+    domains/
+      integration/
+      adapter/
+      context/
+      perception/
+      binding/
+      evolution/
+    kernels/
+      data/
+      authorization/
+      reactive/
+      transaction/       # part of Data Kernel mechanism, not competing fact store
+    capabilities/
+    runtime/             # generic Effect runtime primitives
+    infrastructure/      # trusted concrete adapters
+    composition/         # single root; package public facade
+  contracts/
+  adapter-sdk/
+  adapter-executor/
+  public-adapters/<actual platform>/
+  presentation/
+  dsh-plugin/
+```
+
+以 Perception 为例（仅示意局部文件名）：domain/{relevance,signal,impact,attention}.ts；application/{evaluate,acknowledge,update-profile}.ts；ports/{observation-store,authorized-context}.ts；tests/；index.ts。Domain owns pure rules; Application owns use case and orchestration; Ports owns necessary interfaces; actual storage adapter is under infrastructure (or domain-private adapter if needed, not another authority); tests include local pure tests and independent integration oracle remains root tests. 不要求每域机械创建全部目录，未来领域只有实际授权建设时才新增。
+
+**B 的严格代码依赖与防回退条件。** 物理 package DAG：dsh-plugin→worknerve/presentation/contracts；worknerve→contracts/adapter-sdk；presentation→contracts；adapter-sdk→contracts；adapter-executor→adapter-sdk/contracts；public-adapters→adapter-sdk。内部依赖示意（每个箭头允许方向，不是强制调用）：
+
+```mermaid
+flowchart TD
+ H[dsh-plugin backend] --> F[worknerve public facade / composition]
+ F --> C[Capability facade]
+ F --> I[Infrastructure implementations]
+ F --> R[Shared runtime implementation]
+ F --> A[Domain application services]
+ C --> A
+ C --> KP[Kernel public ports]
+ A --> D[Same-domain pure model and ports]
+ A --> KP
+ A --> R
+ I --> D
+ I --> KP
+ I --> R
+ KP --> KM[Pure kernel model and contracts]
+ D --> KM
+ D --> P[contracts]
+ KM --> P
+ R --> EP[Effect / Node primitives]
+```
+
+runtime/ 不 import 领域应用、仓储、capabilities 或 composition；infra 实现依赖纯领域/核心 ports，应用不 import infra 实现。若某 port 需要异步返回，使用框架中立 Result/Promise/AsyncIterable 或纯类型，应用内 Effect bridge；不强制所有领域业务端口都定义为 Effect。Context 与 Perception 的交互经 Context authorized read port，Context 不 import Perception；同理 Binding 通过证据/关系端口，Evolution 通过 approved operation ports/组合层，不制造循环。跨领域只允许其明确公开 index/ports，不引用 private implementation；需要反向协作时抽窄 port/由 composition 注入。依赖约束须通过静态 lint/import 图与纯 domain 编译/测试入口实证，目录自身不等于边界。根 facade 不导出内部 scope、transaction、service container；SDK/client 不能导入 worknerve。若后续出现独立发布、实际信任隔离或资源运行需求再按证据拆包，不为每领域建独立服务。
+
+**同业务链对照（合成 REQ-050，原契约不变）。** 部署失败事实经 C08 原子提交→授权 Context→Reactive dirty→Perception 评估→原子 observation/receipt/cursor→授权投影→Atlas/会话。A：runtime/adapter→core/adapter→runtime/data→runtime/context→runtime/reactive→runtime/perception→core/perception→runtime/data→runtime/capabilities→presentation。B：domains/adapter/application→同域 domain→kernels/transaction（injected store/fence）→domains/context/application→kernels/reactive→domains/perception/application→同域 domain→kernels/transaction→capabilities→presentation。两方案都需要完全相同的持久提交、基线、撤权及失败恢复；任何时点都不允许直接读取原始 Adapter cache 或让前端决定风险。差异只在规则和应用编排是否按领域邻近、通用运行机制是否与业务所有权分离。新增风险规则 A 需跨 core/runtime 管理，B 通常集中于 perception 域；修改共同授权/事务/协议仍需要跨域契约审查，不因 B 而自动独立。
+
+推荐 B，原因是领域所有权清晰且便于 Agent 按模块维护，同时保留实际必要的物理包/进程隔离。不是说 A 不可行、B 更快或绝无循环；若静态边界无法落地或某领域确需独立发布，A 的物理边界或局部拆包可取。B 不把共享 Runtime 变成所有应用服务汇聚处，保持一个可信事务协调者、一个 Effect runtime owner 候选、DSH-native bridge 和独立 adapter-executor；进程/数据库/Effect/TanStack 的 H1–H5 实证仍未执行。当前仅对照设计，未批准 A/B、未修改工程、未增授权或创建任务。待用户确认后按 §8.7 收敛 §13 主方案与历史候选，再进入具体内部依赖及详细接口。
