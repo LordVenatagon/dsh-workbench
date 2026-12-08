@@ -782,3 +782,115 @@ C. TS 宿主/UI/SDK + Go 独立业务服务：将来独立多租户/网络服务
 **边界与最小接口候选。** 外部 Canonical rc.2/JSON Schema 为权威，不从 TS 或 Rust 类型反推不兼容 wire；TS strict/exhaustive tagged union；Rust serde/enum 对照，显式未知/缺失/null、精确时间和稳定 ID、超出 JS 安全整数的值按现有协议编码，不隐式截断。内部 native batch 可用 typed arrays/buffer + dictionary、baseRevision、fence、limit、cancel；仅当前获准集合进入计算；不可传全库/原始秘密、由非可信模块伪造 scope。纯算法以 deterministic fixtures 验证，稳定顺序、重复/空集合、范围及溢出，错误和取消不冒充空结果。首选纯 TS 参考算法，不把两套生产规则长期同步作为义务；若 Rust 接管计算，保留独立小规模 oracle，不复制全部权威领域规则。必要时可复用已审 Rust crate（例如 graph/bitmap/index），不默认引入通用图数据库或数据流框架。
 
 **设计期比较实验与决策门槛（非新 FR/P2/EP）。** P2 500需求基准；合成 1k/10k/100k entities、不同边密度和 0.1/1/10% delta，真实授权样例用于校准；场景为解析→验证→SQLite 提交→授权关系→局部感知→Atlas/会话更新，以及 DSH 同时生成和长期 idle。测端到端 P50/P95/P99、CPU/RSS/JS heap/native heap、GC/event loop delay、帧/长任务、传输字节和等待/取消、重启；优化 TS 同线程/worker、Rust addon、Rust sidecar 用相同算法输入、权限/独立 oracle、实际硬件与固定构建，至少多轮冷/热测试；不以语言 microbenchmark 判优。Amdahl 示例（假设而非测量）：某计算占总时延 20%，其加速 10 倍，端到端仅约 1.22 倍且尚未计桥接开销；先定位占比。通过正确性/安全/恢复及 npm-only 离线安装、Windows 资源和审计再比较性能，未测量则不冻结 native 依赖。目标指标按既有 P2/EP 和真实负载决定，不凭空给硬门槛。采用 Rust 时优先发布可信预编译产物+审计源码/锁文件/SBOM/digest，平台可用性与缺包回退明确，无 runtime 编译或互联网安装；Rust 编译器仅研发/CI。未运行本轮 benchmark、未修改代码、未扩大工程授权。主语言方向已确认：方案 A，TypeScript 优先，Rust 按需引入，保留明确计算边界；具体依赖、运行拓扑、native 技术和 Rust-owned core 翻转仍待实证与独立重大决策。
+
+## 11. SW-01 总体软件架构 1.0（Convergence / Proposed，2026-12-08）
+
+基准 519e0c80e8d8eb971e5854571975e8cc37ac313e。从源码探索进入综合收敛，以 TD-01/02/07 为本轮目标，TD-03/04/05/06/08 在 SW-02–05 及后续详细设计继续核实，不宣称 Theory Complete。已确认输入：[产品路线](../PRODUCT-ROADMAP.md) 第一大版本完整闭环及 Connected Perception 优先切片、DSH-native 策略、§10 TypeScript 优先与 Rust 按需、Atlas 4.5.6、rc.2、FR/P2/EP、[SEM](../BUSINESS-SEMANTICS.md)、[C01–08](../adapter/T02-INTEGRATION-CONTRACT.md)、[PER](../PERCEPTION-ARCHITECTURE.md)、[CTX](../BUSINESS-CONTEXT.md)、[T05](../INTEGRATION-LIFECYCLE.md)、[T06](../INTELLIGENT-EVOLUTION.md)。T02–04 的领域权威不重开；T01/T05/T06 正式退出仍 Open。本节是统一软件架构首选候选的入口，优先于 §1–10 中未确认的探索候选；来源证据与细节图原样保留，待确认后按 §8.7 整理现行正式设计与历史研究，而非制造平行权威。未修改工程、任务或发布基准。
+
+### 总体架构及首选
+
+采用领域模块化内核、响应式业务计算、受控开放能力与 DSH 原生装配。不是微服务集合、全量 event sourcing、全部模块插件化、全局事件总线或所有领域都依赖 DSH。五组软件职责与宿主/扩展边界如下，承接原七层产品逻辑（不是替代七层、调用链或部署图）：
+
+```mermaid
+flowchart TD
+ subgraph EX[Experience]
+ AT[Atlas / Observation Engine]
+ TW[Task Workspace - later]
+ CV[Conversation components]
+ PM[Professional modules / global surfaces]
+ end
+ subgraph OC[Open Capabilities]
+ CR[Context / Perception read and subscribe]
+ AL[Association / Locator]
+ PR[Presentation registry and surface adapters]
+ AC[Action API - later]
+ end
+ subgraph BD[Business Domains]
+ CX[Business Context]
+ PE[Perception]
+ IN[Integration / asset governance]
+ AR[Adapter Runtime]
+ AB[Agent Binding / attribution]
+ EV[Evolution / Builder feedback]
+ SK[System Knowledge - later]
+ TP[Task Planning - later]
+ WF[Workflow Control - later]
+ AV[Action / Verification - later]
+ end
+ subgraph CO[Core]
+ DK[Data Kernel]
+ RK[Reactive Kernel]
+ AU[Authorization]
+ PT[Protocol]
+ end
+ subgraph IF[Infrastructure]
+ DB[SQLite / owned storage]
+ SC[Clock / scheduler / worker]
+ TR[Transport / credentials backend / diagnostics]
+ end
+ EX <--> OC
+ OC <--> BD
+ BD --> CO
+ CO --> IF
+ DSH[DSH native host / composition / execution] -.mount / bridge / compose.-> EX
+ DSH -.trusted host adapters.-> BD
+ DSH -.platform services.-> IF
+ EXT[Enterprise Adapter / approved SDK] --> AR
+ MOD[Approved professional UI module] --> OC
+ KA[Versioned knowledge assets] --> IN
+```
+
+此图是职责与协作示意，CO→IF 是运行时依赖实现而非 core import infrastructure；具体代码依赖必须从 adapter 实现指向领域定义的窄 port。EX→OC 可由模块通过进程内门面或已授权宿主 RPC 完成；并非要求所有内部调用经过统一 gateway/service locator。PR 属开放呈现能力，渲染与具体宿主贡献留客户端；CR 与 AL 分别委托已有权威，不另存事实。Protocol 是共享语言中立契约，不是一个运行时服务。
+
+### 领域责任与权威归属
+
+| 逻辑单元 | 唯一职责 / 权威 | 明确不拥有 |
+| --- | --- | --- |
+| Protocol | 现行 rc.2 与 SEM 稳定语义、类型与兼容校验 | 运行时状态、权限、平台实现 |
+| Data Kernel / Canonical | 稳定身份、来源 assertions、权威 resolution、正式关系、证据、事件；可信原子事务与内部 change journal | 源外真实业务权威、个人偏好、Agent 执行状态 |
+| Authorization / Control | T05/C08 可信身份、资源授权必要条件、grant/epoch/guard、受限 scope 签发和失效协调 | 源系统 ACL 本身、业务关系授权继承 |
+| Integration | 制品、版本、实例、来源绑定、批准、生命周期、凭据引用与共享资产治理 | 业务事实解析及 Mapper 实现 |
+| Adapter Runtime | 获准读单元调度、Connector/Mapper 受控执行、验证和提交协调；checkpoint/coverage/receipt 的领域所有权 | 自授权限、模型推理、个人提醒、独立事实库 |
+| Reactive Kernel | 通用确定性依赖索引、批次、取消、时钟阈值、重算机制；派生计算状态可重建 | 风险语义、规则批准、对外订阅权威 |
+| Business Context | 授权查询、关系/证据遍历、Snapshot/Delta 与消费版本、上下文预算和受限交付准备 | 事实解析、个人感知策略、模型发送许可的最终宿主核实 |
+| Perception | PER 相关性、信号、时序影响、attention/seen/intent/receipt；个人观察策略 | 真实企业事实、源水位、全局通知权限 |
+| Agent Binding | CTX 绑定、工作范围、固定执行归因、可证活动/结果引用与双向定位 | DSH 会话执行权威、业务完成判定 |
+| Evolution | T06 反馈分类、复验与路由；Builder/ED07 候选制品及治理流程；领域分别批准和生效 | 独立统一记忆库、运行时自主改变语义/权限/个人规则 |
+| Open Capability Facades / Presentation | 授权消费入口、UI 贡献和跨 surface 路由；客户端呈现状态 | 第二业务内核、全权 SDK、任意 HTML/JS 执行 |
+| Observation / Atlas | 观察空间、导航、镜头、手势、布局、可见窗口和 UI 状态 | 事实、风险、权限判断、事件身份 |
+
+Authorization 与 Integration 是不同职责但不必拆包；授权分区/guard/generation 的实际存储和更新遵 C08，避免重复栅栏。Data Kernel 提供共享事务协调，不成为 Runtime checkpoint、Perception receipt、Agent Binding、Integration asset 或未来系统知识的所有者；共库原子事务可以跨领域记录，但只能经各自权威的窄契约组织。Credential Broker 是可信授权读端口/控制机制，底层凭据 backend 为基础设施，不将秘密存入事实。未来 System Knowledge 管理系统资产及工程知识；Task Planning 管理本地业务计划及版本；Workflow Control 管理计划步骤及执行调度语义；Action/Verification 管理操作审批、独立核验及业务证据，复用 DSH 实际执行而非重建 AgentLoop。未来领域名字及范围只是逻辑接缝，尚无具体契约或空包建设授权。
+
+### 两条主要运行链及一个反馈闭环
+
+```mermaid
+flowchart LR
+ S[Enterprise source] --> R[Approved read / Adapter Runtime]
+ I[Integration and Authorization] --> R
+ R -->|validated read unit| T[Trusted atomic commit]
+ T --> K[Canonical facts and durable changes]
+ K --> C[Authorized Business Context]
+ C --> P[Perception / Reactive evaluation]
+ P --> U[Open Capability / presentation]
+ C --> U
+ U --> W[Atlas / professional / session UI]
+ C --> G[Host bridge / permitted Agent context]
+ G --> D[DSH session and execution]
+ D -->|verified activity / evidence| B[Binding / Attribution]
+ B -->|trusted local evidence, not external status| C
+ P --> F[Feedback candidates]
+ B --> F
+ F --> E[Evolution routing / review]
+ E -->|approved asset release| I
+ E -->|approved personal policy| P
+```
+
+运行反馈可以循环，代码依赖不得循环：evolution 通过领域操作门面协调，不使 Perception 或 Canonical import Builder；Perception 输入为 Context 的授权视图，Context 不 import Perception，合并感知与事实的消费者 facade 位于应用装配层。Binding 通过可信关系/证据端口提交其自有记录，Context 通过窄授权读端口消费，不互相引用实现。Adapter Runtime 只接受 SDK/Control/commit 等窄端口，Adapter 本身仅 SDK+已审依赖。实际 HostBridge 负责真实宿主身份、执行锚点、实际目的地与交付，不把 DSH 私有类型传入领域。模型/Agent 是消费者与获准建议者，不是提交事实或批准规则的权威。
+
+同一完整第一大版本后续：Context + System Knowledge → Task Planning → approved Workflow/Action → DSH execution → verification → evidence/Perception；正式业务源变更仍由合法事实采集确认。系统知识、工作计划、执行过程及正式业务事实互相引用，不共享一个通用 status 或生命周期。UI 表单提交走未来独立 Action 操作，不允许通过 read API 或展示副作用执行。无未来模块时首个 Connected Perception 路径独立运行。
+
+### SW-01 结构性验收候选与后续
+
+统一合成 REQ-050：企业需求源、开发平台、测试部署源获准同步；Runtime 验证并提交事实、证据、checkpoint 和事件，Context 构建授权视图，Perception 更新相应人的影响；Atlas 原位变化、会话组件可独立获准读取，Agent 读取仍需另行外发许可；关联会话产生可证 MR/test evidence，经 Binding/Context 回流，不凭 Agent 成功改正式需求；发现语义错误经 Evolution 分流、复验、批准、Runtime 安全版本切换；个人已读不改变风险。要求：撤权同时封闭在途 commit、订阅、缓存、外发与呈现；源 A 停用不停止 B；UI 关闭不影响宿主允许的后台；没有 Atlas 的 Context 可用；重启按 durable receipt/合法基线恢复；新增专业模块不直接修改内核内部或扩大权限；替换局部 TS 计算为 Rust 不改变协议/权威；未来任务工作流不成为当前感知的依赖。所有预期沿原 T02–04/FR/P2/EP，非新增发布门槛，未运行测试。
+
+首选模块化单体式业务内核与独立装配（不是必须单进程）；SQLite、pnpm workspace、框架、worker/sidecar 的具体取舍留 SW-03/05；不开通公网中心服务、其他宿主兼容或多企业 UI。下一步 SW-02 把逻辑职责映射为有限代码模块、确定公开入口、依赖 DAG、所有权和组合根；SW-03 运行拓扑/资源/事务与故障；SW-04 开放 API/SDK/UI contribution 安全边界；SW-05 技术栈与 package 划分，随后实际目录及详细接口/状态/业务调用链/验收。所有 SW-01 具体分组为待用户确认设计候选，不能视为工程 Ready。
