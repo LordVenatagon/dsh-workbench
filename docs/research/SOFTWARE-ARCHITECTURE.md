@@ -2095,3 +2095,211 @@ packages/dsh-plugin/src/backend/       # native tools, caller/route/delivery gua
 文件名示意，不机械建空文件；Context 不依赖 presentation/Perception implementation/DSH；领域间通过 owner narrow ports 注入，避免 Context↔Binding 循环；Semantic Registry 所有权沿既有 SEM/Integration 资产，不建竞争版本。纯 domain 无 Effect/DB/IO，application 可采用 §12 候选 Effect。当前明确接口、数据选择、分页、状态和恢复设计；未锁定传输 DTO 精确 ABI、数值预算及实现。
 
 独立验收沿 CTX-04 C01–10、CTX-06 X01–05、C08/SEM/PER/FR/P2：授权查询/resolve/双向定位；隐藏属性过滤/排序/计数、隐藏路径、语义版本不匹配、证据与历史保留、closed schema；伪造 binding/caller/cursor、跨页基准变化、cache hit revoke、scope/route/retention 变化、预算关键约束不可静默截断；基线与订阅注册竞态、duplicate/gap/overflow、旧 prepared receipt 不清新 dirty、restart、no model wake、partial source；同事实多消费场景且个人静音不改变 Agent 约束；数据内含 prompt injection 不成为指令。独立 oracle 与现有验收不减少。实际宿主、真实平台、可靠订阅与性能仍待 H1–H5/现有授权实证；本轮仅仓库 schema/契约/现有代码静态审查和设计，没有运行生产代码或测试、未安装依赖、未修改实现/任务。下一步 DD-05 Adapter Runtime（从企业接入、读单元、可信校验、调度到事务及异常恢复），随后 DD-06 Perception；本节已审阅并作为当前工作基线，T04 已确认逻辑不变。
+
+## 18. DD-05 Adapter Runtime 软件详细设计（Proposed，2026-12-08）
+
+基准 b719a679f6aa04b0469f1cec4829eb0625106e29，DD-01–04 已获阶段审阅、作为工作基线。T02 已 Theory Complete；本节是 §13 纵向领域组织下的运行实现承接，不替代 [ADP-001–007](../ADAPTER-ARCHITECTURE.md)、[ED01](../adapter/ED-01-SDK-AND-MODULES.md)、[ED05/05A](../adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md)、[ED06](../adapter/ED-06-PACKAGE-AND-LIFECYCLE.md)、[ED07](../adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 或 [C01–08](../adapter/T02-INTEGRATION-CONTRACT.md)。这些文档的最终确认/统一契约优先于历史 Proposed 字样。本轮只细化运行主链，制品治理与智能演进详细软件结构归 DD-08；不提前建设系统级 Adapter/业务写入/新宿主。目标 TD-02/03/04/05/06/07。无工程授权变更。
+
+### 1. 运行拓扑、模块与信任
+
+```mermaid
+flowchart TD
+ subgraph DEV[Recognition and development - no regular model calls]
+ INS[Inspector / authorized evidence] --> SEM[Semantic Discovery / Profile]
+ SEM --> BUILD[Builder / TS mapping and connector]
+ BUILD --> VAL[Independent validation / approval]
+ end
+ VAL --> ART[Immutable exact artifact]
+ subgraph CTRL[Trusted control plane]
+ REG[Registry / instance manager]
+ AUTH[Authorization / account binding]
+ BROKER[Credential Broker]
+ end
+ ART --> REG
+ subgraph RUN[Trusted WorkNerve runtime]
+ POL[Acquisition Policy]
+ SCH[Sync Scheduler]
+ GOV[Budget Governor]
+ UNIT[Read Unit Coordinator / checkpoint / staging]
+ EXM[Executor Manager]
+ RP[ReadPort: operation validation and transport]
+ CV[Candidate validation / commit proposal]
+ POL --> SCH
+ SCH --> GOV
+ GOV --> UNIT
+ UNIT --> EXM
+ UNIT --> CV
+ end
+ REG --> POL
+ AUTH --> POL
+ AUTH --> RP
+ BROKER --> RP
+ subgraph EX[Controlled Adapter Executor]
+ CON[Connector / pagination and source protocol]
+ MAP[Deterministic Mapper / approved InputViews]
+ end
+ EXM --> CON
+ CON <-->|approved op and observation| RP
+ RP <-->|authorized read| SRC[Enterprise platform]
+ CON --> UNIT
+ UNIT --> MAP
+ MAP --> CV
+ CV --> T[Data + Transaction Kernel / C08 fences]
+ T --> C[Authorized Context]
+ C --> R[Reactive / Perception]
+ R -.authorized freshness intent.-> POL
+ CV -.diagnostic / feedback candidate.-> BUILD
+```
+
+控制面由 Integration/Authorization 持有，Adapter domain 管 acquisition、run、coverage/checkpoint 语义；共享 runtime 提供 Effect 候选的 Scope/Queue/Schedule/Fiber、预算租约和受控子进程监督。Connector 与 Mapper 均运行在已批准制品的受控执行环境，优先独立子进程，按真实隔离、资源和启动成本决定复用同信任范围进程还是按执行单元启动；不规定每实例常驻进程，不共享不同安全主体的可变状态。Connector 只能以 approved operationKey + validated params 请求 trusted ReadPort；Broker 在受信 transport 端注入凭据，secret 不入 executor 输入、日志或 checkpoint；Mapper 仅接收受信封装的 Observation 和最小授权 InputViews，无 ReadPort/DB/模型调用。普通子进程/worker/Node permission/lint 非恶意代码沙箱；未证明真实 OS 隔离则仅在 ED06 明确接受信任风险的已审代码模型下运行，不可信代码 blocked。UI/Agent 不直接调用 Connector、Mapper 或提供 endpoint/token；public adapters 与企业制品只依 SDK。图中反馈是授权候选，不在常规同步自动调用模型或自动发布规则。
+
+### 2. 身份、采集策略与调度
+
+C08 区分 package identity(id/version/digest)、installation、personal instance、source deployment、account binding、authorization partition、ReadUnitKey、run/attempt、event occurrence。ReadUnitKey 依 C08 包含 p、instance 或已证等价实例、sourceInstanceId、stream、capability、scope、cursorContractVersion；补足 ED05 旧示意未显式包含 instance 的问题（不是新增协议）。accessEpoch/generation/guard、artifact/profile/rule digest、config/checkpoint version 是执行 basis，不进业务 identity；切换账号/来源/不兼容 scope 新基线，不能复用旧 cursor。默认同人同源不同实例不共享 checkpoint。用户批准精确能力并不代表整个平台授权。
+
+A 授权范围、C 实际采集、P 默认个人感知、X 任务上下文独立（ED05 §3/SEM-007A）；C/P/X 均受 A 约束。Acquisition Policy 将直接责任、已核实依赖、显式关注、获准按需发现转成具体 read intent，不能因个人静音停止其它必要合法数据采集，也不默认采集全企业。完成需求退出高频但保留低频获准发现重开/新需求；当前活动可请求更高 freshness，实际按来源配额与授权执行；无证活动不猜 running。Context 默认消费持久事实，按需刷新只发受控 SyncIntent 并明确 freshness/partial，非所有 query 强制联网；不阻塞无关查询。
+
+**两种调度独立职责**：Adapter Sync Scheduler 的 due 是何时实际访问来源，Reactive Due Queue 是何时重新评估已经合法取得的事实；共用 clock/queue/资源 primitives，不共用业务 key/cursor。感知风险到期不一定要联网，若证据时效不足则 unknown 或发获准刷新 intent；不会自动宣称风险或触发无限 feedback。
+
+采用 ED05 Trigger/SyncMode/SyncIntent/SyncPlan/Runtime 与 C08 Result/Failure 原契约，不重复冻结签名。内部流程：可信 request→resolve/pin approved unit→coalesce same scope/version intent→有界公平队列→同时取得 global/source host/principal/operation 配额租约→one in-flight per unit + one coalesced followup→finally release leases。interactive/active/routine/discovery 权重配 aging，来源不可运行时不占执行槽；同 key 共享 ticket 取消只解除该调用者兴趣，不取消其他仍有效消费者；撤权/停用/升级使全部旧运行失效。按真实契约下推过滤、条件请求、delta/批量读取；重试扣配额，遵 Retry-After、有限指数退避+jitter，手动刷新不绕开限流；hint storm 不一条 hint 一请求，队列溢出保留可恢复的重基线义务。global/source/principal/operation 限额数值与最大页/字节/时长依 ED05、真实负载和 H1–H5/FR/P2 实证，不另定无依据频率；休眠恢复不补发全部过期轮询。
+
+### 3. 读单元执行接口、流水线及状态
+
+使用 C08 的 TrustedExecution/Observation/MappingExecutionInput/MappingExecutor/MappingOutput、ED01 Connector/ReadRequest/ReadPage、ED05 SyncPlan/CommitProposal，精确字段/身份/授权不可省略。内部调用次序如下，不建立新的公共协议：
+
+```mermaid
+sequenceDiagram
+ participant S as Sync Scheduler
+ participant R as Trusted Read Unit Coordinator
+ participant A as Authorization / Registry
+ participant X as Executor / Connector
+ participant P as Trusted ReadPort / Broker
+ participant E as Enterprise Source
+ participant M as Mapper
+ participant T as Data / Transaction
+ participant C as Context / Reactive
+ S->>R: admitted unit + lease
+ R->>A: resolve exact artifact / account / fence
+ A-->>R: verified current plan
+ R->>T: capture checkpoint / dependency basis
+ loop bounded pages
+ R->>X: readPage with scoped context
+ X->>P: approved operation + params
+ P->>A: recheck authorization / budget
+ P->>E: read with brokered credentials
+ E-->>P: validated transport result
+ P-->>X: scoped observation / token
+ X-->>R: page observations / coverage claims
+ end
+ R->>R: verify completeness / ordering / continuation
+ R->>M: authorized immutable input + approved versions
+ M-->>R: MappingOutput candidates
+ R->>R: validate schema / identity evidence / declared output group
+ R->>T: validated read unit + exact digest / expected basis
+ T->>T: C08 authority, fence, receipt, CAS and atomic commit
+ T-->>R: durable receipt or typed failure
+ T-->>C: committed journal wakeup
+ R-->>S: verified status / next due
+```
+
+ReadPort validates operation whitelist, params schema, exact permitted origin/path/method, response size/type, redirects (revalidate destination, no unauthorized credential forward), next URL, TLS/host policy and budgets. Read-only operation semantics must be proved, not inferred from HTTP GET/POST method; no arbitrary browser/network/shell capability. Raw observations received by trusted runtime carry provenance, operation/observedAt and exact scope; executor outputs are untrusted candidates even when approved artifact. Stage per unit in bounded memory or authorized protected temporary store; no global raw cache/default indefinite raw retention. Validate every page for duplicate/loop token, source identity, coverage, stable ordering and terminal evidence. No network/model/long mapper work inside DB transaction. Mapper deterministic fixed input/version/clock returns C08 candidates and diagnostics; validator binds candidate refs to actual observation/evidence and approved outputRefs/groupKey, checks required fields, compatibility, reference closure and independent group proof. Source authority classification and official Event creation remain trusted Data/Transaction, not mapper; source occurrence identity independent of runId. Typed failure retains safe diagnosticRef, not raw source data to consumer. Commit reconciles §14 receipt lookup, current fences, exact approved versions, checkpoint CAS and all dependencies. Unknown outcome reconcile durable receipt before retry; do not replay event. Postcommit wake is hint, consumer durable recovery §16–17.
+
+```mermaid
+stateDiagram-v2
+ [*] --> Due
+ Due --> Queued: approved intent
+ Queued --> Reading: lease and current plan
+ Reading --> Staging: validated page
+ Staging --> Reading: next approved page
+ Staging --> Mapping: terminal proof or approved independent group
+ Mapping --> Validating
+ Validating --> Committing: valid candidates and basis
+ Committing --> Completed: verified receipt
+ Committing --> Reconciling: outcome unknown
+ Reconciling --> Completed: durable receipt found
+ Reconciling --> Due: verified no commit and current authorization
+ Reconciling --> RecoveryRequired: store uncertain
+ Reading --> Backoff: retryable failure or rate limit
+ Staging --> BaselineRequired: cursor invalid / continuity lost
+ Mapping --> Quarantined: verified drift or invalid rule group
+ Validating --> Quarantined: verified integrity / contract problem
+ Committing --> Due: recoverable CAS conflict
+ Backoff --> Due: budget and retry time
+ BaselineRequired --> Due: verified new baseline
+ Reading --> Blocked: revoked / disabled
+ Mapping --> Blocked: revoked / disabled
+ Committing --> Blocked: stale fence
+ Blocked --> BaselineRequired: verified reauthorization
+ Completed --> Due: next approved schedule
+```
+
+图为 run/attempt 聚合运行态，不是 ED06 安装/授权/健康/guard 的单一状态枚举。Queued/Reading/Staging/Validating 等可取消；cancel 不是 rollback，未确定提交必须查证；一般 invalid-data/inconsistent-page 先拒绝候选与分类，只有符合 C08 已证错误/信任判据才进入 guard quarantine，不把所有数据缺失认作规则错误。重启先恢复当前授权、精确 artifact、guard/fence、receipt/checkpoint，丢弃不可信未提交页，再恢复合法 unit due；旧源已撤权不能以历史恢复。单元故障不停止其它独立源，DB authority 不可信则停止对应 store。
+
+### 4. 采集能力与提交边界
+
+| 来源能力 | 可提交 | 水位/删除 |
+| --- | --- | --- |
+| Verified delta/audit | 有稳定顺序、合法变更及终端证明的完整 unit | 原子推进自身 cursor；缺口按契约重基线 |
+| Consistent snapshot | 完整已授权一致范围 | 仅证明 missing=delete 才 retire；退出 scope 不等于删除 |
+| Ordinary pagination / partial | 仅 ED04/05 已批准独立正向记录组 | 不推进父 cursor、不宣称 complete、不做缺失删除 |
+| Lookup | 精确已授权对象/独立事实 | 不证明集合覆盖 |
+| Conditional 304 | 精确主体/请求/scope/版本下获准缓存的表示验证 | 仅更新可证验证时效，不改业务 occurredAt/原观测、不代 ACL |
+| Webhook/hint | 默认只触发合并读取 | 不当作可靠完整业务历史；已批准权威增量依同样证据校验 |
+
+Checkpoint 复用 DD-01 read_checkpoint 与 ED05 私有字段：unit key、checkpointVersion、opaque cursor/contract version、lastSuccessfulReadAt/lastCompleteAt/lastObservedAt、coverage、lastCommitId、artifact/rule versions、epoch/generation、validator/etag、backoff refs；秘密 token 不外发。Page token 与跨轮 cursor 区分；新 attempt 不能复用旧未提交观察身份猜事件。Partial 正向组成功独立 commit，但保持父 checkpoint 与 lastCompleteAt；独立 segment 只有明确批准自己的 cursor 才推进。多 source 对同实体不同属性权威由 SEM/C08 协调；不能按完成时刻 LWW。条件变化/运行错误/回填/知识纠偏/范围调整按 PER-003 cause，不伪造正式业务事件。删除 retire、evict、invalidate、correct/retract 遵 ED05/C08；权限失效优先阻断，不等待调度结束。
+
+### 5. 文件组织及现有工程承接
+
+```text
+packages/
+  adapter-sdk/src/              # ED01/03B public contracts, pure helpers
+    connector/
+    mapper/
+    rules/
+    conformance/
+  adapter-executor/src/         # independent executable boundary
+    entry.ts
+    dispatch/
+    transport/
+  public-adapters/<platform>/   # independent approved artifact
+  worknerve/src/
+    domains/adapter/
+      domain/
+        read-unit-key.ts
+        acquisition-policy.ts
+        coverage.ts
+        checkpoint.ts
+        failure-classification.ts
+      application/
+        request-sync.ts
+        sync-scheduler.ts
+        budget-governor.ts
+        read-unit-coordinator.ts
+        page-staging.ts
+        validate-candidates.ts
+        commit-read-unit.ts
+        recovery.ts
+      ports/
+        read-port.ts
+        executor.ts
+        checkpoint-store.ts
+        approved-instance.ts
+      tests/
+    domains/integration/        # asset manager / registry / identity lifecycle (DD-08)
+    kernels/authorization/      # verified caller, operation and fence
+    kernels/data/               # identity, authority, resolution and event validation
+    kernels/transaction/        # atomic persistence (only actual commit owner)
+    runtime/                    # shared scoped resource and queue primitives
+    infrastructure/
+      transport/                # trusted brokered transport implementation
+      executor/                 # process supervision / IPC client
+      persistence/
+```
+
+文件名示意：adapter/application/commit-read-unit.ts 只协调已有 TransactionPort，非第二 commit 实现。SDK 不依赖 worknerve/Effect/Node transport 或 host；executor 不 import worknerve；trusted runtime client 经验证 IPC，实际 trusted read transport 在受信边界；pure domain 无 IO/framework。采用 ED06 immutable tgz、precompiled JS、闭合依赖、无 install scripts，实际隔离/SDK ABI/平台版本按 §12 H1/H4 实证。复核现有 SIM03 connector.ts L258–337 loopback connector、HTTP bounded retry/manifest/pages，runtime.ts L159–249 scope/epoch/checkpoint/SQLite 原子写及 Promise.all；SIM04 复用 runtime、TS rules。可复用受测映射、验证、请求和回归 fixture；现行 loopback connector 直接接收 token、数字 audit cursor 和单片 projection 属合成切片，不能推广为通用 SDK 安全/源契约，须保留原任务独立验收；本轮不迁移代码。ED05A 性能优化边界不变，优先最小可用真实接入而非提前通用优化。
+
+### 6. 真实业务形态的合成示例与验收
+
+REQ-050：需求平台 capability requirements.read 先读可信完整 unit，正式排期 18→20；GitHub 开发活动、Jenkins deployment.read 各自有不同源账户、scope、checkpoint，映射到稳定获准业务关系。部署运行期间只在批准配额内加速对应活动读取；真实 DEP-7 failure 原子提交，Context/Reactive/PER 判断关联影响，非 adapter 决定个人提醒。测试平台分页第二页失败：只有批准独立正向组可写 partial，父 cursor/完整覆盖不变；需求和其它独立来源继续。下次重试查已提交 receipt，已证明恢复/失败事件不重复。源 403 若经契约证明 rate-limit 则 backoff，不能一律撤权；确认撤权立即 fence。新未知状态不擅自解释为完成，提交脱敏 ED07 candidate，经独立验证/批准后新 generation，受影响 guard 纠偏按 C08，不重造 live。未来 system Adapter 复用身份/制品/能力/授权机制，不因需求关联获得数据库或生产执行权限。
+
+验收直接引用 T02 [ACCEPTANCE MATRIX](../adapter/T02-ACCEPTANCE-MATRIX.md)、ED05/06/07、C08、FR/P2/EP，覆盖 operation/credential/redirect 隔离、恶意/失控 executor（真实 OS 实证）、同 unit single-flight+ticket cancellation、限流公平性与重启、分页 token loop/partial/no parent cursor、同源旧版本/重复/冲突、unknown commit outcome、撤权/升级与在途结果、304 scope、缺口与回填、source failure isolation、SDK 兼容及 guard 纠偏。独立测试须覆盖用户不同授权及同一制品的多实例，真实宿主/内网、公共平台、负载与隔离未执行。此轮只做 GitHub 源码/契约静态审查与软件设计，未安装依赖、未运行工程测试、未修改代码或任务、未访问企业来源；不是 Task Ready。DD-05 Proposed，下一步 DD-06 Perception Engine，详细承接 PER-001–007、角色时序、episode/receipt、个人策略与 Atlas 观察投影。
