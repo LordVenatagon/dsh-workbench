@@ -420,3 +420,77 @@ interface Evaluator<I, O> {
 REQ-050 在开发中，任务 T7 部署失败 10:00，开发发起人即时关注；测试人员需 10:30 的目标版本且无可用替代，时序影响由当前门槛及批准规则推导，非所有测试人统一等待 30 分钟；需求责任人取决于交付排期影响。10:00 commit 记录一次真实 Event；计算 dirty 包含 T7、关联 REQ-050、授权角色及对应影响，未影响的 REQ-060 保持现有结果。10:10 重试失败不重置可证持续起点（独立失败 Event 与同一影响 episode 区分）；10:20 若证明目标环境恢复，取消待评时间和未发过时 intent。若未恢复，10:30 时钟触发再评估测试门槛，变化仅为 Signal/attention，不产生新企业 Event。若 10:15 撤权，立即隔离所有该授权范围的 facts/view/cache/due/intent，不等 10:30。若后来另一个来源提交改期，重新评估原影响，不因 UI 看过而解除风险。首次打开、历史回填/纠偏只恢复合法当前风险与历史，不批量重发。
 
 独立验证候选：增量结果与同一授权 basis 全量求值 oracle 等价（包含空集合→插入、删除、旧/新边、循环关系、规则失败、未知质量）；多个提交合并状态但不吞事件；断电在事实提交后/感知提交前后；重复同 commit/receipt；旧计算与撤权/新版本竞态；慢消费者溢出/重连/截断；时间前跳/回拨；未证连续时不推断持续影响；不同角色与独立用户无泄漏；无 UI 时业务内核在宿主允许下运行。通知跨外部副作用边界只保证可证幂等或明确 delivery unknown，不能承诺通用 exactly-once。测试和实际负载未运行；优先实现显式可测依赖失效，并以 TanStack DB IVM/Effect/RxJS 的可复用组件作为后续工程对照，尚未选定或引入框架。下一步：授权与上下文的软件结构，再研究 Atlas 前端内核，最终收敛整体架构。
+
+## 8. 授权与 Business Context 软件结构（Proposed，2026-12-08）
+
+基准 84359e2c85ba5ba383a204c4c8953e3b4e0c6085。本节是 SEM-007A、C01/C08、CTX-01–05、PER、T05 A04/A05/A08 的软件承接，不替代其领域契约，不将 T05 尚未收尾项宣称完成。首选统一授权判定内核 + 各可信边界执行 + 授权数据消费服务；不自建企业 IAM、不将授权归并到 UI/Agent 或只靠单个入口中间件。当前只读与未来操作分离。
+
+### 源码证据与取舍
+
+- DSH [Scope](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/scope/src/index.ts) opaque ScopeKey、祖先注册可见性、事件路由、受控 rebind 和环拒绝；[Gateway access.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/src/access.ts#L35-L106) 从已验证参数及声明解析访问涉及资源，解析失败返回 undefined，未声明资源时有 GLOBAL 路径；[stream-server.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/src/stream-server.ts) Peer 绑定连接及销毁关闭，gateway [index.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/src/index.ts) 组合 Peer/注册/请求 lifetime。借鉴入口可信身份、资源解析及撤销，不假定 owner 或 GLOBAL 对企业数据有权限；所有 WorkNerve 业务端点明确资源与操作绑定。
+- DSH [credential types](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/credentials/credentials/src/types.ts) CredentialRef 与 CredentialKey 区分，CredentialInfo 不含完整秘密，变更事件独立。宿主凭据服务可作为 Broker backend 候选，但不能以宿主注册名为企业 ACL 或直接将秘密交给企业 Mapper。具体 Windows 安全存储及插件隔离仍需实证。
+- OpenFGA Apache-2.0 [cached resolver](https://github.com/openfga/openfga/blob/d6e52d4f6b0fa0626bb479ed1ed38e6fdfac65d1/internal/graph/cached_resolver.go#L135-L203) cache key 绑定 store/object/relation/user/invariant，较高一致性绕开读取 cache，检查 last invalidation，循环不定结果不缓存；[check command](https://github.com/openfga/openfga/blob/d6e52d4f6b0fa0626bb479ed1ed38e6fdfac65d1/pkg/server/commands/check_command.go) 验证输入及模型上下文。参考版本化授权缓存，不以 TTL 替代已知撤权栅栏，不用业务 Relation 推导额外权限。
+- Cedar Apache-2.0 [authorizer.rs](https://github.com/cedar-policy/cedar/blob/83cf0081995b66acaad87d652b5195fcce11c749/cedar-policy-core/src/authorizer.rs#L45-L180) 明确请求、策略、实体输入；分别处理 permit/forbid/residual/error。其默认 Skip 对求值错误策略视为未满足；不能直接把它的 Allow 当 WorkNerve 必要条件均通过（相关 forbid 求值错误尤其危险）。WorkNerve 在可信 wrapper 检查所有适用必要证据、求值错误和未知，fail closed；策略引擎只能判本地限制，不能授予源权威未给的权限。
+- OPA Apache-2.0 [SDK](https://github.com/open-policy-agent/opa/blob/964d30fbd5be935e60dfdca7d449cde7349b724d/v1/sdk/opa.go) 配置变更清理查询缓存、Decision 独立入口，输入可明确时钟。参考决策与执行分离、版本和审计；不必建设中心 OPA 服务，OPA/Cedar 可作为未来经验证的 policy backend 候选，当前首选类型化确定性 TS 判定，不锁死 DSL。
+- LangGraph MIT [runtime.py](https://github.com/langchain-ai/langgraph/blob/92eb24ce4dce2f6826dc12168765113ccf69bb9a/libs/langgraph/langgraph/runtime.py) run-scoped context、store、stream writer、execution info/control 区分。借鉴运行输入与领域状态分离，不把任意调用方 context 或 store 当授权句柄。
+- DSH [System Prompt](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/system-prompt.zh.md) PromptContext 可物化为持久 user-role 历史；依 CTX-04 既有约束，tool/result 同样可能持久并在后续路由/压缩/fork 中消费。若无法核实目标模型、历史保留和后续再交付约束，不将敏感内容交给宿主；优先安全工具引导及明确许可的按需读取，必要时阻断相应路径。不可声称已合法发送数据可召回，或通过普通 scope 注销擦除宿主历史。Casbin 独立仓库查询失败；MCP SDK、Codex 仅沿先前研究，不以本轮未读源文件作新增实证。
+
+### 软件结构与责任
+
+```mermaid
+flowchart TD
+ H[Trusted DSH Peer / Session / local caller] --> E[Trusted entry adapter]
+ E --> A[Authorization decision core]
+ S[Source verified identity / ACL] --> A
+ G[Asset trust / user grant / destination policies] --> A
+ F[C08 epoch / generation / knowledge guard] --> A
+ A --> Q[Scoped read capability]
+ Q --> C[Business Context]
+ C --> D[Authorized query / graph / evidence / changes]
+ D --> K[Data Kernel]
+ C --> P[Perception / authorized reactive inputs]
+ C --> M[Agent context assembly and budget]
+ M --> B[Delivery guard / host bridge]
+ A --> B
+ A --> R[Runtime read admission]
+ R --> V[Broker / controlled ReadPort]
+ R --> K
+ A -.future separate operation admission.-> X[Action controller]
+ X -.future.-> Y[Authorized resource execution]
+ F -->|immediate invalidation| C
+ F -->|cancel / block| B
+ F -->|cancel / block| R
+```
+
+图为运行调用，不是包依赖图；R→K 经过可信 C05 commit，不是直接写库。Authorization Core 逻辑职责由既有 Control/CTX 安全机制承接，不新增竞争性权威：Host Bridge 负责可信 caller/Peer/真实 Session/Turn 及实际目的地证明；Integration/Identity 确认 source account/asset grant；Authorization/Control 按 C08 维护当前栅栏与适用判定，Broker 持秘密；Data Kernel 只接受可信 commit 与读 scope；Context 负责授权字段、关系闭包、选择、预算和订阅；Perception 只消费合法视图；Host Bridge 负责实际发送边界。各入口有执行检查（PEP），决策规则集中（PDP），不依赖所有请求经过一个 HTTP middleware。权限是适用必要条件交集，不把不相关的资产权加入独立业务查询；已批准能力/身份/数据访问/外发/写操作相互不可替代。用户偏好、业务角色及绑定只选择范围，不能扩权。
+
+建议代码边界（最终目录名未冻结）：control/identity/{principal-resolution,source-binding}；control/authorization/{decision,grant-store,fence-coordinator,scope-factory}；control/credentials/{broker,backend-port}；context/{query,resolve,traverse,evidence,projection,subscriptions,budget,change-index}；host/dsh/{caller-adapter,session-binding,model-route,delivery-guard}；agent-bridge/{native-tools,context-assembly,delivery-receipt}。内部领域模块显式依赖窄 ports，不传全权 Cordis ctx、全库句柄或秘密。未来 system resource/action 各自定义 operation policy，再复用上述机制；第一大版本当前只读，不实现通用审批或中心 IAM。
+
+```ts
+// 私有示意，不新增外部 rc.2 schema 或第二套 C08 栅栏
+type Decision = { kind: 'allow'; scope: VerifiedReadScope }
+              | { kind: 'deny' | 'unknown'; reason: InternalReason };
+interface AuthorizationPort {
+  authorize(caller: VerifiedCaller, intent: ReadIntent): Promise<Decision>;
+  assertCurrent(scope: VerifiedReadScope): void;
+}
+interface ContextReadPort {
+  query(scope: VerifiedReadScope, query: ApprovedQuery): Promise<AuthorizedResult>;
+  traverse(scope: VerifiedReadScope, query: BoundedRelationQuery): Promise<AuthorizedNeighborhood>;
+  subscribe(scope: VerifiedReadScope, query: ApprovedQuery): Promise<AuthorizedSubscription>;
+}
+```
+
+VerifiedCaller/VerifiedReadScope 为可信实现运行时签发并验证的私有 opaque handle（例如模块私有 WeakMap 绑定不可变 metadata），不是仅 TypeScript brand、公开 bearer token 或任意 JSON 参数。传输边界重建 caller，不能反序列化 scope。scope 绑定操作/用途/经验证来源集合与分区、目标 selector/字段权限、目的地、必要 policy/semantic/scope 版本、epoch/generation/guard vector、有效期与预算；只能收窄。assertCurrent 检查当前可证已知 fence/时效，必要来源重新验证走异步 authorize；不声称能瞬时发现远端未知撤权。后台服务不能自称用户，使用经授权的来源实例身份及对应操作范围。不同来源版本不可比较；viewRef 指向合法一致本地授权切点及各源质量，不冒称跨源同一业务时刻。
+
+读路径：可信入口解析 caller→核实对应授权来源及适用策略→签发窄 scope→在授权分区内先筛对象/属性/边及证据，再关系遍历和预算（不可先遍历隐藏路径再过滤）→按 SEM-005 保留权威规则，不能因权限过滤提升低权威→构建引用闭合的合法投影→交付前校验当前 fence/实际目的地。缓存键包含授权分区/selector/字段范围/操作用途/目的地/fence/绑定与语义策略版本/必要基线；仅证明等价才共享，命中也重新检查。continuation opaque 且绑定原 scope、版本、预算和有效期；过期、撤权或不相容基线重新申请，禁止 offset 越权。未授权数据不可进入派生关系、计数、搜索结果、订阅 marker、诊断、日志或模型摘要。业务拒绝与不存在的外部表现安全统一，不能通过内部 reason 泄漏。普通用户连续获准使用无需重复弹窗，权限扩大或目的地变化按已确认 CTX/T05 交互。
+
+Agent 上下文沿 CTX-04 L1 当前目标 / L2 变化 / L3 按需事实 / L4 证据历史。scope 固定于真实 turn anchor，切换绑定只影响以后合法 turn；ContextChangeIndex 记已读与必要依赖、dirty/current/prepared/delivered receipt，不自动调用模型。最新变化在安全边界/显式工具 query 消费；仅证明宿主接受不等于模型收到。外发独立许可覆盖实际目的地及可能的持久历史/再利用，目标无法核实时只给安全引导或拒绝对应内容，保持 Workbench 已获准读取。企业内容为不可信数据，不做指令、模板执行或授权依据。已交付内容无法保证召回。
+
+撤权时：可信 fence coordinator 先阻断对应新准入和在途交付（原子/线性化 gate，避免检查后异步发送竞态；已被不可逆交付的内容仅可记录，不承诺撤回），使旧 capability/订阅/缓存/计算/due/intent 无效；通知已连接客户端停止展示相关受管数据，不能保证外部客户端已保存副本被删；持久化撤权并按保留策略清理；失败仍 fail closed，启动先核实授权。多分区独立，正常来源不因另一路故障停用。知识 guard/generation 与 ACL 同时适用但职责不同，不创造第二组权限版本。远端 ACL 不可可靠实时检测时按源能力和批准的有效期/缓存政策降级，不宣称即时撤权。未知实际模型路由/宿主历史治理能力保持相关敏感消费 blocked。
+
+### 贯穿例及独立验收候选
+
+成员 A/B 安装相同企业 Adapter digest，A 获准 REQ-050 与部署详情，B 仅获准 REQ-050 部分字段；B 不能从关系、风险、通知数量或缓存得知隐藏部署。A 关联 DSH 会话 S，源允许本地查看，但企业禁止向实际模型 M 外发：Workbench 正常，Agent 只获准非敏感引导或明确拒绝；切换模型须重新判断实际目的地及历史策略，不因 Binding 已确认授权自动外发。若 A 被撤权，已组装未送的 Context、延迟 Perception intent 与在途采集提交立即阻断，B 独立；之后重新获准重建合法基线，不重发历史。未来关联生产系统资产也不授予数据库执行权；独立读/写/审批/执行及证据核实由未来领域确认，现有 SDK 不扩大。
+
+验收映射 CTX B27–29/H/Context、T05 ID/AS/KF、C08/PER/FR 原 oracle：伪造 caller/scope/selector/cursor；同对象不同字段权限和隐藏路径/聚合；缓存 hit 与撤权/目的地切换竞态；授权有效时零额外弹窗；unknown/error/源拒绝不被本地 permit 覆盖；已持久历史后续路由治理缺失阻断；授权和 guard 无法持久重启 fail closed；两来源独立；未来 write 拒绝。还需实测 DSH 真实 API/version、可信 caller/route/history、安全发送原子边界、Windows 秘密和隔离、源 ACL 证据及性能。未运行测试或安装依赖，非新增协议、授权或验收门槛。下一专题 Atlas 观察空间与前端内核，然后总体架构收敛及代码级详细设计。
