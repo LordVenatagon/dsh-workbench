@@ -229,3 +229,49 @@ flowchart TD
 候选原则：Cordis 仅用于当前 DSH adapter/装配入口和宿主生命周期；领域模块构造函数与端口可独立测试，不在核心导入 ctx/DSH 包；Adapter SDK 不依赖 DSH，更不让企业 Adapter 直接挂入全权 Cordis context。UI 和后台运行有独立生命周期，宿主插件卸载必须解除注册、停止新运行、取消或排空受控在途工作并回收，已知撤权立即阻断交付。DSH 自身 sandbox 用于实际获准执行场景；能否隔离企业生成代码需 ED06 真实 Windows/目标宿主负例，未验证不得执行不可信代码。未来工作流通过 WorkNerve 业务规划与授权执行端口复用 DSH workflow/subagent（实际兼容后），而非绑定 DSH workflow script 为唯一业务计划格式。
 
 宿主实证仍需确认：实际安装 DSH/Node/profile/插件 API 和 Web/另一个 Desktop 版本；可用的 scoped session/event replay 与定位、可信 Peer 和实际模型目的地、UI 关闭后后台持续性、卸载/重载资源清理、企业 Adapter 安全隔离、凭据与持久化。复用宿主能力不降低现有 FR/EP/CTX 预期；没有能力时依据原契约降级/阻断。只读源码审查，未运行或安装任何上游包，未选定 Cordis 为 WorkNerve 核心框架，未更改工程授权。后续数据内核、事件及 UI 研究加入 DSH 的 storage/session projection、gateway 和 client 模块源码对照，仍以领域职责和真实适用性决策。
+
+## 5. 扩大源码对照：运行资源、数据提交、权限与持久工作流（Research / Proposed）
+
+2026-12-08；在 §1–4 基础上扩大独立样本，目标是反证总体结构而非增加依赖。基准 76039950f5c28f87fe9d7b0745d59d83d835a450。遵循产品愿景的长期不变量、第一大版本完整闭环与当前交付切片。未改变 T01–06、Atlas、rc.2、FR/P2/EP 或工程授权。
+
+| 样本（固定源码） | 实际机制与边界 | 对 WorkNerve 的影响 |
+| --- | --- | --- |
+| DSH vendored Cordis [fiber.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts), [reflect.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts) | fiber 状态、逆序释放、依赖释放后撤销服务 | 生命周期不仅是 start/stop，而是拥有者、资源、在途工作及依赖关系；不把企业 Adapter 装入宿主全权容器 |
+| OpenCode MIT [instance](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/instance.ts), [location-services](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/location-services.ts), [session](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/session.ts), [event-feed](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/server/src/event-feed.ts) | Effect Layer 组织实例依赖；Location scope 有借用与释放；持久会话流明确 replay watermark；公开事件订阅有界队列溢出时明确失败（部分可选扩展有自己的丢弃规则） | 按源实例/安全分区隔离生命周期，避免全局单例数据；可靠订阅与尽力通知分离，溢出显式重取授权基线；不能把 location 当企业授权 |
+| Effect MIT [Layer](https://github.com/Effect-TS/effect/blob/fc8c54436e6cc7ceb7dfa7ff44de81100c2953c5/packages/effect/src/Layer.ts), [Scope](https://github.com/Effect-TS/effect/blob/fc8c54436e6cc7ceb7dfa7ff44de81100c2953c5/packages/effect/src/Scope.ts) | 类型化依赖/错误、资源获取和 finalizer 归属、Layer 构建与 scope | 比较显式 TS 注入与 Effect 方案，先抽取资源语义，不引入第二套全局 runtime；实际可维护性、体积、DSH 兼容待实证 |
+| Eclipse Theia EPL-2.0 [ContributionProvider](https://github.com/eclipse-theia/theia/blob/f2a2204748e9beb93af17c98062eee92c46a5722/packages/core/src/common/contribution-provider.ts), [FrontendApplication](https://github.com/eclipse-theia/theia/blob/f2a2204748e9beb93af17c98062eee92c46a5722/packages/core/src/browser/frontend-application.ts) | common/browser/node 等环境，贡献注入与启动、attach、布局、ready 分离 | Atlas 前端独立装配和 ready/restore/close；不直接引入框架，EPL 文件级义务另审 |
+| Codex Apache-2.0 [TurnAdmission](https://github.com/openai/codex/blob/c4bb39d53cbcca7bce74d17ecf1019837f2882a8/codex-rs/app-server/src/turn_admission.rs), [ThreadStore](https://github.com/openai/codex/blob/c4bb39d53cbcca7bce74d17ecf1019837f2882a8/codex-rs/thread-store/src/store.rs) | pause/drain 与短锁准入、permit 生命周期；线程存储 writer/replay 分离 | 升级先停止新运行，再排空/取消，提交仍检查 epoch/generation；不把准入 permit 当权限，不复用其线程身份为业务事实 |
+| DSH [DomainImpl](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage/storage-domain/src/domain.ts#L249-L291), [SqliteKvUnit](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage/storage-sqlite/src/unit.ts#L145-L190) | 领域 close 等待写队列；持久提交之后才发通知，监听异常不回滚；版本戳与数据原子更新，rollback 失败使 backend unusable | 参考提交边界及恢复；现有 KV unit 证据不足以证明满足跨事实/证据/checkpoint/receipt 的 C08 原子提交，不默认复用整个存储服务 |
+| CouchDB Apache-2.0 [couch_changes](https://github.com/apache/couchdb/blob/3d1cf3c8a923161154adbde4902bbfd05ffd9c21/src/couch/src/couch_changes.erl), [changes 官方契约](https://docs.couchdb.org/en/stable/api/database/changes.html) | 变化 feed、过滤、游标；仅保证单文档最近一次变化，不保证中间状态 | 观察增量不能冒充完整业务历史，不能把源序号作为授权视图 revision；不因此引入 CouchDB |
+| Meltano SDK Apache-2.0 [StreamStateManager](https://github.com/meltano/sdk/blob/380348e1844d01d611d1c7efc6c33e580e5f76da/singer_sdk/streams/_state.py) | stream 与 partition 状态、replication key、进度/最终确认独立 | 采集水位作为独立运行状态；沿 C08 ReadUnitKey 与可信提交，不使用外部状态消息直接确认完成 |
+| Temporal TS SDK MIT [global-overrides](https://github.com/temporalio/sdk-typescript/blob/c37d382364038f59a1710ec928959ac4c95ae10f/packages/workflow/src/global-overrides.ts), [workflow](https://docs.temporal.io/workflows), [activity](https://docs.temporal.io/activity-definition) | 可重放工作流时间、隔离非确定性活动；活动可能重试 | 未来规划版本和执行结果可持久化，LLM、网络和写操作不在确定性重放中重复触发；不建设 Temporal 集群或持久流程引擎于当前切片 |
+| OpenFGA Apache-2.0 [ResolveCheckRequest](https://github.com/openfga/openfga/blob/d6e52d4f6b0fa0626bb479ed1ed38e6fdfac65d1/internal/graph/resolve_check_request.go) | store、authorization model、contextual tuples、consistency 参与检查/缓存 | 授权模型与业务关系分离，缓存绑定安全上下文及版本；不引入通用 IAM/关系授权服务或用本地关系覆盖源 ACL |
+
+Directus 根许可元数据 NOASSERTION，未进入源码复用候选；未核实具体开源子集与生产授权。Cordis 独立上游地址查询未成功，实际采用 DSH vendored 源码作证。OpenCode 旧 packages/opencode 路径在当前固定提交不存在，已按实际 packages/core、server、plugin、protocol 重新定位。以上仓库级 SPDX 只作研究筛选，不是依赖准入；未执行测试或 benchmark。
+
+### 反证后候选结构
+```mermaid
+flowchart TD
+ H[DSH composition / independent test composition] --> A[Application APIs]
+ H --> L[Resource ownership / lifecycle composition]
+ A --> C[Context / Perception]
+ A --> R[Integration / Runtime]
+ C --> F[Authorized fact and evidence read ports]
+ R --> W[Trusted commit port]
+ W --> S[Domain-owned persistence]
+ F --> S
+ W --> N[Post-commit notification / recovery cursor]
+ N --> C
+ R --> E[Scoped Adapter executor]
+ E --> SDK[Protocol / SDK]
+ L -.owns and drains.-> R
+ L -.owns and drains.-> C
+ A -.future.-> X[Business plan / action control]
+ X -.future authorized invocation.-> D[Host execution seam]
+ D -.evidence.-> A
+```
+箭头为职责交互，不是 import DAG；Resource ownership 为显式装配语义，不要求独立模块或通用容器；post-commit 通知不是可靠事件日志，可靠增量按 C08/PER 设计，不能只依靠内存 emit；future action 不直接提交企业正式事实。
+
+结构性反例：①核心调用受限 service 不通过全局 ctx 查数据；②源 A 停用，B 继续，A 在途旧 generation/epoch 不能提交；③提交成功后通知进程崩溃，恢复从持久 revision/有效 Snapshot，不把提交回滚或伪造事件；④慢订阅者溢出，明确失效，不无限积压或静默丢失可靠变化；⑤旧平台游标变化且缺失中间状态，不补造事件；⑥未来 Agent/工作流恢复不重新执行已确认外部操作，权限重新核验，未证成功保持未知；⑦相同业务关系但不同授权分区不会共享数据；⑧不安装任何未来工作流能力，Connected Perception 仍成立。具体兼容验收归现有契约，未执行。
+
+研究取舍：现阶段优先比较显式 TS 领域模块 + DSH Cordis 装配，与 Effect scoped layer 方案（后者仅候选，不必引入）；持久化优先检验关系型本地事务能否覆盖 C08，不凭 KV、图数据库或 Event Sourcing 流行度选型。下一步数据内核专题加入 DSH Storage / CouchDB / Actual Budget / OpenCode 细化数据所有权、事务、日志、索引和恢复；再结合 PER 与 Atlas，最终确定总体结构、包、进程与技术栈。研究不延伸为第二大版本详细设计。
