@@ -671,3 +671,30 @@ interface ContributionRegistry {
 贯穿例：同一需求 REQ-050 同时与某讨论对象、设计文档版本、代码变更和部署记录有关。专业页面有各自的浏览/操作能力；读取 REQ-050 的获准当前状态/风险，允许用户提出关联候选并经权威核实后在需求详情呈现引用及按需摘要，双向定位至具体源对象。后续经可信映射核实的正式业务变化才进入 PER；仅新讨论、打开文档、执行查询或模型摘要不能自动改期/完成/报警。无需复制所有聊天/文档/数据库内容，不建设通用外部应用或通信平台；是否自动发现候选、哪些非正式活动构成个人感知、以及各领域关联契约属于后续明确设计，不能借泛化提前纳入 Connected Perception 或扩大工程授权。
 
 独立反例：关闭 Atlas 后获准扩展仍可查询/订阅；新 UI 模块不修改 Canonical/Reactive/Atlas 私有代码（新增真实业务语义时仍可能按治理扩展契约）；同一事件跨两个界面不复制身份；没有关联或 provider 不可用时核心独立运行；撤权后旧卡片、定位、订阅、摘要与关系均不可继续暴露；伪造贡献/对象引用不获得权限；未批准 UI 不能运行任意业务操作；独立源界面不支持 deep link 时安全降级。以上为总体架构反向验收候选，不新增 FR/P2/EP。未执行上游、未实测实际 DSH slots 或外部插件；正式 API 类型、可贡献区域及第一大版本交付深度留综合收敛与相应领域专项。
+
+#### 会话作为开放业务交互空间（用户提出方向，Proposed）
+
+在同一开放能力及 UI Contribution 体系下，Agent 会话也是业务呈现与交互 surface，与独立工作台、专业模块、全局浮窗并列；不是新增业务数据权威，也不要求将完整页面移入消息流。适用于所有专业模块的合适业务组件，不以聊天或需求卡片为特例。沿用 CTX-01–05 的绑定、固定执行目标、授权数据交付、双向定位与证据契约，不重开 T04。
+
+源码依据：[DSH conversation](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/conversation.md) 描述 business-owned Conversation Node：事件匹配、Definition-owned context、target/buildViewNode、稳定 context.key、anchorSeq；可通过 conversation.chat.node keyed slot 注册 renderer（235–239），renderer 只消费 node.data 及受限 Location hooks（298），Group contribution 可选，重复注册拒绝且按作用域释放。结合本节 UI Slots，推荐原生贡献机制，实际安装版兼容与安全展示路径仍待实证。不能据此假定已有 WorkNerve 组件或任意模型生成 UI 安全运行。
+
+```mermaid
+flowchart TD
+ A[Authorized user intent / Agent tool proposal] --> P[Trusted presentation request resolver]
+ P --> C[Context / Perception authorized view]
+ P --> R[Approved UI component registry]
+ R --> S[Surface adapter: workbench / module / session / float]
+ C --> S
+ S --> V[Session inline card / scoped panel / professional view]
+ V --> L[Authorized locator / observation command]
+ V -.future explicit authorized action.-> X[Domain action service]
+ C -->|separate model delivery policy| M[Agent context]
+```
+
+模型仅提出已登记的组件类型、目标引用、允许的参数或请求显示；可信服务解析实际 caller、session/turn/work scope、资源和组件契约，决定可显示内容。组件向 Context/Perception 读取当前授权视图，模型文本不是数据权威；不允许模型任意生成可执行 HTML/JS、注册未知组件、绕过权限或直接执行操作。人类本地 UI 消费和模型外发为独立目的地，UI 能显示不代表模型能获得其 payload；工具返回给模型仅含另行获准的最小结构或安全 receipt（包括引用和存在性也需核验）。DSH 会话事件/node.data 可能持久化或共享，默认不写入未获准持久历史的企业原始数据/秘密；可持久化的展示引用也需当前会话/保留策略许可。无法证明 UI-only 路径则降级安全引用、原生独立界面或拒绝对应数据。
+
+候选呈现形态：inline summary/card（状态、排期、列表、证据、进度）；session-scoped panel（持续观察当前目标）；原生专业界面/Atlas locator（复杂交互）；未来获准 action form（明确操作、必要确认及 receipt）。同一组件语义与授权 DTO 可以有不同 renderer/density，不强制复用同一 DOM 实现。UI 根据用户明确请求、工具建议经可信选择、当前合法相关性呈现，默认不在消息流自动插入所有后台事件，不自动唤醒 Agent。已绑定目标仅为选择线索，不授予权限。
+
+区分历史展示与实时视图：消息锚点、当时发生的事件和可证执行结果保持历史语义；实时组件明确标记“当前状态”、时效和版本，订阅后在当前授权下更新，不将历史事实悄悄改成当前值。历史回放不得重新执行 tool/action 或发实时提示；需要历史快照则按获准版本读取，缺失明确标注。展示实例 id 与业务 Event/Observation id 分离；同一事件跨 surface 共享业务身份，查看 receipt 沿 PER 明确查看，不因打开会话/挂载卡片自动确认；撤权或组件卸载中止订阅及交付，旧卡片安全不可用，文本/链接回退仍需授权。会话目标变化不重绑已有历史组件到新目标；明确打开/定位不触发执行。未来表单/审批通过独立 action port、可信用户确认与独立操作授权，不由展示本身触发副作用。
+
+反例：模型建议展示未授权对象拒绝；UI 本地获准但模型外发禁止仍不注入模型/工具历史；关闭 Atlas 会话组件仍可独立读；断线重连仅重取授权 baseline；过去执行成功卡片与当前业务状态分开；历史重播无重复执行；不同会话同目标复用业务事实而不混淆执行范围；组件注销不影响业务内核；宿主不支持 inline node 则保留合法定位/专业页面。该方向纳入综合架构反向检验，当前交付切片不新增 UI 或 action 实施授权，具体组件清单、schema、宿主适配及测试待详细设计。
