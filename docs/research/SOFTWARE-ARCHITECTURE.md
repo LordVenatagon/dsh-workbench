@@ -1524,3 +1524,173 @@ stateDiagram-v2
 #### 6.5 独立最小检查与剩余证据
 
 本轮额外在分析容器 Python sqlite3 3.46.1 的 :memory: DB 对示意 STRICT/复合 FK + material/evidence/assertion/link/checkpoint/receipt/journal 七表进行三个小型检查：拒绝跨 partition evidence link、ROLLBACK 后 checkpoint/receipt/journal 全空、COMMIT 后三者全存在，均通过。仅验证 SQL 约束/事务示意的可表达性，不是完整 schema、生产实现、真实 node:sqlite/DSH、WAL 修复版本、崩溃持久性、并发撤权或独立 T-DoD 测试；该临时内存 DB 无生产数据且未提交代码。下一步按 §5 既有测试路径补完整 DDL/迁移和 real-host/fault 实证；当前已细化数据权威/键、重要表字段、索引、状态机、命令及保留行为；详细域字段（Binding/Integration/Evolution 等）留各域设计，权限判定与授权视图的具体算法下一轮优先收敛。数据库首选仍 Proposed，Effect/驱动/进程均未锁定，无工程授权变动。
+
+## 15. DD-02 Authorization Kernel 与授权数据投影详细设计（Proposed，2026-12-08）
+
+基准 31adef467d60c60d43e3bdeae51ce76164032a4b，承接 §8 源码研究、§13 已确认领域纵向组织、§14 数据/事务设计；权威为 [T05 A04/A05](../INTEGRATION-LIFECYCLE.md)、[C08](../adapter/T02-INTEGRATION-CONTRACT.md)、[CTX-04](../BUSINESS-CONTEXT.md)、SEM-005/007A、PER-002/005、ED06/07。T05 文首已确认逻辑状态优先于历史段末 Proposed；不重新批准历史版本。目标 TD-02/03/04/05/06/07 数据与授权软件承接。当前 Connected Perception；未来 system resource/action 使用共同语义但不建通用 IAM/DSL、中心 PDP 服务、通用委托或写权限。用户继续讨论不等于最终选型、T-DoD 退出或工程授权。
+
+### 1. 权威及执行边界
+
+分布式权限来源 + 统一确定性 Policy Evaluator + 多处 PEP + 实时已知失效协调。Asset access、Acquisition、Local consumption、Agent delivery、未来 Operation 各自独立；按操作取适用必要条件交集，不能将所有五项机械求交，也不允许通过资产、角色、业务关系、绑定或模型建议扩权。与 §8 对应，采用类型化 TS 判定作为首选，Cedar/OpenFGA/OPA 后置为实际复杂度驱动的可替换实现；无新依赖安装。
+
+```mermaid
+flowchart TD
+ E[Source ACL / verified source account] --> I[Identity Resolver / Resource Resolver]
+ A[Asset authority / approved immutable release] --> G[Grant Manager]
+ H[DSH trusted caller / actual session and turn] --> I
+ D[Destination / retention policy and actual route] --> P[Policy Evaluator]
+ I --> P
+ G --> P
+ P --> S[Scope Factory / opaque attenuation]
+ F[Fence Coordinator / current epoch generation guard] --> S
+ S --> R[Adapter ReadPort / credential broker]
+ S --> T[Transaction commit]
+ S --> C[Context query / cache / subscription]
+ S --> V[Perception delivery]
+ S --> B[Agent delivery guard]
+ F -.invalidate.-> R
+ F -.invalidate.-> T
+ F -.invalidate.-> C
+ F -.invalidate.-> V
+ F -.invalidate.-> B
+ C --> W[Workbench / professional UI]
+ B --> M[Approved DSH consumer]
+```
+
+实际职责：Identity Resolver 从可信 host principal 及 Broker 获得真实 source account/issuer+subject 或已核实稳定源账号；Resource Resolver 定位精确 authority/resource/operation 与证明条件；Grant Manager 管本地持续许可/范围/用途/到期及版本，不自造 source ACL；Policy Evaluator 纯确定性输入→allow/deny/unknown；Scope Factory 只签发/收窄私有能力句柄；Fence Coordinator 持有 C08 epoch/generation/guard 等当前栅栏并协调 durable owner。Broker 只在受信执行边界解析秘密，Adapter 得到受控 operation port，不得得到自由网络权限或原始 token。宿主声明 scope、会话 ID、用户/Agent 自报字段不当作企业权限。具体源 ACL 验证依据获准端点/当前账号真实返回及支持的授权 API，不假装可枚举完整企业 ACL；来源不具备必要验证能力则 unknown/blocked 或按明确允许的缓存政策降级。
+
+### 2. 记录、输入及决策契约
+
+沿 DD-01.2 已有 authorization_partition/control_fence/knowledge_guard，不再定义第二份 fence。补充私有记录字段/所有权（类型/表名候选）：
+
+| 记录 | 关键字段及 owner |
+| --- | --- |
+| local_principal | verified principalRef, workspace, trust origin, state/version；宿主身份适配，不以显示名等价 |
+| account_binding | T05 AccountBinding 的 authorityRef/subjectRef/sourceInstanceRef/securityDomain/credentialRef/evidenceRef/state/version/verifiedAt；Integration/Identity |
+| grant_record | grantRef, principal/account binding, resource authority + allowed selector/fields + operation, purpose, permitted destinations/retention, approved artifact/operation where applicable, evidence, validity, state/version；Authorization；资产/业务/外发 grants 独立 |
+| authority_proof | proofRef, exact actor/resource/operation scope, provenance, observedAt, validUntil or revalidation policy, coverage/quality, binding/version；source/asset/host evidence，不能由 Mapper 自报 |
+| control_fence | DD-01 (p,instance,scope) epoch/generation/state/version，独立 guard group/version；当前控制记录 |
+| decision_audit | authorized diagnosticRef, operation class, safe decision outcome, policyVersion/proof refs, time, retention class；最少脱敏信息，禁止记录秘密/隐藏对象/完整 payload；是否持久依批准 |
+
+grant_record 是本地授权约束和可信来源证明引用，不是复制企业 ACL 的权威目录；source proof 不能因本地 grant 扩大权限。principal/账号绑定改变、credential rotation、grant 版本、scope/目的地变更分别触发相关失效；同账号轮换可保持稳定身份但必须重验，账号切换采用新分区/基线，不复用旧数据/游标。现有 C08 scope identity 与 observation identity 不因 epoch 变化变成新业务 occurrence。
+
+```ts
+type Check = 'allow' | 'deny' | 'unknown';
+type Decision = { kind:'allow'; scope:VerifiedReadScope }
+  | { kind:'deny'|'unknown'; diagnosticRef?:string };
+interface AuthorizationPort {
+  authorize(caller: VerifiedCaller, intent: ReadIntent): Promise<Decision>;
+  attenuate(parent: VerifiedReadScope, restriction: ScopeRestriction):
+    Result<VerifiedReadScope>;
+  assertCurrent(scope: VerifiedReadScope): Result<CurrentBasis>;
+}
+interface DeliveryGate {
+  // trusted sink admission only; no public arbitrary callback execution
+  admit(prepared: PreparedDelivery, sink: VerifiedDestination):
+    Promise<Result<DeliveryReceipt>>;
+}
+```
+
+VerifiedCaller、VerifiedReadScope、PreparedDelivery 和 VerifiedDestination 为 trusted runtime 私有不可序列化/伪造能力；如模块私有 WeakMap 绑定不可变元数据及 runtime incarnation，不能只用 TS brand。跨进程重新验证 peer 与调用资源、重建作用域；不得传外部对象声称 epoch/grant 已核实。scope 绑定 principal/account/partition set、resource selector、field/relation/evidence access、操作/用途、真实宿主执行锚点及 binding version（仅 Agent）、目的地/保留、适用 policy/semantic/proof version、当前 fence vector、validity、budget。attenuate 只能收窄集合/操作/目的地/时效/预算，不能换主体、扩大 proof、重新取得权限；不支持的 selector containment 无法证明则拒绝。内部作用域句柄不存数据库、不传前端、不直接暴露给 SDK。预算由可信配置与调用申请的较小值决定。assertCurrent 检查现已掌握的状态与 proof 时效；需要在线重新验证时回到 authorize，不能靠本地 TTL 声称远端权限实时。
+
+判定算法：①可信 caller/operation/resource/purpose schema；②确定本操作需要的 checks（来源实际 ACL、账号绑定、适用 grant、当前制品/guard、当前 proof、消费/目的地政策、Agent 绑定）；③任何适用 deny→deny，缺必要证明/错误/过期/未知→unknown（均拒绝该操作），仅全部 allow→allow；④在当前 fence 下签发最窄 scope，使用与送达边界重验。资源不存在/未授权外部使用安全统一结果，不暴露 internal reason 或隐藏资源存在性。合法持续许可不逐次人工弹窗：连接/权限扩大/实际目的地变化需要新许可时确认；源拒绝不得通过再次同意覆盖；一般同步/查询/重算仅自动检查。未来 write/action 操作未授权默认 deny。
+
+### 3. 授权投影算法与接口
+
+```mermaid
+flowchart TD
+ Q[Verified caller / bounded query] --> S[Scope and current fence]
+ S --> B[Consistent local read basis / approved partitions]
+ B --> O[Filter visible objects and properties]
+ O --> A[Trusted SEM authority resolution and evidence constraints]
+ A --> G[Construct allowed vertices and edges / closed references]
+ G --> T[Bounded traversal / search / aggregate]
+ T --> V[Schema-safe authorized projection]
+ V --> C[Version / digest / cache / safe continuation]
+ C --> D[Current fence and actual sink recheck]
+ D --> U[Authorized consumer]
+```
+
+步骤详化：1. 入口声明精确 capability、selector、操作，解析可信 caller，签发 scope；2. Data Reader 获取一致本地事务切点，分区内可读材料及授权证据，依 T05/C08 当前 proof；不同源质量/时间独立，非源间原子快照；3. 可信 SEM-005 依据属性及候选完整性解析权威，若正式权威证据不可合法使用，只返回获准且策略允许的降级或 unknown/省略，绝不因过滤隐藏权威而自动提升次权威；需要权威判断的私有材料只在获准可信解析范围使用，不为客户端任意遍历；4. 在已获准实体、字段、边、contextRefs/证据和引用闭合条件上构造授权子图，先授权再 BFS/recursive query、排序、计数和聚合；隐藏中间节点不允许成为桥，必要字段缺失致 rc.2 不合法时抑制该对象及相关引用，或用合法 unknown 表达；禁止生成假的 placeholder/ID 数量泄漏；5. 依据业务 query 与预算选最小字段/证据，校验闭合 Snapshot/Delta；6. 当前 scope/fence/guard/route 再验，进入消费 gate。普通读取、缓存、分页、订阅和 Perception 使用相同合法底座，不在 UI/Agent 重新鉴权或升权。
+
+公开 capability DTO 沿 CTX/PER 与 rc.2，内部使用 §14 AuthorizedFactReader + ContextReadPort；禁止任意 SQL 或暴露 raw journal/原始 Adapter cache。continuation 为可信 opaque continuation ref（或经认证的等价实现），绑定真实 caller、scope、selector/order、基线、fence、目的地、剩余预算和 expiry；每页重验，失败重取合法 baseline，不可伪造 offset 访问其他分区。Context 的 cache key 包含可信 partition set、projection spec、字段、用途/目的地、binding version、policy/semantic version、proof validity/fence、basis；只有已证明等价 scope 才共享。缓存命中、派生搜索、计数、风险及诊断均不能旁路授权。禁止以全局 revision、私有 dirty 数量、隐藏对象的详情或错误消息泄漏数据；不宣称消除所有微观时间侧信道，真实安全要求与性能需实证。
+
+视图 publication：internal journal 仅可信 wakeup/恢复；对外只有合法 Snapshot/Delta。public revision 仅在该授权视图可观察有效内容变化时推进，内部时钟/commit_seq 变化不直接进入 digest。scope/fence/guard/compat 失效独立于普通 revision；已知失效先阻断旧读与交付，不为了维持 revision 连续继续提供旧数据。隐藏变更且可证明授权结果不变不推送；无法证明安全则保守 invalidate，用不泄漏内部原因的控制结果重取获准基线。订阅 initial snapshot+delta base 校验；订阅每次发帧前检查当前 scope，队列按 scope 隔离，溢出/缺口不发送原始日志，重新 authorize/resnapshot；无证明实时连续性不得制造 live event。客户端取消/重连重新建 scope；撤权尽快通知受管 UI 清除旧数据，断线或授权证明过期时停止展示要求实时许可的数据，不承诺召回离线已保存副本。
+
+### 4. 撤权、并发与 Agent 交付
+
+```mermaid
+sequenceDiagram
+ participant S as Source authority / Control
+ participant F as Fence Coordinator
+ participant R as Adapter / worker
+ participant T as Transaction owner
+ participant C as Context / projection
+ participant G as Verified delivery gate
+ participant U as UI or DSH consumer
+ S->>F: Known revoke / grant expiry / guard invalidation
+ F->>F: Close admission and affected delivery gates
+ F-->>R: Cancel and invalidate old scope
+ F-->>C: Invalidate views / subscriptions / due and intent
+ F->>T: Serialize durable fence change
+ Note over T: A commit already linearized before revoke may finish privately
+ T-->>F: Durable fence update verified
+ C-->>U: Safe invalidation / remove managed old view
+ R->>T: Old result with stale fence
+ T-->>R: Reject new commit
+ C->>G: Previously prepared payload
+ G-->>C: Block stale delivery
+ Note over F,G: Reauthorize and rebuild fresh baseline before opening
+```
+
+已知撤权先关闭相应准入/交付，不能排在普通采集/响应式队列后；fence 协调者与事务 owner 同可信线性化边界。若写事务先线性化，可以私下提交但不能以旧 scope 新交付；若撤权先线性化，旧提交必须拒绝，checkpoint 不推进。revoke ACK 只在持久 fence 更新已验证后；失败继续 fail closed，启动先证明当前授权、guard 和恢复状态，旧 DB/备份不作为独立有效权限凭证。新账号/重授权生成新的当前 scope，旧 handle 永不因 regrant 复活；跨进程不能把异步通知当即时全局撤权，需实证 owner/gate 协议，未证路径 blocked。未知远端撤权按来源可用证明、企业允许的 freshness/lease/cache 策略，过期/无法验证必要权限时阻断，不要求每次本地读都联网，也不承诺远端瞬时发现。
+
+交付 gate 线性化的是 WorkNerve 可控制的最后不可逆 handoff，而非模型实际理解/网络物理接收。在当前 fence 下确认 trusted sink/route/retention；若检查之后仍有 await、宿主队列、lazy send 或路由变化，则在实际 handoff 前再核验或使用已证明的原子 admission/取消协议；不能以 assertCurrent(); await send(...) 冒充原子交付。若宿主没有可验证边界/保留策略，相关敏感路径拒绝，Workbench 合法本地查看仍可用。不能把 Effect cancel、关闭 UI 或删缓存当撤回已交付内容。沿 CTX-04 用户已确认责任边界，不接管宿主历史/全模型请求、不编辑 DSH 历史；不允许源要求历史撤销/禁止再传输而宿主无法满足的数据交付。receipt 区分 prepared/accepted by host/observed delivery/unknown，仅记录已证阶段；未知不盲目自动重发。模型调用在固定 turn scope 内，绑定切换影响下一合法执行；动态 Context dirty 不主动唤醒模型。
+
+### 5. 文件结构（承接 §13，不新增包）
+
+```text
+packages/worknerve/src/
+  kernels/authorization/
+    domain/
+      identity.ts
+      resource.ts
+      grant.ts
+      policy.ts
+    application/
+      authorize.ts
+      scope-factory.ts
+      fence-coordinator.ts
+      revoke.ts
+    ports/
+      authority-proof.ts
+      grant-store.ts
+      verified-caller.ts
+      delivery-gate.ts
+  domains/integration/       # account binding, approved assets / instances
+  domains/context/
+    application/
+      query.ts
+      projection.ts
+      traverse.ts
+      subscribe.ts
+      continuation.ts
+    ports/                    # authorized fact reader / view store
+  kernels/transaction/        # same owner fence + commit
+  infrastructure/credentials/ # Broker implementation / trusted backend port
+  infrastructure/persistence/ # control / view repositories
+packages/dsh-plugin/src/backend/
+  caller-adapter.ts
+  model-route.ts
+  delivery-guard.ts
+```
+
+文件名示意；Credential Broker 的业务约束归授权/接入，具体 host secret backend 由宿主适配注入；kernel/domain 禁止 Effect/DSH/IO，application/runtime 可用 Effect 候选；不得导出 trusted container/handle 给 UI/SDK。跨模块操作走窄 owner ports，不用通用 service locator。固定 §8 源码证据仍有效；现行 SIM03 runtime L119–177 已有 authorize callback、scope/source/epoch 与 commit 前重查，但不是完整字段/目的地 ACL、durable fence/gate 或真实宿主实证。
+
+### 6. 贯穿样例与独立验收
+
+合成 REQ-050：同一批准 Adapter，用户 A 获准需求与 DEP-7 部署，用户 B 仅获准需求标题和排期。B 不可通过隐藏 edge、计数、风险提示、订阅 revision 或低权威替代发现 DEP-7；若有获准独立风险事实可呈现其允许内容，但不反推隐藏来源。A 当前许可本地阅读但禁止模型 M 外发：Workbench 可用，Agent 只允许安全工具引导或拒绝该数据；切换至获准 M2 且实际历史治理符合政策时，在固定 scope 最小消费。A 在准备上下文后被撤权：阻断未交付结果、旧 commit/订阅/延迟 intent；B 独立继续；重新获准后重新验证 baseline，旧 scope 不能复用。权限有效时不重复弹窗。未来系统级 Adapter 关联需求不产生生产 DB 执行权。
+
+沿现有 C08/T05 ID-01–10/CTX/PER/FR 验收：伪造 caller/handle/continuation/approval；同名不同账号、轮换/切换、未知来源 proof、资产许可不等 source；字段级过滤、隐藏中间节点、闭合 schema、权威降级不升权；cache hit/分页/订阅/due/worker 与 revoke 竞态、崩溃前后持久 fence、重授权旧 scope；无权限与不存在外部安全一致；实际模型 route/retention 变更和 host handoff 未证阻断；已交付不声称召回；合法连续调用零额外人工确认；未经授权 action 拒绝。
+
+本轮实际在工具 JS 环境执行六个小型合成模型断言，全部通过：适用 deny 优先、unknown 不允许、隐藏桥节点不可达、准备数据在撤权前可准入、撤权后旧数据不可准入、重授权后旧 scope 仍失效。仅演示预期规则（非独立生产 oracle、非真实并发/DB/宿主测试），不能据此声称安全验收。尚无真实 DSH caller/route/retention、原平台 ACL、跨进程 fence、持久撤权/崩溃、字段授权性能或安全隔离实证；未运行现有 CI、未创建代码/依赖/任务，不改变工程授权。DD-02 详细设计 Proposed；下一步集中 Reactive Kernel、Context Change Index、Perception 计算和可靠消费的实际执行设计，随后整体接口/恢复与 TD 审查。
