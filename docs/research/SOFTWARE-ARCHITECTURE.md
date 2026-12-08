@@ -894,3 +894,33 @@ flowchart LR
 统一合成 REQ-050：企业需求源、开发平台、测试部署源获准同步；Runtime 验证并提交事实、证据、checkpoint 和事件，Context 构建授权视图，Perception 更新相应人的影响；Atlas 原位变化、会话组件可独立获准读取，Agent 读取仍需另行外发许可；关联会话产生可证 MR/test evidence，经 Binding/Context 回流，不凭 Agent 成功改正式需求；发现语义错误经 Evolution 分流、复验、批准、Runtime 安全版本切换；个人已读不改变风险。要求：撤权同时封闭在途 commit、订阅、缓存、外发与呈现；源 A 停用不停止 B；UI 关闭不影响宿主允许的后台；没有 Atlas 的 Context 可用；重启按 durable receipt/合法基线恢复；新增专业模块不直接修改内核内部或扩大权限；替换局部 TS 计算为 Rust 不改变协议/权威；未来任务工作流不成为当前感知的依赖。所有预期沿原 T02–04/FR/P2/EP，非新增发布门槛，未运行测试。
 
 首选模块化单体式业务内核与独立装配（不是必须单进程）；SQLite、pnpm workspace、框架、worker/sidecar 的具体取舍留 SW-03/05；不开通公网中心服务、其他宿主兼容或多企业 UI。下一步 SW-02 把逻辑职责映射为有限代码模块、确定公开入口、依赖 DAG、所有权和组合根；SW-03 运行拓扑/资源/事务与故障；SW-04 开放 API/SDK/UI contribution 安全边界；SW-05 技术栈与 package 划分，随后实际目录及详细接口/状态/业务调用链/验收。所有 SW-01 具体分组为待用户确认设计候选，不能视为工程 Ready。
+
+### 总体架构快速收敛方式（Proposed，2026-12-08）
+
+用户澄清：不是以成熟产品为唯一目标，而是寻求合理且快速的软件建设方式。成熟项目源码、历史和工程经验是证据，不是必须复制的路线；在既有十轮源码研究和 T01–06 逻辑资产基础上，不按库或框架机械拆分新的研究专项。推荐集中技术决策、按风险分级、最小完整纵向切片验证、证据驱动演进；遵守 GOV-002 §8.3、§8.7 和原 FR/P2/EP，不以快速为由缩减已确认安全及语义，不扩大工程授权。
+
+| 决策类别 | 收敛方式 | 示例 |
+| --- | --- | --- |
+| 高返工成本 / 架构性 | 在整体设计中集中确定首选、关键反例、依赖及失败出口，经用户确认 | 核心运行/装配方式、响应式权威与恢复、共享数据契约、权限、模块与进程边界 |
+| 局部可逆 / 有成熟默认 | 在同一技术栈矩阵给推荐，按工程授权由 Codex 验证与实施，不逐库召开理论评审 | 校验实现、UI 局部状态、构建测试工具、日志实现、虚拟化库 |
+| 依赖真实环境 | 有界实证，给定明确输入、独立预期、通过/失败判据及分支；重大阻塞未证不宣称完成 | DSH 版本/API/原生 UI、可信 caller/模型目的地、真实隔离、内网制品与资源生命周期 |
+| 依赖实际规模 | 先稳定算法和计算边界、测量端到端瓶颈，按证据决定 | Rust native/WASM、复杂索引、并行扩展；不提前建设分布式架构 |
+
+```mermaid
+flowchart TD
+ A[Existing semantic / product / safety constraints] --> B[Single integrated architecture and stack proposal]
+ B --> C{High impact unknown?}
+ C -->|Design question| D[Resolve alternatives and explicit decision]
+ C -->|Environment or performance evidence| E[Bounded spike with oracle and fail criteria]
+ D --> F[Module dependencies and runtime boundaries]
+ E --> F
+ C -->|Local reversible choice| F
+ F --> G[Package / file structure and detailed contracts]
+ G --> H[Independent end-to-end verification plan]
+ H --> I[User confirmation and existing task authorization]
+ I --> J[Vertical slice / engineering evidence]
+ J -->|Material contradiction| B
+ J -->|Validated| K[Authorized real-world pilot and iterative expansion]
+```
+
+下一步优先输出一份综合技术栈及首选组合，而非分别开启 Cordis、Effect、RxJS、TanStack、前端框架等长专项。已有研究可直接支撑的结论直接收敛；只针对可能改变重大结构的缺口补源码与真实实证，数据库按用户当前提问保留单独决策。技术栈矩阵应覆盖宿主/运行框架、装配、增量机制、权限和 schema、通信、前端及呈现、并发与隔离、构建/测试/诊断，并为每项标明默认选型、是否必须确认、复用证据、验证与替换条件。随后合并 SW-02/03/04/05 的依赖、运行与开放边界设计，推导文件结构；SW 编号仍作检查项而非聊天轮次。目标是无需重新作重大架构决策即可交接当前 Connected Perception，第一大版本后续能力留明晰接缝而非空包。已确认 DSH-native/TS-first/Rust 按需不重新开启；不以减少文档和轮次为由省略适用 TD 项。具体合并推进方式及选型组合仍为建议，未开始新的工程任务。
