@@ -347,3 +347,76 @@ VerifiedReadScope 为可信 Context/授权服务内部生成的不可由 UI 自�
 REQ-050 正式上线日 12-18，测试平台声称 12-19（无排期权威），需求平台批准改为 12-20：记录来源 assertions/evidence，Resolution 按授权及属性权威选 12-20，旧候选不是删除，确认改期才生成 Event；同一事务推进该获准读单元水位。测试平台不可见时不透露其竞争值、关系或数量。Context 将合法变更投影给用户；Perception 计算影响并原子保存 intent/receipt/cursor；另一个用户未获准不看到 revision 或通知变化。通知崩溃后从安全持久基线重取，无法证明连续则仅历史与当前风险；重复 commit 幂等。规则纠偏同一观测 12-20→12-21 为 knowledge，不造业务改期，不前移父水位，guard 验证再发布。未来 TASK-7、系统知识、Agent MR/test evidence 通过授权关系消费；本地计划不改变企业排期。
 
 独立验收候选：事务中断前/后；同 receipt digest 不同；旧源 checkpoint CAS、撤权与提交竞态、quarantine 与投影竞态、关系循环和隐藏中间节点、重复到达/截断后重连、权威冲突/规则修订、长读与 WAL 限制、升级不兼容与损坏恢复。用既有 C08/PER/FR/EP oracle；详细 SQL schema、索引性能、授权视图算法与持久 delta 保留窗口、数据库版本及故障注入待详细设计/工程实证，未运行测试。首选架构为设计判断，待用户确认和综合收敛。
+
+## 7. 响应式业务内核与增量传播（Proposed，2026-12-08）
+
+基准 a3256751df5a6cf57fe07b1cb0a9dd5debcda5eb。在 §6 事务内核之上，软件结构首选 **持久变化通道 + 授权快照/增量 + 显式依赖失效 + 有界确定性求值 + 领域自有消费状态**。目标不是通用分布式流平台或 UI 响应式库，而是让同一大版本的 Context、Perception、任务依赖、系统知识与未来执行证据以清晰契约协作。遵循 C05/C08、PER-001–006、CTX-03/04/05；不重定义正式 Event、授权或提醒资格。
+
+### 实际源码对照
+
+- DSH [ProjectionDefinition](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/src/index.ts#L84-L137) 纯 apply、无变化保持引用、stateSchema/stateVersion、wire view；[projection 文档](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session-projection.zh.md) checkpoint+tail、共同 watermark、按需投影、可丢弃 cache。借鉴纯计算、快照切点和版本失效，不假设企业源具有完整事件日志，不把可丢弃 cache 当个人 receipt。
+- TanStack DB MIT [D2](https://github.com/TanStack/db/blob/eac952d18b4f6954c272a0544d9cc3c845ffdaa7/packages/db-ivm/src/d2.ts) finalized 计算图、多轮差分处理直到无待办；[graph](https://github.com/TanStack/db/blob/eac952d18b4f6954c272a0544d9cc3c845ffdaa7/packages/db-ivm/src/graph.ts) 差分 reader/writer/operators；[Scheduler](https://github.com/TanStack/db/blob/eac952d18b4f6954c272a0544d9cc3c845ffdaa7/packages/db/src/scheduler.ts#L30-L158) 按 context/job 去重、依赖调度、无进展则报循环。适合后续评估授权集合的 join/filter/aggregate 增量维护；不直接复用不设预算的 run-to-quiescence，不把同 job 覆盖机制用于必须逐一处理的正式事件/receipt，不把客户端乐观更新视为正式事实。库选型与版本兼容未实测。
+- Vue MIT [dep.ts](https://github.com/vuejs/core/blob/836af0e536da43b1ba093a99c99c54674830e970/packages/reactivity/src/dep.ts) dep/link 版本、无用依赖清理、iterate key、批量通知；[effect.ts](https://github.com/vuejs/core/blob/836af0e536da43b1ba093a99c99c54674830e970/packages/reactivity/src/effect.ts) dirty 检查与 batch。借鉴依赖索引及新插入/集合迭代失效，可信业务内核优先显式依赖声明而非 Proxy 自动捕获；UI 可采用已有响应式框架。
+- Prometheus Apache-2.0 [alerting.go](https://github.com/prometheus/prometheus/blob/feaacc2c952da6435928db2703695fb74f694587/rules/alerting.go#L470-L550) pending/firing、hold、keepFiringFor，持续起点与重评独立；[group.go](https://github.com/prometheus/prometheus/blob/feaacc2c952da6435928db2703695fb74f694587/rules/group.go) group eval。Alertmanager Apache-2.0 [dispatch](https://github.com/prometheus/alertmanager/blob/4409c7b80d0bb0c68b3c635ec9999db188eadcb0/dispatch/dispatch.go) group wait、group key， [dedup](https://github.com/prometheus/alertmanager/blob/4409c7b80d0bb0c68b3c635ec9999db188eadcb0/notify/dedup_stage.go#L50-L94) 比较通知历史的 firing/resolved 集合与 repeat interval，[retry](https://github.com/prometheus/alertmanager/blob/4409c7b80d0bb0c68b3c635ec9999db188eadcb0/notify/retry_stage.go) 投递重试。借鉴条件/episode/交付分离，企业未知覆盖不等于 resolved；不同人员时序影响不能套用全局 alert hold；重复提示依个人批准策略而非直接继承 repeat interval。
+- OpenCode 有界 event feed 见 §5。RxJS 目标文件查询 404、Electric 独立仓库查询未成功，未将其算为已审查机制。未运行上游软件、未引入依赖。
+
+### 运行结构
+
+```mermaid
+flowchart TD
+ C[Canonical committed facts / events] --> J[Durable internal change journal]
+ J --> X[Authorized Context snapshot / delta]
+ H[Authorized host activity evidence] --> X
+ X --> I[Dependency invalidation / batch coordinator]
+ P[Approved personal profile and observation state] --> I
+ T[Clock due / current time] --> I
+ Q[Coverage / quality / policy changes] --> I
+ S[Authorization / knowledge guard] -->|immediate fence| X
+ S -->|cancel and suppress| I
+ I --> D[Domain evaluators: relevance / risk / temporal impact]
+ D --> O[Perception state and intent transaction]
+ O --> V[Authorized immutable view publication]
+ O --> N[Notification delivery with recheck / receipt]
+ X --> A[Authorized Agent context]
+ V --> W[Atlas projection / render]
+ V --> A
+ V -.future task / knowledge consumer.-> F[Other domain capabilities]
+```
+
+上图箭头为运行调用/数据传播，不是 import DAG。领域 evaluator 不拥有 Canonical 写权限；授权 invalidation 不等待一般批处理。Agent 不因每次变化自动触发模型；沿 CTX 的获准上下文通知/下一轮消费。未来执行只从明确授权的 action 入口启动，不以响应式副作用直接写企业系统。
+
+区分四类通道：(1) source wakeup hint 不等于事实；(2) 内部已提交 change journal（可靠、有限保留、仅可信域）；(3) 当前授权 view Snapshot/Delta 与正式 Event（严格 C08 base/receipt，消费不得见内部 revision）；(4) 可合并的 UI invalidation 与 render update、外发提示 intent。当前状态计算可合并到新一致切点；必须处理的已授权事件按可证连续顺序独立分类，不因最后状态相同或 job 去重丢掉。事件缺口则 resnapshot/history-only，不保证回放。实时流不是事实源；重新获取合法 Snapshot 仍成立。
+
+候选代码分工：reactive/{dependency-index,batch-coordinator,evaluation-scheduler,version-fence,due-queue}.ts（纯机制或窄端口，最终包边界待综合）；context/{authorized-view,change-reader,subscription}.ts；perception/{relevance,signals,temporal-impact,attention,observation-store,notification-delivery}.ts；workbench/projection 仅几何及 UI 投影。避免公共 reactive 模块导入具体领域、全局 Bus 决策、无限递归和把所有状态复制进响应式对象。
+
+依赖键为可信内部结构（不改变 rc.2）：entity/property、relation membership/query scope、coverage/quality、profile/policy/semantic version、authorized view/guard、clock threshold、host evidence/observation receipt。必须记录集合谓词/空结果依赖（新对象、新边、移除或角色改变同样失效）、关系旧端点与新端点、可能影响查询完整性的质量。以 (authorized consumer scope, ruleKey, stable subject, target) 去重计算，不以 UI 路径或 revision 制造新 Signal identity。显式拓扑分层 relevance→signal/impact→attention→view；允许业务图环，遍历须有界且去重；计算依赖环拒绝或隔离，当前不采用任意循环固定点。动态扩展有 budget，无法精确失效时扩大至受影响授权范围完整重算，不错误跳过。
+
+```ts
+// 私有示意，类型与字段最终以 C08/PER/CTX 适配为准
+interface EvaluationBasis {
+  readonly viewRevision: ViewRevision;
+  readonly fence: VerifiedFence;
+  readonly policyVersion: string;
+  readonly profileVersion: string;
+  readonly observationVersion: string;
+  readonly evaluatedAt: number;
+}
+interface EvaluationResult<T> {
+  readonly value: T;
+  readonly dependencies: readonly DependencyKey[];
+  readonly nextDueAt?: number;
+}
+interface Evaluator<I, O> {
+  evaluate(input: Readonly<I>, basis: EvaluationBasis): EvaluationResult<O>;
+}
+```
+
+运行：捕获一致已授权 view 和个人/规则/时间 basis；从持久 change reader 取可证连续批次；分类每个事件与合并状态 dirty 集合；按依赖层与预算求值（确定性纯函数，不读实时全局时钟/DB/模型）；提交前验证 fence 与所有相关输入版本/消费 base CAS；旧计算丢弃并合并新目标，不将被取消计算记为处理完成；原子写 personal observation/episode/intent/receipt/cursor 和必要版本；派生 cache 可重建，可靠提示资格不依赖 cache；发布前再校验当前权限/guard。若新输入已到，旧结果不得覆盖已发布的更新版本；允许显式标注的旧但仍获准视图作为有限等待状态，撤权/隔离例外即时阻断。长计算让出执行资源，不在事实事务中执行全量求值。慢消费者队列有界，溢出声明失效并重新取授权 Snapshot；禁止静默丢可靠事件。UI animation 与局部渲染更新可合并、丢帧，不影响 receipt。
+
+时间机制：PER-004 返回足够精度的 nextDueAt；可信有界 due queue 以 subject/rule/target 的稳定逻辑键及 basis token 管理最早下次阈值，一个合并唤醒器而非每对象 interval。触发后重新读取最新权限、事实、目标和时间；旧 due token 无效。重启重建当前阈值，时钟前跳/回拨重新核实持续性证据，不能直接累计不确定区间或补造事件。DSH Schedule 的 session 投递语义不能自动代替此确定性时钟；复用宿主 timer 仅在真实能力证明后。
+
+### 贯穿案例（时间为合成例）
+
+REQ-050 在开发中，任务 T7 部署失败 10:00，开发发起人即时关注；测试人员需 10:30 的目标版本且无可用替代，时序影响由当前门槛及批准规则推导，非所有测试人统一等待 30 分钟；需求责任人取决于交付排期影响。10:00 commit 记录一次真实 Event；计算 dirty 包含 T7、关联 REQ-050、授权角色及对应影响，未影响的 REQ-060 保持现有结果。10:10 重试失败不重置可证持续起点（独立失败 Event 与同一影响 episode 区分）；10:20 若证明目标环境恢复，取消待评时间和未发过时 intent。若未恢复，10:30 时钟触发再评估测试门槛，变化仅为 Signal/attention，不产生新企业 Event。若 10:15 撤权，立即隔离所有该授权范围的 facts/view/cache/due/intent，不等 10:30。若后来另一个来源提交改期，重新评估原影响，不因 UI 看过而解除风险。首次打开、历史回填/纠偏只恢复合法当前风险与历史，不批量重发。
+
+独立验证候选：增量结果与同一授权 basis 全量求值 oracle 等价（包含空集合→插入、删除、旧/新边、循环关系、规则失败、未知质量）；多个提交合并状态但不吞事件；断电在事实提交后/感知提交前后；重复同 commit/receipt；旧计算与撤权/新版本竞态；慢消费者溢出/重连/截断；时间前跳/回拨；未证连续时不推断持续影响；不同角色与独立用户无泄漏；无 UI 时业务内核在宿主允许下运行。通知跨外部副作用边界只保证可证幂等或明确 delivery unknown，不能承诺通用 exactly-once。测试和实际负载未运行；优先实现显式可测依赖失效，并以 TanStack DB IVM/Effect/RxJS 的可复用组件作为后续工程对照，尚未选定或引入框架。下一步：授权与上下文的软件结构，再研究 Atlas 前端内核，最终收敛整体架构。
