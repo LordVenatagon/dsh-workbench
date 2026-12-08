@@ -1241,7 +1241,9 @@ sequenceDiagram
 未决：Effect A/B H1–H4 对照（§12），真实 DSH client/build/peer 兼容、业务权限送达与隔离，数据库单独选型（驱动、事务、迁移、日志、恢复），本地运行拓扑性能 H3/H5。若 Effect 不满足条件，只更改 runtime 实现与组合层，不改纯 core/SDK/DTO；若 TanStack 未证收益则不引入。TD-02 有包/依赖/责任证据，TD-03/04 部分接口和运行时序，TD-05/06 后续以现有 oracle/反例补细节，TD-07 领域优先软件组织方向已确认，仍需收敛数据库、关键接口及实证分支，TD-08 待详细设计及最终交接；不宣称理论完成、工程 Ready 或改变授权。下一轮集中完成数据库选型、核心类型/端口、实际提交/授权/感知调用链及失败恢复；局部可逆文件名由 Codex 实施。
 
 
-## 14. DD-01 数据内核与持久化详细设计（Proposed，2026-12-08）
+## 14. DD-01 数据内核与持久化详细设计（Reviewed / working baseline，2026-12-08）
+
+**DD-01–04 阶段审阅结论（2026-12-08）：** 用户明确表示“没有问题 上面以及前面的01-03的这些暂时没有看出问题”。据此记录四项详细设计已审阅、当前无异议，作为 DD-05 及后续联合设计的工作基线（Reviewed / working baseline），不再重复开启已审阅的架构讨论，除非出现跨域冲突、反例或工程证据。此状态保留用户“暂时”的限定，不等于最终冻结或 GOV-002 Theory Complete；不把 SQLite/驱动、Effect、TanStack DB、运行拓扑、最终 DDL/ABI/预算等待实证事项自动批准，也不将尚未执行的测试记为通过。现行产品范围、rc.2/C08、PER/CTX/T05/ED、Atlas、FR/P2/EP 与任务授权均不变。下一步 DD-05 Adapter Runtime；DD-10 联合审查再逐项复核 TD-01–08、接口一致性与工程交接条件。
 
 基准 75ea24ac6bb24f68ae026c0a76ebd9d9cfb379b8。用户确认 §13 纵向领域模块化后进入核心软件详细设计。承接 §6 数据内核研究，不另立 Canonical 或 C08 权威。以 SEM-002/003/005、[C05/C08](../adapter/T02-INTEGRATION-CONTRACT.md)、PER-003/005、CTX-04、T05、ED06/07、FR/P2/EP 和 [rc.2 原始 schema](../../reference/S1-RC02-05/schemas/protocol.json)（本轮实读 blob 943f53f97df6ddc1e965c9e77eeba790d4eeab0b）为基线；rc.2 已定义 EntityRef/SourceRef/Relation/Evidence/Assertion/Resolution/Event/FactQuality/Snapshot/Delta，不以私有表改变其语义。范围当前 Connected Perception，验证后续 V1 系统知识/任务/执行的接缝而不提前建表。目标 TD-02/03/04/05/06/07 的数据部分，非整体 Theory Complete 或新工程授权。
 
@@ -1397,7 +1399,7 @@ Synthetic REQ-050 deployment: authoritative demand source schedule Dec18→20, t
 
 Independent expected tests: (1) inject crash before/after COMMIT/after response lost; exact receipt & fact/checkpoint/event atomic; (2) same digest repeat/no extra event, different digest same key conflict; (3) stale checkpoint/epoch/guard plus revoke race and unknown commit; (4) missing evidence, hidden intermediate edge, hidden authority conflict, different principal / source, no leaked public revisions or counts; (5) graph cycles, empty predicate→new item, bounded query, snapshot/delta base mismatch and journal truncation; (6) full-disk / SQLITE_BUSY / IO error / failed migration / backup recovery, authority fails closed and revocation not restored; (7) baseline P2 500 requirements plus existing §10 synthetic 1k/10k/100k entities at measured relation densities, realistic concurrent DSH generation, measure p50/95/99, RSS, event-loop delay, WAL, transaction hold/queue, index query plan; (8) actual Windows/npm-only approved host, DB file access and credentials isolation, secure backup/retention. No arbitrary timing promise; use existing P2/EP/FR conditions, benchmark before locking runtime placement. Check WAL actual patched engine, driver API, no user compiler, prepared SQL/extension disable; test fixture and independent oracle kept separate. Database schema details next: exact physical fields/codecs/migrations for all current domains after user approves DB direction and core data model; no full executable schema, dependency install, workload benchmark, test or engineering change performed this round. Candidate DB SQLite + node:sqlite primary driver, alternate only based on evidence; no extra release requirements.
 
-### 6. DD-01.2 字段、关系、索引及数据生命周期（Proposed，2026-12-08）
+### 6. DD-01.2 字段、关系、索引及数据生命周期（Reviewed / working baseline，2026-12-08）
 
 基准 1d2d098817bab28f19b95cd8ee1701ee273048f0，用户继续详细设计，不视为最终批准 SQLite/driver。沿本节 §2–5、SEM-005、C08、PER-005、CTX-04；以下为私有 schema 的工程化字段与命令约束，不增 rc.2 字段。现行 [sim03 adapter](../../src/sim03/adapter.ts) L71/L96–104、[sim03 runtime](../../src/sim03/runtime.ts) L53/L87–117/L151–172、[sim04 rules](../../src/sim04/rules.ts) L128–170 已采用 JSON tuple key、SQLite scoped checkpoint、revision、BEGIN IMMEDIATE；正式 C08 codec 与 scope 仍需完整兼容审计。现有代码不移动。
 
@@ -1525,7 +1527,7 @@ stateDiagram-v2
 
 本轮额外在分析容器 Python sqlite3 3.46.1 的 :memory: DB 对示意 STRICT/复合 FK + material/evidence/assertion/link/checkpoint/receipt/journal 七表进行三个小型检查：拒绝跨 partition evidence link、ROLLBACK 后 checkpoint/receipt/journal 全空、COMMIT 后三者全存在，均通过。仅验证 SQL 约束/事务示意的可表达性，不是完整 schema、生产实现、真实 node:sqlite/DSH、WAL 修复版本、崩溃持久性、并发撤权或独立 T-DoD 测试；该临时内存 DB 无生产数据且未提交代码。下一步按 §5 既有测试路径补完整 DDL/迁移和 real-host/fault 实证；当前已细化数据权威/键、重要表字段、索引、状态机、命令及保留行为；详细域字段（Binding/Integration/Evolution 等）留各域设计，权限判定与授权视图的具体算法下一轮优先收敛。数据库首选仍 Proposed，Effect/驱动/进程均未锁定，无工程授权变动。
 
-## 15. DD-02 Authorization Kernel 与授权数据投影详细设计（Proposed，2026-12-08）
+## 15. DD-02 Authorization Kernel 与授权数据投影详细设计（Reviewed / working baseline，2026-12-08）
 
 基准 31adef467d60c60d43e3bdeae51ce76164032a4b，承接 §8 源码研究、§13 已确认领域纵向组织、§14 数据/事务设计；权威为 [T05 A04/A05](../INTEGRATION-LIFECYCLE.md)、[C08](../adapter/T02-INTEGRATION-CONTRACT.md)、[CTX-04](../BUSINESS-CONTEXT.md)、SEM-005/007A、PER-002/005、ED06/07。T05 文首已确认逻辑状态优先于历史段末 Proposed；不重新批准历史版本。目标 TD-02/03/04/05/06/07 数据与授权软件承接。当前 Connected Perception；未来 system resource/action 使用共同语义但不建通用 IAM/DSL、中心 PDP 服务、通用委托或写权限。用户继续讨论不等于最终选型、T-DoD 退出或工程授权。
 
@@ -1693,9 +1695,9 @@ packages/dsh-plugin/src/backend/
 
 沿现有 C08/T05 ID-01–10/CTX/PER/FR 验收：伪造 caller/handle/continuation/approval；同名不同账号、轮换/切换、未知来源 proof、资产许可不等 source；字段级过滤、隐藏中间节点、闭合 schema、权威降级不升权；cache hit/分页/订阅/due/worker 与 revoke 竞态、崩溃前后持久 fence、重授权旧 scope；无权限与不存在外部安全一致；实际模型 route/retention 变更和 host handoff 未证阻断；已交付不声称召回；合法连续调用零额外人工确认；未经授权 action 拒绝。
 
-本轮实际在工具 JS 环境执行六个小型合成模型断言，全部通过：适用 deny 优先、unknown 不允许、隐藏桥节点不可达、准备数据在撤权前可准入、撤权后旧数据不可准入、重授权后旧 scope 仍失效。仅演示预期规则（非独立生产 oracle、非真实并发/DB/宿主测试），不能据此声称安全验收。尚无真实 DSH caller/route/retention、原平台 ACL、跨进程 fence、持久撤权/崩溃、字段授权性能或安全隔离实证；未运行现有 CI、未创建代码/依赖/任务，不改变工程授权。DD-02 详细设计 Proposed；下一步集中 Reactive Kernel、Context Change Index、Perception 计算和可靠消费的实际执行设计，随后整体接口/恢复与 TD 审查。
+本轮实际在工具 JS 环境执行六个小型合成模型断言，全部通过：适用 deny 优先、unknown 不允许、隐藏桥节点不可达、准备数据在撤权前可准入、撤权后旧数据不可准入、重授权后旧 scope 仍失效。仅演示预期规则（非独立生产 oracle、非真实并发/DB/宿主测试），不能据此声称安全验收。尚无真实 DSH caller/route/retention、原平台 ACL、跨进程 fence、持久撤权/崩溃、字段授权性能或安全隔离实证；未运行现有 CI、未创建代码/依赖/任务，不改变工程授权。DD-02 详细设计已审阅并作为当前工作基线；下一步集中 Reactive Kernel、Context Change Index、Perception 计算和可靠消费的实际执行设计，随后整体接口/恢复与 TD 审查。
 
-## 16. DD-03 Reactive Kernel 响应式业务内核详细设计（Proposed，2026-12-08）
+## 16. DD-03 Reactive Kernel 响应式业务内核详细设计（Reviewed / working baseline，2026-12-08）
 
 基准 94d7c9b2ee74ee6a43ebaddc787e8fefb02279b1，承接 §7 源码研究、§12 修订技术栈、§13 已确认纵向领域组织、§14–15 数据/授权详细设计；以 C05/C08、PER-003/004/005、CTX-04 为领域权威。目标 TD-02/03/04/05/06/07。当前 Connected Perception；为第一大版本后续系统知识、计划/执行留 evaluator 接缝，不建设通用工作流、分布式流平台或任意循环计算图。用户继续推进不代表锁定 Effect/TanStack/SQLite 或批准工程任务。
 
@@ -1900,9 +1902,9 @@ packages/worknerve/src/
 
 独立验收沿 C08/PER/CTX/FR/P2：incremental vs full evaluation 在同授权 basis、相同时间、相同业务证据下等价（empty→insert、delete、move、quality/role/policy、graph cycles）；A→B→A 多 occurrence 不被 latest-state coalescing 吞掉；故障注入 cursor/intent/receipt/dep-index 的事务前后、lost wake、消费 gap、队列满、旧 basis/new dirty CAS、撤权/guard 并发、时钟跳跃/恢复/不确定、通知 outcome unknown、关闭 UI 与重启、多个来源公平及 P2/§10 合成规模，真实 DSH 生成同时测队列/CPU/RSS/事件循环。Effect A/B 和 TanStack IVM 对照仍沿 §12 H1–H5，未经证据不引入具体版本或额外框架。
 
-本轮实际运行工具 JS 的小型合成参考模型，10/10 断言通过：空集合插入、边移动旧/新端点、旧依赖清理、删除、合并当前状态保留三个独立 occurrence、旧基准不能清除新 dirty、撤权拒绝旧结果、恢复先于 due、无新业务事件的到期触发、未知连续性不能累计。前四项用全量计算与增量结果对照；其余为示意状态断言。不是仓库生产代码、独立验收 Agent 或真实 Effect/SQLite/DSH 并发测试；未安装依赖、未实现 DDL/工程任务、未变更授权。DD-03 Proposed；下一步 DD-04 Business Context：授权 query/resolve/traverse/evidence/subscribe、版本/预算、ContextChangeIndex 与实际 Agent/本地 UI 消费的端到端接口。
+本轮实际运行工具 JS 的小型合成参考模型，10/10 断言通过：空集合插入、边移动旧/新端点、旧依赖清理、删除、合并当前状态保留三个独立 occurrence、旧基准不能清除新 dirty、撤权拒绝旧结果、恢复先于 due、无新业务事件的到期触发、未知连续性不能累计。前四项用全量计算与增量结果对照；其余为示意状态断言。不是仓库生产代码、独立验收 Agent 或真实 Effect/SQLite/DSH 并发测试；未安装依赖、未实现 DDL/工程任务、未变更授权。DD-03 已审阅并作为当前工作基线；下一步 DD-04 Business Context：授权 query/resolve/traverse/evidence/subscribe、版本/预算、ContextChangeIndex 与实际 Agent/本地 UI 消费的端到端接口。
 
-## 17. DD-04 Business Context 业务上下文详细设计（Proposed，2026-12-08）
+## 17. DD-04 Business Context 业务上下文详细设计（Reviewed / working baseline，2026-12-08）
 
 基准 bd2cd51d5c44e0a10a850bdfe52d0d0aca979786。承接 §13–16 共享内核及 [BUSINESS-CONTEXT](../BUSINESS-CONTEXT.md) 已确认 CTX-01–06（Theory Complete）、SEM-005/006A/007A、C08、PER；本节仅为软件实现承接，不重开 T04 或另立消费语义。当前 Connected Perception：工作台、Perception、DSH 及获准专业模块共同消费；未来任务/系统知识通过同一受控能力扩展，不提前实现知识检索/执行/审批。DD-01–03 及技术依赖仍为相应候选；不增加工程授权。
 
@@ -2092,4 +2094,4 @@ packages/dsh-plugin/src/backend/       # native tools, caller/route/delivery gua
 
 文件名示意，不机械建空文件；Context 不依赖 presentation/Perception implementation/DSH；领域间通过 owner narrow ports 注入，避免 Context↔Binding 循环；Semantic Registry 所有权沿既有 SEM/Integration 资产，不建竞争版本。纯 domain 无 Effect/DB/IO，application 可采用 §12 候选 Effect。当前明确接口、数据选择、分页、状态和恢复设计；未锁定传输 DTO 精确 ABI、数值预算及实现。
 
-独立验收沿 CTX-04 C01–10、CTX-06 X01–05、C08/SEM/PER/FR/P2：授权查询/resolve/双向定位；隐藏属性过滤/排序/计数、隐藏路径、语义版本不匹配、证据与历史保留、closed schema；伪造 binding/caller/cursor、跨页基准变化、cache hit revoke、scope/route/retention 变化、预算关键约束不可静默截断；基线与订阅注册竞态、duplicate/gap/overflow、旧 prepared receipt 不清新 dirty、restart、no model wake、partial source；同事实多消费场景且个人静音不改变 Agent 约束；数据内含 prompt injection 不成为指令。独立 oracle 与现有验收不减少。实际宿主、真实平台、可靠订阅与性能仍待 H1–H5/现有授权实证；本轮仅仓库 schema/契约/现有代码静态审查和设计，没有运行生产代码或测试、未安装依赖、未修改实现/任务。下一步 DD-05 Adapter Runtime（从企业接入、读单元、可信校验、调度到事务及异常恢复），随后 DD-06 Perception；本节 Proposed，T04 已确认逻辑不变。
+独立验收沿 CTX-04 C01–10、CTX-06 X01–05、C08/SEM/PER/FR/P2：授权查询/resolve/双向定位；隐藏属性过滤/排序/计数、隐藏路径、语义版本不匹配、证据与历史保留、closed schema；伪造 binding/caller/cursor、跨页基准变化、cache hit revoke、scope/route/retention 变化、预算关键约束不可静默截断；基线与订阅注册竞态、duplicate/gap/overflow、旧 prepared receipt 不清新 dirty、restart、no model wake、partial source；同事实多消费场景且个人静音不改变 Agent 约束；数据内含 prompt injection 不成为指令。独立 oracle 与现有验收不减少。实际宿主、真实平台、可靠订阅与性能仍待 H1–H5/现有授权实证；本轮仅仓库 schema/契约/现有代码静态审查和设计，没有运行生产代码或测试、未安装依赖、未修改实现/任务。下一步 DD-05 Adapter Runtime（从企业接入、读单元、可信校验、调度到事务及异常恢复），随后 DD-06 Perception；本节已审阅并作为当前工作基线，T04 已确认逻辑不变。
