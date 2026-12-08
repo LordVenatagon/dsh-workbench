@@ -24,7 +24,7 @@
 | T03 | [PERCEPTION-ARCHITECTURE](PERCEPTION-ARCHITECTURE.md)：个人感知、事件、时序影响、注意力、Atlas/Agent 消费；PER-007 为成果索引与工程交接 |
 | T04 | [BUSINESS-CONTEXT](BUSINESS-CONTEXT.md) ：授权消费边界与 T04 Agent 关联、会话及业务上下文专项入口；具体状态与设计见该文 |
 | T05 | [INTEGRATION-LIFECYCLE](INTEGRATION-LIFECYCLE.md)：团队、企业资产共享、身份与授权专项入口；复用 T02 ED06、T01 权限语义 |
-| T06 | T02 ED07 为现有反馈与知识纠偏基础；独立智能演进专项尚未正式启动 |
+| T06 | [INTELLIGENT-EVOLUTION](INTELLIGENT-EVOLUTION.md)：跨认知演进的逻辑衔接，复用 ED07、PER-002、CTX 与 T05；正式退出仍按 T-DoD |
 
 专项正式状态以 [治理 §8.5](DEVELOPMENT-GOVERNANCE.md#85-当前落地)、各专项入口及最新 T-DoD 记录为准，不在本页另维护状态表。不把既有跨专项基础重复设计或复制为未来专项。
 
