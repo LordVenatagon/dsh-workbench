@@ -43,3 +43,96 @@ flowchart TD
 静态反例（待独立测试设计）：①关闭 UI 后获准源发生变化，重开时当前视图可恢复、不重复实时提醒；②两个不同源之一失败，另一合法源继续工作；③权限变更与 Mapper 返回交错，旧结果不得提交/发布；④ Adapter 候选尝试读取 DB 或凭据，可信隔离必须拒绝，单独进程不算通过；⑤新增 Adapter 不需要修改 Context/Atlas 业务实现，新增可观察类型仍走 rc.2 扩展与兼容机制；⑥核心服务依赖形成循环或缺失必需依赖，装配失败且无未释放后台任务。无需全局网络串行、通用事件总线、微服务或未来能力空模块。
 
 未决：正式包与进程边界、可信宿主生命周期/调用通道、隔离机制、数据内核/事务及事件消费；先研究 SDK/插件、数据持久化和感知，再综合确认。上游为静态源码抽样，未构建、运行、做 benchmark、验证 DSH 或依赖准入；未复制上游源码到项目，不把候选当 Accepted。
+
+## 2. 第一大版本完整闭环反向约束（用户明确目标，具体设计 Proposed）
+
+用户要求现有纯需求感知软件结构不能因同一大版本后续功能而被推倒。完整版本是架构验证范围，Connected Perception 仍是当前实施范围。[产品路线](../PRODUCT-ROADMAP.md) 是功能范围权威；[SEM-002/005/006](../BUSINESS-SEMANTICS.md)、[C08](../adapter/T02-INTEGRATION-CONTRACT.md)、[PER](../PERCEPTION-ARCHITECTURE.md)、[CTX](../BUSINESS-CONTEXT.md)、[T05 A03/A08](../INTEGRATION-LIFECYCLE.md)、[E01–04](../INTELLIGENT-EVOLUTION.md) 是既有约束。本节只定义软件演进候选与反向验证，不新增正式协议、未来接口或工程任务。
+
+```mermaid
+flowchart TD
+ subgraph APP[应用]
+ W[需求感知 Atlas]
+ A[基础 Agent 关联]
+ TW[任务工作台 / 全局任务浮窗 · 后续]
+ end
+ subgraph DOMAIN[独立领域能力]
+ P[Perception]
+ C[Context]
+ WS[任务工作空间 · 后续]
+ WF[动态工作流 · 后续]
+ EX[协作执行与授权写入 · 后续]
+ V[完整结果验证 · 后续]
+ end
+ subgraph BASE[共享基础与当前治理能力]
+ F[Canonical / 稳定身份 / 关系]
+ SEC[授权与凭据]
+ E[事件、证据及版本]
+ G[资产治理与反馈]
+ end
+ subgraph SOURCE[接入与资源]
+ AR[公共与企业 Adapter]
+ SR[系统级 Adapter / 系统资产 · 后续]
+ end
+ W --> P
+ A --> C
+ A --> P
+ TW --> WS
+ TW --> P
+ WS --> C
+ WS --> WF
+ WF --> EX
+ EX --> V
+ EX --> SEC
+ EX --> SR
+ V --> E
+ V --> G
+ P --> C
+ C --> F
+ C --> SEC
+ C --> E
+ C -.未来授权资源消费.-> SR
+ AR -->|可信 Runtime 提交| F
+ SR -->|复用资产治理| G
+ SR --> SEC
+ F --> E
+```
+
+图为能力调用/数据关系而非 import DAG；各能力由宿主装配及窄 Platform ports 支撑。当前不创建后续方框对应的包、表或服务；现有基础证据回流 CTX-05 不依赖后续完整验证模块。系统级 Adapter 与平台 Adapter 不先假定同一 SDK 或生命周期，仅共享确已稳定的资源引用/安全/资产治理语义。
+
+| 后续能力 | 现在必须保持的接缝 | 后续变化的局限 |
+| --- | --- | --- |
+| 完整任务工作台、跨需求依赖、全局任务浮窗 | EntityRef 与 Relation 稳定；Context 不以需求根/Atlas DTO 为唯一查询入口；PER 个人观察与视图分离 | 新任务投影、查询、交互及依赖规则；不重写需求采集/授权/事实解析 |
+| 系统级 Adapter | 资产版本、资源归属与权限分离；连接描述与秘密分离；系统资源不依赖需求生命周期 | 新系统资产类型、资源访问及必要 Context 扩展；不强迫继承现有采集 SDK，不改现有企业 Adapter 语义 |
+| 动态任务划分与工作流 | 外部 Task、Binding、WorkScope、可证执行锚点、计划/事实/感知区分；Context 可授权读取目标 | 新计划与运行状态的独立所有者；不把流程节点/Agent run 强行当企业 Task，不将调度塞入采集 Runtime |
+| Agent 协作及授权写入 | 原 CTX 归因、资源级授权语义、证据与正式事实权威分离 | 新执行控制、审批、受控操作、结果核实；不让 read token 自动拥有 write 权限，不让 UI/Agent 直接更新 Canonical |
+| 产物验证及知识演进 | CTX-05 证据阶梯、ED07 反馈与人工核实、不可变版本 | 新验证规则/执行产物与系统知识，不修改旧事实或自动发布 Adapter |
+
+核心原则：按所有权划分状态。企业事实由来源权威及可信协调承接；本地个人观察由 PER；任务/流程未来本地计划及运行记录归新增领域，不虚构其最终类型；会话和执行证据沿 CTX；系统长期资产按 T05 和未来专项治理。未来确有权威本地工作对象需单独设计其权威和映射，不提前修改 rc.2。不要求未来只新增文件：允许增量扩展公开契约、新迁移、组合入口及受影响投影，但必须保留已确认语义与既有独立回归；破坏性变化需明确 ADR、兼容及迁移路径。禁止核心引用未来执行实现、全局 service locator、通用万能实体或无主事件总线。
+
+贯穿反例（合成）：REQ-050 正式状态为开发中，来源 A 的任务 TASK-7 关联需求；后续任务工作台打开 TASK-7，经既有 Binding/Locator 定位会话，按授权 Context 关联系统 S 的开发环境描述（系统资产独立于需求）。工作流产生本地执行计划，Agent 运行产生 MR 和测试证据，验证通过仅说明该验证通过；若尝试企业正式写入，必须通过未来独立批准的操作能力及资源权限，回执与来源确认分别记录。来源未确认正式验收时 Atlas 仍显示原状态；当可信来源提交正式状态变更，现有 PER 与 Atlas 依原规则更新，不依赖工作流。移除后续执行能力后原只读闭环仍成立。
+
+```mermaid
+sequenceDiagram
+ participant W as Task Workbench (future)
+ participant C as Context
+ participant X as Workflow / Action (future)
+ participant S as System Resource (future)
+ participant E as Evidence / Feedback
+ participant R as Trusted Adapter Runtime
+ participant F as Canonical
+ participant P as Perception / Atlas
+ W->>C: authorized subject and binding lookup
+ W->>X: request approved work
+ X->>S: check resource and operation authority
+ S-->>X: authorized result or denial
+ X->>E: record attributable evidence
+ E-->>P: authorized evidence signal (CTX-05)
+ Note over F,P: evidence is not source acceptance
+ X-->>R: future authorized source change is observed separately
+ R->>F: validated authoritative commit
+ F-->>P: through authorized Context
+```
+
+候选结构验证：V1 不装后续模块仍可启动/查询/感知；V2 新任务视图不绕过 Context，既有需求视图和观察 ID 不变；V3 系统资产独立于需求删除/归档，未授权不泄漏名称/数量；V4 任务计划、绑定、Agent 成功、审批通过均不等于正式完成；V5 新执行模块故障不停止可用只读源；V6 老企业 Adapter 在不使用新增能力时按旧契约继续运行；V7 原 rc.2/FR/P2/EP 回归不改变独立预期。未来设计必须提供可执行兼容验证及受影响接口/迁移清单。测试仍为候选而非已运行证据。
+
+待确认：上述接缝及候选依赖边界；后续插件、数据内核、感知及 UI 研究以此完整大版本反向约束检验，最终综合架构确认前不冻结目录或框架。多企业观察与外部 Agent 宿主兼容仍为第二大版本候选，不扩大当前范围。
