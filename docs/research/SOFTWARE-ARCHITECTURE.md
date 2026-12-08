@@ -136,3 +136,52 @@ sequenceDiagram
 候选结构验证：V1 不装后续模块仍可启动/查询/感知；V2 新任务视图不绕过 Context，既有需求视图和观察 ID 不变；V3 系统资产独立于需求删除/归档，未授权不泄漏名称/数量；V4 任务计划、绑定、Agent 成功、审批通过均不等于正式完成；V5 新执行模块故障不停止可用只读源；V6 老企业 Adapter 在不使用新增能力时按旧契约继续运行；V7 原 rc.2/FR/P2/EP 回归不改变独立预期。未来设计必须提供可执行兼容验证及受影响接口/迁移清单。测试仍为候选而非已运行证据。
 
 待确认：上述接缝及候选依赖边界；后续插件、数据内核、感知及 UI 研究以此完整大版本反向约束检验，最终综合架构确认前不冻结目录或框架。多企业观察与外部 Agent 宿主兼容仍为第二大版本候选，不扩大当前范围。
+
+## 3. 长期演进反向检验与插件、SDK 源码研究
+
+长期设计尺度见 [产品愿景](../PRODUCT-VISION.md#长期架构约束与设计尺度)。以下候选面向 TD-02/03/04/05/07；不重开 T02，不替代 ED01/03B/06 或 C08，不新增授权。远期检查：独立宿主可替换桥接、不同企业安全分区、模型可替换与确定性运行、认知资产可独立版本、部署变更不强迫领域模型变更；不要求当前实现多宿主、多企业、分布式或未来工作流。
+
+### 源码证据（固定提交）
+- Backstage Apache-2.0：[GitHub catalog module](https://github.com/backstage/backstage/blob/c6b22d3d3323d28c1bbd04ecc0400ab0e5898fcf/plugins/catalog-backend-module-github/src/module/githubCatalogModule.ts) 声明 pluginId/moduleId 与 init deps，注入 provider/analyzer 并绑定事件桥启动/关闭；[connectEntityProviders](https://github.com/backstage/backstage/blob/c6b22d3d3323d28c1bbd04ecc0400ab0e5898fcf/plugins/catalog-backend/src/processing/connectEntityProviders.ts) 给 provider 窄 connection，按 provider sourceKey 验证 envelope，在可信 DB transaction 应用 full/delta 原始实体变化。借鉴注册和受控写入边界；不能把 provider 自报 full 当真实完整覆盖，不能把 provider 注册或同进程依赖注入当沙箱；不直接复用其完整目录及权限模型。
+- DevLake Apache-2.0：[plugin_task.go](https://github.com/apache/devlake/blob/c6bc53ea0963adc4b4ad04691c28097883ba2900/backend/core/plugin/plugin_task.go) SubTaskMeta 声明依赖、输入/产出表与恢复行为；[issue_collector](https://github.com/apache/devlake/blob/c6bc53ea0963adc4b4ad04691c28097883ba2900/backend/plugins/github/tasks/issue_collector.go)、[issue_extractor](https://github.com/apache/devlake/blob/c6bc53ea0963adc4b4ad04691c28097883ba2900/backend/plugins/github/tasks/issue_extractor.go)、[issue_convertor](https://github.com/apache/devlake/blob/c6bc53ea0963adc4b4ad04691c28097883ba2900/backend/plugins/github/tasks/issue_convertor.go) 真实 raw→tool→domain 流水线，转换阶段支持字段配置优先于标签匹配，ID 含 connection；[hub.go](https://github.com/apache/devlake/blob/c6bc53ea0963adc4b4ad04691c28097883ba2900/backend/core/plugin/hub.go) 支持 build-time 注册及同名覆盖。借鉴通用分页、阶段分工、依赖及配置规则；拒绝插件直接 GetDal 写正式表、同名覆盖、把 CLOSED 一律映射 DONE 为企业完成、复用 connection 作为 Canonical 稳定身份。Tool layer 可以仅是 Adapter 内类型化临时解析，不强制三套持久表。
+- VS Code MIT：[extensionHostProtocol](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/services/extensions/common/extensionHostProtocol.ts) version、扩展描述快照/delta、Ready/Terminate、VersionMismatch；[extensionHostManager](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/services/extensions/common/extensionHostManager.ts) 管理 RPC 与启动状态。借鉴执行通道独立、版本协商和失败清理；不复制通用扩展宿主或将进程隔离视为恶意代码安全边界。
+
+### 综合候选：三类扩展，不构建万能插件
+
+内部领域模块随核心软件组合；外部 Adapter 独立制品与 SDK；知识资产独立版本治理，可为纯数据或经批准的确定性规则代码。未来系统资产、任务、执行各自专项确定契约；共享治理不等于共同 SDK 或权限。当前 Adapter SDK 只实现 ED01/C08 的契约及纯 helper；SDK 不导出 Runtime/DB/CredentialBroker/UI，不向 Mapper 注入网络、系统时钟、模型、任意文件能力。公共 Adapter 和企业扩展组合精确版本，不允许覆盖全局注册表或导入私有核心。外部代码执行信任分级、真实隔离要求及不满足时阻断按 ED06；不预先指定 sandbox/IPC/npm 包数量。
+
+```mermaid
+flowchart TD
+ subgraph DEV[独立认知开发]
+ B[Inspector / Builder] --> V[独立 Validator / 审批]
+ V --> A[不可变制品]
+ end
+ subgraph TRUST[可信控制与运行]
+ G[Registry / Instance / Auth] --> R[Runtime]
+ A --> G
+ R --> P[ReadPort / Broker]
+ P --> S[企业源]
+ R --> Q[可信校验与权威协调]
+ Q --> F[Canonical commit]
+ F --> C[授权 Context]
+ end
+ subgraph EXT[受控执行域]
+ K[Connector] --> X[平台记录解析]
+ X --> M[Mapper / 已批准规则]
+ SDK[SDK / Protocol]
+ K --> SDK
+ M --> SDK
+ end
+ R -->|获准读取上下文| K
+ K -->|已批准 operation| P
+ K -->|RawObservation / coverage| R
+ R -->|已验证输入与固定时间| M
+ M -->|候选事实、关系、证据| R
+ R -.诊断与获准反馈.-> B
+```
+
+图为逻辑交互；平台解析可在 Connector 或 Mapper 内部按数据契约分工，图中 X→M 不表示绕开 Runtime 验证直接传递；具体以 ED01 调用时序为准。分发 artifact 与个人实例、authorizationPartition、accessEpoch、generation 分离。编译依赖：Adapter→SDK→Protocol；Runtime→SDK/可信 Store ports；Context→授权读 ports；Builder→SDK 模板和验证器；不存在 Runtime→Builder 或 SDK→Runtime。新能力需经已有 Manifest/Capability、独立批准、依赖闭合及旧消费者回退路径，未知能力不得导致静默提权或全量对账。
+
+合成反例：企业 A/B 同用公共 GitHub Adapter，A 将 closed 映射待测试、B 将其映射完成（按各企业真实权威核实）；共享公共采集组件、各自精确扩展及规则版本，独立身份/授权/水位。A 升级映射不改变 B；旧版本在途结果受 generation/epoch 栅栏阻断；未完成分页不准宣称全量；验证失败不得发布候选。后续系统知识资产不需要改现有读取 SDK；未来写能力单独批准及设计，不扩展当前 ReadPort 为任意 execute。验收候选：版本不兼容拒绝、未知能力安全回退、重名不能覆盖、缺依赖独立拒绝、插件无 DB/秘密访问、撤权后不提交/发布、旧只读 Adapter 在新核心兼容范围内仍正常。沿用 C08/ED06 独立验收，不增加 FR/EP；实际隔离、包格式、运行边界和性能未实证。
+
+研究状态：上述为静态源码对照，未执行上游代码、未引入依赖、未锁定新 SDK ABI。下一轮研究持久化/增量/事务（CouchDB、OpenMetadata 等），以完整第一大版本和长期原则反向检验。
