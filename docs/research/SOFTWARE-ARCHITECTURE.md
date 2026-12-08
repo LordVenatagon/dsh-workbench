@@ -2352,6 +2352,57 @@ flowchart TD
 
 对话提出结构化有限 selector/trigger 候选→授权预览（匹配示例、获准数量、覆盖局限、规则冲突）→可信显式确认绑定 proposal/version/principal/workspace/semantic/fence→CAS 新 Profile→Reactive 重算受影响范围；同确认幂等，旧 proposal 重预览。人工对象关注/取消/排除等明确操作走同一 owner；取消关注不等于明确排除。相冲突排除/仅历史优先，重新纳入或例外需明确覆盖；多允许提醒规则取最高适用及时性、优先级并保留理由。临时 query、重复查看、忽略/未读不自动永久学习；Agent 不可自报确认，不执行自由文本规则。不扫描其它会话历史，不训练模型；已确认策略无需模型继续运行。采集诉求通过 DD-05 approved SyncIntent/Acquisition Policy，不将 P 变成 C 或 ACL；新分配符合已确认策略且证据成立可自动纳入，无逐对象弹窗。
 
+
+#### 2.1 企业知识承接与个人策略预览（Detailed design candidate，2026-12-08）
+
+用户追问企业业务知识与用户预览/确认/调整如何实际处理。复核 ED02 §5、ED03 §2–3/8、ED04、T05 A08/A09、T06 E02/E03、PER-002；本补充是软件/交互接缝的候选，不新建知识库、审批系统或个人推荐服务。企业知识的生成、审批、发布仍归 T02/T05/T06，DD-08 负责其软件落地；系统级 Adapter 的系统功能/工程资产归 V1 后续专项。
+
+企业知识由三种已存在的权威组合消费，不将全部企业信息存为一份 prompt：
+- Platform Profile / approved operations：ED02 精确制品/版本，证明平台、字段、身份、可用读取、范围、覆盖；技术知识不等同业务语义或个人许可。
+- Semantic Descriptor / Mapping Rules / approved authority and applicability：ED03/03B、ED04/06 精确资产定义流程、角色含义、关系、门槛、适用条件；独立验证+获准维护者审批。Semantic Registry 只是已批准资产索引，批准定义不能替代真实源 ACL。
+- Current authorized facts：C08 Data Kernel 的本人稳定来源账号、实际角色/责任/系统关系、流程实例、事件、质量/证据。不是固定 Adapter 制品中的个人数据，不因成员转交重新发布制品；Context 以一致授权 basis 组合语义与事实，缺失/冲突/不匹配显式限制。
+
+复用公共 Adapter + 企业私有精确制品：安装、个人认证、建立最小获准 baseline 后即可使用已验证能力；未知平台才按 ED02 在单独授权范围审查/收集证据→候选 Profile/Descriptor/规则→独立验证/获准企业维护者核实批准→ED06 精确制品→个人实例运行验证。未核实部分只作为候选/unknown，不阻塞独立合法能力。用户纠正本人关注意图可直接走 Profile；指出角色/状态映射错误仅创建 ED07 候选，经来源证据/维护者核实和独立验证修订；源正式职责本身有误归源维护方。不以普通用户确认、Agent 推断或多数意见替代企业审批。普通业务/职责变化走 C08 commit 和 Reactive，无需逐项重新批准语义或个人策略。
+
+```mermaid
+flowchart TD
+ A[Existing approved public / enterprise adapter] --> B[Semantic Registry / exact assets]
+ N[Unknown platform: authorized inspection] --> C[Candidate knowledge / mapping]
+ C --> D[Independent validation / enterprise approval]
+ D --> A
+ A --> F[Personal source authentication / authorized baseline]
+ F --> G[Current roles / relations / facts / coverage]
+ B --> X[Authorized Context: knowledge + facts]
+ G --> X
+ X --> H[DSH Agent / supported selector vocabulary]
+ U[User expressed intent] --> H
+ H --> P[Structured ProfileProposal]
+ P --> V[Deterministic local preview: before/after + limitations]
+ X --> V
+ V --> Q{Trusted user decision}
+ Q -->|adjust| P
+ Q -->|reject| Z[No active change]
+ Q -->|confirm exact candidate| K[CAS effective Profile version]
+ K --> R[Reactive re-evaluation / current view]
+ R --> W[Workbench and user feedback]
+ W -.personal intent.-> H
+ W -.mapping issue: ED07 candidate only.-> C
+```
+
+实际交互建议（Proposed）：优先 DSH 原生会话工具+受控结构化预览组件，辅以现有获准工作台的个人策略入口（确切 slot/位置留 DD-09/真实 host 验证，不改 Atlas 4.5.6 主观察空间、不做独立配置平台）。无可证宿主组件/确认动作则使用受管本地控件/明确操作，不以 Agent 输出“用户已同意”作授权。Agent 仅生成有限 PersonalRule 候选；实际预览由可信本地 Perception/Context 按同一确定性规则求值，不能由模型编造匹配数量、结果或未来保证。模型只消费当前目的地/保留策略允许的最小语义词汇和摘要；完整获准预览可本地渲染，不能假设可自动外发给模型。
+
+建议应用接口复用 DD-06 preview-profile/confirm-profile 及 PER-002：
+```ts
+previewProfile(scope, proposal): Promise<Result<AuthorizedProfilePreview>>
+confirmProfile(scope, proposalRef, expectedProfileVersion,
+               verifiedUserConfirmation): Promise<Result<ProfileReceipt>>
+```
+预览绑定 exact candidate digest、principal/workspace、baseProfileVersion、semantic dependencies/current fence、preview basis/expiry；只展示当前获准的纳入/移出/保持范围、匹配理由、提醒策略变化、覆盖局限与冲突（若完整性不足，数值仅已核实部分或省略，不猜总数/隐藏项）。预览只读、无采集扩权、无业务写入、无提醒或 Profile 生效副作用；需要新数据时单独走现有获准 acquisition，未获准则显式缺口。用户调整形成新候选/新预览；确认动作来自可信宿主/本地 UI，绑定精确候选和当前版本、许可、语义，CAS 生效后向 Reactive 标 dirty；仅因正常业务成员变化在同一规则语义内自动匹配，不要求逐项确认。若候选/权限/策略版本冲突、语义依赖改变、预览过期，则按 PER-002 拒绝过期确认、重预览；不得把旧确认绑定不同含义的新规则。回退/撤销写新个人版本，重新核验当前许可与语义，不回滚企业知识或 seen history。可按已明示对象级关注/排除直接执行，不为每次普通操作生成 Agent 提案流程。
+
+公开合成预览（非真实数据、非正式 UI 锁定）：U 的当前范围内有 8 个进行中需求，旧规则匹配其中 5 个；新规则为本人负责系统 + 经核实直接交付影响，匹配 6 个，其中新增 2、退出 1、保留 4（只有覆盖完整且合法才能给精确数）。系统 A 部署成功仅历史；失败持续 30min 且测试需要该目标、连续证据充分、无可用替代时进入提醒资格，已证实门槛受阻可按确认策略提前；未连接的测试源覆盖未知单独标记，不把未采集计入精确全量。用户将 30min 改为 15min，产生新候选预览，确认后生效；新的合法职责内需求自动纳入；部门职责转交正常重算。若 U 同时指出“状态 30 应是待验证”，仅 ED07 企业语义候选，不能与个人策略一次确认合并批准。企业版本更新且规则词义可证等价则重算，含义变更/不再可证则暂停相关选择器并提示重新确认，其他规则继续运行（T06 E03）。
+
+验收复用 PER-002、T05 KF、EVO、CTX/FR：未确认候选无状态变化；调整后旧确认拒绝；跨用户/无权限预览不泄漏；不完整覆盖不伪造精确全量；新匹配自动生效且无重复弹窗；个人静默不改变企业事实/其他成员；企业规则错误反馈无自动修订；模型不可用时既有策略和手动操作可用；企业语义变化仅使受影响规则重评或暂停；撤权后旧预览不可使用。真实 DSH 组件与可信确认能力、目标宿主 API、预览性能及具体 UI 布局仍待验证；不声称已实现，不扩展工程授权。
+
 ### 3. 信号、影响及计算接口
 
 复用 PER-004 Signal truth = true/false/unknown/not-applicable，分别保留 official vs derived provenance、quality、basis refs、rule version、evaluatedAt、仍获准 lastKnown。不是总风险分数，也不强迫唯一状态。必要输入缺失仅影响依赖该证据的规则；授权不可读材料不生成泄漏占位。保留 PER-004 最小信号目录：
