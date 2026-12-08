@@ -1694,3 +1694,210 @@ packages/dsh-plugin/src/backend/
 沿现有 C08/T05 ID-01–10/CTX/PER/FR 验收：伪造 caller/handle/continuation/approval；同名不同账号、轮换/切换、未知来源 proof、资产许可不等 source；字段级过滤、隐藏中间节点、闭合 schema、权威降级不升权；cache hit/分页/订阅/due/worker 与 revoke 竞态、崩溃前后持久 fence、重授权旧 scope；无权限与不存在外部安全一致；实际模型 route/retention 变更和 host handoff 未证阻断；已交付不声称召回；合法连续调用零额外人工确认；未经授权 action 拒绝。
 
 本轮实际在工具 JS 环境执行六个小型合成模型断言，全部通过：适用 deny 优先、unknown 不允许、隐藏桥节点不可达、准备数据在撤权前可准入、撤权后旧数据不可准入、重授权后旧 scope 仍失效。仅演示预期规则（非独立生产 oracle、非真实并发/DB/宿主测试），不能据此声称安全验收。尚无真实 DSH caller/route/retention、原平台 ACL、跨进程 fence、持久撤权/崩溃、字段授权性能或安全隔离实证；未运行现有 CI、未创建代码/依赖/任务，不改变工程授权。DD-02 详细设计 Proposed；下一步集中 Reactive Kernel、Context Change Index、Perception 计算和可靠消费的实际执行设计，随后整体接口/恢复与 TD 审查。
+
+## 16. DD-03 Reactive Kernel 响应式业务内核详细设计（Proposed，2026-12-08）
+
+基准 94d7c9b2ee74ee6a43ebaddc787e8fefb02279b1，承接 §7 源码研究、§12 修订技术栈、§13 已确认纵向领域组织、§14–15 数据/授权详细设计；以 C05/C08、PER-003/004/005、CTX-04 为领域权威。目标 TD-02/03/04/05/06/07。当前 Connected Perception；为第一大版本后续系统知识、计划/执行留 evaluator 接缝，不建设通用工作流、分布式流平台或任意循环计算图。用户继续推进不代表锁定 Effect/TanStack/SQLite 或批准工程任务。
+
+### 1. 运行职责、通道及技术边界
+
+```mermaid
+flowchart TD
+ F[Committed facts / formal events] --> J[Trusted durable change journal]
+ H[Verified host activity evidence] --> J
+ J --> C[Change Coordinator / authorized basis and progress]
+ Q[Coverage / quality / policy / profile / role change] --> C
+ T[Clock / due work] --> I
+ X[Authorization / knowledge fence] -->|priority block| C
+ X -->|cancel and invalidate| I
+ subgraph RK[Reactive Kernel]
+ D[Dependency Index]
+ I[Impact Resolver / Invalidation Engine]
+ S[Evaluation Scheduler]
+ U[Due Queue]
+ B[Basis Validator]
+ D --> I
+ I --> S
+ U --> I
+ S --> B
+ end
+ C --> I
+ S --> E[Domain Evaluators: Context Change Index / Perception / later domains]
+ E --> B
+ B --> A[Owned domain transaction: result / dependency basis / progress / intent]
+ A -->|replace dependency set / due work| D
+ A --> U
+ A --> V[Authorized view publication]
+ A --> N[Delivery intent / independent receipt]
+ V --> W[Workbench / professional surfaces]
+ V --> G[Agent context at safe step or explicit query]
+ N --> L[Final delivery gate]
+ X --> L
+```
+
+图为运行时协作，非 import DAG；Host evidence 必须先经 Binding/可信提交，不能任意发原始 host event 进入正式流。Kernel 拥有 dependency keys、失效、调度、版本和 due 机制，不拥有风险、感知规则、事件身份、审批、业务事实或外发权威。Context/Perception 各自拥有消费者进度、应用求值及提交语义。Effect Scope/Fiber/Queue/Schedule/Clock/Stream 候选提供通用执行，TanStack DB 仅在已授权纯集合 join/filter/aggregate 有收益时选用；复用 §7 固定源码及 §12 A/B 实证，不再造通用异步框架，不以库内队列代替可靠日志。Rust 按实际批量计算瓶颈引入。
+
+| 通道 | 可靠性和合并规则 |
+| --- | --- |
+| Source hint | 只唤醒已批准采集；可去重/丢失，由 reconcile 恢复，不证明事实 |
+| Trusted journal / canonical occurrence | 已提交私有变化；事件身份独立，保留到满足有界恢复义务，不能 sliding queue 丢失；journal 不直接发客户端 |
+| Dirty / due / wakeup | 可合并同一计算键到最新基准；必须保留持久恢复依据，不用内存已入队当消费完成 |
+| Authorized Snapshot/Delta | C08 baseRevision / epoch / lineage 严格核验，缺口重取 baseline；隐藏变更不驱动公开 revision |
+| Delivery / UI | 个人意图和回执由 PER 持久保存；交付复查 fence；DOM 渲染可合并丢帧，不能吞正式事件或伪造已读 |
+
+### 2. 计算身份、依赖索引和精确失效
+
+`EvaluationKey = [verifiedConsumerScope, evaluatorId, stableSubjectRef, targetKey]`，evaluatorId 是稳定批准规则标识，不是本次运行/版本；计算身份、正式 Event occurrence、PER observation/episode/receipt 身份独立。Scope 绑定当前授权分区、用途与操作，非 UI 路径；PER observation scope 跨可证明同一人同一观察目标的视图复用身份。配置/语义版本是 basis，不通过改变版本制造新事件。目标/消费者退出时注销依赖与待评，保留合法历史义务。
+
+| DependencyKey 类型 | 失效条件 |
+| --- | --- |
+| entity / property | 当前属性值、权威结果、可用性或适用性变化 |
+| relation membership / query predicate | 插入、删除、移动，角色/类型/属性导致进入或退出谓词；空查询也必须登记 |
+| coverage / quality | 来源覆盖、时效、缺口、独立源可用性变化 |
+| policy / semantic / personal profile | 适用批准版本或角色关系改变，不是所有 scope 全量无条件刷新 |
+| host evidence / binding | 当前固定 scope、可信活动及归因变化 |
+| authorization / guard | 优先阻断、取消、使当前 scope/投影及计算失效；不排普通任务 |
+| clock threshold | 到达由领域给出的下次可能改变结果的时间，重新验证输入 |
+
+依赖索引维护 forward (evaluationKey→dependencyKeys) 和 reverse (dependencyKey→evaluationKeys)，所有索引受 trusted scope 隔离，禁止让客户端看到跨授权的 dirty 数量。每个 evaluator 明确通过只读授权 reader 或显式 query descriptor 声明读取依赖，包含缺失属性、空集合、谓词边界、前后端点和相关质量/策略；不得依赖 JS Proxy 自动跟踪所有访问。关系移动 A→B 同时失效旧、新 membership；从状态依赖移除时清理 reverse。精确谓词匹配无法证明则登记较粗 scope/type/collection membership 键，保守重算已授权受影响范围。禁止只跟踪已返回实体；否则插入新阻塞项无法唤醒。图关系允许有环，有界 BFS/去重；计算依赖采用明确 DAG（relevance→signal/impact→attention→view），注册时检查环，运行中无进展/预算耗尽隔离该 evaluator，标不完整/unknown，绝不无限固定点执行。Kernel 不导入领域 evaluator；composition 注入可信实现。
+
+```mermaid
+flowchart LR
+ E[Changed deployment DEP-7] --> K[status DEP-7 / membership old-new / quality]
+ K --> I[Reverse dependency index]
+ I --> A[REQ-050 impact evaluator]
+ I --> B[Authorized test-target evaluator]
+ N[REQ-060 unrelated] -.no matching dependency.-> I
+ A --> P[New basis / evaluate]
+ B --> P
+ P --> R[CAS result and replace old dependency set]
+```
+
+### 3. 接口、基准和执行批次
+
+复用 §7 EvaluationBasis/Evaluator 概念，以下为私有接口示意，不冻结公共协议；具体类型沿 C08/§14/15，不重复定义可信 handle。
+
+```ts
+interface EvaluationBasis {
+  readonly viewRevision: ViewRevision;
+  readonly dependencyBasis: VerifiedInputBasis;
+  readonly fence: VerifiedFence;
+  readonly policyVersion: string;
+  readonly profileVersion: string;
+  readonly observationVersion: string;
+  readonly dirtyGeneration: string;
+  readonly evaluatedAt: number;
+}
+interface EvaluationResult<T> {
+  readonly value: T;
+  readonly dependencies: readonly DependencyKey[];
+  readonly nextDueAt?: number;
+}
+interface Evaluator<I, O> {
+  evaluate(input: Readonly<I>, basis: EvaluationBasis): EvaluationResult<O>;
+}
+interface ReactiveSchedulerPort {
+  invalidate(change: VerifiedInvalidation): Promise<Result<void>>;
+  recover(scope: VerifiedReadScope): Promise<Result<void>>;
+}
+```
+
+VerifiedInvalidation 由可信 journal reader/Control/获准 domain version change 或 timer 生成，不能由外部 Adapter/Agent 自造。Evaluator 是纯函数：明确输入、固定 clock/basis，无任意 DB/网络/模型调用；输出 nextDueAt 是候选阈值而不是行动授权。实际应用层读取授权数据并提交；小计算按 batch 让出事件循环，重计算仅将 bounded immutable authorized input + basis 给可信 worker，返回复查、禁止 worker 写事实。Evaluator 业务异常标 evaluator failure/unknown，不静默以 false 清除风险；独立目标/分区继续运行。
+
+启动/消费：
+1. 启动先复核当前 control/guard/授权、store 与 consumer progress，取一致授权 baseline 与内部切点；无连续证据用 current/history-only。
+2. 读取 retained journal 的有界区间；记录每个正式 occurrence（去重、按 PER 分类、实时资格由领域判断），另外生成可合并的 current-state dirty set；只在同一合法消费 scope 合并。
+3. 依据 index 计算 dirty target，记录目标 generation 和待处理 cut；调度器 per scope/instance 有界公平队列、最大并发/时间/实体/字节预算，具体数值沿 §12 H3/H5 与 P2 实证。授权失效为独立高优先 gate，不依赖 scheduler；避免一来源占满内存/阻塞 DSH。
+4. 从当前一致授权 view 捕获 basis；pure evaluation 可在事务外并行。提交时 CAS 所有影响输入版本、membership/predicate、policy/profile、observation、fence、dirty generation，允许证明相关基准未变时不必因无关内部提交废弃计算；无法证明则保守重新读取。旧计算不得清除新 dirty 或覆盖更新结果。
+5. 在同一 owner transaction 保存适用 domain result/observation/episode/intent/due/receipt、依赖版本及相关 consumer progress；只推进到已处理或已持久登记可恢复义务的 journal 前缀（无缺口）。允许直接保留 cursor 后重读，优先简单路径；若分离 scan watermark 与 processed cursor，必须有持久 work obligations，不能因扫描完/入队/取消就认为已完成。正式 event eligibility 独立于 latest state 的重算；迟到恢复/失败事件不能被最终状态合并吞没，也不要求每个事件都通知。可证明的历史与不再满足实时资格的 event 只归历史。
+6. 原子结果+依赖登记/版本或相同 transaction durable dirty obligation，防止 capture 与 dependency registration 之间发生插入而漏失；内存 reverse index 仅提交后按版本更新。索引尚未恢复/不一致时，scope invalidation fallback 并从合法 baseline 重建，不能清空可靠义务。先 subscribe/wake 再核对 durable head，或等价 read-register-recheck handshake，加上有界 reconcile，避免 lost wake；不能依赖单次 emit 保证可靠性。
+7. 发布由 Context/PER 经当前 fence/actual sink 检查。UI/Agent 不读内部 revision/cursor；Agent 仅标记 dirty 在合法安全步骤或明确 query 消费，不能触发模型 loop。
+
+```mermaid
+stateDiagram-v2
+ [*] --> BaselineRequired
+ BaselineRequired --> Clean: verified authorized baseline
+ Clean --> Dirty: matching change or due
+ Dirty --> Scheduled: admitted under budget
+ Scheduled --> Evaluating: capture consistent basis
+ Evaluating --> Committing: pure result ready
+ Committing --> Clean: matching CAS and durable obligations satisfied
+ Committing --> Dirty: newer basis or conflict
+ Evaluating --> Dirty: newer generation or recoverable cancellation
+ Evaluating --> Degraded: evaluator error or budget exhausted
+ Degraded --> Dirty: safe retry or changed input
+ Clean --> BaselineRequired: gap / incompatible projection
+ Dirty --> BaselineRequired: overflow / lost continuity
+ Evaluating --> BaselineRequired: continuity unproven
+ Clean --> Blocked: revoke or quarantine
+ Dirty --> Blocked: revoke or quarantine
+ Scheduled --> Blocked: revoke or quarantine
+ Evaluating --> Blocked: revoke or quarantine
+ Committing --> Blocked: invalidated fence
+ Blocked --> BaselineRequired: fresh verified grant
+```
+
+状态为计算任务运行状态，不是 PER eligibility、业务正式状态、投递回执。Queue 满时合并 current-state dirty；若精确键集合超过预算，则为受影响已授权 scope 持久/可恢复地标 full-resnapshot-needed，保留 journal cursor/正式事件义务或按既定缺口规则降为 history-only，不能静默丢事件后宣称连续。慢 subscriber 以 C08 Snapshot recovery；关闭 UI 不影响已批准后台；关闭宿主停止 admission，取消/排空、持久 progress、恢复时再查 basis。Effect cancel 不是 durable progress。
+
+### 4. 时间驱动、持久化和反例
+
+复用 §14 的 due_work、consumer_progress、perception_state、attention_receipt；依赖索引、dirty set/队列默认可重建，若选择持久化 index 只作加速并标 basis/formatVersion。due_work key 为 (trusted consumer scope, evaluation key) + 当前 token/version，含 nextDueAt/触发理由/计算基准；同一目标更新替代旧 timer，不新造观察 episode。一个有界优先队列/最早阈值唤醒器，应用 Effect Clock/Schedule 或等价基础设施；非每对象 setInterval，按真实 clock 重新评估。阈值到达只表示需要重评；若 nextDueAt<=now 且无进展，不允许零间隔无限调度，按有界重试/等待新输入及诊断处理。绝对日历/业务时间使用已知精度和政策，进程单调时钟仅用于 elapsed scheduling/budget；系统时钟跳跃、休眠/重启触发重验，未知间隔不累计可证持续时间。未证连续性不能按原发生时间重新实时提醒。实际下一次重评时间由 PER 规则给出，不固定全体 30min 或从失败时刻盲算。
+
+贯穿 REQ-050：10:00 DEP-7 失败，发起人已确认 immediate 策略→候选提醒；测试人员有已批准 30min 容忍且确实需要该环境，记录 nextDueAt 10:30；整体负责人按真实节点冲突/需要时间。10:10 新 attempt 失败是独立 occurrence，但同一必要目标持续异常不重置 episode。分支 A 10:20 证实目标恢复→重新评估 ended，取消旧 due 和过时未发意图；分支 B 10:30 仍获准且证实持续异常→测试关注 eligible，不产生新企业 Event，实际阻塞须门槛证据；分支 C 10:15 已知撤权→优先 gate 阻断，旧 timer/worker/receipt 交付不得复活；重获准恢复基线不重播旧 live。若目标门槛 10:05 已确定不可继续或已有可用替代，时间策略分别提前/取消；时钟不自动决定业务风险。相同事件在多个 UI 出现共享 PER observation，已读不解除持续风险。
+
+```mermaid
+sequenceDiagram
+ participant D as Durable journal / timer
+ participant K as Reactive Kernel
+ participant C as Authorized Context
+ participant P as Domain evaluator
+ participant T as Transaction owner
+ participant U as Authorized delivery
+ D->>K: Committed changes or due token
+ K->>C: Capture current authorized basis
+ C-->>K: Facts / relations / quality / versions
+ K->>P: Immutable input + fixed clock
+ P-->>K: Value + dependencies + nextDueAt
+ K->>T: CAS basis / generation / fence + owned updates
+ alt current and authorized
+ T-->>K: Durable result / progress / intent / due
+ K->>U: Publish via current delivery gate
+ else stale or revoked
+ T-->>K: Reject stale update
+ K->>K: Merge latest dirty or block
+ end
+```
+
+### 5. 文件组织、验收和后续边界
+
+```text
+packages/worknerve/src/
+  kernels/reactive/
+    domain/
+      evaluation-key.ts
+      dependency-key.ts
+      invalidation.ts
+      basis.ts
+    application/
+      change-coordinator.ts
+      dependency-index.ts
+      evaluation-scheduler.ts
+      due-queue.ts
+      recovery.ts
+    ports/
+      evaluator.ts
+      change-reader.ts
+      progress-store.ts
+      clock.ts
+  runtime/                     # Effect scoped queues / timers / worker primitives
+  kernels/transaction/         # atomic owned result / progress / fence coordination
+  domains/context/             # authorized view + ContextChangeIndex / consumption
+  domains/perception/          # relevance, signal, temporal impact, attention, intent
+  infrastructure/persistence/  # durable journal / progress / due implementations
+```
+
+文件名示意；pure domain 不依赖 Effect/DSH/IO；Kernel 不 import Context/Perception implementation；业务 evaluators/ports 由 composition 注入，事务协调不夺取各域所有权。DD-04/06 补实际 Context/Perception evaluator 和投递接口；不另建 reactive DB、第二总线或重复领域状态。Context Change Index 消费 scope 与 PER 个人策略分离，不以通知静音决定任务上下文。
+
+独立验收沿 C08/PER/CTX/FR/P2：incremental vs full evaluation 在同授权 basis、相同时间、相同业务证据下等价（empty→insert、delete、move、quality/role/policy、graph cycles）；A→B→A 多 occurrence 不被 latest-state coalescing 吞掉；故障注入 cursor/intent/receipt/dep-index 的事务前后、lost wake、消费 gap、队列满、旧 basis/new dirty CAS、撤权/guard 并发、时钟跳跃/恢复/不确定、通知 outcome unknown、关闭 UI 与重启、多个来源公平及 P2/§10 合成规模，真实 DSH 生成同时测队列/CPU/RSS/事件循环。Effect A/B 和 TanStack IVM 对照仍沿 §12 H1–H5，未经证据不引入具体版本或额外框架。
+
+本轮实际运行工具 JS 的小型合成参考模型，10/10 断言通过：空集合插入、边移动旧/新端点、旧依赖清理、删除、合并当前状态保留三个独立 occurrence、旧基准不能清除新 dirty、撤权拒绝旧结果、恢复先于 due、无新业务事件的到期触发、未知连续性不能累计。前四项用全量计算与增量结果对照；其余为示意状态断言。不是仓库生产代码、独立验收 Agent 或真实 Effect/SQLite/DSH 并发测试；未安装依赖、未实现 DDL/工程任务、未变更授权。DD-03 Proposed；下一步 DD-04 Business Context：授权 query/resolve/traverse/evidence/subscribe、版本/预算、ContextChangeIndex 与实际 Agent/本地 UI 消费的端到端接口。
