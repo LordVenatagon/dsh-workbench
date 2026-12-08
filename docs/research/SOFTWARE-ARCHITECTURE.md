@@ -494,3 +494,112 @@ Agent 上下文沿 CTX-04 L1 当前目标 / L2 变化 / L3 按需事实 / L4 证
 成员 A/B 安装相同企业 Adapter digest，A 获准 REQ-050 与部署详情，B 仅获准 REQ-050 部分字段；B 不能从关系、风险、通知数量或缓存得知隐藏部署。A 关联 DSH 会话 S，源允许本地查看，但企业禁止向实际模型 M 外发：Workbench 正常，Agent 只获准非敏感引导或明确拒绝；切换模型须重新判断实际目的地及历史策略，不因 Binding 已确认授权自动外发。若 A 被撤权，已组装未送的 Context、延迟 Perception intent 与在途采集提交立即阻断，B 独立；之后重新获准重建合法基线，不重发历史。未来关联生产系统资产也不授予数据库执行权；独立读/写/审批/执行及证据核实由未来领域确认，现有 SDK 不扩大。
 
 验收映射 CTX B27–29/H/Context、T05 ID/AS/KF、C08/PER/FR 原 oracle：伪造 caller/scope/selector/cursor；同对象不同字段权限和隐藏路径/聚合；缓存 hit 与撤权/目的地切换竞态；授权有效时零额外弹窗；unknown/error/源拒绝不被本地 permit 覆盖；已持久历史后续路由治理缺失阻断；授权和 guard 无法持久重启 fail closed；两来源独立；未来 write 拒绝。还需实测 DSH 真实 API/version、可信 caller/route/history、安全发送原子边界、Windows 秘密和隔离、源 ACL 证据及性能。未运行测试或安装依赖，非新增协议、授权或验收门槛。下一专题 Atlas 观察空间与前端内核，然后总体架构收敛及代码级详细设计。
+
+## 9. Atlas 观察空间与前端内核（Proposed，2026-12-08）
+
+基准 e86db0a3a8272ac545f409f2d944a16f088e33c6。以 [Atlas 4.5.6](../../baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html)、[设计语言](../../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、[工程交接 P2](../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) 和 PER-006 为视觉交互/行为权威。本轮研究是其软件结构承接，不重画界面、不变更原始验收矩阵。当前首选独立 Observation Kernel + 领域特定 Atlas Timeline Engine + 可替换渲染及 DSH 宿主装配。长期任务工作台可共享观察语义而不强制时间轴布局，是否拆分独立 npm 包随总体结构收敛。
+
+### 源码证据
+
+- MapLibre GL JS [HandlerManager](https://github.com/maplibre/maplibre-gl-js/blob/373a3f4de90afa543248a53946b0620e0ba5c78e/src/ui/handler_manager.ts#L64-L155) 统一 Handler、active 互斥/允许同时执行集合、reset、renderFrame、around/pinchAround；[ScrollZoom](https://github.com/maplibre/maplibre-gl-js/blob/373a3f4de90afa543248a53946b0620e0ba5c78e/src/ui/handler/scroll_zoom.ts) 鼠标/触控板辨别及等待 token；[Camera](https://github.com/maplibre/maplibre-gl-js/blob/373a3f4de90afa543248a53946b0620e0ba5c78e/src/ui/camera.ts) anchored options 与可中断 scheduler。借鉴手势意图、镜头、帧调度分离，不引入地理投影、地形或 WebGL 地图引擎。仓库 API license NOASSERTION；[LICENSE.txt](https://github.com/maplibre/maplibre-gl-js/blob/373a3f4de90afa543248a53946b0620e0ba5c78e/LICENSE.txt) 首段为 BSD 3-clause 条款，完整第三方许可另审。
+- D3 Zoom ISC [zoom.js](https://github.com/d3/d3-zoom/blob/6072b76679f94f3ca009b0001f56a9f71add1b4d/src/zoom.js#L234-L269)、[transform.js](https://github.com/d3/d3-zoom/blob/6072b76679f94f3ca009b0001f56a9f71add1b4d/src/transform.js) 指针及逆变换锚点、连续 wheel gesture、尺度边界。可复用纯变换，不能用其默认滚轮行为覆盖 Atlas 入口/标尺/普通画布判定。
+- XYFlow MIT [XYPanZoom](https://github.com/xyflow/xyflow/blob/be5dc66a0918e1b8c0ab42cdf5b723eed4241036/packages/system/src/xypanzoom/XYPanZoom.ts) D3 适配、同步/受限 viewport 与输入过滤；[graph utils](https://github.com/xyflow/xyflow/blob/be5dc66a0918e1b8c0ab42cdf5b723eed4241036/packages/system/src/utils/graph.ts) 可见节点、bounds/fit。复用概念或局部实现；业务图不是默认 Atlas 视图，不引入完整节点编辑器。
+- TanStack Virtual MIT [virtual-core](https://github.com/TanStack/virtual/blob/35112b84bb857917925c47486ecc294a43f185aa/packages/virtual-core/src/index.ts#L349-L445) framework-neutral core、item key、range extractor、overscan、测量、滚动阶段与 anchor。优先验证 virtual-core 用于共用纵向窗口；固定行高时简单索引窗也是有效基线，根/深层均验收。搜索、统计、业务事件和定位不依赖挂载 DOM。
+- DSH [ClientModuleRegistry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/src/index.ts) artifact revision、module graph order、client composition；沿 §4 DSH Desktop 双端入口，优先原生 client module 装配和宿主 UI 生命周期，不在核心引入 DSH UI API。实际宿主支持的框架、接口、包构建及 iframe/路由方式待实证。TanStack DB 增量查询参考 §7，只处理已授权的数据，前端不复制可信数据内核。
+- 原型实际源码：render/renderScope、layoutLifeTrack（874）、inlineLayout（929）、path44/catalog44（996–1005）、semantic44（1026）、locateEvent44/switchSibling44/searchCatalog44（1032–1042）、persist44（1049）、finalWindow/finalWindowSync（1069–1073）。已有固定行高窗口、跨层事件索引、回退与观察保存；原型的全局变量、HTML 字符串及多轮覆盖仅为行为证据，不是正式结构。Excalidraw、tldraw 仅查询仓库元数据，未审查关键源码；tldraw 根许可 NOASSERTION，未纳入复用候选。未运行上游或浏览器测试。
+
+### 结构与数据所有权
+
+```mermaid
+flowchart TD
+ C[Authorized Context / Perception] --> V[Client view adapter: atomic snapshot or delta]
+ V --> P[Domain projection: rows / nodes / events / details / locators]
+ P --> O[Observation kernel: scope, selection, history, locator]
+ P --> L[Timeline layout / visual aggregation]
+ O --> K[Atlas camera / time scale]
+ I[DOM input adapter] --> G[Gesture intent arbiter]
+ G --> O
+ G --> K
+ K --> L
+ K --> W[Shared viewport and virtual window]
+ L --> W
+ W --> R[DOM / SVG presentation]
+ O --> R
+ V --> R
+ R -->|explicit view action| A[Authorized observation command]
+ A --> C
+ H[DSH client composition] -.mount / dispose / transport.-> V
+ H -.frame and host lifecycle.-> R
+```
+
+运行关系而非 import DAG。共享 Observation Kernel 无 DOM/宿主/具体业务阶段依赖，管理获准 scope/selection/focus/return stack/locator/观察恢复；Atlas Engine 负责日期坐标、镜头、手势意图、布局、语义尺度呈现、视觉聚合及窗口。Domain Projection 仅将 PER/CTX 输出转换为各 scope 的可观察 DTO，不能决定正式状态、业务相关性/风险、权限或 Event 身份。Presentation 使用原 Design Tokens、无业务派生规则。观察状态分三类：服务端获准的个人 seen/attention/intent（PER 所有，查看命令携带稳定 occurrence/evidence version）；本地 scope/过滤/时间锚/缩放/滚动/选择/Inspector/返回栈（只保存可恢复参数，非事实和授权凭据）；临时手势/动画/hover/measure cache（卸载清理）。不在 localStorage 保存业务快照/私有标题、证据、秘密或可伪造的权限；引用自身也可能敏感，按授权及保留政策隔离或不持久化。重新打开必须当前授权解析，失效则最近获准祖先或根，不能泄漏旧路径。
+
+```text
+workbench/
+  client-view/     # authorized transport / snapshot-delta / subscriptions
+  observation/     # scope, navigation, selection, locator, history, persistence
+  projection/      # requirement/stage/system/detail/search/awareness view models
+  atlas-engine/
+    time-scale/   # calendar/time facts, bounds, scale, ticks, inverse
+    camera/       # anchor, constraints, transitions
+    gestures/     # normalized input, ownership, intent, reset
+    layout/       # row, tracks, label collision, visual aggregation
+    viewport/     # shared scroll coordinates, virtual ranges
+  presentation/   # index, timeline, inspector, overlays, theme/tokens
+  host/           # mount, native shell and disposal adapters
+```
+
+名称为候选，不新增空包。前端不 import 后端实现、SDK 私有权限或数据库；共享只使用获准 DTO/schema 与读命令 port。scope ref 与 EntityRef/Relation 多对多关联，不用渲染路径代替身份。稳定 visual key 包含实际 scope/track/representation 与业务 ref，跨层使用相同 observation/event id；聚合 key 不代表业务发生。范围外计数来自授权完整逻辑集合，不来自 DOM 数量；部分覆盖显示限制。
+
+### 坐标、手势、状态与实际调用链
+
+内部候选类型示意（不是 rc.2 或 P2 新契约）：
+
+```ts
+interface TimeScale {
+  toWorld(time: TimelineCoordinate): number;
+  fromWorld(x: number): TimelineCoordinate;
+}
+interface CameraState {
+  readonly scale: number;
+  readonly timeAnchor: TimelineCoordinate;
+  readonly anchorScreenX: number;
+  readonly rowAnchor?: StableRowRef;
+  readonly rowOffset: number;
+}
+type NavigationIntent =
+  | { kind: 'pan'; dx: number; dy: number }
+  | { kind: 'zoom-time'; factor: number; screenX: number }
+  | { kind: 'enter'; target: ScopeRef }
+  | { kind: 'back' }
+  | { kind: 'inspect'; target: VisualRef };
+```
+
+时间转换由 TimeScale 在已证业务日期、TimeFact 精度、calendarRef/时区上实现；unknown 不制造坐标，日精度不伪造 UTC 秒级时刻；用单调连续可逆的显示坐标 x（如已定义自然日轴）表达显示，不改变业务日历。线性显示区内：旧锚 a = origin+(scrollLeft+pointerX)/scale；新 scrollLeft=(a-originNew)*scaleNew-pointerX，等价于 timeScale.toWorld(a)-pointerX；实际需含原型半日偏移、固定索引及画布局部坐标、边界钳制，锚点在可行范围保持，改变范围时不强跳今天。缩放只改时间精度，enter/back 改业务 scope，两者不可混淆。可复用 D3 变换但 Atlas 自有手势仲裁。
+
+```mermaid
+stateDiagram-v2
+ [*] --> Idle
+ Idle --> Tracking: normalized input + hit context
+ Tracking --> Panning: ordinary scroll / pan
+ Tracking --> TimeZoom: ruler or eligible zoom
+ Tracking --> ScopeTransition: confirmed drill/back intent
+ Tracking --> Idle: timeout / cancelled
+ Panning --> Idle: gesture end
+ TimeZoom --> Idle: gesture end
+ ScopeTransition --> Settling: resolve target and camera
+ ScopeTransition --> Idle: denied / unavailable / cancelled
+ Settling --> Idle: gesture release
+ Settling --> ScopeTransition: admitted reverse gesture
+ Idle --> Idle: explicit inspect / keyboard / locate
+```
+
+基线交互细则、wheel idle/release、threshold、reverse、普通滚轮区域、明确入口、触控板 pinch 等直接引用设计语言 §5、原型与 P2 N-01–06，不另定常数。同一手势序列至多一次普通跨层，反向可逆按原基线；惯性尾部不得当新意图。手势归属锁定，控件/Inspector/浮层排除，普通滚动到底不得返回；横向浏览与标尺缩放分离。Transition token 绑定当前 scope/输入序列/授权 view；请求新 scope 时仅通过可信 Context 解析，迟到结果不能覆盖更新目标；撤权立即中断，释放输入捕获、动画和待处理 UI。保存/返回仅当前合法引用；同层切换尽量保留时间尺度并钳制。Esc 优先关闭最上层，焦点回到真实可用控件。
+
+布局候选：真实时间锚与标签矩形分离，按冻结重要性/未读/时间等规则稳定排序及碰撞布局，重叠时聚合完整获准对象集合；+N 是额外呈现对象数，不是未读或风险总数；聚合不能移动实际锚、伪造发生时间、改变业务事实或行高。视野窗口以同一 row key/offset 同步左索引、时间轴及表头，根舒适/紧凑固定行高遵守冻结值；深层按其基准行高、布局，时间区间索引仅裁剪可见绘制，不丢位于视野外但跨入的轨迹、聚合成员/锚点。全量授权索引用于搜索定位；按 rowRef 找行，即使尚未 mount，也可先滚动至虚拟窗口再恢复焦点。数据变更保留稳定 row/time anchor、选中 ref 与 Inspector scroll；仅删除/撤权目标按安全降级，不能默认跳视野。后台提交新状态只 invalidation 相关 projection/rows，镜头动画每帧走独立轻量路径；必要的布局计算可以分片，DOM 读取/写入批次分离。DOM/CSS/SVG 优先（可访问按钮、文字、焦点、命中与主题）；如实测瓶颈才将网格或大量非交互标记迁到 Canvas 等混合渲染，保持键盘/屏幕阅读和可点击节点。不会提前使用完整 WebGL 引擎。
+
+业务贯穿：REQ-050 原位收到可信改期/部署事件，经 C08 原子授权 Delta + PER attention；UI 替换受影响行投影，保留当前镜头/焦点；碰撞出现 +N，点击展开确切成员，按事件发生时间定位，详情可跳新计划日期；钻入阶段/按需系统可看到同一事件，明确查看后经服务端 PER receipt 更新所有呈现，业务风险不因 seen 解除；关闭 UI 释放 client subscription/timer，服务端继续仅在宿主生命周期允许时；重开按最新授权 Snapshot 和观察参数恢复，不重放历史动画。权限撤销时停止旧视图、焦点、索引、待发送查看命令，客户端无法保证擦除外部副本。连接中断时依授权/时效规则表达 stale/unknown，不将未完整读到的记录解释为删除。
+
+### 验收与边界
+
+原 P2 D-01–08、T-01–04、N-01–06、A-01–06、I-01–04、P-01–04、Q-01–05 与 FR/EP 不变；本节补软件归属与独立验证方法：纯 TimeScale forward/inverse 与缩放锚 invariant；输入序列/假时钟重放（连续/惯性/反向/普通滑动/浮层/键盘）；同数据全布局与虚拟窗口可见投影等价，500 项 P-01 以及深层 P-02；碰撞聚合完整性/真实锚、跨层 observation id；连续/乱序 Delta、撤权与异步 transition 竞态、返回/重开；DOM mount/unmount 监听与资源清理、恶意字符串安全渲染；冻结主题/1440×900/窄屏、触控板与实际帧率/长任务/内存按 P2 实证，禁止编造通过。框架候选以 DSH 实际 client module 支持为首要输入；独立 TypeScript observation/atlas-engine 不被 React/Vue/Svelte 锁定。尚未确认最终 UI 框架、虚拟化库、动画实现及实际宿主能力；没有引入依赖、修改 Atlas 原型、协议、任务或授权。下一轮进入整体架构收敛，统一包依赖、装配、进程、安全/数据边界与技术栈首选，然后深化代码级详细设计。
