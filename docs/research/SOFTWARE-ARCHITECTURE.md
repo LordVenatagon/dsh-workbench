@@ -2303,3 +2303,184 @@ packages/
 REQ-050：需求平台 capability requirements.read 先读可信完整 unit，正式排期 18→20；GitHub 开发活动、Jenkins deployment.read 各自有不同源账户、scope、checkpoint，映射到稳定获准业务关系。部署运行期间只在批准配额内加速对应活动读取；真实 DEP-7 failure 原子提交，Context/Reactive/PER 判断关联影响，非 adapter 决定个人提醒。测试平台分页第二页失败：只有批准独立正向组可写 partial，父 cursor/完整覆盖不变；需求和其它独立来源继续。下次重试查已提交 receipt，已证明恢复/失败事件不重复。源 403 若经契约证明 rate-limit 则 backoff，不能一律撤权；确认撤权立即 fence。新未知状态不擅自解释为完成，提交脱敏 ED07 candidate，经独立验证/批准后新 generation，受影响 guard 纠偏按 C08，不重造 live。未来 system Adapter 复用身份/制品/能力/授权机制，不因需求关联获得数据库或生产执行权限。
 
 验收直接引用 T02 [ACCEPTANCE MATRIX](../adapter/T02-ACCEPTANCE-MATRIX.md)、ED05/06/07、C08、FR/P2/EP，覆盖 operation/credential/redirect 隔离、恶意/失控 executor（真实 OS 实证）、同 unit single-flight+ticket cancellation、限流公平性与重启、分页 token loop/partial/no parent cursor、同源旧版本/重复/冲突、unknown commit outcome、撤权/升级与在途结果、304 scope、缺口与回填、source failure isolation、SDK 兼容及 guard 纠偏。独立测试须覆盖用户不同授权及同一制品的多实例，真实宿主/内网、公共平台、负载与隔离未执行。此轮只做 GitHub 源码/契约静态审查与软件设计，未安装依赖、未运行工程测试、未修改代码或任务、未访问企业来源；不是 Task Ready。DD-05 Proposed，下一步 DD-06 Perception Engine，详细承接 PER-001–007、角色时序、episode/receipt、个人策略与 Atlas 观察投影。
+
+## 19. DD-06 Perception Engine 软件详细设计（Proposed，2026-12-08）
+
+基准 ea1d181d959a01c386aae636d4f1a02e461132ab，承接 §14–17 已审阅共享内核与 Context、§18 Adapter Runtime 候选。领域唯一权威为 [PER-001–007](../PERCEPTION-ARCHITECTURE.md)（T03 Theory Complete，实读 blob 2b9649bddb9685901e4d8cb0c3e6abfdef71f72c）、SEM-005/007A、C08、CTX-04、Atlas 4.5.6/P2；本节只承接其软件实现，不重新定义感知语义、不重开 T03。当前 Connected Perception，未来 V1 任务/系统/执行通过授权领域 evaluator 扩展；不建通用告警中心、行为推荐训练、跨用户通知、自动企业写入。目标 TD-02/03/04/05/06/07。继续讨论不代表 DD-05/06 最终批准或新工程授权。
+
+### 1. 模块与计算图
+
+```mermaid
+flowchart TD
+ X[Authorized Context / facts / relations / quality] --> R[Relevance Engine]
+ X --> S[Signal Engine]
+ J[Committed Event / cause / verified continuity] --> E[Event Classifier]
+ H[Verified host activity / source execution] --> V[Activity Projector]
+ P[Confirmed personal profile / verified identity] --> R
+ T[Fixed evaluation clock / approved calendar] --> S
+ S --> I[Impact Engine / verified prerequisite and target]
+ X --> I
+ T --> I
+ E --> A[Attention Engine / eligibility and priority]
+ R --> A
+ I --> A
+ P --> A
+ V --> A
+ A --> O[Observation Lifecycle / stable identity / episode / seen / intent]
+ S --> O
+ O --> K[Owned atomic transaction / cursor / dependencies / due / receipts]
+ K --> W[Perception Projection / authorized stamp]
+ K --> N[Local delivery coordinator]
+ W --> UI[Atlas and approved consumers]
+ N --> G[Final authorization and sink gate]
+ G --> UI
+ F[Authorization / knowledge guard] -->|priority block| K
+ F --> G
+ Q[Reactive Kernel: invalidation and due] --> R
+ Q --> S
+ Q --> E
+ Q --> V
+ UI -->|explicit seen / dismiss| O
+ UI -.confirmed profile feedback.-> P
+```
+
+上图是运行协作，非 import DAG。Relevance 与 Signal/Event/Activity 可在同一 basis 独立求值（不强制按图中视觉层级串行）；个人 P 不作为 Signal 真值或按需授权查询的过滤条件。Signal 规则计算客观条件，Impact 计算可证目标与必要门槛，Attention 才使用个人策略；允许获准 P 外对象按需计算/观察，不能因静音标健康。Event Classifier 消费已提交 occurrence 和连续性/时效，绝不生成正式 Event。Activity Projector 消费来源已核实 attempt/目标执行态，失联为 unknown，不凭 timer 猜结束。Perception Projection 组织 PER-006 ViewStamp 和逻辑 DTO，不负责 Atlas 几何、动画或 UI 状态。Reactive 只负责失效与调度，Transaction 持有唯一写协调权；Perception 是自身 Profile/Observation/Intent 的业务所有者，不修改 Canonical facts。Context/Agent 可消费获准的风险及依据，但任务必要约束不受个人提醒偏好控制。
+
+### 2. 个人范围与渐进策略实现
+
+复用 PER-002 PersonalRule/ProfileProposal/ScopeDecision（无新 rc.2）。未配置有效 Profile 时不自动纳入职责；可主动查询获准事实，或显示合法候选预览。有效 scope = authorized objects intersect (approved include selectors union explicit follows minus explicit exclusions), 再依权威状态及当前观察规则投影 active/history/pending-coverage/on-demand；公式仅为逻辑示意，unknown match 保留不确定性，不当 false 或擅自 include。默认根层仅权威未归档需求及其合法观察，完成/取消进入历史；显式 P 外查询不改变长期偏好。直接职责、可证必要影响、手动关注、按需发现四类理由可重叠，角色以实际证据及有效期为准，不按姓名猜身份，不按组织职级授予权或升级提醒。
+
+对话提出结构化有限 selector/trigger 候选→授权预览（匹配示例、获准数量、覆盖局限、规则冲突）→可信显式确认绑定 proposal/version/principal/workspace/semantic/fence→CAS 新 Profile→Reactive 重算受影响范围；同确认幂等，旧 proposal 重预览。人工对象关注/取消/排除等明确操作走同一 owner；取消关注不等于明确排除。相冲突排除/仅历史优先，重新纳入或例外需明确覆盖；多允许提醒规则取最高适用及时性、优先级并保留理由。临时 query、重复查看、忽略/未读不自动永久学习；Agent 不可自报确认，不执行自由文本规则。不扫描其它会话历史，不训练模型；已确认策略无需模型继续运行。采集诉求通过 DD-05 approved SyncIntent/Acquisition Policy，不将 P 变成 C 或 ACL；新分配符合已确认策略且证据成立可自动纳入，无逐对象弹窗。
+
+### 3. 信号、影响及计算接口
+
+复用 PER-004 Signal truth = true/false/unknown/not-applicable，分别保留 official vs derived provenance、quality、basis refs、rule version、evaluatedAt、仍获准 lastKnown。不是总风险分数，也不强迫唯一状态。必要输入缺失仅影响依赖该证据的规则；授权不可读材料不生成泄漏占位。保留 PER-004 最小信号目录：
+
+| ruleKey | 必要可证条件 | 反例 |
+| --- | --- | --- |
+| deadline | 有效当前下一 milestone、未完成、适用计时与可比较日历 | 已完成/取消或不适用不继续逾期；日期不明不造分钟 |
+| schedule-deviation | 同一节点可比较原计划/现计划/实际或合法改期 | 首次观测不冒充原计划；forecast 不等 actual |
+| reported-block | 当前来源权威报告阻塞 | 断连/字段缺失不视为解除 |
+| dependency-conflict | 直接必要前置及可比较交付/需求时间冲突 | 普通关联、可选项不推断阻塞 |
+| prerequisite-block | 当前需要门槛、可证未满足且不能继续 | 有可用替代或尚未需要不自动阻塞 |
+| execution-exception | 适用目标/环境/attempt 的真实异常和当前有效性 | 一次成功不自动恢复另一必要目标 |
+| data-quality | 获准 stale/unknown/conflicting/unsupported 等 | 数据源不可用不等业务失败 |
+
+业务图可有环，但当前仅已核实直接必要关系与批准门槛，不任意传递依赖/推测关键路径。时间日期粒度按 TimeFact 和获准 calendarRef；Atlas 基线未来三自然日含今日（10 日今日、11/12 临期，9 日及以前未完成逾期）只适用于已核实日期策略，instant/interval/uncertain 按实际精度/规则，不用 UTC 毫秒日差或套默认 30 分钟。多个下一节点保留各自信号，根层摘要按 Atlas 选择最近可证有效节点；有未知分支不宣称完整最早。源状态、计划、actual、forecast 不因计算或提醒而写回。
+
+下列接口名称为实现示意，输入与输出沿 PER-002–006 及 DD-03 Evaluator/EvaluationBasis；不锁死新的 SDK DTO：
+
+```ts
+interface PerceptionEvaluator {
+  evaluate(input: Readonly<AuthorizedPerceptionInput>,
+    basis: EvaluationBasis): EvaluationResult<PerceptionComputation>;
+}
+interface PerceptionPort {
+  read(scope: VerifiedReadScope, query: ApprovedPerceptionQuery):
+    Promise<Result<PerceptionView>>;
+  markSeen(scope: VerifiedReadScope, command: ExplicitSeenCommand):
+    Promise<Result<ObservationReceipt>>;
+  dismissDelivery(scope: VerifiedReadScope, intentRef: AuthorizedIntentRef):
+    Promise<Result<ObservationReceipt>>;
+}
+```
+
+AuthorizedPerceptionInput 包含一致授权事实、必要关系及语义、已批准 Profile/identity、当前 observation/episode、经许可 EventEligibility 和可靠前态/coverage、固定时钟；PerceptionComputation 包含 ScopeDecision/Signal/Impact/ActivityView/AttentionCandidate、稳定身份所需依据与合法依赖、nextDueAt；无 IO/实时全局时钟/模型调用。Event 分类、实时资格按 PER-003 cause/continuity/expiry，不以新读到等于新发生；状态重算合并但正式 occurrence 逐项处理。pure evaluator 不直接生成随机 episode/receipt ID 或持久写入，application 通过可信事务协调稳定身份和新周期。求值后重新核验全部 basis、dirtyGeneration、观察/策略版本、授权栅栏，依 DD-03 CAS 提交，否则重算或阻断。真实业务影响立即存在时不机械等待用户配置窗口；unknown 持续区间不累计为已证持续时间。Priority 仅按 PER-004 urgent/attention/informational/none，区别于真值与投递资格，不采用模型风险打分。
+
+### 4. 三类观察生命周期及持久身份
+
+Activity（source attempt/target）、Event Attention（canonical Event.id）、Condition Attention（stable signal subject/rule/target + episode）分别计算；running/seen/true/eligible/accepted 是独立维度，任何一个不替代另一个。稳定身份包含可信个人观察域 o、必要安全分区及业务逻辑键，不含 UI 路径、profileVersion、accessEpoch、重试次数或标签。多角色同目标合并理由，不重复通知；不同目标/门槛独立保留。跨视图同 event 共用 observation identity。Condition episode 只在可证解除后再次成立时新建；true→unknown 保留旧 episode/合法 lastKnown、暂停依赖持续证明的提醒；重新获准/重启/新规则/重试不自动制造新周期。结束原因 cleared/not-applicable/scope-exit/excluded/revoked/corrected/expired 按 PER 分开，抑制不等业务恢复。显式 seen 只接受实际已展示且当前获准的 observation/event IDs 与 evidenceVersion；版本变化后只确认相符已见内容，新事件不被批量吞掉。hover、挂载、滚动、关闭弹窗、投递成功均不算已读。查看持续风险不解除真值。聚合只决定呈现，+N 不是未读或风险总数。
+
+复用 §14 私有 perception_state、attention_receipt、consumer_progress、due_work 等表族；不另建通知 DB。补充字段归属（表名候选，随整体 DDL 收敛）：
+
+| Record family | Key / essential data |
+| --- | --- |
+| personal_profile / proposal | (o,profileVersion/proposalId); confirmed rules, semantic/version, approval evidence, expiry, base version; proposal separate from active |
+| perception_state | (o,observationId); stable basisKey/target, episodeKey, current truth/quality, eligibility/priority, reasons, current basis, endReason, valid seen evidence version, record version |
+| attention_receipt | (o,intentKey); ref, approved trigger/stage/channel, status pending/claimed/accepted/failed/uncertain/cancelled, attemptCount, evidence version, expiry, claim/receipt version, safe sink acceptance |
+| consumer_progress / due_work | DD-01/03; journal cursor or durable work obligations, dependency basis/generation, next due token, clock and scope |
+| current activity / derived signal view | rebuildable authorized projection, with stamp; not second source truth |
+
+intentKey = stable AttentionRef + approved meaningful stage/trigger + local channel, scoped o；CAS unique claim 防多 tab 或重启并发重复。活动和派生风险可重建，seen/episode/intent/receipt/进度不可当普通缓存丢弃；去重保留覆盖已声明有效/replay 窗口。无旧 receipt 可证时旧基线 history-only，不假装所有旧事件未读。profile confirmation、markSeen/dismiss 和 evaluation 各自 owned commands 幂等，统一可信事务边界。具体 receipt lookup、撤权、重启沿 DD-01–03。
+
+### 5. 提醒、恢复与终态退出的原子处理
+
+```mermaid
+sequenceDiagram
+ participant R as Reactive Kernel
+ participant C as Authorized Context
+ participant E as Perception evaluation
+ participant T as Transaction owner
+ participant D as Local delivery coordinator
+ participant U as Authorized host/UI
+ R->>C: Current basis + eligible committed changes
+ C-->>E: Approved inputs / fixed clock / previous valid relevance
+ E->>E: Scope / signal / impact / event / attention reconcile
+ E->>T: CAS observation / intent / due / progress
+ alt committed
+ T-->>D: Wake pending intent
+ D->>C: Recheck current proof / profile / expiry / seen
+ alt still eligible and allowed
+ D->>T: Claim stable intent
+ D->>U: Final verified handoff
+ U-->>D: Accepted / failed / uncertain
+ D->>T: Store outcome
+ else no longer eligible
+ D->>T: Cancel or defer
+ end
+ else stale or failed
+ T-->>R: Retry latest basis or block; no cursor advance
+ end
+```
+
+投递 claim 持久化并以 stable intent CAS；当前许可、guard、scope、Profile、truth/episode、seen/expiry、actual sink 全部重验。外部 handoff 非业务事务，不保证 exactly-once；accepted 是宿主接受，不是用户看到。已证未送或宿主稳定幂等 key 时才有界同 key 重试；崩溃后 claim 未证、宿主已接收但 receipt 未落库且无幂等/查询能力→uncertain，不盲目重发；静态风险和有效未读仍可查。无可靠本地通知能力仅原位观察，不自行开启外部消息渠道。用户明确查看 Event 可取消其未发提示，不改持续风险；恢复、排除、撤权或旧意图过期取消/抑制对应投递。冷却/升级仅依已确认 PER-005 规则，不固定重复催促。due scheduler 重读当前 basis，不补播休眠期间全部过期通知。数据持久化失败不宣称可靠回执或清空历史成全部未读；若底层权威仍可信且许可，保留安全静态观察并显式诊断，否则 fail closed。
+
+**终态与转交关键例外（已有 PER-005 Accepted 2026-12-08）**：同次可信 business 提交将原本已纳入的需求置正式完成/取消，根行立即归档；转交重新计算剩余有效理由。保留同次新增 E1 的一次短时提示候选仅当可证前一基线相关、当前 ACL/guard/个人策略许可、连续实时资格、未查看且未过期；前一基线绝不是当前读权限。将 scope 退出、event candidate、intent/episode、cursor 同一消费事务处理，失败不推进；不等待提示送达才移除根行。若状态合并跨过终态事件，必须从可证对应前后 lineage 重建资格，否则只历史。重复 E1、回填、知识修订、用户取消关注、仅历史或撤权不产生例外。真实重开 E2 在当前规则匹配时重新纳入，仅新实时事件有新资格。不新增特别通知队列、常驻完成列表或历史召回承诺。
+
+### 6. 贯穿样例及 Atlas 输出
+
+合成 REQ-050 DEP-7 在 10:00 失败，已获准发起人确认即时策略，测试需要该目标环境且确认 30min 容忍，负责人依实际交付门槛。Event 保留一次 occurrence；发起人 eligible，测试 deferred，负责人等待证据。10:10 新 attempt 失败是独立 occurrence，同一持续目标异常不重置 episode；若 10:20 已核实目标恢复，当前 condition false/cancel due 与 pending，失败仍历史；若 10:30 连续性证明充分且异常仍适用，测试首次 eligible，时钟触发不生成业务 Event；若 10:15 撤权，旧 due/intent/缓存立即失效；若断连，当前 unknown + 合法 lastKnown，不能自动升级为阻塞或清除。若 10:05 已证明门槛不能继续则按确认策略提前，不需等待 30min；若替代可用则不推断测试受阻。随后需求权威完成及 E1 依 §5 终态规则处理。
+
+PER-006 PerceptionView/stamp → presentation WorkbenchProvider/Atlas，根层 scope/真实阶段/下一节点/持续风险；部署 activity 为原适用层级短暂活动、success 可合格短时提示；Event 真实时间锚点、共享 seen、+N 静态；详情保留 formal/derived/unknown、可证来源及合法定位。既有 Atlas 4.5.6 视觉、手势、呼吸、布局、Inspector 与 P2 不改。Perception 不根据 DOM mount/动画决定 seen；后台更新不强制移镜头/焦点；UI 关闭不停止获准计算，宿主退出不承诺常驻。Agent 只经 Context 最小授权事实/影响理由消费，个人静音不隐藏必要约束；异常映射/覆盖候选依 ED07 分流，感知策略错误由 PER owner，来源正式事实问题由来源维护方。
+
+### 7. 文件布局和验收
+
+```text
+packages/worknerve/src/domains/perception/
+  domain/
+    relevance.ts
+    profile-rules.ts
+    event-eligibility.ts
+    activity.ts
+    signals/
+    impact.ts
+    temporal-impact.ts
+    attention.ts
+    episode.ts
+    observation-identity.ts
+  application/
+    evaluate.ts
+    reconcile-observations.ts
+    preview-profile.ts
+    confirm-profile.ts
+    mark-seen.ts
+    dismiss-delivery.ts
+    deliver-intent.ts
+    project-view.ts
+    recovery.ts
+  ports/
+    authorized-context.ts
+    profile-store.ts
+    observation-store.ts
+    local-delivery.ts
+  tests/
+  index.ts
+packages/worknerve/src/kernels/reactive/  # generic dependency / due
+packages/worknerve/src/kernels/transaction/ # atomic owned updates
+packages/presentation/ # Atlas rendering/gesture and provider DTO
+packages/dsh-plugin/ # actual host delivery adapter
+```
+
+仅为文件职责示意，具体拆分可逆由 Codex；不建空文件。Pure domain 不 import Effect/DB/DSH/React；app 注入窄 Context/transaction/clock/host ports；共享 reactive 不 import 感知实现；不建立第二授权、事实、事件或通用通知权威。验收直接复用 PER-007 90 个唯一验收 ID、P2/FR（不新增 release gate）：未配置 Profile/冲突/显式确认/撤销；同授权不同个人；七类规则正反例、四值与质量、日期边界及暂停；依赖空集合/移动/多角色/时序及 clock/recovery；重复事件/历史回填/纠偏、A→B→A；稳定 episode/seen 跨层和多 tab、+N/聚合、关闭动效静态风险；终态/转交原子退出和一次提醒；commit/claim/handoff/receipt 各崩溃窗口、unknown delivery、权限失效、host shutdown；同一 basis 增量与独立全量 oracle 等价。独立测试、实际 DSH 投递及历史、真实企业门槛/ACL、性能和持久故障仍待既有授权路径实证。
+
+本轮仅对 GitHub 现行 PER/SEM/FR/软件设计静态审查及软件承接设计，未执行工程测试、未改代码、未安装依赖或创建任务；未最终确定阈值、物理 schema、实际宿主 delivery API 或框架版本。DD-06 Proposed，下一步 DD-07 Agent Binding / Host Bridge（T04 固定 scope、会话定位、活动与产物证据）；T03 Theory Complete 原状态不变。
