@@ -46,7 +46,7 @@
 
 ## T05 — 团队、企业资产共享、身份与授权专项
 
-状态：Review Open / 设计收敛、待关键决策确认（2026-12-08）。A01–03 为已确认方向，A04–09 为待确认详细设计；T05-05 为当前静态交接审查与联合验收入口。未达到 Theory Complete 或 Task Ready。依据 GOV-002 专项顺序，输入基准 [3ce7cac](https://github.com/LordVenatagon/dsh-worknerve/commit/3ce7cac3f2847b8ad02d60b158773e4326c4cd4e)，本节为 T05 单一入口，不建立平行文档。目标：同一企业多人复用 Adapter 资产、独立身份/凭据/权限、个人观察及多人知识反馈的最小闭环；为未来系统级 Adapter 保留共同安全语义，不提前建设其功能。现行决策与未决项见 T05-05；不把继续讨论当确认。
+状态：Review Open / 工程详细设计补充中（2026-12-08）。A01–03 为已确认方向，A04–09 为待确认详细设计；T05-05 为静态交接审查与联合验收入口，§5 为用户指出详细设计不足后补充的代码落地方案。未达到 Theory Complete 或 Task Ready。依据 GOV-002 专项顺序，输入基准 [3ce7cac](https://github.com/LordVenatagon/dsh-worknerve/commit/3ce7cac3f2847b8ad02d60b158773e4326c4cd4e)，本节为 T05 单一入口，不建立平行文档。目标：同一企业多人复用 Adapter 资产、独立身份/凭据/权限、个人观察及多人知识反馈的最小闭环；为未来系统级 Adapter 保留共同安全语义，不提前建设其功能。现行决策与未决项见 T05-05；不把继续讨论当确认。
 
 复用：本页既有接入流程、[T02 ED06](adapter/ED-06-PACKAGE-AND-LIFECYCLE.md) 制品与信任、[ED07](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 反馈、[C08](adapter/T02-INTEGRATION-CONTRACT.md) 授权与纠偏栅栏、[SEM-007A](BUSINESS-SEMANTICS.md) 个人采集和权限、[T03](PERCEPTION-ARCHITECTURE.md) 个人策略、[T04](BUSINESS-CONTEXT.md) 独立会话与授权消费。按 [产品路线](PRODUCT-ROADMAP.md) 第一代允许企业制品多人独立安装/认证，不要求团队共享观察、中心化组织管理、企业写入、团队 Agent 调度或新权限系统；团队共享资产与共享业务数据严格区分，不改变源 ACL。团队范围及后续能力须另行明确确认。先查现有资产及实际代码/Issue，复用已有工程，按 TD-01–08 逐项推进；#23–26 保持 Proposed，#28/#29 为研发基础设施而非产品 T05，不重复建设。当前仅启动与阅读入口，无新增工程任务、协议或发布门槛，实际企业接入另授权。
 
@@ -465,4 +465,231 @@ flowchart LR
 | TD-07 | Open | A04–09 待明确确认；宿主/渠道/撤权/外发/审核有有界实证分支，责任见任务表 |
 | TD-08 | Open | 成果索引、依赖及静态审查齐备，尚待决策确认、最终任务登记/授权边界复查、用户确认和最终基准 |
 
-结论：无需再横向扩张或新建核心模块，但不宣称 Theory Complete、工程就绪或验收。请求用户一次性审阅 A04–09 与四项安全澄清；确认后再按 GOV-002 完成最终状态与任务差异归档、引用/图表完整性检查、退出确认，不自动启动 T06 或任何工程工作。
+结论：无需横向扩张或新建核心模块，但用户指出文档仍偏概念、缺具体代码落地。TD-03/04/08 不仅待确认，还须补足真实模块边界、依赖注入、持久化键、调用契约、失效时序及工程切片；见下方 §5。不得提前退出或自动启动 T06/工程。
+
+#### 5. 工程详细设计：代码结构、接口、存储及调用链（Proposed）
+
+2026-12-08，基准 [97d2d01](https://github.com/LordVenatagon/dsh-worknerve/commit/97d2d0108ab5d1be69790af8f0925080ffe8ba0f)。用户明确指出前述理论偏概念。以下是 A04–09 的具体落地候选，不是已实现代码，不视为用户确认或现有任务授权。复核 [ED01](adapter/ED-01-SDK-AND-MODULES.md) §2–4、ED05/06/07、C08、实际 package.json（Node ^24.16.0、TS 5.9.3、pnpm 12.18.0、Ajv、node:sqlite）、tsconfig、src/sim03/runtime.ts、connector.ts 与 src/sim04/runtime.ts。实际 main 仍只有 SIM03/04 代码，现有 authorize(scope) 和 credentials(scope,reference) 由可信 fixture 配置注入，AdapterRuntime.commit 使用 BEGIN IMMEDIATE、checkpoint CAS 和提交前 access 校验；SIM04 的 View/account/coverage 与 source instance 配置为合成范围。T05 补的是这些输入的可信来源及多人配置/生命周期，不直接把 fixture 当生产 IAM。
+
+**5.1 代码归属与依赖（建议路径，局部命名可逆）**
+
+```text
+src/application/integration-service.ts       # 用户用例编排
+src/control/assets/catalog-service.ts        # 资产空间与获准目录解析
+src/control/assets/catalog-provider.ts       # 受控目录渠道契约
+src/control/identity/identity-binding-service.ts
+src/control/authorization/authorization-service.ts
+src/control/authorization/credential-broker.ts # ED01/02 所有者
+src/control/lifecycle/instance-manager.ts     # ED06 所有者
+src/runtime/                                # ED05 单一 Runtime
+src/context/                                # T02/T04 单一授权消费
+src/perception/                             # T03
+src/feedback/                               # ED07 + 最小报告导出
+src/infrastructure/persistence/             # SQLite repository 实现
+src/infrastructure/credentials/             # 可信宿主凭据端口实现
+src/infrastructure/asset-channels/          # Git/Registry 受控读取
+```
+
+以上为生产目标模块边界，不是重构现有 SIM03/04 或提前创建空目录的授权。Application 依赖 Control/Runtime/Feedback 的可信用例接口；Control 不依赖 UI；Runtime 通过 C08/ED01 契约访问授权、Registry、ReadPort、Store，不反向依赖 Application；Context 通过授权 Store/Registry 读取，不访问凭据或 checkpoint；企业 Adapter 仅依赖 SDK/Protocol，不导入 Control/Store/宿主。Infrastructure 实现可信 Port，不向插件开放 DB 或 token。权限判定集中于既有 Authorization/Broker + 实际权威，不另建 IAM 或独立中心服务。Feedback export 不成为 Runtime 采集依赖。宿主启动时由 composition root 创建单一可信控制协调器、Store、Broker、Manager、Runtime、Context，依赖注入；没有可信调用者或隔离通道则禁用对应能力。
+
+```mermaid
+flowchart TD
+ H["DSH trusted host / Workbench / scoped Agent"] --> A["Application use cases"]
+ A --> C["CatalogService"]
+ A --> I["IdentityBindingService"]
+ A --> M["ED06 InstanceManager"]
+ A --> F["ED07 Feedback / Export"]
+ C --> P["CatalogProvider (trusted channel)"]
+ I --> B["Authorization / Credential Broker"]
+ M --> B
+ M --> R["ED05 Runtime"]
+ R --> B
+ R --> Q["ED01 controlled ReadPort"]
+ Q --> S["Source authority"]
+ R --> D["C08 commit coordinator / Store"]
+ D --> X["Authorized Context"]
+ X --> W["Perception / UI / Agent"]
+ F --> B
+ F --> P2["Approved local export / private channel"]
+```
+
+**5.2 最小可落地的企业资产分发（一个参考渠道，而非全面适配）**
+
+建议第一条真实渠道优先利用企业已有 GitLab：私有项目内受控目录文件 + Generic Package Registry 的 ED06 tgz、外置 release/approval records。GitLab 原生仓库权限即文件可见边界，不能假设 repo 内文件 ACL；普通/受限成员分别获准不同项目或目录来源，某个受限目录入口本身也不可从无权清单泄漏。允许企业提供一个全员可见的共同目录及用户另行配置其获准受限目录，不能在共同目录列出无权资产名称。没有 GitLab 时允许 ED06 精确 locator/离线包；不为首代强行实现全部 registry。CatalogProvider 是可信基础设施端口而非企业运行 Adapter 的权限扩大入口。公开文档：[GitLab Repository Files API](https://docs.gitlab.com/api/repository_files/) GET raw file 支持 branch/tag/commit ref；[Generic Packages](https://docs.gitlab.com/user/packages/generic_packages/) 支持按 project/package/version/file 下载。使用实际企业支持的认证与 API 版本需另行验证，不能假定已配置 SSO/PAT/许可或自动接入真实环境。
+
+用户首次导入的非秘密 locator（合成示例，不是实际企业 URL）：
+
+```json
+{
+  "formatVersion": 1,
+  "provider": "gitlab",
+  "origin": "https://git.example.invalid",
+  "projectId": "101",
+  "ref": "main",
+  "path": "worknerve/catalog.json"
+}
+```
+
+origin/projectId/path/ref 由可信用户配置并验证域与证书；spaceRef、principal、credentialRef、trustPolicyRef 不由远程目录声明。批准的发布者、公钥/等价可信证据、最低安全版本从独立受信渠道配置，不能把首次读到的 catalog 当信任根。Catalog 文件只列同可见域可读的元数据；不存 token 或原始数据。示例（digest 字面仅演示格式，不对应实际可安装制品）：
+
+```json
+{
+  "formatVersion": 1,
+  "entries": [
+    {
+      "entryId": "req-adapter",
+      "label": "Requirements",
+      "artifact": {
+        "id": "e1.requirements",
+        "version": "1.2.0",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "package": {
+        "projectId": "102",
+        "name": "req-adapter",
+        "version": "1.2.0",
+        "file": "adapter.tgz",
+        "releaseFile": "release-record.json"
+      }
+    }
+  ]
+}
+```
+
+目录可选模板、审批、签名 locator 沿 ED06 外置记录，不复制 ReleaseRecord；trusted channel 根据精确 locator 获取所需全部验证资料，缺任一项拒绝。GitLab Provider 在受控 transport 中解析 ref 对应 commit，读取固定 commit 的精确路径；响应 schema Ajv strict、拒绝未知 major/重复 key/超限/重复 entry、相同 id+version 不同 digest，记录 revision/asOf。构造下载路径用受控 origin、批准 project 与编码后的各段，校验不含路径穿越/任意 URL；默认不跨 origin redirect 或转发认证，确需对象存储由受审等价路径另验。目录文件与包下载分别验证实际访问许可；下载前不执行 JS，不运行 npm install；ED06 Manager 验证字节、信任、审批、兼容和依赖后 staging/注册。Catalog branch 可更新只是发现机制，不赋予制品信任；历史 revision 不覆盖已知撤销/安全最低版本，用户显式选择精确版本，普通新版本不强制升级。
+
+```ts
+// 复用 C08 Result、ArtifactRef；各类型均可信内部，不是 rc.2 wire。
+interface CatalogProvider {
+  readIndex(connection: VerifiedAssetConnection,
+    signal: AbortSignal): Promise<Result<ScopedCatalog>>;
+  fetchExact(connection: VerifiedAssetConnection,
+    locator: ApprovedPackageLocator, target: ArtifactRef,
+    signal: AbortSignal): Promise<Result<StagedArtifact>>;
+}
+interface CatalogService {
+  refresh(caller: TrustedCaller, spaceRef: string,
+    signal: AbortSignal): Promise<Result<CatalogView>>;
+  resolve(caller: TrustedCaller, spaceRef: string,
+    entryRef: string, target: ArtifactRef): Promise<Result<InstallCandidateRef>>;
+}
+```
+
+VerifiedAssetConnection 从本地记录、可信调用者及实际资产账号重建；不是请求可提交的对象。ScopedCatalog 包含 sourceRevision、entries、observedAt；CatalogView 只公开获准元数据和当前状态，不公开凭据/私有 locator。InstallCandidateRef 为可信 Manager 生成的短时、当前 caller/connection/version/target 绑定引用；resolve 不接受自由 URL，不代表安装批准。fetchExact 流式暂存并限制字节，实际下载 403/404 统一安全不可用；身份失效/撤权后不返回旧缓存，普通短暂不可用仅在现行批准策略允许时显示明确陈旧的获准数据且不能据此新下载/激活。最小接入顺序：registerSpace → refresh → resolve → 用户显式选择/确认 → ED06 inspect/install → connectSource → configure → enable。部分失败保留已安全安装的未启用制品，成功的其他实例不回滚。
+
+**5.3 身份与授权如何进入 Runtime**
+
+本地身份优先复用可信宿主；若宿主没有可验证多人身份，第一代只允许单本地 OS 用户/获准宿主 profile 的独立实例，不声称能够隔离共享同一 OS 账号或直接访问 DB/进程的人；无可信 profile/Agent caller 时拒绝该 Agent 路径。真实身份验证使用批准的当前账号操作（如 GitLab /user 或业务平台 equivalent），由 Broker 绑定实际 credential 与 authority/sourceInstance，不信任目录、Adapter、用户输入声称的账号 ID。没有可核实身份的源仅在 SEM/ED02 允许的明确安全降级范围使用，不建立假身份。秘密使用真实宿主安全凭据能力或经验证 OS 凭据库；不承诺未验证 DSH API，也不以 JSON/SQLite 明文或自制加密替代。合成测试使用独立内存 CredentialProvider。
+
+```ts
+interface IdentityBindingService {
+  verify(caller: TrustedCaller, request: ConnectSourceRequest,
+    signal: AbortSignal): Promise<Result<AccountBinding>>;
+  revoke(caller: TrustedCaller, bindingRef: string,
+    expectedVersion: string): Promise<Result<void>>;
+}
+// ConnectSourceRequest: instanceRef + approved source config ref + credential slot;
+// 不接收用户自报 principal/subject/epoch；真实 credential 由 Broker 取得。
+interface AuthorizationService {
+  prepare(caller: TrustedCaller, request: ScopedOperation):
+    Result<AuthorizedExecution>;
+  current(fence: ExecutionFence): boolean;
+  invalidate(target: RevocationTarget, reason: string): Promise<Result<void>>;
+}
+type ExecutionFence = Readonly<{
+  partition: string; accessEpoch: string;
+  instanceId: string; generation: string;
+}>;
+```
+
+TrustedCaller 是宿主可信入口构造的内存上下文/内部引用，含实际本地主体、workspace、securityDomain、可证 Agent caller 及 CTX scope（适用时）；TS readonly/type brand 本身不是安全隔离，跨进程须可信 IPC/认证，外部 payload 禁止自定。ScopedOperation 精确目标、operationKey、用途、必要目的地与批准 scope；不接受插件自报权限。AuthorizedExecution 由 C08 TrustedExecution 及已验证目标、许可、ReadPort 计划构成；仅可信 Runtime/Context 持有，非可向 Agent 转发的 token。prepare 检查 caller、当前 binding、资产运行许可/实例状态、已批准能力、实际 scope、适用消费/目的地策略，随后 ReadPort 按 ED02 操作和源自身 ACL 验证实际读取；不以本地 role 表代替来源真实授权，不以一次 allow 承诺未来响应。
+
+分区键采用可信控制记录分配不透明 partitionId，唯一元组至少 workspace、principal、securityDomain、sourceInstanceId、已核实 authority+subject（通过精确 accountBindingId）、许可范围键；ReadUnitKey 再包含实例、stream/capability、scope、cursorContractVersion。bindingId 绑定该具体账号认证关系，轮换凭据保持同账号时不改 bindingId，但更新绑定版本和 accessEpoch；新账号即新 binding/partition。当前 SIM03 可在获准验证切片用 partitionId 映射其 scope 参数，authorize 从可信记录生成 Access，credentials 从 partition 对应绑定解析指定 slot；严禁将裸 scope 当外部身份凭证。生产 Broker/ReadPort 不向企业插件返回 token，现有 SIM03 返回 token 的 fixture 签名不直接推广为 SDK。旧 checkpoint 只有证明 workspace/账号/范围/实例与 C08 兼容才可迁移，否则新基线；保留原 SIM03/04 回归及 rc.2。
+
+**5.4 私有持久化与事务**
+
+建议现有 node:sqlite + 单可信写入协调器，首代不需要 ORM/Redis/中心 DB。按实际本地安全边界隔离目录/文件 ACL；SQLite 的行键不是抵御拥有文件访问权的用户的安全机制。生产数据不复用 SIM03/04 表名作隐式迁移。以下表是逻辑行结构及必须键约束，物理命名和等价 schema 由 Codex 决定；复用 ED06 instance/journal/installation、C08 Store/fences、ED07 FeedbackCase，不重复建表：
+
+| 持久记录 | 主键及关键字段/唯一约束 | 所有者 |
+| --- | --- | --- |
+| asset_space_connection | connectionId; workspace/principal/domain/authority/spaceRef/assetAccountBindingRef 唯一配置键；approved channel ref、trustPolicyRef、state、version | Catalog |
+| account_binding | bindingId; workspace/principal/domain/authority/sourceInstance/subject/认证配置引用；credentialRef、evidenceRef、state、version；同配置同账号幂等，异账号隔离 | Identity/Broker |
+| auth_partition | partitionId; workspace/principal/domain/sourceInstance/accountBindingId/scopeKey 唯一；epoch、state、policyVersion | C08 Authorization |
+| catalog_cache | connectionId + directoryRevision + entryRef；asOf、policy version、schema/authorized metadata；查询必须带当前 connection/fence | Catalog |
+| adapter_instance（复用） | instanceId; workspace/principal/connectionId(可无)、installationId、sourceInstanceId、accountBindingId/partitionRef、configVersion、generation、state | ED06 |
+| lifecycle_journal（复用） | operationId; target、expected version、stage、receipt；唯一幂等请求 ID，记录 pending cleanup | ED06 |
+| feedback_export_receipt | reportRef + approved destinationRef + requestId；exact payload digest、policyVersion、state、receiptRef，不存秘密 | ED07 出口 |
+
+非秘密配置/连接描述也按保密域存储。凭据库仅用 opaque reference；SQLite 不含 token、cookie、数据库密码、完整 Agent 聊天；不可把一人的 credentialRef 提供给其他 principal。所有读写使用参数化 SQL，复合键/外键防跨域误关联，写入验证同 principal/workspace/domain；不存在与无权的外部返回统一。以 PRAGMA foreign_keys=ON、WAL 等现有方式实证并发；不以 WAL 代替权限同步。schema 私有 formatVersion/migrations，未知版本 fail closed，不修改 rc.2。
+
+```ts
+// 可信协调器内行为示例（非可直接编译的生产代码）。
+function commitAuthorized(proposal: CommitProposal): CommitReceipt {
+  return coordinator.transaction(() => {
+    const fence = proposal.execution;
+    authorization.assertCurrent(fence);
+    registry.assertGeneration(fence);
+    knowledgeGuard.assertAllowed(proposal);
+    store.assertBaseRevision(proposal);
+    const receipt = store.commitFactsAndCheckpoint(proposal);
+    authorization.assertCurrent(fence);
+    return receipt; // transaction commits atomically
+  });
+}
+```
+
+关键是线性化而非简单多调用一次检查：首代同可信写入协调器串行化最终授权核验+提交、撤权栅栏和最终本地交付边界，事务内无网络/await；远程 IO 与映射在事务外，结果携带旧 fence。收到可信撤权先同步标记受影响 fence 不可用/阻断调度和交付，再持久化并发出取消；若持久化失败保持 fail closed，重启按当前信任/身份重验才恢复。已开始的原子提交若线性化在撤权之前合法，但撤权后任何读/派生/交付不得再使用；若撤权先线性化则旧提交拒绝。跨进程/多写者只有实际证明同一栅栏协调后才允许，不用进程内 Map 或 CAS 假装全局一致性。模型网络/外部传输已经合法发出的字节不可撤回；最后受控发送检查后若外部权威尚未通知撤权，承认检测窗口。真实源 401/403、身份变化按 ED05 契约核实受影响范围，不把普通断网/限流当撤权。
+
+```mermaid
+sequenceDiagram
+ participant H as Host / Application
+ participant B as Broker / Authorization
+ participant R as Runtime
+ participant S as Source
+ participant C as Commit / Context Coordinator
+ H->>B: connect and verify precise account
+ B->>S: approved current identity operation
+ S-->>B: stable subject + evidence
+ B->>C: durable binding / partition / epoch
+ H->>R: sync authorized instance
+ R->>B: prepare exact operation / fence
+ R->>S: controlled ReadPort, actual source ACL
+ Note over B,C: Known revoke may arrive while network in flight
+ B->>C: invalidate affected fence / block / cancel
+ S-->>R: late result
+ R->>C: commit with captured fence
+ C-->>R: stale-fence; no fact/checkpoint/output
+```
+
+**5.5 成员加入、退出和恢复的真实调用路径**
+
+Application.connectEnterprise(locator) 建立仅资产渠道连接；refresh 不隐式认证业务源。installSelected(entry, exact artifact) 由用户选择 → resolve → ED06 inspect/install，得到 installationRef；configureSource(instance/config/credential slot) → Identity.verify → Manager.configure → 启用前复核 trust/当前 binding/能力 → Manager.enable → Runtime baseline。允许单包直接导入、无目录模式。退出使用 ED06 journal 而非全局成员删除：leaveSpace(connectionId, expectedVersion, requestId) 先校验 caller，写 leaving/revoked 控制栅栏，暂停目录读取及关联实例（仅该 connection 所属），取消在途，失效 epoch/generation 与 Context，再清理引用、缓存及允许清理的凭据；共享合法引用不删除；最终 disconnected receipt。中断重启先拒绝 leaving 状态，再幂等继续清理；相同请求 ID 重试不得重新授权或重复删别人的资源。远端仅分发撤销不等于运行许可撤销；已知信任/使用撤销才停用；源 ACL 撤销只阻断受影响分区。重入必须重新核实，不从旧 journal 恢复许可。
+
+**5.6 反馈实际落地（首代不新建服务，不自动提交 Issue）**
+
+复用 ED07 FeedbackController.submit/triage/planImpact 等。T05 只新增本地导出 service：prepareExport(caseRef, destinationRef) 按当前 caller 获取获准 FeedbackCase，确定性允许列表生成最小结构、脱敏，返回 previewRef + payload digest + policy version；用户确认精确预览与目的地，confirmExport(previewRef, trustedConfirmationRef) 重验源政策/当前 fence/目的地/摘要；首代默认保存获准本地 JSON 报告（在受控本地路径，不能任意写共享盘）或由用户在现有企业私有工程手动提交。若没有可证目标/外发许可，不产生可转移文件，仅本地保留；不承诺控制用户之后手动复制行为。手动提交只可标 exported/用户报告 submitted，只有可信渠道实际接收证据才标 received；不要求 GitLab 写 API 或自动外发。可选后续受控远端发送必须另验证渠道及授权；网络发送结果未知不得盲重试造成重复，按渠道实际 idempotency/receipt 或用户核实。企业维护者在已获准私有 Git/Issue 中按 package digest/rule/flow version 与非敏感问题指纹关联，核实后调用现有 ED07 Evolution、ED04 独立验证、ED06 发布；成员刷新目录、显式升级、C08 各自纠偏。报告不是新的事实来源，也不是跨用户可查缓存索引。
+
+合成报告示例（字段需授权，非 rc.2 wire）：
+```json
+{
+  "reportRef": "report-71",
+  "package": "e1.requirements@1.2.0",
+  "rule": "status-mapping",
+  "flow": "flow-a-v1",
+  "observed": { "status": 30 },
+  "expectedMeaning": "waiting-code-review",
+  "sampleKind": "synthetic",
+  "limitations": "no original business record"
+}
+```
+
+实际报告须附精确 ArtifactRef/digest、批准范围与证据限制（此例省略摘要仅展示业务字段）。不含原需求 ID、人员、地址、token、对话，内部枚举若敏感同样不导出。共享报告只能在企业已获准共同可见范围关联；维护者不得反查私有 Case。修订与发布状态复用 ED07，A 更新不代表 B 更新。
+
+**5.7 工程切片与具体验证**
+
+- 第一切片：在独立授权后复用 #11 ED06 Manager，先以受控目录 fixture + 精确 locator 实现 Catalog 读取及 A/B 权限，真实 GitLab provider 在已获准真实版本可用时验证；不得把新增目录范围默认纳入 #11 原授权。J01/AS01/02/09；用记录的 HTTP 路径、请求主体、响应/可见项数、下载拒绝、无跨域请求和无旧缓存泄漏验收。
+- 第二切片：在相同可信控制平面接入 identity/authorization 与 ED06 实例管理；用现有 SIM04 作为已验收基础回归（不是重写）。J02/03/04/06、ID/AS 对应细粒度断言；分别用两个 OS/profile 隔离环境与同一 principal 两账号测试，固定账号/项目矩阵，观察提交前后 checkpoint、epoch、generation、取消、SQLite 行/引用及 Context 输出。注入 delayed response 和退出崩溃，预期旧数据/授权不复活，其他实例不变。
+- 第三切片：依 #12 FeedbackController，补最小报告出口与多成员修订组合，J07/08；固定允许字段、目的地政策、预览 digest、X/Y/Z 流程，禁止内容逐项断言，验证 A 成功 B 未升级时未知，不发生伪业务事件。依 #13/#14、T03/T04 独立获准能力完成联合验收。#10 正式独立盲测仍是前置；不创建任务、派发或开工。
+- 实际测试仍使用当前 pnpm/Node test/SQLite/HTTP 栈；新增测试入口在工程授权后配置，现有 pnpm test 只匹配 sim03/sim04，不声称已经包含 T05。现有命令 pnpm typecheck、pnpm test 保留；新增 suite 必须被真实脚本覆盖并交付独立 oracle/fixture、实际命令、SHA、通过/失败/跳过、故障注入前后证据。公开示例不是隐藏盲测。未运行代码、编译或真实企业/宿主测试。物理命名、精确凭据库 API、实际 GitLab 版本、签名等价机制、IPC 和部署隔离仍待验证；如果不能证明可信 caller、来源账号、真实隔离或独立审核，对应能力保持 blocked，不以候选代码替代真实验收。
+
+以上为 T05 详细设计补充的首个完整落地路径，含参考渠道选型、现有代码接缝、接口、存储和行为，尚待用户逐项审查。TD-03/04/08 仍 Open，不以目录/伪代码数量宣布达标；下一步深入评审本地安装及资产分发的实际配置体验、权限/凭据技术路线与测试证据，收敛剩余阻塞，不重新扩展系统级 Adapter 或改 FR/P2/rc.2/Atlas。
