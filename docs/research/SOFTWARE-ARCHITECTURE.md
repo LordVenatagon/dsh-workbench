@@ -279,3 +279,71 @@ flowchart TD
 结构性反例：①核心调用受限 service 不通过全局 ctx 查数据；②源 A 停用，B 继续，A 在途旧 generation/epoch 不能提交；③提交成功后通知进程崩溃，恢复从持久 revision/有效 Snapshot，不把提交回滚或伪造事件；④慢订阅者溢出，明确失效，不无限积压或静默丢失可靠变化；⑤旧平台游标变化且缺失中间状态，不补造事件；⑥未来 Agent/工作流恢复不重新执行已确认外部操作，权限重新核验，未证成功保持未知；⑦相同业务关系但不同授权分区不会共享数据；⑧不安装任何未来工作流能力，Connected Perception 仍成立。具体兼容验收归现有契约，未执行。
 
 研究取舍：现阶段优先比较显式 TS 领域模块 + DSH Cordis 装配，与 Effect scoped layer 方案（后者仅候选，不必引入）；持久化优先检验关系型本地事务能否覆盖 C08，不凭 KV、图数据库或 Event Sourcing 流行度选型。下一步数据内核专题加入 DSH Storage / CouchDB / Actual Budget / OpenCode 细化数据所有权、事务、日志、索引和恢复；再结合 PER 与 Atlas，最终确定总体结构、包、进程与技术栈。研究不延伸为第二大版本详细设计。
+
+## 6. 数据内核首选设计（Proposed，2026-12-08）
+
+基准 423be1f81cf7fee6437e2da2dc3eb61ab6fed1f5。目标：面向长期业务关系网络、第一大版本任务/知识/执行闭环和当前需求感知，形成独立业务数据内核，而非仅 Adapter 缓存。沿 SEM-002/003/005/006、C05/C08、PER-003/005、CTX；rc.2 不改。以下表名、接口及存储拓扑为设计候选，不是已确认 ABI。未来领域仅验证接缝，不建空表。
+
+### 源码机制与取舍
+
+- Actual Budget：[sync/index.ts](https://github.com/actualbudget/actual/blob/44146e8124454362f589a9dcb8d03440f7bb8e30/packages/loot-core/src/server/sync/index.ts#L410-L562) 将同步消息比较、写入、相关日志和时钟持久化纳入短事务，成功后更新内存；[replay.ts](https://github.com/actualbudget/actual/blob/44146e8124454362f589a9dcb8d03440f7bb8e30/packages/loot-core/src/server/sync/replay.ts) 处理延后消息及事务失败；[aql/exec.ts](https://github.com/actualbudget/actual/blob/44146e8124454362f589a9dcb8d03440f7bb8e30/packages/loot-core/src/server/aql/exec.ts) 编译查询与执行。借鉴事务/投影；拒绝按 cell LWW 决定企业业务权威，拒绝通用消费者 SQL。
+- DSH：[DomainSpec](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage/storage-domain/src/spec.ts) 领域自有版本和 schema、权威数据损坏拒绝、可丢弃投影才允许 backup-and-skip；[SQLite schema](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage/storage-sqlite/src/schema.ts) physical version 与 unit version 独立。结合 §5 post-durability 通知。现有 KV unit 不直接证明跨集合 C08 事务，首选独立关系型 commit 实现，可复用宿主路径/资源机制，不侵占宿主 DB。
+- OpenCode：[EventTable](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/event/sql.ts)、[SessionProjector](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/session/projector.ts)、[SessionStore](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/session/store.ts) 区分日志、投影、查询服务，观测 watermark 不因旧消息回退。借鉴有限重放与稳定读状态，不把所有外部企业事实视为可完整重放的事件。
+- CouchDB 变化流与 Meltano 分区状态见 §5。SQLite [WAL](https://www.sqlite.org/wal.html)、[isolation](https://www.sqlite.org/isolation.html)、[recursive CTE](https://sqlite.org/lang_with.html) 支持一致读、单写者、递归关系遍历；WAL 同主机限制、长读导致 checkpoint 饥饿、实际版本安全修复与性能需实证。SQLite 首选本地关系型持久化；PostgreSQL 为远期服务化候选；图存储、向量索引可在真实查询与权限需求验证后作派生索引，不建立第二权威。此次未独立深入 OpenMetadata/图数据库源码，不宣称完成所有方案 benchmark。
+
+### 首选：关系型事务真源 + 类型化关系网络 + 有界变更日志 + 授权投影
+
+```mermaid
+flowchart TD
+ S[Source observations] --> V[Trusted validation and reconciliation]
+ V --> T[Atomic commit coordinator]
+ subgraph DB[Canonical transaction boundary]
+ E[Entities and source identity]
+ A[Assertions and resolutions]
+ R[Relations / bindings / evidence]
+ J[Business events and internal commit journal]
+ K[Read-unit checkpoints / coverage / receipts]
+ T --> E
+ T --> A
+ T --> R
+ T --> J
+ T --> K
+ end
+ DB --> C[Authorized Context / view projector]
+ C --> P[Perception]
+ C --> W[Workbench / Agent]
+ P --> O[Personal observation state / receipt]
+ J -.internal wakeup / recovery.-> C
+ X[Future system knowledge / task plan / execution state] -.authorized references and evidence.-> C
+```
+图中 DB→C 仅授权 read ports，不是全库暴露。Knowledge/Execution 仍各自权威，真实来源确认才经可信采集改正式事实。关系图逻辑独立于观察层级；边不是权限传递。正式业务事件与提交日志两套语义，后者不是全量永久事件溯源。
+
+逻辑存储族（表名为候选）：entity/source_identity（稳定 EntityRef 与 SourceRef，不因 credential/installation 变更而换 ID）；assertion/evidence/resolution（来源候选、证据、选中/竞争及策略版本，与 entity 当前投影一致）；relation/identity_binding（有类型双向索引、证据、适用性）；business_event（稳定 occurrence、occurred/observed time、来源/语义/纠偏）；read_checkpoint/coverage/capability（ReadUnitKey、cursor、可比较覆盖）；commit_receipt/commit_change（内部 commitId+digest、事务 revision、类别、受影响逻辑键/必要有限变更材料）；trusted_control_fence（持久 epoch/generation/guardVersion、已批准版本的引用，权威归 Control，事务内复查并与即时内存 admission fence 协调）；view_state/view_delta（授权 projection key、opaque revision、base、epoch/guard/compat、可选有界持久 delta；只保留安全且可重建的数据，不能证明连续则 Snapshot）；personal_observation（seen/episode/intent/receipt/consumer cursor，归 Perception）；agent_binding（CTX 私有控制记录，区别 rc.2 投影中的 identity bindings）；integration_assets/instances（T05 所有）；feedback（ED07 所有）。凭据秘密单独受 Broker 管理；不复制到事实/日志。未来 system_asset/knowledge_revision/task_plan/workflow_run 等只是所有权类别，未冻结表。原始负载默认不长期保留，必要证据按许可/预算脱敏、可核实定位及摘要。
+
+所有源事实材料及其可见性索引按可信 authorizationPartition 隔离（稳定 EntityRef 不等于共享读权限）；跨源协调只在当前获准且证明可比的范围内，禁止权限过滤提升次权威。物理数据库建议当前一个本地可信关系型存储承载必须原子的事实/水位/事件/receipt/fence，按领域所有权隔离访问；个人观察和资产治理可在同 DB 独立事务，或经恢复协议分离；不能将必须原子的组拆至多个数据库然后用事件通知补偿。DB 文件不是授权边界，文件/备份/WAL/索引均受保护。未来每安全域部署与服务化仅作演进候选。
+
+### 写与读接口草案（私有 TypeScript 示意，复用 C08 原类型）
+
+```ts
+interface TrustedCommitPort {
+  commit(command: ValidatedReadUnit): Promise<CommitReceipt>;
+}
+interface AuthorizedFactReader {
+  snapshot(scope: VerifiedReadScope): Promise<AuthorizedSnapshot>;
+  neighborhood(scope: VerifiedReadScope, query: BoundedRelationQuery): Promise<AuthorizedNeighborhood>;
+}
+interface AuthorizedChangeReader {
+  changes(scope: VerifiedReadScope, base: ViewRevision):
+    Promise<VerifiedDeltaBatch | ResnapshotRequired>;
+}
+```
+
+VerifiedReadScope 为可信 Context/授权服务内部生成的不可由 UI 自造的句柄（调用/发送仍复查），不是外部新增协议。ValidatedReadUnit 是受信验证后的完整读单元，含 C08 ReadUnitKey/epoch/generation/guard/expected checkpoint/approved rule lineage/候选及证据/commit id。重复同 ID+digest 在当前授权条件下可返回安全 receipt；不同 digest 隔离。写链：授权与版本准入→有界网络采集和纯映射（事务外）→可信校验、归一候选→短 BEGIN IMMEDIATE，复查当前持久 fence/CAS 及即时撤权协调、比较 receipt、权威协调及引用验证→原子写事实/关系/证据/正式事件/覆盖与水位/内部 journal/receipt→COMMIT→唤醒投影（失败不撤销事务）。失效源/guard 先线性化关闭读写交付；无可信持久授权状态则重启 fail closed。不能在事务中等待网络/模型；SQLite 单写者队列不等同全局串行采集。未知 commit outcome 重查 receipt，不能盲重做；rollback 失败隔离后重开并验证。持久可靠消费由 journal/授权 view 连续性证明，而非内存 emit。内部提交 revision 不外露，授权 view revision 只在合法投影改变时推进；未授权事件不得通过数字/计数/边/路径泄露。多源 read view 通过一致快照构造，离开 DB 后交付前再校验 fence。
+
+查询图：edge 索引按授权分区、关系类型、from/to stable key；先构造获准顶点及边集合，再在该子图内进行有界 BFS 或 recursive CTE（环去重、depth/node/edge/time budget、稳定排序、截断标记）。不得先遍历未授权图再过滤返回，因为路径、数量与可达性可泄漏。任意全文/向量索引须按当前权限与 guard 查询并重验，索引延迟/重建不成为业务事实。首版优先按需求、阶段、任务、人员和部署所需查询设计索引；不暴露万能 SQL/任意 GraphQL 图查询。
+
+### 贯穿业务反例（合成）
+
+REQ-050 正式上线日 12-18，测试平台声称 12-19（无排期权威），需求平台批准改为 12-20：记录来源 assertions/evidence，Resolution 按授权及属性权威选 12-20，旧候选不是删除，确认改期才生成 Event；同一事务推进该获准读单元水位。测试平台不可见时不透露其竞争值、关系或数量。Context 将合法变更投影给用户；Perception 计算影响并原子保存 intent/receipt/cursor；另一个用户未获准不看到 revision 或通知变化。通知崩溃后从安全持久基线重取，无法证明连续则仅历史与当前风险；重复 commit 幂等。规则纠偏同一观测 12-20→12-21 为 knowledge，不造业务改期，不前移父水位，guard 验证再发布。未来 TASK-7、系统知识、Agent MR/test evidence 通过授权关系消费；本地计划不改变企业排期。
+
+独立验收候选：事务中断前/后；同 receipt digest 不同；旧源 checkpoint CAS、撤权与提交竞态、quarantine 与投影竞态、关系循环和隐藏中间节点、重复到达/截断后重连、权威冲突/规则修订、长读与 WAL 限制、升级不兼容与损坏恢复。用既有 C08/PER/FR/EP oracle；详细 SQL schema、索引性能、授权视图算法与持久 delta 保留窗口、数据库版本及故障注入待详细设计/工程实证，未运行测试。首选架构为设计判断，待用户确认和综合收敛。
