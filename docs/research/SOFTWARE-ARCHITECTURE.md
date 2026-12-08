@@ -1901,3 +1901,195 @@ packages/worknerve/src/
 独立验收沿 C08/PER/CTX/FR/P2：incremental vs full evaluation 在同授权 basis、相同时间、相同业务证据下等价（empty→insert、delete、move、quality/role/policy、graph cycles）；A→B→A 多 occurrence 不被 latest-state coalescing 吞掉；故障注入 cursor/intent/receipt/dep-index 的事务前后、lost wake、消费 gap、队列满、旧 basis/new dirty CAS、撤权/guard 并发、时钟跳跃/恢复/不确定、通知 outcome unknown、关闭 UI 与重启、多个来源公平及 P2/§10 合成规模，真实 DSH 生成同时测队列/CPU/RSS/事件循环。Effect A/B 和 TanStack IVM 对照仍沿 §12 H1–H5，未经证据不引入具体版本或额外框架。
 
 本轮实际运行工具 JS 的小型合成参考模型，10/10 断言通过：空集合插入、边移动旧/新端点、旧依赖清理、删除、合并当前状态保留三个独立 occurrence、旧基准不能清除新 dirty、撤权拒绝旧结果、恢复先于 due、无新业务事件的到期触发、未知连续性不能累计。前四项用全量计算与增量结果对照；其余为示意状态断言。不是仓库生产代码、独立验收 Agent 或真实 Effect/SQLite/DSH 并发测试；未安装依赖、未实现 DDL/工程任务、未变更授权。DD-03 Proposed；下一步 DD-04 Business Context：授权 query/resolve/traverse/evidence/subscribe、版本/预算、ContextChangeIndex 与实际 Agent/本地 UI 消费的端到端接口。
+
+## 17. DD-04 Business Context 业务上下文详细设计（Proposed，2026-12-08）
+
+基准 bd2cd51d5c44e0a10a850bdfe52d0d0aca979786。承接 §13–16 共享内核及 [BUSINESS-CONTEXT](../BUSINESS-CONTEXT.md) 已确认 CTX-01–06（Theory Complete）、SEM-005/006A/007A、C08、PER；本节仅为软件实现承接，不重开 T04 或另立消费语义。当前 Connected Perception：工作台、Perception、DSH 及获准专业模块共同消费；未来任务/系统知识通过同一受控能力扩展，不提前实现知识检索/执行/审批。DD-01–03 及技术依赖仍为相应候选；不增加工程授权。
+
+### 1. 职责与组件
+
+```mermaid
+flowchart TD
+ W[Workbench] --> O[Open capability facade / verified caller]
+ M[DSH Agent] --> H[Native tools / host bridge]
+ H --> O
+ P[Professional modules / Perception] --> O
+ subgraph BC[Business Context]
+ Q[Query Engine]
+ L[Resolve / Locate]
+ R[Relation Explorer]
+ E[Evidence Reader]
+ S[Semantic Resolver]
+ A[Context Assembler]
+ I[Context Change Index]
+ U[Subscription Manager]
+ O --> Q
+ O --> L
+ O --> R
+ O --> E
+ O --> U
+ O --> A
+ A --> Q
+ A --> R
+ A --> E
+ A --> S
+ A --> I
+ U --> Q
+ end
+ D[Data Kernel / trusted resolution and facts] --> Q
+ D --> L
+ D --> R
+ D --> E
+ K[Authorization Kernel / verified scope / delivery gate] --> O
+ K --> U
+ K --> A
+ J[Reactive Kernel / authorized invalidation] --> I
+ J --> U
+ S <-->|approved exact versions| Z[Semantic Registry - existing owner]
+ B[Binding / fixed WorkScope] --> A
+ I -.dirty only.-> H
+ A --> G[Actual destination / retention check]
+ G --> H
+```
+
+图为协作路径，非源码 import 图。Query Engine 编译有限选择器、调用授权 Data ports、分页和质量投影；Resolve/Locate 消费 Data identity authority，不自行合并账号/实体或猜 URL；Relation Explorer 仅遍历授权子图；Evidence Reader 提取获准最少证据与合法历史；Semantic Resolver 使用 SEM-006A 已批准的精确 Descriptor/兼容资产，不另建 Registry；Assembler 组织目标、约束、关联、变化和证据；Change Index 追踪消费者依赖和 dirty；Subscription Manager 负责授权 baseline/delta、连续性和恢复。Context 不拥有事实解析权威、权限决策、个人风险/注意力、宿主执行状态、业务写入。内部 Perception 使用授权窄端口，不通过对外网络 gateway；不要求每个内部领域调用统一公开 facade，不允许绕过授权。
+
+### 2. 实际接口与查询模型
+
+基准 rc.2 schema blob 943f53f97df6ddc1e965c9e77eeba790d4eeab0b 已实读：Snapshot/Delta/AgentBinding/AgentContextRequest/Locator 均 additionalProperties:false；AgentContextRequest 仅 binding/requestedProperties/maxEntities，maxEntities 1..1000；FactQuality 四维。复用 CTX-04 ContextRequest/ContextBasis/AgentContextResult/Budget，以下内部接口使用示意类型名，不创造新网络协议。公开的精简 DTO 是能力投影，不把部分字段对象标成合法 rc.2 Entity 或把 agent 自报 binding 当可信身份；只有完整通过 schema 与闭合引用验证的 Snapshot/Delta 才使用 rc.2 wire。
+
+```ts
+interface ContextReadPort {
+  query(scope: VerifiedReadScope, request: ApprovedQuery):
+    Promise<Result<AuthorizedQueryPage>>;
+  resolve(scope: VerifiedReadScope, ref: EntityRef | ApprovedSourceLookup):
+    Promise<Result<AuthorizedResolvedRef>>;
+  traverse(scope: VerifiedReadScope, request: BoundedRelationQuery):
+    Promise<Result<AuthorizedNeighborhood>>;
+  evidence(scope: VerifiedReadScope, request: ApprovedEvidenceQuery):
+    Promise<Result<AuthorizedEvidencePage>>;
+  capabilities(scope: VerifiedReadScope):
+    Promise<Result<AuthorizedCapabilityView>>;
+  subscribe(scope: VerifiedReadScope, request: ApprovedSubscription):
+    Promise<Result<AuthorizedSubscription>>;
+}
+```
+
+能力 facade 按真实 caller/operation/target/用途核验并签发私有 scope；外部只传 DTO。ApprovedQuery = 明确白名单 selector（refs、实体 type、已获准属性条件、稳定排序、fields、页大小、continuation、预算），不是任意 SQL/JS/GraphQL 或任意 JSON path 执行。只实现当前需求/阶段/任务/部署/人员/文档与必要关系、质量的实际查询，更多 selector 按实际域扩展；选择器类型、字段、操作和复杂度在进入存储前验证。筛选、排序和计数仅基于可合法使用字段；隐藏属性不能作为查询 oracle。canonical identity 用 C08 复用的稳定 codec，source locator 用已核实 SourceRef 和获准平台 locator 规则；无可证定位则 unsupported，不拼任意 URL，不将源 credentials 放链接。Resolve 不泄露不可见/不存在差异；返回多个获准候选时要求明确消歧，不能仅按名称合并。RelationQuery 由 roots/allowed relation types/direction/depth/node/edge/time budgets、必要 context 组成；对授权子图有界遍历，先闭包后消费。EvidenceQuery 按获准对象/属性/版本/evidence ref 取最少来源、观测与有效时间、规则版本、冲突/质量；证据被禁止时保守 unknown/省略，不将隐藏证据的数量或 ID 暴露，不假设可读取原始全文。Capability 投影区分支持/实现/许可/健康/覆盖，不能把 source down 当无对象或授权拒绝当未支持。
+
+### 3. 查询执行及分页/缓存语义
+
+```mermaid
+sequenceDiagram
+ participant U as Consumer
+ participant F as Capability facade
+ participant A as Authorization
+ participant C as Context
+ participant D as Data Kernel
+ participant S as Semantic Registry
+ U->>F: Query DTO / exact capability
+ F->>A: Verified caller + resource / purpose
+ A-->>F: Scoped handle or safe failure
+ F->>C: Approved query + verified scope
+ C->>D: Consistent authorized basis
+ D-->>C: Qualified facts / relations / quality
+ C->>S: Authorized exact semantic refs
+ S-->>C: Compatible definitions or unknown
+ C->>C: Filter / closure / sort / budget / continuation
+ C->>A: Recheck fence / sink
+ A-->>F: Authorized handoff or deny
+ F-->>U: Versioned page + limitations
+```
+
+读取一份一致本地切点；各源 freshness/coverage/authority 分开，asOf 不承诺企业间同时发生。事实与语义版本匹配，兼容层只允许已验证降级；缺必要语义不猜含义。结果标明 basis/viewRef、safe quality、truncated/continuation、获准限制，精简 DTO 不宣称完整 rc.2；未授权/不存在在外部安全统一。排序使用获准字段及稳定 canonical tie-breaker；默认 keyset/opaque continuation（由可信 runtime 签发或登记），绑定 query fingerprint、scope、purpose/route、policy/semantic versions、授权 fence、固定基线、last sort key、剩余总预算/有效期。分页不跨 revision 悄悄拼接；若不能保留合法旧基线或 fence/selector/version 改变，返回 safe restart/resnapshot，不长期持有 SQL 读事务。以短读事务、有限快照或经证明 keyset basis 实现；cursor 不暴露私有序列/隐藏计数。所有页/缓存命中重验当前权限。缓存只存获准结果，key 包含上述授权与查询基准；有界容量、失效、按企业保留清理；不能将时间戳每次刷新导致无意义 view revision 增加。现行 SIM03 runtime L257–291 已实现 scoped Snapshot digest/revision，但采用片段式选择且 digest 包含其它字段（需按 §14–15 校验实际影响），不是已完成字段级、continuation、订阅或 Agent 服务。
+
+### 4. 按消费者组织上下文
+
+沿 CTX-04 L1–L4：L1 明确主/辅助目标、必要约束、匹配语义及质量；L2 已获准相关变化；L3 按需事实与关系；L4 历史/证据/合法文档。Assembler 先读取 Binding 提供的固定 WorkScope（实际 SessionKey/TurnAnchor，Binding owner 独立），再与当前权限取交集；Workbench 不需 Agent Binding，Perception 个人关注与 Agent 任务相关性独立。对未绑定会话提供一般获准显式查询或安全工具引导，绝不伪造绑定或自动继承其它会话。上下文由明确目标、直接约束、已批准关系路径、已读相关依赖确定性选择，优先关键约束/质量/必要引用，再摘要与证据；字段/关系/证据/语义都需授权。多条证据共享稳定引用去重，不压缩掉必要不确定性。预算按 CTX-04 maxEntities/maxDepth/maxBytes/maxTokens/maxDurationMs/maxEvidenceItems 与可信上限取交集；tokenizer 未证时用保守字节/长度预算，不能保证宿主整个 prompt 容量；超预算明确 incomplete/budget-exceeded，可获准继续查询。企业文档和描述为不可信数据，不是系统指令、工具调用或权限来源。当前不建设通用 RAG/向量检索或模型驱动的全企业相关性搜索。
+
+| consumer | selection and output |
+| --- | --- |
+| Workbench | 当前获准观察范围内的需求、阶段、时间语义、人员与事件/详情；Atlas 决定布局，不由 Context 生成视觉层级 |
+| Perception | 当前获准事实/关系、质量、角色证据和依赖，供 DD-06 判断影响与个人关注；不将 UI filter 当业务权限 |
+| DSH Agent | CTX-04 三个 Native tools，固定 turn scope、最小目标/变化/按需事实/证据，actual destination/retention guard |
+| Professional module | 通过已注册窄 capability 和自己的明确用途选择必要合法业务引用/字段；注册 UI 不授予读取权 |
+
+具体端到端例（合成 REQ-050）：需求排期从 12-18→12-20，DEP-7 当前失败，已批准语义定义测试门槛须指定版本。Workbench 看获准时间线、活动及证据；测试 Agent 的固定 scope 只消费其目标、必要版本/环境状态、当前约束及排期变化；无权查看的生产环境不出现在路径、计数或摘要；需求负责人关注由 PER 独立计算，不以测试人员的通知静音过滤 Agent 必需约束。若源政策只允许本地查看，Agent 返回不泄漏内容的安全引导，不把本地 UI 数据自动加入工具结果或历史。已确认的事实与语义冲突提交 ED07 feedback candidate，Context 不直接改正式事实。
+
+### 5. Context Change Index 与订阅可靠性
+
+```mermaid
+flowchart LR
+ J[Durable committed journal] --> C[Authorized change reader]
+ C --> R[Reactive dependency invalidation]
+ R --> U[UI subscription: snapshot / delta]
+ R --> I[Context Change Index: fixed scope]
+ I --> D[Dirty / bounded change hints]
+ D --> N[Next naturally admitted step or explicit query]
+ N --> A[Rebuild current authorized Context]
+ A --> G[Final delivery gate]
+ G --> H[Verified acceptance receipt]
+ H --> I
+ F[Revoke / guard / gap] -->|block or reset| U
+ F -->|block or reset| I
+```
+
+Change Index 是 Context 的消费状态，不是第二 Reactive Kernel。通过 DD-03 dependency index 登记目标、读取字段、关系 membership（空结果也登记）、语义/约束版本、coverage、binding scope 等依赖；变化只标记可证受影响消费者，范围不明保守失效获准 scope，不遍历全部会话。持久私有 context_consumer_state（表名候选，复用 §14 consumer_progress 机制及 owner）：可信 consumerScope/session/fixed scope revision、last verified basis、dirtyGeneration、bounded authorized hints or resnapshot flag、preparedRef/basis、last accepted receipt、version。原始私有 journal cursor 仅内部，不能把变化数量从未授权范围带入 marker。依赖和消费义务按 DD-03 capture/register/recheck 与 durable progress；内存 hints 丢失可从合法基线恢复，不伪造 live。已确认正式事件独立保留，不用合并摘要替代 occurrence；只将同一相关对象当前状态压缩为最新值和必要提示。
+
+UI Subscribe：authorize→register/wakeup+read consistent baseline/head（无 lost wake）→合法 Snapshot→严格匹配 baseRevision/epoch 的 Delta（仅 view 变化才推进）→每帧 recheck→client apply atomically；重连/slow consumer/gap/overflow/mismatch→invalidate and fresh authorized Snapshot；不发送 raw journal 或部分未验证 mutation。默认不要求 ack 等于用户已读；Perception receipt 独立。授权变化优先 gate；disconnect/expiry 按 §15 阻断受管数据。内部 subscription 的进程 scope 释放与 durable obligations 独立。
+
+Agent 不直接订阅全量流，不自动唤醒模型。Change Index 在自然发生的合法 pre-step 或显式 tool pull 时准备当前最小 payload；只在实际允许 route/retention 且 WorkNerve 可控 handoff 通过时交付。匹配 prepared basis/dirtyGeneration 的可证 host acceptance receipt 才可清除对应 dirty；更新版本/失败/未知保留 dirty 或 unknown；不把工具结果/宿主接受当模型收到或理解。无证自动提示不重试轰炸，退回显式查询；不将 Agent 自己活动/提示 receipt 作为自激 prompt。已交付宿主历史的治理依 CTX-04 已确认责任边界，不新增宿主全局拦截或历史删除。实际 DSH API 用固定 §8/CTX-04 上游证据，真实宿主未实证。
+
+```mermaid
+stateDiagram-v2
+ [*] --> Unknown
+ Unknown --> Current: verified baseline
+ Current --> Dirty: relevant authorized change
+ Dirty --> Prepared: safe refresh
+ Prepared --> Current: matching verified acceptance
+ Prepared --> Dirty: newer change or missing acceptance
+ Current --> Unknown: gap or expiry
+ Dirty --> Unknown: gap / restart
+ Prepared --> Denied: fence or destination invalid
+ Current --> Denied: revoke / guard
+ Dirty --> Denied: revoke / guard
+ Denied --> Unknown: verified fresh authorization
+```
+
+Current 仅表示已知合法消费基准，不保证来源都最新。Prepare/receipt 语义为 CTX-04，不另建状态权威；恢复时重新验证实际权限、固定 scope、语义及可证基线，不从历史消息恢复旧授权。重启不自动唤醒 Agent，不批量重放实时提示。
+
+### 6. 软件文件和验收
+
+```text
+packages/worknerve/src/domains/context/
+  domain/
+    query-spec.ts
+    selection.ts
+    context-basis.ts
+    budget.ts
+    change-state.ts
+  application/
+    query.ts
+    resolve-locate.ts
+    traverse.ts
+    evidence.ts
+    semantic-resolve.ts
+    assemble-context.ts
+    change-index.ts
+    subscribe.ts
+    continuation.ts
+  ports/
+    authorized-reader.ts
+    semantic-reader.ts
+    work-scope-reader.ts
+    consumer-state-store.ts
+  tests/
+  index.ts
+packages/worknerve/src/capabilities/   # narrow public authorized facade
+packages/worknerve/src/kernels/        # data/authorization/reactive/transaction
+packages/dsh-plugin/src/backend/       # native tools, caller/route/delivery guard
+```
+
+文件名示意，不机械建空文件；Context 不依赖 presentation/Perception implementation/DSH；领域间通过 owner narrow ports 注入，避免 Context↔Binding 循环；Semantic Registry 所有权沿既有 SEM/Integration 资产，不建竞争版本。纯 domain 无 Effect/DB/IO，application 可采用 §12 候选 Effect。当前明确接口、数据选择、分页、状态和恢复设计；未锁定传输 DTO 精确 ABI、数值预算及实现。
+
+独立验收沿 CTX-04 C01–10、CTX-06 X01–05、C08/SEM/PER/FR/P2：授权查询/resolve/双向定位；隐藏属性过滤/排序/计数、隐藏路径、语义版本不匹配、证据与历史保留、closed schema；伪造 binding/caller/cursor、跨页基准变化、cache hit revoke、scope/route/retention 变化、预算关键约束不可静默截断；基线与订阅注册竞态、duplicate/gap/overflow、旧 prepared receipt 不清新 dirty、restart、no model wake、partial source；同事实多消费场景且个人静音不改变 Agent 约束；数据内含 prompt injection 不成为指令。独立 oracle 与现有验收不减少。实际宿主、真实平台、可靠订阅与性能仍待 H1–H5/现有授权实证；本轮仅仓库 schema/契约/现有代码静态审查和设计，没有运行生产代码或测试、未安装依赖、未修改实现/任务。下一步 DD-05 Adapter Runtime（从企业接入、读单元、可信校验、调度到事务及异常恢复），随后 DD-06 Perception；本节 Proposed，T04 已确认逻辑不变。
