@@ -2537,3 +2537,232 @@ packages/dsh-plugin/ # actual host delivery adapter
 仅为文件职责示意，具体拆分可逆由 Codex；不建空文件。Pure domain 不 import Effect/DB/DSH/React；app 注入窄 Context/transaction/clock/host ports；共享 reactive 不 import 感知实现；不建立第二授权、事实、事件或通用通知权威。验收直接复用 PER-007 90 个唯一验收 ID、P2/FR（不新增 release gate）：未配置 Profile/冲突/显式确认/撤销；同授权不同个人；七类规则正反例、四值与质量、日期边界及暂停；依赖空集合/移动/多角色/时序及 clock/recovery；重复事件/历史回填/纠偏、A→B→A；稳定 episode/seen 跨层和多 tab、+N/聚合、关闭动效静态风险；终态/转交原子退出和一次提醒；commit/claim/handoff/receipt 各崩溃窗口、unknown delivery、权限失效、host shutdown；同一 basis 增量与独立全量 oracle 等价。独立测试、实际 DSH 投递及历史、真实企业门槛/ACL、性能和持久故障仍待既有授权路径实证。
 
 本轮仅对 GitHub 现行 PER/SEM/FR/软件设计静态审查及软件承接设计，未执行工程测试、未改代码、未安装依赖或创建任务；未最终确定阈值、物理 schema、实际宿主 delivery API 或框架版本。DD-06 Proposed，下一步 DD-07 Agent Binding / Host Bridge（T04 固定 scope、会话定位、活动与产物证据）；T03 Theory Complete 原状态不变。
+
+## 20. DD-07 Agent Binding & Host Bridge 软件详细设计（Proposed，2026-12-08）
+
+基准 0e5270be5a14b554aa22c38c5ccc545a5b05ee59。承接 §13 纵向领域组织、DD-01–04 已审阅工作基线及 DD-05/06 候选；以 [CTX-01A/B/C、CTX-02/03、CTX-04、CTX-05、CTX-06](../BUSINESS-CONTEXT.md)（T04 Theory Complete，实读 blob 432123b10d9a4a4a66db32a8334904bd6dacee0f）、C08、PER、FR-08/09/10/11/13 为权威。不重开 T04、不替代原契约、不增加 rc.2。当前 Connected Perception 只做 DSH native binding/locator/minimal context/activity/evidence；未来 V1 任务工作台与系统资产/协作执行复用接缝，其他 Agent/宿主支持第二大版本。非目标：第二聊天 UI、通用 MCP/ACP host framework、业务编排、写入、审批、接管宿主历史或全量日志采集。TD-02/03/04/05/06/07 软件承接；继续讨论不代表 DD-05/06 整体冻结或新工程授权。
+
+### 1. 职责与宿主装配
+
+```mermaid
+flowchart TD
+ subgraph H[DSH native host]
+ S[Session / Turn / Step / tool events]
+ A[Native tools / natural pre-step]
+ L[UiWorkspace / session navigation]
+ E[Actual operation / artifact metadata]
+ end
+ subgraph B[DSH plugin Host Bridge - trusted boundary]
+ I[Trusted caller / session identity / capability detection]
+ O[Scoped observer / history / checkpoint adapter]
+ T[Native tools / actual destination delivery guard]
+ N[Authorized native locator]
+ end
+ S --> O
+ E --> O
+ I --> O
+ I --> T
+ I --> N
+ A <--> T
+ N --> L
+ subgraph W[WorkNerve Binding domain]
+ M[Binding Manager / WorkScope]
+ R[Immutable Execution Attribution]
+ P[Activity Reconciler]
+ V[Artifact Evidence Association]
+ J[Session reverse index]
+ M --> R
+ M --> J
+ R --> P
+ R --> V
+ end
+ O --> R
+ O --> P
+ O --> V
+ J --> N
+ T --> C[Authorized Business Context]
+ M --> C
+ P --> K[Trusted Transaction / observation commit]
+ V --> K
+ K --> C
+ K --> Q[Reactive / Perception]
+ Q --> UI[Workbench / future task view]
+ UI --> M
+ UI --> N
+ C --> T
+ F[Authorization / guard / fence] --> M
+ F --> O
+ F --> T
+ F --> N
+```
+
+运行协作图不是 import DAG。DSH 拥有会话、Turn/Step、实际 tool/child/job 状态及用户等待；WorkNerve 只拥有本地关联、当前工作范围、可证归因、获准观察和证据关联。Host Bridge 放 dsh-plugin backend/client 对应真实宿主接口，worknerve/domains/binding 不 import DSH；通过 narrow ports 注入，SDK/UI 不持可信身份或执行句柄。Capability detection 按真实版本/API/权限分别声明 supported/unknown/unsupported、durable-history/live-only/snapshot-only；不以安装成功或文档推定实际能力。
+
+复用已审上游固定 da0d9842537f4ce472691d53ad9467eaa5a0b0a8 的 [session](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.md)、[core](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/core.md)、[navigation.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-workspace/src/client/navigation.ts)、Todo/Subagent/PromptContext/llm-streaming 证据（CTX-01B/C、02/03、04 有对应 blob 与反例；本轮重读仓库证据而非声称重验上游最新版）。现行用户实际 DSH 版本及 plugin API 未验证，不锁定方法签名；真实 host H1/H2/CTX-06 实证仍是门槛。
+
+### 2. 长期 Binding、默认 WorkScope、本轮 Attribution
+
+三层数据独立：Binding 是显式持久多对多边，WorkScope 是一个会话面向未来执行的默认主目标及明确辅助目标，Attribution 是在真实 TurnAnchor 捕获的不可变归因。绑定不等执行、授权、关注、原平台关系或任务完成；没有绑定时合法显式 query 仍可用。第一代可绑定有意义的需求/阶段/系统/任务/缺陷等可解析对象，不增加上层业务管理 UI。首次明确绑定可同时选择主目标以减少操作；会话可无主目标，不从唯一边或模型文本推断正在工作。
+
+```mermaid
+erDiagram
+ SESSION_REF ||--o{ BINDING_RECORD : links
+ SUBJECT_REF ||--o{ BINDING_RECORD : links
+ SESSION_REF ||--o{ SCOPE_REVISION : selects
+ SCOPE_REVISION ||--o{ SCOPE_MEMBER : pins
+ BINDING_RECORD ||--o{ SCOPE_MEMBER : version_ref
+ SESSION_REF ||--o{ EXECUTION_ATTRIBUTION : starts
+ SCOPE_REVISION o|--o{ EXECUTION_ATTRIBUTION : frozen_at_start
+ EXECUTION_ATTRIBUTION o|--o{ HOST_OBSERVATION : proven_anchor
+ HOST_OBSERVATION ||--o{ EVIDENCE_LINK : supports
+```
+
+图中 SESSION_REF/SUBJECT_REF 是可信引用，不复制宿主/Canonical 主数据；nullable scope/anchor 代表未知归因。PK 使用 §14 codec 及 CTX-01C：SessionKey=(hostSourceInstanceId,nativeSessionId, optional proven incarnation)，不使用 PID、端口、cwd、标题或用户自报；partition 与 session identity 分开，fork/import 不自动继承。subject=canonical EntityRef，不能按名称猜。复用现行 BindingRecord/ScopeRevision/TurnAnchor/Attribution/MutationReceipt/BindingPort，不另定公开接口。以下私有字段/索引为物理设计候选，归同一 store：
+
+| 记录族 | key / essential fields |
+| --- | --- |
+| agent_binding | (partition,bindingId); sessionKey, subjectRef, status, version, confirmedBy/ref, validFrom/To, supersedes；partial unique active edge (partition,sessionKey,subjectRef) |
+| work_scope_revision / member | (partition,sessionKey,scopeId,scopeVersion); explicit primary, supporting exact BindingRefs, policyRef, confirmation；不可变版本及 current pointer，primary 可因撤销为空（不伪造 ScopeRevision） |
+| execution_attribution | (partition,TurnAnchor); nativeStartSeq, origin confirmed-scope/unknown, immutable scope ref/member versions, evidence refs；迟到事件不能用当前 scope 回填旧归因 |
+| binding_mutation_receipt | (partition,requestId); exact digest, version/result refs, safe receipt；复用 §14 command receipt 机制而非另一幂等权威 |
+| host_stream_progress | (partition,sessionKey,approved stream/capability); verified durable cursor/watermark, coverage, version, current fence, last accepted batch/receipt |
+| host_observation | (partition,sourceOccurrenceRef); kind, qualified session/anchor/activation, sourceSeq/time/observedAt, origin, durability, approved metadata, evidence and digest |
+| host_execution_view / todo_snapshot | derived authorized projection and exact source basis; todo keyed SessionKey+write seq, snapshot-local item index；非企业任务实体 |
+| artifact_evidence_link | (partition,linkRef); CTX-05 candidate/linked/rejected/revoked, evidence basis/verification, exactVersionRef if proven, subject/anchor/source, lifecycle/version |
+
+按 partition/sessionKey 和 partition/subjectRef 建双向索引，activity 按 approved stream/anchor/seq，evidence 按 subject 和 exact qualified version；所有分页、聚合、定位先授权。Scope/BindingRef 历史版本须在合规保留内可追溯，不级联删除历史；保留/撤权同 DD-01/02。不可变 attribution 不代表永久读取权。模型候选仅 propose，确认由可信明确 UI/host interaction 生成；proposal/digest/expected revision/actor/fence/expiry/requestId 绑定。提交在同一 owner transaction 进行 exact idempotent receipt、唯一 active 边、scope 指针/版本、必要失效及 receipt；旧确认或并发冲突重预览；同 requestId 异 digest 拒绝。解绑立即阻断依该边的新读取/交付；主目标撤销则清除未来默认 scope，不自动换目标；辅助边撤销则新 scope revision；不删 DSH 会话或企业事实，不停止执行、不修改历史归因。ACL 撤销与本地解绑分开。
+
+```mermaid
+sequenceDiagram
+ actor U as User
+ participant B as Binding manager
+ participant T as Transaction owner
+ participant H as Trusted DSH host
+ participant C as Authorized Context
+ U->>B: Explicit bind A and select primary
+ B->>T: Confirm exact edge + scope v1 + receipt
+ H->>B: Actual turn/start anchor T1
+ B->>T: Capture immutable attribution T1 to v1
+ H->>C: Native query with verified T1
+ C->>C: Fixed A scope intersect current permission
+ U->>B: Select B for future work
+ B->>T: Commit scope v2
+ H->>B: Late tool result from T1
+ B->>T: Attribute using immutable T1/v1, never v2
+ H->>B: Actual new turn/start T2
+ B->>T: Capture T2 to v2
+ Note over B,C: Revoke A blocks new A delivery even for T1; history attribution unchanged
+```
+
+TurnAnchor 以实际可信 turn/start seq 捕获，不能把排队输入、自然语言、UI 当前选择当开始证据；同一真实事件与 scope 变更须有可证顺序（可信 host callback 捕获/序列化或等价验证）。如果先后不确定，记录 unknown，提供获准会话级观察及静态显式 query；禁止猜历史 scope。已有 A 关联与权限仍有效时 T1 可继续按 A 固定范围查询；T2 才用 B，不能将 B 事实自动注入 T1。子 Agent 只有可证父因果及当前允许时继承收窄范围；同会话多个 Turn 不互相继承执行归因。无可信锚点不能宣称精确归因验收通过。
+
+### 3. 双向定位及真实 DSH 消费
+
+```mermaid
+flowchart LR
+ W[Workbench selected stable business ref] --> Q[Authorized listBySubject]
+ Q --> L[Resolve current native SessionTarget]
+ L --> H[DSH native openSession]
+ H --> S[Actual original session]
+ S --> B[Authorized listBySession]
+ B --> V[Resolve current business locator]
+ V --> W
+```
+
+后端当前校验业务对象/边/宿主 session 许可，前端仅接收允许的稳定 target 或安全 unavailable/loading/archived/unsupported。Native UiWorkspace.openSession(target) 为 CTX-01B 固定源码候选，void 不等导航成功，需观察真实目标；禁止猜固定 URL/端口、自动 resume/prompt/fork，无法证明安全导航则禁用。快速 A/B 导航 latest intent generation 防迟到 A 覆盖 B；失败保留原观察位与安全说明。反向跳转沿 Atlas 现有 stable ref/locator/返回栈，按当前授权解析可见路径，历史可按需打开；不泄漏无权对象/会话数量、路径。打开会话不自动切 scope，打开业务对象不自动 bind。
+
+Native tools 复用 CTX-04 AgentContextPort.getCurrentContext/queryBusinessObjects/getEvidence（changes mode 复用第一个），不添加默认 MCP server。Host caller adapter 从真实宿主 session/turn 与 route/retention 核实，Agent 参数仅 request，不能指定可信主体或权限。默认非敏感固定工具引导+按需查询；可选自动摘要仅自然发生的 pre-step，符合 DD-04 ContextChangeIndex、当前固定 scope、预算和 DD-02 实际 handoff fence；不调用 steer/followup 或预排敏感 inject，不吞原 host batch/改变执行顺序。正常已有许可不逐消息弹窗；首次/扩大范围或真实目的地政策要求重新批准时确认。PromptContext、tool/result 可能持久进入 DSH 历史；禁止无法满足企业保留/再次传输要求的数据进入宿主，允许本地获准 UI；WorkNerve 不接管 DSH 全局历史/模型请求，也不承诺撤回。接受 receipt 只证已发生 handoff 阶段；未知不盲重发、不自动唤醒模型。实际路由、保留、确认与 handoff 仍须 H1/H2 验证。
+
+### 4. 活动观察、可靠恢复与证据
+
+沿 CTX-02/03 HostObservationPort.capabilities/snapshot/history/follow、HostObservation/HostBatch，不另创执行协议。Host Bridge scoped feed 只观察获准相关会话，kind→approved metadata typed allowlist；不默认复制 prompt/reasoning/raw tool arguments/results/command/完整日志。真实执行身份：TurnAnchor、StepKey=start seq qualified Turn、tool call=qualified step/call id/call seq、child activation=verified runId namespace（必要时经证 incarnation）；不能按文本、时间、工具名推断 retry/causal link。Todo whole-list replacement，仅 snapshot-local index，不稳定跨版本 ID；completed/total 是 Agent 计划自述而非业务进度。未支持 todo/child/pause 等明确降级，不强制生成额外计划或模型调用。
+
+```mermaid
+stateDiagram-v2
+ [*] --> ObservedOpen: verified turn start
+ ObservedOpen --> Completed: native completed
+ ObservedOpen --> Cancelled: native aborted
+ ObservedOpen --> Failed: native error
+ ObservedOpen --> Blocked: native blocked
+ ObservedOpen --> Limited: max tokens
+ ObservedOpen --> Interrupted: recovered interruption
+ ObservedOpen --> Unknown: lost coverage or unsupported reason
+ Unknown --> ObservedOpen: verified current open
+ Unknown --> Completed: verified terminal
+ Unknown --> Failed: verified error
+ note right of Unknown
+  Other terminal outcomes only with exact evidence.
+  Liveness and pending interaction are independent.
+ end note
+```
+
+不能将 open log 等同 live running、断连等同失败、idle 等同成功、blocked 等同 pending approval。真实 pendingInteraction 仅通过原会话处理，WorkNerve 不复制批准按钮。host event 内存 post-commit 与物理 durable 不等价：provisional activity 可按明确质量展示，只有可证 durable watermark 才推进可靠历史 cursor；无可靠历史/连续性则 baseline/history-only 或当前观察，默认不造新 durable arrival。fork-seed/inherited/repair 不能当新执行；同 seq 异 payload 冲突隔离，不能猜新 identity。per partition/session/stream 串行或等价有序处理，独立流可并发；bounded queue + subscribe/snapshot barrier+ durable reconciliation，overflow 标 gap、回到合法 baseline，不能阻塞宿主生成或补扫全历史。过滤后的 source seq 跳号不一定 gap，需可信 coverage/cursor。原子提交 accepted observation/receipt/eligible checkpoint/derived invalidation（§14/16），失败不推进；dup exact digest 幂等，unknown commit 查 receipt。Host restart 重新验证身份、权限、capability、durable prefix，隔离未证 provisional tail；撤权优先停止观察/交付、invalidate current view，不修改宿主 log；host 停止不承诺常驻。rc.2 agent.activity 仅合法 subject/sessionRef/state/TimeFact 等封闭 schema 投影，未知归因留私有会话视图，不添加 runId/todo 等字段、不假造 subject 或复制所有 bindings。
+
+```mermaid
+flowchart TD
+ H[DSH operation metadata / exact anchor] --> O[Qualified host observation]
+ O --> L[Evidence association]
+ A[Git / PR / CI / deployment Adapter] --> D[Canonical authoritative source facts]
+ D --> L
+ U[Explicit user link confirmation] --> L
+ L --> C[Authorized evidence projection]
+ C --> P[Perception / Workbench / Context]
+ D --> F[Formal business state]
+ F --> P
+```
+
+CTX-05 evidence tiers：Agent claim/Todo、actual host operation、independently verified artifact/hash/structured check、authoritative source CI/PR/commit/deploy、formal enterprise completion 分开证明，不是自动信任升级阶梯。工具返回 success 不证测试通过（shell 非零 exit 可在普通 tool result、后台 job ID 仅 admission）；path 非内容版本，repo/worktree/target/attempt/env/commit exact versions 区分，K1 与 K2 不等价。经 source identity/结构化真实关系或可信人工确认链接；标题、分支名、时间邻近、模型 URL 仅候选。人工确认只确认关联不认证证据；不盲扫 FS/repo/其他会话，不发未批准请求；无外部 Adapter 时只展示允许本地操作及外部 unknown。真实活动和证据通过 Context/Reactive/PER 复用观察身份、事件分类及个人 receipt，不以 host unread 当 PER seen；执行完成不改正式 work.task.status，活动不自动触发 Agent 新 prompt。
+
+### 5. 软件组织与工程接缝
+
+```text
+packages/worknerve/src/domains/binding/
+  domain/
+    session-key.ts
+    binding.ts
+    work-scope.ts
+    attribution.ts
+    execution-state.ts
+    host-observation.ts
+    evidence-link.ts
+  application/
+    propose-binding.ts
+    confirm-binding.ts
+    select-work-scope.ts
+    capture-attribution.ts
+    observe-host.ts
+    reconcile-host-history.ts
+    project-activity.ts
+    link-evidence.ts
+    list-bindings.ts
+    resolve-session.ts
+  ports/
+    host-observation.ts
+    binding-store.ts
+    authorized-subject-reader.ts
+    session-locator.ts
+    evidence-reader.ts
+  tests/
+  index.ts
+packages/dsh-plugin/src/
+  backend/
+    host-bridge/
+      capabilities.ts
+      trusted-caller.ts
+      session-observer.ts
+      native-tools.ts
+      delivery-guard.ts
+  client/
+    session-locator.ts
+    session-binding-component.ts
+packages/worknerve/src/capabilities/  # narrow authorized binding/locator facade
+packages/worknerve/src/infrastructure/persistence/ # binding and observation repositories
+```
+
+文件名示意；无额外 package/host framework，不机械建空目录。domain 纯 TS，application 经注入 ports 和可信事务；host native subscribe/resolve 等具体实现在 DSH plugin，由 Cordis owner 持有资源，Effect 候选仅内部执行；Host Bridge 不直接开放数据库。Binding 不 import Context 实现，Context 通过 WorkScopeReader 读取固定 scope；证据只经授权 reader，避免 Context↔Binding 循环。客户端仅原生导航/明确确认/获准 DTO；UI 关闭不释放合法 backend observation owner，插件 unload 先关 admission/delivery、dispose subscriptions、取消/核实持久义务。实际安装版本若缺核心身份/定位/基本活动/消费能力，FR-10 blocked 而不是改用伪会话或未经验证 deep link。
+
+### 6. 贯穿案例及验收
+
+合成 REQ-050 及整改任务 T-7：用户从需求工作台显式关联 DSH 会话 S1 到 T-7 并设当前主目标，另一会话 S2 同样可绑定 T-7；S1 另有 T-8 辅助/未来目标。Turn A 启动后捕获 T-7 scope；用户切未来 T-8；迟到工具操作 K1 仍归 A/T-7，下一 Turn B 才读 T-8。用户在原任务详情查看真实 Agent 执行完成及 K1；CI K2 通过但 SHA 不同，K1 验证仍 unknown、企业任务未完成。若 12-18→20 真实改期影响 A，ContextChangeIndex 只标 dirty，在合法下一步骤重取最小范围，不主动唤醒。A 权限撤销时阻断未交付结果及旧活动视图，不停止/重写宿主；S2 独立依实际许可。Workstation UI 跳原生会话及反向定位，打开不执行。fork 不继承有效绑定或旧 occurrence。此为设计样例而非实测。
+
+复用 CTX-06 已有验收与 #23–26 工程候选（任务实际状态以 Issue，未重新核验或修改）；B14–18 导航、CTX-01C 绑定/归因、CTX-02/03 durable prefix/filtered coverage/fork/child/Todo、CTX-04 actual destination/dirty/revoke、CTX-05 exact version/证据及组合 X01–05、FR/P2。重点独立反例：同名跨 workspace session、同时绑定重试、确认后权限收紧、A→B 切换迟到结果、缺 turn start、fork inherited log、crash provisional tail/seq conflict、snapshot-follow race、slow observer、native blocked vs user pending、后台 job admission、K1/K2 mismatch、旧 payload 已准备未交付、导航 A/B 竞态及开历史无执行副作用。H1/H2 实证用获准真实 DSH 两测试会话及 native child，固定独立预期并记录版本、能力、anchor、durability、route/retention、权限、失败/未支持；不得访问未授权历史或企业真实数据。具体 ABI、组件/slot、可靠宿主 capability、收敛 SQL DDL 与性能尚未实证；本轮静态审查与详细设计，无实际代码/CI/宿主测试、未改工程任务或授权。DD-07 Proposed，下一步 DD-08 Integration & Evolution（T05/T06 资产治理、反馈分流及局部知识纠偏）。
