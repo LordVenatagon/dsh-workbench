@@ -1396,3 +1396,131 @@ Internal journal sequence not public revision. Initial authorized baseline + dur
 Synthetic REQ-050 deployment: authoritative demand source schedule Dec18→20, test platform says Dec19 without schedule authority. Commit holds separate assertion/evidence and authoritative resolution, event only when comparable business change, checkpoint and receipt same transaction. Agent/UI get allowed view; another user's unseen partition does not affect visible count/path/revision. Later same observation corrected Dec20→21 = knowledge, no business occurrence and no parent cursor advance; quarantine suppresses until verified CAS. DEP-7 failure updates relevant user's view, Perception reevaluation stores own observation/intent/cursor without modifying formal requirement. New system knowledge/task plan may reference this identity but retains separate own state, no invented write scope.
 
 Independent expected tests: (1) inject crash before/after COMMIT/after response lost; exact receipt & fact/checkpoint/event atomic; (2) same digest repeat/no extra event, different digest same key conflict; (3) stale checkpoint/epoch/guard plus revoke race and unknown commit; (4) missing evidence, hidden intermediate edge, hidden authority conflict, different principal / source, no leaked public revisions or counts; (5) graph cycles, empty predicate→new item, bounded query, snapshot/delta base mismatch and journal truncation; (6) full-disk / SQLITE_BUSY / IO error / failed migration / backup recovery, authority fails closed and revocation not restored; (7) baseline P2 500 requirements plus existing §10 synthetic 1k/10k/100k entities at measured relation densities, realistic concurrent DSH generation, measure p50/95/99, RSS, event-loop delay, WAL, transaction hold/queue, index query plan; (8) actual Windows/npm-only approved host, DB file access and credentials isolation, secure backup/retention. No arbitrary timing promise; use existing P2/EP/FR conditions, benchmark before locking runtime placement. Check WAL actual patched engine, driver API, no user compiler, prepared SQL/extension disable; test fixture and independent oracle kept separate. Database schema details next: exact physical fields/codecs/migrations for all current domains after user approves DB direction and core data model; no full executable schema, dependency install, workload benchmark, test or engineering change performed this round. Candidate DB SQLite + node:sqlite primary driver, alternate only based on evidence; no extra release requirements.
+
+### 6. DD-01.2 字段、关系、索引及数据生命周期（Proposed，2026-12-08）
+
+基准 1d2d098817bab28f19b95cd8ee1701ee273048f0，用户继续详细设计，不视为最终批准 SQLite/driver。沿本节 §2–5、SEM-005、C08、PER-005、CTX-04；以下为私有 schema 的工程化字段与命令约束，不增 rc.2 字段。现行 [sim03 adapter](../../src/sim03/adapter.ts) L71/L96–104、[sim03 runtime](../../src/sim03/runtime.ts) L53/L87–117/L151–172、[sim04 rules](../../src/sim04/rules.ts) L128–170 已采用 JSON tuple key、SQLite scoped checkpoint、revision、BEGIN IMMEDIATE；正式 C08 codec 与 scope 仍需完整兼容审计。现有代码不移动。
+
+**六个数据区及唯一所有权**：Canonical（Data，source_identity/entity_material/assertion/evidence/relation/identity_binding/resolution/event）；Control（Authorization/Integration，partition/fence/guard/instance）；Acquisition（Adapter checkpoint/coverage，Transaction receipt/journal）；Projection（Context，authorized_view_state/entity_view/authorized_relation_view/delta）；Perception（personal state/receipt/progress/due）；Domain records（Binding/Integration/Evolution，未来系统知识/计划/执行不提前建表）。同一物理库并非公共可写表。Transaction 仅协调命令、各领域拥有数据语义。Resolution 归 Data 可信权威计算，Context 只投影，不独立重新选权威。
+
+#### 6.1 键、类型与表约束
+
+- `p` 为可信持久来源分区（workspace/principal/sourceInstance/许可范围/安全域的无歧义身份），不包含 epoch 或 generation；scope 变化不默认继承旧分区。 `v` 为稳定可信消费视图身份（principal/workspace/授权范围和操作目的/投影定义），与 view epoch、basis、revision 分离；`o` 为 PER 稳定个人观察域（principal/workspace/必要安全分区），不是 UI 查询/过滤器 v。一个 observation 可投影到多个 v，但 seen/episode 不复制。
+- `ek` = C08 tuple [namespaceId,type,id]，`sk` = [sourceInstanceId,resourceType,resourceScope 或明确缺失标记,externalId,incarnation 或明确缺失标记]，不含 revision。区分未提供、空值、字符串 "null"；无隐式 trim/case folding。基于现行 JSON tuple codec 审计后锁定兼容表示，历史迁移显式 ADR，不静默换身份。Private composite keys 包含 p/v/o；跨记录 ref 带 owning scope 和 logical key。允许 SQL TEXT 复合键，非全局裸 id。opaque source cursor/版本字符串不能按数字或字典序跨源比较。
+- SQLite private version/sequence 用 INTEGER 有符号 64 位，并在 Node 读写验证 BigInt/安全范围；rc.2 公共 revision 仍按其整数 schema 与 TS 安全整数，逼近上限须显式兼容迁移而非回绕。TimeFact 保留 JSON typed point/interval/uncertain/unknown/calendarRef，不强制 epoch timestamp；observedAt 是已知真实观测 instant，索引使用规范化 UTC instant 或等价排序列，保留必要原证据。JSON TEXT 仅通过受信 serializer/schema 验证、SQL json_valid 作为补充；Assertion.value 可能合法 JSON null，SQL NULL 仅表达字段缺失/不适用，不把 null 当删除。摘要绑定确定的规范字节/codec/version 和命令范围；重试复用同一精确已校验输入，不能任意 JSON.stringify 对象键序假设规范。不可变 Artifact digest 仍 ED04。
+- PK/FK 明示复合范围、NOT NULL、STRICT/CHECK、外键按每连接启用；限制跨安全域引用，所有 Evidence/Assertion/Resolution/Relation/Event 引用闭合由受信事务核对。FK 只能验证存在不能验证实际授权；跨来源关系和 resolution 的多来源 qualified ref 不用假单分区 FK，使用明确 link 表及允许集合/权威策略校验。数据行删除默认 RESTRICT/显式回收，不用级联删除造成事件/证据/receipt 遗失。
+
+以下为当前切片字段草案，括号为 PK、分号后为必要其余字段；具体表名/局部优化可由 Codex 在授权后调整。rc.2 原始 schema 字段与 private lineage 同时保留，不能据此省略现行 required 属性。
+
+| 表 | PK；必要字段及约束 |
+| --- | --- |
+| authorization_partition | (p); workspace, principal, sourceInstanceId, verifiedScopeRef, securityDomain, state, version；仅可信创建 |
+| control_fence | (p,instanceId,scopeKey); accessEpoch, generation, state, version, approvedArtifactRefs；授权和实例代次分离，scope 关系明确 |
+| knowledge_guard | (p,instanceId,groupKey); guardVersion, state, approvedTargetDigest, reason/evidence refs, correction receipt；generation 与 guard 绑定检查 |
+| entity_material | (p,ek); namespace/type/id, validated source material, sourceRevision, materialVersion, sourceRefs, lineage |
+| source_identity | (p,sk); ek, state, identity policy/version, proof ref；active mapping 唯一，历史 retired/lineage 独立记录 |
+| evidence | (p,evidenceId); qualified SourceRef, observedAt, approved locator/digest, ruleRef, lineage |
+| assertion | (p,assertionId); ek, property, valueJson, formation, authority, observedAt, validTimeJson, ruleRef/version, lineage；非自报 authority 决策 |
+| assertion_evidence | (p,assertionId,evidenceId); 两侧复合 FK；跨源证据另走 qualified link+授权验证 |
+| relation_material | (p,relationId); type, fromKey, toKey, contextRefs, role, semanticKey, validFrom/To, source/evidence links, lineage |
+| identity_binding | (p,bindingId); canonicalRef, externalIdentity, active/retired, evidence links；非 AgentBinding |
+| resolution | (resolutionScope,ek,property); state, optional valueJson, policyRef/version, quality, exact input basis；selected/competing assertion qualified links |
+| business_event | (p,eventId); type, subject, related, occurredAtJson, observedAt, detection, label, source/evidence links, arrival/description/severity when present, private correction lineage |
+| read_checkpoint | (p,unitKey); instanceId,streamKey,capabilityKey,scopeKey,cursorContractVersion,cursor,checkpointVersion,continuity proof；CAS |
+| capability_coverage | (p,unit/capability scope); declared/approved/available state, coverage, freshness, evidence, basis；按 C08 投影 key |
+| commit_receipt | (trustedCommitScope,commitId); digest, kind, internalSeq, outcome, committedAt, receipt formatVersion, relevant partition/lineage；成功写入与事实同事务 |
+| commit_change | (internalSeq); trustedCommitScope, commitId, cause, qualified changed keys/old-new membership summary, retained safe lineage；unique receipt link；内部非公开流 |
+| authorized_view_state | (v); epoch, revision, basis, compatibility, digest, validity/continuity, last private journal cursor；失效与 revision 独立 |
+| entity_view / authorized_relation_view | (v,entityKey or relationId); validated authorized payload, basisRevision, type and safe endpoint indices；可重建 |
+| authorized_view_delta | (v,epoch,revision); baseRevision, commitId, cause, validated mutations/digest, basis；仅证明连续时保留 |
+| perception_state | (o,observationId); stable event/signal key, episode identity, condition/eligibility/seen dimensions, evaluatedBasis, nextDueAt, version |
+| attention_receipt | (o,observationId,intentKey); qualified observation version/evidence, delivery outcome/unknown, seen command ref, actual time；不得因重启或 scope 切换制造新 occurrence |
+| consumer_progress / due_work | (o or verified consumerScope,consumerKey)/(o,workKey); last durable cursor, basis, mode / nextDueAt, due reason, version；与观察状态同事务 |
+| agent_binding / integration_asset / adapter_instance / feedback_case | scoped domain record id; domain-specific version/state, approved/evidence refs；精确字段在对应领域详细设计，禁止假装本轮已完成这些域 |
+
+ResolutionScope 不是任意客户端 v：由可信权威规则在可比较、被许可的完整候选集合与属性级策略中确定；消费 v 只从该可信结论/合法降级生成授权视图。不得以用户看不到胜出来源为由选择次权威并标正式；无合法证据则 unknown/省略，连竞争来源数量也不可泄露。大规模 resolution/view 更新可在同一写事务标记旧 basis invalid，之后按新 basis CAS 重建；新正式事实和旧视图不能作为同一有效快照交付。隐藏来源变化不应无端推动对外 revision；可证明仍安全相同授权结果时不变，否则保守安全失效且不泄露私有原因。
+
+#### 6.2 最小关系及索引设计
+
+```mermaid
+erDiagram
+ AUTHORIZATION_PARTITION ||--o{ ENTITY_MATERIAL : owns
+ AUTHORIZATION_PARTITION ||--o{ CONTROL_FENCE : owns
+ ENTITY_MATERIAL ||--o{ SOURCE_IDENTITY : identifies
+ ENTITY_MATERIAL ||--o{ ASSERTION : subject
+ ASSERTION ||--o{ ASSERTION_EVIDENCE : links
+ EVIDENCE ||--o{ ASSERTION_EVIDENCE : supports
+ ENTITY_MATERIAL ||--o{ RELATION_MATERIAL : local_from
+ ENTITY_MATERIAL ||--o{ RELATION_MATERIAL : local_to
+ ENTITY_MATERIAL ||--o{ BUSINESS_EVENT : local_subject
+ RESOLUTION ||--o{ RESOLUTION_ASSERTION : selects_or_competes
+ ASSERTION ||--o{ RESOLUTION_ASSERTION : qualified_ref
+ COMMIT_RECEIPT ||--|| COMMIT_CHANGE : committed_change
+ AUTHORIZED_VIEW_STATE ||--o{ ENTITY_VIEW : projects
+ AUTHORIZED_VIEW_STATE ||--o{ AUTHORIZED_RELATION_VIEW : projects
+ AUTHORIZED_VIEW_STATE ||--o{ AUTHORIZED_VIEW_DELTA : versions
+ PERCEPTION_STATE ||--o{ ATTENTION_RECEIPT : observes
+```
+
+ER 图展示主要关系，不将跨源 resolution/edge 误读为物理单分区 FK；COMMIT_CHANGE 对可消费业务提交一条 durable journal 主记录，独立控制/失败诊断不一定产生业务变更。不存在对全部正式事实通用级联删除。索引首选 `entity_material(p,type,ek)`, `assertion(p,ek,property)`, `source_identity(p,sk)`, `relation_material(p,type,fromKey,toKey)` 与反向索引, `business_event(p,subjectKey,observedAt,eventId)`, `authorized_relation_view(v,type,fromKey,toKey)` 与反向索引, `commit_change(internalSeq)` 及经证实需要的分区/序列索引, `due_work(nextDueAt,o,workKey)` 只含活动可调度项。按实际查询计划测定覆盖索引，不重复 PK 索引。授权关系读取只在 v 的安全子图 BFS/有界递归，节点/边/深度/时间预算、环 visited set、稳定排序、明确截断；禁止通过隐藏桥节点抵达可见终点。关系层级与 Atlas UI 展开层级独立。
+
+#### 6.3 提交命令及并发
+
+下列为内部接口示意，使用 C08 已有 Result/Failure，不能通过外部 DTO 自造可信 handle。
+
+```ts
+type CommitBasis = {
+  partition: VerifiedPartition;
+  unitKey: ReadUnitKey;
+  accessEpoch: string;
+  generation: string;
+  guardVersions: readonly GuardBasis[];
+  checkpointVersion: string;
+  inputBasis: VerifiedInputBasis;
+};
+interface TrustedTransactionPort {
+  commitReadUnit(unit: ValidatedReadUnit): Promise<Result<CommitReceipt>>;
+  commitCorrection(plan: VerifiedCorrectionPlan): Promise<Result<CommitReceipt>>;
+  commitObservation(plan: VerifiedObservationUpdate): Promise<Result<ObservationReceipt>>;
+  lookupReceipt(key: TrustedReceiptKey): Promise<Result<ReceiptLookup>>;
+}
+```
+
+CommitBasis 含所有相关版本（包括旧/新 membership、空集合谓词和策略）；large evaluation 在事务外完成时 CAS 复查全 basis，不只看被选中 assertion。commitReadUnit 依次 admission→当前授权/guard 与 exact digest→查询 receipt（同 ID+digest 已完成时在当前授权下返回安全旧 receipt，不因原 checkpoint 已推进而误判新写）→新事务才查 expected checkpoint/input basis/approved versions→合法 mutations/引用闭合→分配私有 monotone sequence，写事实/证据/事件/覆盖/水位/receipt/journal/必要视图 invalidation→COMMIT→wake。冲突同 ID 异 digest 必须隔离诊断；未知 commit outcome 必须 lookup durable receipt、核实 store 健康及合法重试，未证状态不得推进水位。commitCorrection 不推进 source checkpoint，guard verified 前不对外暴露；commitObservation 同事务 CAS observation/episode/receipt/consumer cursor/due work，不修改 source facts。业务对象 source event 与个人关注事件分开。
+
+```mermaid
+stateDiagram-v2
+ [*] --> Prepared
+ Prepared --> Rejected: auth / guard / input invalid
+ Prepared --> Admitted: verified admission
+ Admitted --> ExistingReceipt: same id and digest already committed
+ Admitted --> Rejected: digest conflict or stale new basis
+ Admitted --> Writing: new valid unit
+ Writing --> RolledBack: proven rollback
+ Writing --> Committed: durable commit proven
+ Writing --> OutcomeUnknown: response lost or I/O ambiguous
+ OutcomeUnknown --> Committed: verified receipt exists
+ OutcomeUnknown --> RolledBack: recovery proves no commit
+ OutcomeUnknown --> Quarantined: store not verifiable
+ Committed --> Published: authorized projection after fence check
+ Committed --> Suppressed: permission / guard / continuity blocks delivery
+```
+
+状态图为可信提交执行观察，不把 Prepared/Writing 当必须 durable 的事务内中间状态；Published 代表可证授权投影发布，不等外部用户已读或通知送达。事务持有期间不等待网络/模型/worker；撤权即时关闭 admission/delivery、与写入协调者线性化持久 fence；已开始且先线性化的提交可以私下完成但旧权限不能新交付。Effect cancellation 不证明 rollback。源故障与全库损坏不同：独立源降级保持其它来源运行，数据库不可信则隔离该所有者，禁止静默 reset。
+
+#### 6.4 数据生命周期和恢复
+
+| 数据种类 | 生命周期 |
+| --- | --- |
+| 来源材料/证据/正式事件 | 企业允许范围内持久，撤回/纠偏保留合法 lineage；撤权即阻断读写，按授权保留/删除要求执行清理，不能因历史查询复活权限 |
+| checkpoint/receipt/fence/guard | 权威运行状态；不可按普通缓存 TTL 删除；receipt 清理必须有可证重试窗口与旧命令拒绝规则，控制状态恢复前 fail closed |
+| private journal / authorized delta | 有界保留，按连续消费者水位、未完成义务、企业保留预算计算；超窗显式重取授权 Snapshot，不当作刚发生事件 |
+| projection/index/derived risk | basis 失效可重建；旧授权先阻断再清理，不能清除真实 seen/receipt |
+| personal state / receipt / due | PER 稳定观察域；重启恢复、当前 fence 与证据重验；规则/角色更新不自动新建 episode，未知时暂停需连续证据的提醒 |
+| domain asset/version | T05/T06 独立生命周期、批准及 rollback；已知错误制品不得因回滚再启用 |
+
+启动顺序 schema/format/checksum→验证持久控制与实际当前身份授权→确认 receipt/journal/guard→恢复合法源 checkpoint/消费者→重建授权视图及到期队列→开放 facade；恢复旧备份不能恢复旧权限；不知源连续则历史/当前态，不能重放 live。保留窗口数值、磁盘预算和具体 purge/加密机制须企业授权与负载证据后确定，不以未选定期限替代安全约束。
+
+#### 6.5 独立最小检查与剩余证据
+
+本轮额外在分析容器 Python sqlite3 3.46.1 的 :memory: DB 对示意 STRICT/复合 FK + material/evidence/assertion/link/checkpoint/receipt/journal 七表进行三个小型检查：拒绝跨 partition evidence link、ROLLBACK 后 checkpoint/receipt/journal 全空、COMMIT 后三者全存在，均通过。仅验证 SQL 约束/事务示意的可表达性，不是完整 schema、生产实现、真实 node:sqlite/DSH、WAL 修复版本、崩溃持久性、并发撤权或独立 T-DoD 测试；该临时内存 DB 无生产数据且未提交代码。下一步按 §5 既有测试路径补完整 DDL/迁移和 real-host/fault 实证；当前已细化数据权威/键、重要表字段、索引、状态机、命令及保留行为；详细域字段（Binding/Integration/Evolution 等）留各域设计，权限判定与授权视图的具体算法下一轮优先收敛。数据库首选仍 Proposed，Effect/驱动/进程均未锁定，无工程授权变动。
