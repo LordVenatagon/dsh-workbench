@@ -603,3 +603,71 @@ stateDiagram-v2
 ### 验收与边界
 
 原 P2 D-01–08、T-01–04、N-01–06、A-01–06、I-01–04、P-01–04、Q-01–05 与 FR/EP 不变；本节补软件归属与独立验证方法：纯 TimeScale forward/inverse 与缩放锚 invariant；输入序列/假时钟重放（连续/惯性/反向/普通滑动/浮层/键盘）；同数据全布局与虚拟窗口可见投影等价，500 项 P-01 以及深层 P-02；碰撞聚合完整性/真实锚、跨层 observation id；连续/乱序 Delta、撤权与异步 transition 竞态、返回/重开；DOM mount/unmount 监听与资源清理、恶意字符串安全渲染；冻结主题/1440×900/窄屏、触控板与实际帧率/长任务/内存按 P2 实证，禁止编造通过。框架候选以 DSH 实际 client module 支持为首要输入；独立 TypeScript observation/atlas-engine 不被 React/Vue/Svelte 锁定。尚未确认最终 UI 框架、虚拟化库、动画实现及实际宿主能力；没有引入依赖、修改 Atlas 原型、协议、任务或授权。下一轮进入整体架构收敛，统一包依赖、装配、进程、安全/数据边界与技术栈首选，然后深化代码级详细设计。
+
+### 开放业务空间与跨模块能力接口（用户明确泛化方向，具体结构 Proposed）
+
+用户以企业聊天软件为例，随后明确要求泛化：专业功能仍需其自身界面；信息及操作上下文应可与业务对象关联，业务感知及呈现应可供其他模块复用。聊天不是新的专项或必建模块，也不是接口设计的中心。本约束适用于自有功能、受信 DSH 插件及未来其他获准应用。将 §9 Observation/Atlas 从唯一前端消费者改为开放能力的一个消费者，结合 §2 第一大版本反向约束、§3 三类扩展、§8 授权 Context；不重开 T04、不扩大 rc.2 类型或新增需求上层作用域，具体新领域及版本范围另确认。
+
+**源码对照：**
+- DSH [UI Slots](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-slots/src/client/index.ts) 声明合并 SlotMap、single/list/keyed/chain/hoc、root/session-maybe/session scope；[renderer](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-slots/src/client/renderer.ts) 框架无关 observable/store/source 接口与渲染实现分离，[entry-lifecycle](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/src/client/entry-lifecycle.ts) 释放 runtime/fiber。优先复用原生 client slots 及模块装配，WorkNerve 专有业务 slot 和授权数据契约仍归自身；宿主 root/session scope 不等于业务权限。
+- VS Code [MainThreadTreeViews](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/api/browser/mainThreadTreeViews.ts) provider register/refresh/reveal/dispose 分离，独立视图和跨视图定位可基于稳定引用，不要求共享 DOM。
+- Mattermost Jira Apache-2.0 [plugin.tsx](https://github.com/mattermost/mattermost-plugin-jira/blob/e06e50b7cb319bccd0a530a7385d227e91c6019a/webapp/src/plugin.tsx) 在消息菜单、弹窗、链接 tooltip 注册独立业务操作；[issue.go](https://github.com/mattermost/mattermost-plugin-jira/blob/e06e50b7cb319bccd0a530a7385d227e91c6019a/server/issue.go) 创建 issue 时可引用原消息 permalink。Mattermost GitHub Apache-2.0 [index.js](https://github.com/mattermost/mattermost-plugin-github/blob/30b043cc9cfb35c8090085f0a93204b8a7583d38/webapp/src/index.js) 注册右侧栏、消息菜单、websocket 更新和卸载清理。仅作为“专业 UI + 业务关联 + 局部贡献”的实现证据，不继承其写入、消息复制、权限或服务端安装方式，未验证实际企业版本兼容。
+ 
+```mermaid
+flowchart TD
+ subgraph SURF[独立专业界面 / 人与 Agent 消费]
+ A[Atlas]
+ B[Task Workspace]
+ C[Other trusted module / existing source UI]
+ D[Agent]
+ end
+ subgraph CAP[Open Capability Interface：逻辑开放边界]
+ Q[Authorized Query / Resolve / Evidence]
+ P[Perception Read / Subscribe / Observe]
+ L[Association Proposal / Locator]
+ U[UI Contribution Registry / Render Port]
+ end
+ A <--> Q
+ B <--> Q
+ C <--> Q
+ D <--> Q
+ A <--> P
+ B <--> P
+ C <--> P
+ C <--> L
+ A <--> L
+ C <--> U
+ U --> A
+ U --> B
+ Q --> X[Business Context / Authorization]
+ P --> Y[Perception / Reactive Kernel]
+ L --> X
+ L --> Z[Trusted domain association and locator owners]
+ X --> K[Data Kernel]
+ Y --> X
+ S[Approved source Adapter / extension] --> R[Runtime validation / semantic mapping]
+ R --> K
+ Z --> K
+ Z -.approved association evidence.-> Y
+```
+
+箭头为逻辑调用/消费，Z→K 仅原契约允许的对应领域写入；本地关联归属不能覆盖来源事实。Perception 接口位于服务/业务层而非 UI：获准订阅可在没有 Atlas mount 的情况下运行（宿主常驻条件同前）；UI 只是不同消费者。建议四组契约：① Context read/resolve/evidence，复用现有授权查询；② Perception read/subscribe/explicit observation receipt，输出获准稳定信号/条件/事件、相关对象、时间、程度、质量、版本及可定位引用（复用 PER，不建立第二套 Event），不暴露原始总线或内部 revision；③ 关联候选/确认及 Locator，真实外部对象通过可信 namespace/source/native ref 与已获准 EntityRef 关联，方向、类型、证据、权威、状态及版本按已有适用领域规则；不支持的新对象/关系进入未来领域语义评审，不把任意 URL 当 EntityRef；④ UI contribution：已安装可信 UI 模块注册有版本的摘要、详情区、菜单、定位动作、独立页面等受控 extension point，宿主负责挂载/卸载、优先级、布局/安全。默认声明式 DTO 与受控动作优于注入任意组件；受信 UI 自定义组件可单独批准、隔离和约束。UI contribution 不等于数据来源、业务权限或 Agent 工具注册；普通企业 Adapter 不能因此执行前端代码、访问 DOM 或全权 host context。未来 action port 独立授权与验收，不把通用 execute 作为当前接口。没有可信 UI 扩展机制时可使用自己的页面或受控跳转已有源 UI，不虚构已支持宿主 slot。
+
+候选私有端口（仅表达职责，不冻结公开 API 或传输）：
+```ts
+interface PerceptionReadPort {
+  getView(query: AuthorizedObservationQuery): Promise<AuthorizedPerceptionView>;
+  subscribe(query: AuthorizedObservationQuery): Promise<AuthorizedObservationSubscription>;
+}
+interface LocatorPort {
+  resolve(target: VerifiedTargetRef): Promise<AuthorizedLocation | Unavailable>;
+}
+interface ContributionRegistry {
+  register(definition: ApprovedContribution): Disposable;
+}
+```
+可信入口从 caller 重建授权 scope，不信任模块自报 scope；跨模块调用遵循 §8/C08。Context/Perception 读接口可进程内或经实际宿主 RPC 暴露，默认不是公网服务；SDK/传输、版本协商与订阅恢复按总体收敛。关联写入必须调用原权威领域服务；没有正式事实权威的专业对象（例如讨论记录、查询结果、文档草稿）默认引用或证据候选，不自动成为需求状态、正式业务事件或持久全量内容。UI 渲染时再读当前授权引用，不能通过摘要、计数、隐藏关系或跳转路径泄漏；不同应用自己的 unread 与 PER 业务 seen 独立，不因打开页面自动确认所有事件；明确查看同一获准 observation id/evidence version 时可共用 PER receipt。模块卸载解除贡献与客户端订阅，不删除独立业务事实或其他模块；权限撤销立即阻断新交付/旧视图/定位。
+
+贯穿例：同一需求 REQ-050 同时与某讨论对象、设计文档版本、代码变更和部署记录有关。专业页面有各自的浏览/操作能力；读取 REQ-050 的获准当前状态/风险，允许用户提出关联候选并经权威核实后在需求详情呈现引用及按需摘要，双向定位至具体源对象。后续经可信映射核实的正式业务变化才进入 PER；仅新讨论、打开文档、执行查询或模型摘要不能自动改期/完成/报警。无需复制所有聊天/文档/数据库内容，不建设通用外部应用或通信平台；是否自动发现候选、哪些非正式活动构成个人感知、以及各领域关联契约属于后续明确设计，不能借泛化提前纳入 Connected Perception 或扩大工程授权。
+
+独立反例：关闭 Atlas 后获准扩展仍可查询/订阅；新 UI 模块不修改 Canonical/Reactive/Atlas 私有代码（新增真实业务语义时仍可能按治理扩展契约）；同一事件跨两个界面不复制身份；没有关联或 provider 不可用时核心独立运行；撤权后旧卡片、定位、订阅、摘要与关系均不可继续暴露；伪造贡献/对象引用不获得权限；未批准 UI 不能运行任意业务操作；独立源界面不支持 deep link 时安全降级。以上为总体架构反向验收候选，不新增 FR/P2/EP。未执行上游、未实测实际 DSH slots 或外部插件；正式 API 类型、可贡献区域及第一大版本交付深度留综合收敛与相应领域专项。
