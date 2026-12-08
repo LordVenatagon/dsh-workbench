@@ -235,9 +235,9 @@ flowchart TD
 宿主实证仍需确认：实际安装 DSH/Node/profile/插件 API 和 Web/另一个 Desktop 版本；可用的 scoped session/event replay 与定位、可信 Peer 和实际模型目的地、UI 关闭后后台持续性、卸载/重载资源清理、企业 Adapter 安全隔离、凭据与持久化。复用宿主能力不降低现有 FR/EP/CTX 预期；没有能力时依据原契约降级/阻断。只读源码审查，未运行或安装任何上游包，未选定 Cordis 为 WorkNerve 核心框架，未更改工程授权。后续数据内核、事件及 UI 研究加入 DSH 的 storage/session projection、gateway 和 client 模块源码对照，仍以领域职责和真实适用性决策。
 
 
-### 第一大版本 DSH-native 深度融合策略（决策候选，2026-12-08）
+### 第一大版本 DSH-native 深度融合策略（Accepted direction，2026-12-08）
 
-用户提出第一大版本与 DSH 的绑定深度问题；结合本节宿主源码证据及 §9 开放业务空间/会话 UI，推荐 **产品原生深度融合、运行能力优先复用、领域权威与依赖方向独立**，待用户确认。不是将 WorkNerve 降为 MCP 外围工具，也不是要求第一大版本提供独立可发行应用或其他 Agent 宿主；遵循产品路线现行边界。区分产品、运行、代码、数据四个维度：DSH 是第一大版本主应用入口、原生会话与 Agent 执行权威、客户端装配及插件生命周期宿主；WorkNerve 负责业务目标、事实、关系、感知、企业资产与授权、业务工作范围、执行归因及结果核实。原生 UI/Conversation Node/slots、Session/Turn/Step、Tools/Context、Agent/Subagent/Jobs/Workflow 等由实际可用 DSH 能力承接；不是提前承诺这些全部在 Connected Perception 实施。业务计划不能以宿主脚本为唯一存档格式，宿主真实执行状态不被 WorkNerve 重写；正式业务状态仍以来源权威为准。
+用户提出第一大版本与 DSH 的绑定深度问题；结合本节宿主源码证据及 §9 开放业务空间/会话 UI，用户明确认可 **产品原生深度融合、运行能力优先复用、领域权威与依赖方向独立**；产品方向权威见 [路线](../PRODUCT-ROADMAP.md#第一大版本宿主策略accepted-direction2026-12-08)，以下具体实现及验证仍为候选。不是将 WorkNerve 降为 MCP 外围工具，也不是要求第一大版本提供独立可发行应用或其他 Agent 宿主；遵循产品路线现行边界。区分产品、运行、代码、数据四个维度：DSH 是第一大版本主应用入口、原生会话与 Agent 执行权威、客户端装配及插件生命周期宿主；WorkNerve 负责业务目标、事实、关系、感知、企业资产与授权、业务工作范围、执行归因及结果核实。原生 UI/Conversation Node/slots、Session/Turn/Step、Tools/Context、Agent/Subagent/Jobs/Workflow 等由实际可用 DSH 能力承接；不是提前承诺这些全部在 Connected Perception 实施。业务计划不能以宿主脚本为唯一存档格式，宿主真实执行状态不被 WorkNerve 重写；正式业务状态仍以来源权威为准。
 
 ```mermaid
 flowchart TD
@@ -732,3 +732,32 @@ flowchart TD
 区分历史展示与实时视图：消息锚点、当时发生的事件和可证执行结果保持历史语义；实时组件明确标记“当前状态”、时效和版本，订阅后在当前授权下更新，不将历史事实悄悄改成当前值。历史回放不得重新执行 tool/action 或发实时提示；需要历史快照则按获准版本读取，缺失明确标注。展示实例 id 与业务 Event/Observation id 分离；同一事件跨 surface 共享业务身份，查看 receipt 沿 PER 明确查看，不因打开会话/挂载卡片自动确认；撤权或组件卸载中止订阅及交付，旧卡片安全不可用，文本/链接回退仍需授权。会话目标变化不重绑已有历史组件到新目标；明确打开/定位不触发执行。未来表单/审批通过独立 action port、可信用户确认与独立操作授权，不由展示本身触发副作用。
 
 反例：模型建议展示未授权对象拒绝；UI 本地获准但模型外发禁止仍不注入模型/工具历史；关闭 Atlas 会话组件仍可独立读；断线重连仅重取授权 baseline；过去执行成功卡片与当前业务状态分开；历史重播无重复执行；不同会话同目标复用业务事实而不混淆执行范围；组件注销不影响业务内核；宿主不支持 inline node 则保留合法定位/专业页面。该方向纳入综合架构反向检验，当前交付切片不新增 UI 或 action 实施授权，具体组件清单、schema、宿主适配及测试待详细设计。
+
+## 10. 性能架构与 Rust 混合实现研究（Proposed，2026-12-08）
+
+用户提出 Rust 性能是否需要考虑。推荐 TypeScript 主体（DSH-native、业务规则、SDK、应用/界面）+ 可替换的高性能计算实现，开放 Rust 候选，而非默认全栈 Rust 或必须双语言。选型依据完整真实链路的 CPU、内存、延迟与宿主影响，不以语言微基准推导产品速度。§6 SQLite 已经是原生 C 引擎；重写数据库调用层不必然加速 SQL、网络、模型或磁盘。优先改算法、索引、增量范围、背压、批处理、调度与线程边界，再比较原生实现。后台同步不得阻塞 DSH Agent/通信事件循环；同步数据库 API 放在受控 worker 或独立执行边界评估。
+
+证据：[Node worker_threads](https://nodejs.org/api/worker_threads.html) CPU 密集 JS 可并行、I/O 并不天然受益；[Node-API](https://nodejs.org/api/n-api.html) ABI 稳定性只涵盖其保证范围，不等于任何 Node/Electron/OS/外部库兼容；[NAPI-RS release](https://napi.rs/docs/deep-dive/release) 原生二进制可按平台和 CPU 等发布 npm 包、可选依赖及加载器；[SWC](https://github.com/swc-project/swc) 是 Rust 核心与 Node npm 接口的公开工程实例，未在本轮运行或深入审查其绑定源码，不引用其速度为项目预测。Node-API 原生调用仍可阻塞主线程，不能作为不可信 Adapter 沙箱，native 崩溃可能影响同进程宿主。Rust WASM 在浏览器 worker 的可用能力与性能另证，不能假定比优化 JS 快；sidecar 可提供独立故障/资源管理，但普通进程不等同安全隔离。
+
+| 候选 | 推荐 |
+| --- | --- |
+| 纯 TS + SQLite / Worker | 默认基线；清晰领域规则和端口，保持 SDK/协议及业务权威独立 |
+| Rust 原生批量计算（Node-API） | 大批量依赖失效、授权子图遍历、增量 join/aggregation、结构解析及索引计算；受控后台 worker，可信固定制品 |
+| Rust sidecar | 若重负载需要独立资源/故障生命周期，比较有界 IPC、进程监督及恢复；不提前建立第二业务内核 |
+| Rust WASM | Atlas 大规模布局/碰撞等纯几何、浏览器 worker 候选；DOM、手势、渲染仍 TS |
+| 全 Rust 业务内核 | 可以重新评估，但当前无证据抵消 DSH 生态、TS SDK、跨语言契约和工程维护成本 |
+
+```mermaid
+flowchart TD
+ H[DSH integration / TypeScript] --> A[WorkNerve domain services / TypeScript]
+ A --> P[Typed batch compute ports]
+ P --> T[TS reference / worker implementation]
+ P -.optional.-> R[Rust native compute / worker or sidecar]
+ A --> S[SQLite trusted transaction boundary]
+ W[Atlas UI / TypeScript] --> G[Geometry compute port]
+ G --> J[TS layout]
+ G -.optional.-> M[Rust WASM in browser worker]
+```
+端口为逻辑接缝，不为所有模块预造 native backend；初步候选 GraphQueryPort / DependencyIndexPort / LayoutPort 仅在明确性能路径使用。输入为当前获准且有版本的不可变批次或有界 buffer；优先避免逐对象 FFI、完整 JSON 往返、重复全量图传输、复制凭据。输出候选结果由权威领域复查 schema、版本/fence、范围、取消和预算；Rust 不持有全部权限、源凭据或独立决定事实，保持 C08 原子提交。允许索引 state 但仅派生、可重建、按授权隔离，版本更新与生命周期明确。整数/时间/ID/错误/排序/未知值在语言边界一致；异步、取消与卸载必须回收 native 资源。若加载失败，TS 实现可用则降级，不悄然丢数据或绕授权；安全与一致性无保证则阻断。
+
+实际选择实验（候选，不新增发布门槛）：同数据同授权、同独立预期，比较优化 TS 单线程/worker、Rust 原生及有必要时 sidecar/WASM，包含端到端序列化、拷贝、队列、冷启动/内存/CPU、P50/P95/P99、主线程/event-loop delay、DSH 正在流式生成/操作时的响应影响。覆盖既有 P2 500 项、真实获准采集、重复/乱序增量、关系扇出、撤权、长期常驻、多实例并行；扩大合成 1k/10k/100k 对象及不同边密度/变更比例作扩展曲线，不声称是实际企业负载。TS 全量 oracle 与增量/native 差分测试同样输入版本结果等价；取消、超时、故障、未知、重启及回退安全。只有端到端满足实测瓶颈、能改善用户可感知体验或资源成本且可维护时才选择 native；实际阈值由环境基线确定，不承诺倍数。Windows/16GB/内网 npm-only 约束：CI 构建可审计源码、锁定 Cargo/npm 依赖、许可证/SBOM/digest、按目标平台预编译并通过获准 npm 镜像分发，用户端不依赖 Cargo/MSVC/GitHub 下载；实际 DSH Node ABI/架构/本机安全政策、离线安装、签名和回退须验证。未运行性能试验、未选择 Rust 为必需依赖或新增工程授权。

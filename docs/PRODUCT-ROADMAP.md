@@ -54,6 +54,10 @@ flowchart TD
 
 第一代个人感知方向遵循 [SEM-007A](BUSINESS-SEMANTICS.md)：继承原系统权限，识别个人身份与职责、必要关联及手动关注，确定性收敛采集、展示与任务上下文。感知范围不等于权限，不默认全量同步；复杂角色推断与智能相关性留给 Intelligent Perception。具体实施与原验收映射待独立授权，不新增发布门槛。
 
+### 第一大版本宿主策略（Accepted direction，2026-12-08）
+
+用户认可 **DSH-native 产品深度融合、原生运行能力优先复用、WorkNerve 业务内核独立**。第一大版本以 DSH 原生 UI、会话与 Agent 执行环境承接产品交互，优先使用公开扩展机制；不为未来独立牺牲当前原生体验，不要求同期建设独立宿主或其他 Agent 兼容层。业务语义、事实及关系权威、企业 Adapter SDK、感知与授权契约独立于 DSH 私有实现；允许集成层深入依赖实际获准原生接口。具体软件结构及反例见 [软件架构研究 §4](research/SOFTWARE-ARCHITECTURE.md#第一大版本-dsh-native-深度融合策略accepted-direction2026-12-08)，具体兼容版本、运行拓扑及后续能力实施深度待确认；不默认维护 DSH fork，不变更 Connected Perception、Atlas、rc.2、FR/P2/EP、其他宿主后置边界或现有工程授权。
+
 ## 产品演进
 
 | 阶段 | 方向 |
