@@ -1021,260 +1021,15 @@ flowchart TD
 
 **最小对照实证（并入 H1–H4，不另建发布门槛）**：相同 C08/PER oracle 比较 A Cordis + explicit TS (AbortSignal, scoped owner, bounded queue)、B Cordis + Effect Runtime。固定一个 REQ-050 两来源、两个独立授权分区、一个同步任务、一个订阅、一个到期重评；模拟读取超时、queue full、撤权同时 commit、commit response 丢失、卸载+重载、取消不合作 executor。记录独立通过/失败、资源/进程/订阅回收、错误类型及取消可追溯、宿主延迟、CPU/RSS、编译/安装闭包、依赖规模、业务与 runtime code complexity（不以 LOC 独断）。B 通过原正确性/隔离/发布条件且实质减少自研生命周期/并发复杂度则正式确认；若实际 DSH/Node/npm 无兼容、安全生命周期无法闭合或维护成本无收益，退回 A，不改协议/纯域/SDK，不建立并行生产实现。TanStack 单独小型纯投影对照，先证 empty membership/old+new edges/删除/撤权/基线、正确性、端到端 CPU/内存收益及稳定可维护接口，未证则不用。不得以取消成功代替 fence 或 durable recovery。本轮仅源代码/官方文档审查，未运行上述实验、未验证准确发布版本及完整依赖许可；实证属既有授权流程，尚未执行或新增任务。TD-02/03/04/07 获补充，整体 T-DoD 未完成。
 
-## 13. 软件结构联合收敛（SW-02/03/04/05，Proposed，2026-12-08）
+## 13. 软件结构联合收敛（SW-02/03/04/05，Accepted direction / detailed design Open，2026-12-08）
 
-基准 d97a8c179673e377bae65944111696c529b5db3e；目标 TD-02/03/04/07，连接 §11 逻辑职责与 §12 修订技术栈。用户要求快速合理模式后继续推进，不将“继续”误记为对 Effect/TanStack 或本节具体结构的最终批准。以 [GOV-002](../DEVELOPMENT-GOVERNANCE.md)、[产品路线](../PRODUCT-ROADMAP.md)、[C08](../adapter/T02-INTEGRATION-CONTRACT.md)、PER、CTX、T05/T06 及原 Atlas/rc.2/FR/P2/EP 为约束；数据库未锁定、具体运行与依赖仍需 H1–H5 实证。以下为实际包和文件边界首选，不预创建空目录、不迁移正在工作的工程。
+用户审阅 §13.6 两套详细架构图和调用链后回复“这个没有问题”，确认采用 **方案 B：纵向领域模块化 + 共享核心与运行机制 + 独立契约及开放能力 + DSH 原生装配**。本节以 B 为现行软件组织方向；A 横向 core/runtime 分包候选退出首选，历史完整证据见 [横向 A 与纵向 B 的完整对照、原 A 的文件树和图](https://github.com/LordVenatagon/dsh-worknerve/blob/fd55af15efbd8be408dc892982ecbad429280442/docs/research/SOFTWARE-ARCHITECTURE.md#6-横向分层与纵向领域模块化的对照方案-abproposed)。保留原运行拓扑、纵向调用与安全边界，具体进程/数据库/Effect/TanStack 及版本仍依 §12 H1–H5 和后续设计决定。用户确认不代表 Theory Complete、Task Ready 或新工程授权。
 
-### 1. 软件包与 import DAG
+承接 §11 总体架构与 §12 技术栈修订，目标 TD-02/03/04/07；以 GOV-002、产品路线、C08/PER/CTX/T05/T06、原 Atlas/rc.2/FR/P2/EP 为约束。包名和局部文件名为候选，按真实需要创建，不提前建设后续领域或重写在途工程。方案 B 的独立权威、图、文件结构及 import 约束如下。
 
-采用 pnpm workspace，少量包承载多个内聚领域，不为每个逻辑 Kernel 单独发布。候选 package 名为内部组织，不承诺 npm scope/公开版本。contracts 按子路径隔离 canonical、capability DTO、adapter wire；所有权仍由原领域文档维护。Adapter SDK 只用必要 canonical/adapter DTO，客户端只用获准 capability DTO，不传播内部 auth token、所有者类型、凭据或 DB handle。纯 core 无 Effect/Cordis/React/Node IO；runtime 是受信应用编排与基础设施的组合边界，Effect 仅在内部；presentation 是浏览器侧框架/宿主无关的 TS 观察算法 + React 渲染，React/host runtime 按实际 DSH peer/external 解析；dsh-plugin 是唯一原生宿主装配包。adapter-executor 为独立入口包，不能导入 runtime/core，公共 Adapter 自己的制品闭包依赖 SDK，不由执行器静态 import 全部企业/公共实现。
+### 1. 纵向领域模块化、软件包及依赖（Accepted direction）
 
-```mermaid
-flowchart TD
- H[dsh-plugin] --> R[runtime]
- H --> U[presentation]
- H --> C[contracts]
- R --> K[core]
- R --> S[adapter-sdk]
- R --> C
- K --> C
- U --> C
- S --> C
- E[adapter-executor] --> S
- E --> C
- P[public-adapters] --> S
-```
-
-箭头严格为允许的直接源码 import 方向（第三方依赖不画）；dsh-plugin/client 只依赖 presentation/contracts + DSH client；dsh-plugin/backend 只依赖 runtime/contracts + DSH backend，禁止客户端 import backend/runtime/core。runtime 使用 executor client port 与独立进程/已审制品交互，部署可以包含 executor artifact 但不 import 其执行入口；public-adapters 不直接 import executor。非信任 Adapter 的 SDK TS 类型不是授权，实际 IPC/操作 broker 必须验证。静态检查：上述 8 节点候选 DAG 经拓扑排序无环（contracts→adapter-sdk/core→runtime/presentation→dsh-plugin，以及 executor/public-adapters 支路）；仅检查模型，不是现有代码 CI。跨包只允许显式 exports/子路径，禁止深层 import、barrel 把服务实现泄露给 SDK；由构建/依赖边界测试验证。core 不变成 common/utils 大杂烩，领域按职责拥有私有类型、规则、测试；不同领域间只允许窄契约或应用编排，不共享可写对象。
-
-| 包 | 必须拥有 | 禁止拥有 |
-| --- | --- | --- |
-| contracts | canonical 生成类型/语言中立资产引用、公开 DTO/错误/版本、必要传输 schema | 服务实现、数据库、信任凭据/运行时授权 handle |
-| adapter-sdk | C01–08/ED01 允许的 Mapper/Connector/ReadPort、规则契约和合规 helpers | 任意网络/全权 host context/DB 写、Effect runtime |
-| core | T01/03/04/05/06 纯领域规则、领域接口、私有可信执行与数据端口、纯计算 | 进程调度、网络、持久驱动、UI、框架层依赖 |
-| runtime | 单一 runtime owner、应用服务、持久事务实现、控制/授权、同步、增量、Context/PER/Binding/Evolution 编排，内部 infrastructure | 直接依赖 DSH、浏览器 UI、复制事实权威 |
-| presentation | 观察/Atlas 几何、授权 external store、UI 贡献描述、React 视图/渲染 | 原始数据、后台风险计算、模型授权、事实写 |
-| dsh-plugin | backend/client 装配、真实 caller/route/retention、Gateway/Tools/Slots、凭据/日志适配、实例关闭 | 业务规则和事实真源 |
-| adapter-executor | 独立执行入口、受限 SDK 调用、受控 IPC、超时/退出配合 | 受信 runtime、持久库、直接凭据 |
-| public-adapters | 各公共平台独立制品/版本、遵 SDK | 私有企业资产、通用 runtime 实现 |
-
-### 2. 首选运行拓扑与资源责任
-
-首选从 DSH 后端进程内单个可信 WorkNerve runtime 开始，Cordis 持有 runtime owner；Effect ManagedRuntime 候选管理内部任务/资源/Layer，而非双容器平行管理。浏览器客户端独立；CPU 重负载用有界可信 worker；经批准 Adapter 在独立受控子进程执行（OS 安全隔离仍需 ED06 实测）。DB 产品与驱动留单独决策；不得让同步数据库/大计算长时间占用宿主事件循环。若实际 H1/H3/H5 表明宿主资源干扰不可接受，或事务驱动需要独立线程/进程，则将**完整可信控制+事务协调所有者**迁至专属 worker/本地受信进程，保持 Promise/DTO 门面与相同业务契约；不随意把 fence 和事务拆成两个无共同线性化边界的服务。迁移前必须证明撤权顺序、可信 IPC、重启恢复及资源上限；不是无代价切换。
-
-```mermaid
-flowchart TD
- subgraph UI[DSH browser]
- V[React presentation / Atlas / conversation]
- end
- subgraph HOST[DSH trusted backend process - default]
- G[Native Gateway / agent delivery guard]
- O[Cordis WorkNerve owner]
- M[Single Effect runtime candidate]
- A[Application services]
- F[Authorization + atomic commit coordinator]
- J[Owned durable transaction store - DB TBD]
- O --> M
- G --> A
- M --> A
- A --> F
- F --> J
- end
- V <-->|authorized snapshot / delta / command| G
- A --> W[Trusted bounded compute worker - optional]
- A --> X[Controlled adapter executor process]
- X -->|approved operation request / result| B[Trusted ReadPort / credential broker]
- B --> A
- B --> S[Authorized source]
- X --> P[Approved immutable Adapter artifact]
- A --> D[DSH host execution/evidence bridge]
- D --> G
-```
-
-图为运行时路径，不是 import 图；ReadPort/Broker 在受信 runtime 边界内，真正外部 I/O 仅获准操作。可信 worker 仅接收授权范围内、有 basis/fence、预算的不可变批量计算；返回结果必须在 owner 再检查，不能写权威数据库或自签 scope。Adapter 子进程无法用普通进程/worker/Node permission 宣称沙箱；没有真实 OS/宿主隔离证据仅按 ED06 信任策略允许已审代码，不可信路径 blocked。无全局 always-on 产品承诺：关闭 UI 不停止后台，宿主停止则默认停止。source/profile/partition instance 之间资源隔离，复用共享不可变制品，不能共享 cursor/可变授权缓存。scope 是生命周期而非 ACL。
-
-启动：composition → 验证配置/锁定制品 → 恢复事务/guard/epoch/generation/receipt → 检查真实身份权限 → 恢复各 source scheduler / perception cursor / due queue → 开放授权 facade；源失败局部降级，其余独立继续。停止：停止新 admission、阻断旧 scope/交付 → 停止来源调度和订阅 → cancel/等待或有界 drain → 未合作 executor 受控终止并核实 commit receipt → flush 必需持久状态 → dispose Effect scope → Cordis 解除剩余注册；状态机及实测超时留详细设计。宿主已知撤权首先立即堵住本地 delivery/admission；可信 fence 更新与 commit 在同线性化协调下竞争；成功撤权仅在必要持久更新已证后确认，失败保持 fail closed；迁移进程时不能声称异步消息传递本身使远端立即撤权。实际获准数据以 CTX/C08 判断，不能用 Effect cancellation 代替权限或确认事务结果。
-
-### 3. 候选文件组织（高层，不冻结全部函数文件）
-
-```text
-packages/
-  contracts/
-    src/canonical/             # rc.2 types, codec, validation-facing schema references
-    src/capabilities/          # context/perception/locator/binding DTO
-    src/adapter-wire/          # validated worker messages, no trusted tokens
-  adapter-sdk/
-    src/connector/
-    src/mapper/
-    src/rules/
-    src/conformance/
-  core/
-    src/canonical/            # identity, authority, resolution, relation, evidence, event
-    src/authorization/        # decision rules, scope and fence contract
-    src/integration/          # asset/instance lifecycle rules
-    src/adapter/              # validated unit / commit preconditions
-    src/context/              # query and evidence semantics / ports
-    src/perception/           # signals, impact, attention, personal policy
-    src/binding/              # identity, work scope, attribution
-    src/evolution/            # feedback routing and approval semantics
-    src/reactive/             # pure dependency keys/dirty-set/basis calculation
-  runtime/
-    src/composition/          # create-runtime, layer, lifecycle
-    src/control/              # identity, grants, fence, credentials, asset lifecycle
-    src/adapter/              # scheduling, executor client, validate, commit coordination
-    src/data/                 # owner transaction, repository implementations, durable journal
-    src/reactive/             # scoped queues, invalidation, due jobs, recovery
-    src/context/              # authorized query, projection, subscription, budget
-    src/perception/           # evaluator orchestration, receipts, cursor
-    src/binding/              # association, attribution, evidence ingest
-    src/evolution/            # review routing, approved release, revalidation
-    src/capabilities/         # narrow facade: request, authorize, invoke, delivery
-    src/infrastructure/       # clock, worker, local transport, diagnostic adapters
-  presentation/
-    src/observation/          # locator, scope, navigation, selection, history
-    src/atlas/                # time-scale, camera, gestures, layout, viewport
-    src/store/                # authorized snapshot/delta, invalidation
-    src/components/           # shared cards/detail/menu
-    src/surfaces/             # workbench, conversation, other approved UI
-  dsh-plugin/
-    src/backend/              # Cordis, gateway, host caller/route, session, native tools
-    src/client/               # UI slots, renderers, route/navigation
-  adapter-executor/
-    src/entry.ts
-    src/dispatch/
-    src/transport/
-  public-adapters/
-    <actual platform project>/ # separate artifact; no speculative adapter directories
-tests/
-  ...                         # existing SIM03/04 and new contract/integration/e2e when authorized
-reference/                    # retained oracle and rc.2 canonical source
-baseline/                     # unchanged Atlas 4.5.6
-docs/                         # existing single navigation / authoritative design
-```
-
-core/runtime 同名目录不是重复领域：core 定义行为、纯计算、ports；runtime 拥有异步业务操作、运行状态及 ports 实现。禁止任意互相 import 实现，以 core 窄端口和 runtime/capabilities/composition 显式协调。Canonical Schema 唯一现行源继续 reference/S1-RC02-05/schemas/protocol.json（现行 SIM02 兼容副本与历史证据不另立权威）；构建时经可追溯生成/打包同精确字节，不创建可单独编辑的竞争 schema。选择 Ajv 放可信校验边界，纯数据 contracts 不强制带 Node 或 Ajv runtime。第一大版本后续系统知识、计划、workflow/action 属 core/runtime 内新增领域，UI surfaces 对应增加；只在有独立制品/依赖/信任边界时拆包。不建空包、空未来目录。Rust 将来可在实际需要的纯计算端口下新增可信 native 实现及平台制品，未采用不建 crate。
-
-### 4. 实际纵向调用与开放边界
-
-```mermaid
-sequenceDiagram
- participant S as Source
- participant X as Adapter executor
- participant R as Runtime
- participant A as Authorization / transaction owner
- participant C as Authorized Context
- participant P as Perception
- participant U as UI / Agent facade
- R->>A: Authorize run and mint current fence
- R->>X: Approved read/mapping unit
- X->>R: Approved operation via ReadPort
- R->>S: Brokered read
- S-->>R: Observation
- R-->>X: Allowed observation
- X-->>R: Mapping candidates
- R->>A: Validate and commit unit with fence
- A-->>R: Durable receipt + change
- R->>C: Wakeup / read authorized journal
- C->>P: Authorized basis + affected dependencies
- P->>A: CAS observation / receipt / cursor
- A-->>P: Committed result
- U->>C: Read or subscribe with verified caller
- C-->>U: Authorized view / delta
- Note over U,C: Agent destination check is separate from local UI
-```
-
-公开接口仅提供 CTX/PER 已确认 query/resolve/traverse/evidence/subscribe、binding、feedback 及明确查看 receipt；并沿 §9 提供授权 Presentation/Locator 注册与渲染能力候选。外部调用传 DTO/Result/AsyncIterable；可信入口核实身份和目的地并创建内部 scope，不能让模块从 JSON 自报权限。模块注册 UI 贡献不授予业务数据读取，专业模块不需要经过 Atlas；Agent 模型获得的 tool output 独立最小化及目的地判定，UI live data 不写入未知保留的会话历史。当前不暴露任意 SQL、原始 journal、通用 execute 或动态代码注册。后续关联新领域、操作/审批及 workflow 需新增相应领域契约并审查，非此次工程授权。
-
-### 5. 既有工程复用、验证与未决
-
-已核对基准仓库 tree 与 [ADR0001](../adr/0001-sim03-production-stack.md)：现有 src/sim03/runtime.ts 含 node:sqlite DatabaseSync、AdapterRuntime/Sim03Runtime；connector.ts 管 HTTP 及源类型、adapter.ts 有 mapSource/snapshot/Ajv；src/sim04/runtime.ts 直接复用 sim03 runtime/connector，rules.ts 持异构企业映射。现有测试 oracle 独立保留，已验收切片与在途任务不重写或移动。可审计复用 connector/mapping/schema 验证、事务和回归数据，逐项检查正式 C08/SEM/PER/CTX 的差异，不能把现有模拟结构当生产最终架构。上述候选目录未创建；独立依赖检查只执行了逻辑 DAG 拓扑验证，未执行代码或宿主实验。
-
-未决：Effect A/B H1–H4 对照（§12），真实 DSH client/build/peer 兼容、业务权限送达与隔离，数据库单独选型（驱动、事务、迁移、日志、恢复），本地运行拓扑性能 H3/H5。若 Effect 不满足条件，只更改 runtime 实现与组合层，不改纯 core/SDK/DTO；若 TanStack 未证收益则不引入。TD-02 有包/依赖/责任证据，TD-03/04 部分接口和运行时序，TD-05/06 后续以现有 oracle/反例补细节，TD-07 需用户确认重大边界和实证分支，TD-08 待详细设计及最终交接；不宣称理论完成、工程 Ready 或改变授权。下一轮在用户认可结构方向后，集中完成数据库选型、核心类型/端口、实际提交/授权/感知调用链及失败恢复；局部可逆文件名由 Codex 实施。
-
-### 6. 横向分层与纵向领域模块化的对照（方案 A/B，Proposed）
-
-基准 00ef23399e613a2ffafd108e2c9765e781ce9fd1，用户要求与 SW-01 对比并给出详细架构图。§13.1–5 的 core/runtime 横向分包为 A；以下 B 是进一步收敛候选，未替代已确认设计。两方案保持 §11 五组职责、七层产品逻辑、同一第一大版本范围、DSH-native、TS-first、Rust 按需、§12 Effect 优先实证、TanStack 纯投影候选、C08/PER/CTX、Atlas 与 FR/P2/EP 不变。比较的是源码组织、所有权与维护方式，不是产品方案、语言、数据库或部署方案之间的比较。
-
-**A：横向技术分层（原 §13 候选）。** 下图为职责与运行衔接，不是 import DAG（严格 DAG 见 §13.1）。
-
-```mermaid
-flowchart TD
- subgraph HOST[DSH Host]
- AG[Agent Runtime]
- CV[Conversation]
- CO[Cordis plugin host]
- end
- subgraph HP[dsh-plugin]
- G[Gateway / caller and delivery guard]
- HB[Agent bridge / host adapter]
- SL[UI slots]
- LC[Composition / lifecycle]
- end
- subgraph UI[presentation]
- AT[Atlas / Observation Engine]
- TASK[Task Workspace - later]
- CHAT[Conversation UI / professional modules]
- ST[Authorized External Store]
- end
- subgraph RUN[runtime]
- CAP[Open Capability Facades / registration / authorization]
- subgraph APP[Application services]
- IN[Integration service]
- AD[Adapter Runtime]
- CT[Context service]
- PE[Perception service]
- BI[Binding service]
- EV[Evolution service]
- AU[Authorization service]
- RE[Reactive scheduler]
- end
- EF[Effect Runtime / Scope / Layer / Fiber / Queue / Stream / Schedule]
- IF[Data and infrastructure / transaction / persistence / worker / credentials / diagnostics]
- end
- subgraph CORE[core - pure TS]
- CA[Canonical identity / facts / relations / evidence]
- IC[Integration asset and lifecycle]
- AC[Adapter mapping / validation / commit rules]
- CC[Context query and evidence semantics]
- PC[Perception signal / impact / attention]
- BC[Binding and attribution]
- AP[Authorization policy]
- EC[Evolution feedback and review]
- RC[Reactive dependency / dirty / basis]
- FU[System Knowledge / Planning / Workflow / Action - later]
- end
- P[contracts / Canonical Protocol / Capability DTO / Adapter Wire]
- SDK[Adapter SDK]
- EX[Controlled Adapter Executor]
- EXT[Public / enterprise Adapter artifacts]
- HOST <--> HP
- HP <--> UI
- HP <--> CAP
- UI <--> CAP
- CAP --> APP
- APP --> EF
- APP --> IF
- IN --> IC
- AD --> AC
- CT --> CC
- PE --> PC
- BI --> BC
- EV --> EC
- AU --> AP
- RE --> RC
- IF --> CA
- CORE --> P
- RUN --> P
- SDK --> P
- EX --> SDK
- EXT --> SDK
- AD <-->|controlled IPC| EX
- EX --> EXT
-```
-
-A 优点：物理 package 阻断 core→Effect/DSH/React/IO；便于纯规则单独复用。代价：各领域横跨 core/runtime，应用层/领域层分别膨胀，接口与测试容易跨包分散。已有 §13 文件树不重复。不能仅凭目录判断性能、独立性或正确性。
-
-**B：纵向领域模块化（本轮推荐候选）。** 一个内部可信 worknerve package 容纳领域、共享核心、应用能力、runtime primitives、infrastructure 和唯一 composition root，保留外部 contracts/SDK/executor/presentation/DSH package 物理边界。每领域内部 Domain/Application/Ports/Tests 内聚；纯 Domain 仍禁止 Effect/DSH/React/IO。Shared Runtime 只负责通用执行机制，不拥有业务权威。Authorization 与 Data/Transaction 归共享核心；Transaction 是 Data Kernel 的通用原子提交机制，非第二事实所有者。数据库实现待选，事务协调与 fence 仍同线性化边界。
+**B：纵向领域模块化（用户确认方向）。** 一个内部可信 worknerve package 容纳领域、共享核心、应用能力、runtime primitives、infrastructure 和唯一 composition root，保留外部 contracts/SDK/executor/presentation/DSH package 物理边界。每领域内部 Domain/Application/Ports/Tests 内聚；纯 Domain 仍禁止 Effect/DSH/React/IO。Shared Runtime 只负责通用执行机制，不拥有业务权威。Authorization 与 Data/Transaction 归共享核心；Transaction 是 Data Kernel 的通用原子提交机制，非第二事实所有者。数据库实现待选，事务协调与 fence 仍同线性化边界。
 
 ```mermaid
 flowchart TD
@@ -1405,4 +1160,83 @@ runtime/ 不 import 领域应用、仓储、capabilities 或 composition；infra
 
 **同业务链对照（合成 REQ-050，原契约不变）。** 部署失败事实经 C08 原子提交→授权 Context→Reactive dirty→Perception 评估→原子 observation/receipt/cursor→授权投影→Atlas/会话。A：runtime/adapter→core/adapter→runtime/data→runtime/context→runtime/reactive→runtime/perception→core/perception→runtime/data→runtime/capabilities→presentation。B：domains/adapter/application→同域 domain→kernels/transaction（injected store/fence）→domains/context/application→kernels/reactive→domains/perception/application→同域 domain→kernels/transaction→capabilities→presentation。两方案都需要完全相同的持久提交、基线、撤权及失败恢复；任何时点都不允许直接读取原始 Adapter cache 或让前端决定风险。差异只在规则和应用编排是否按领域邻近、通用运行机制是否与业务所有权分离。新增风险规则 A 需跨 core/runtime 管理，B 通常集中于 perception 域；修改共同授权/事务/协议仍需要跨域契约审查，不因 B 而自动独立。
 
-推荐 B，原因是领域所有权清晰且便于 Agent 按模块维护，同时保留实际必要的物理包/进程隔离。不是说 A 不可行、B 更快或绝无循环；若静态边界无法落地或某领域确需独立发布，A 的物理边界或局部拆包可取。B 不把共享 Runtime 变成所有应用服务汇聚处，保持一个可信事务协调者、一个 Effect runtime owner 候选、DSH-native bridge 和独立 adapter-executor；进程/数据库/Effect/TanStack 的 H1–H5 实证仍未执行。当前仅对照设计，未批准 A/B、未修改工程、未增授权或创建任务。待用户确认后按 §8.7 收敛 §13 主方案与历史候选，再进入具体内部依赖及详细接口。
+采用 B 的理由：领域所有权清晰、便于按模块维护，保留实际必要的物理包与进程隔离。不是说 A 不可行或 B 更快；若静态边界无法落地或有独立发布/信任边界的实证，可按 GOV-002/ADR 局部拆包。B 的事务、授权、领域权威和运行机制保持分离；不将 shared runtime 变成所有业务应用服务的汇聚处。历史 A/B 对照见上述固定提交，不重复维护两套现行文件树。
+
+### 1.1 物理边界及协议源约束
+
+采用 pnpm workspace；contracts 按 canonical、capability DTO、adapter wire 子路径隔离，不暴露内部授权 handle/凭据/DB。Canonical Schema 唯一现行源继续 reference/S1-RC02-05/schemas/protocol.json，构建时生成或打包精确版本，不创建可独立编辑的竞争 schema；Ajv 在可信校验边界。Adapter SDK 只用必要 canonical/adapter DTO，客户端只用获准 capability DTO；客户端不得导入 worknerve 或 dsh-plugin/backend。后端只使用 worknerve 公开 facade 和宿主接口，执行器不导入 worknerve；public-adapters 依 SDK 独立制品发布。源码路径与包发布/部署边界不同，外部制品与受信 IPC 按 ED06。Rust 按实际计算需求新增可信实现，未采用不建空 crate。未来领域按实际需要新增，不机械建立空包。原 A 中各域纯规则和运行职责、完整架构图及文件细节保留于固定历史提交，B 以同域内 Domain/Application/Ports 和共享 kernels/runtime/infrastructure 承接，不取消原职责。
+
+### 2. 首选运行拓扑与资源责任
+
+首选从 DSH 后端进程内单个可信 WorkNerve runtime 开始，Cordis 持有 runtime owner；Effect ManagedRuntime 候选管理内部任务/资源/Layer，而非双容器平行管理。浏览器客户端独立；CPU 重负载用有界可信 worker；经批准 Adapter 在独立受控子进程执行（OS 安全隔离仍需 ED06 实测）。DB 产品与驱动留单独决策；不得让同步数据库/大计算长时间占用宿主事件循环。若实际 H1/H3/H5 表明宿主资源干扰不可接受，或事务驱动需要独立线程/进程，则将**完整可信控制+事务协调所有者**迁至专属 worker/本地受信进程，保持 Promise/DTO 门面与相同业务契约；不随意把 fence 和事务拆成两个无共同线性化边界的服务。迁移前必须证明撤权顺序、可信 IPC、重启恢复及资源上限；不是无代价切换。
+
+```mermaid
+flowchart TD
+ subgraph UI[DSH browser]
+ V[React presentation / Atlas / conversation]
+ end
+ subgraph HOST[DSH trusted backend process - default]
+ G[Native Gateway / agent delivery guard]
+ O[Cordis WorkNerve owner]
+ M[Single Effect runtime candidate]
+ A[Application services]
+ F[Authorization + atomic commit coordinator]
+ J[Owned durable transaction store - DB TBD]
+ O --> M
+ G --> A
+ M --> A
+ A --> F
+ F --> J
+ end
+ V <-->|authorized snapshot / delta / command| G
+ A --> W[Trusted bounded compute worker - optional]
+ A --> X[Controlled adapter executor process]
+ X -->|approved operation request / result| B[Trusted ReadPort / credential broker]
+ B --> A
+ B --> S[Authorized source]
+ X --> P[Approved immutable Adapter artifact]
+ A --> D[DSH host execution/evidence bridge]
+ D --> G
+```
+
+图为运行时路径，不是 import 图；ReadPort/Broker 在受信 runtime 边界内，真正外部 I/O 仅获准操作。可信 worker 仅接收授权范围内、有 basis/fence、预算的不可变批量计算；返回结果必须在 owner 再检查，不能写权威数据库或自签 scope。Adapter 子进程无法用普通进程/worker/Node permission 宣称沙箱；没有真实 OS/宿主隔离证据仅按 ED06 信任策略允许已审代码，不可信路径 blocked。无全局 always-on 产品承诺：关闭 UI 不停止后台，宿主停止则默认停止。source/profile/partition instance 之间资源隔离，复用共享不可变制品，不能共享 cursor/可变授权缓存。scope 是生命周期而非 ACL。
+
+启动：composition → 验证配置/锁定制品 → 恢复事务/guard/epoch/generation/receipt → 检查真实身份权限 → 恢复各 source scheduler / perception cursor / due queue → 开放授权 facade；源失败局部降级，其余独立继续。停止：停止新 admission、阻断旧 scope/交付 → 停止来源调度和订阅 → cancel/等待或有界 drain → 未合作 executor 受控终止并核实 commit receipt → flush 必需持久状态 → dispose Effect scope → Cordis 解除剩余注册；状态机及实测超时留详细设计。宿主已知撤权首先立即堵住本地 delivery/admission；可信 fence 更新与 commit 在同线性化协调下竞争；成功撤权仅在必要持久更新已证后确认，失败保持 fail closed；迁移进程时不能声称异步消息传递本身使远端立即撤权。实际获准数据以 CTX/C08 判断，不能用 Effect cancellation 代替权限或确认事务结果。
+
+### 4. 实际纵向调用与开放边界
+
+```mermaid
+sequenceDiagram
+ participant S as Source
+ participant X as Adapter executor
+ participant R as Runtime
+ participant A as Authorization / transaction owner
+ participant C as Authorized Context
+ participant P as Perception
+ participant U as UI / Agent facade
+ R->>A: Authorize run and mint current fence
+ R->>X: Approved read/mapping unit
+ X->>R: Approved operation via ReadPort
+ R->>S: Brokered read
+ S-->>R: Observation
+ R-->>X: Allowed observation
+ X-->>R: Mapping candidates
+ R->>A: Validate and commit unit with fence
+ A-->>R: Durable receipt + change
+ R->>C: Wakeup / read authorized journal
+ C->>P: Authorized basis + affected dependencies
+ P->>A: CAS observation / receipt / cursor
+ A-->>P: Committed result
+ U->>C: Read or subscribe with verified caller
+ C-->>U: Authorized view / delta
+ Note over U,C: Agent destination check is separate from local UI
+```
+
+公开接口仅提供 CTX/PER 已确认 query/resolve/traverse/evidence/subscribe、binding、feedback 及明确查看 receipt；并沿 §9 提供授权 Presentation/Locator 注册与渲染能力候选。外部调用传 DTO/Result/AsyncIterable；可信入口核实身份和目的地并创建内部 scope，不能让模块从 JSON 自报权限。模块注册 UI 贡献不授予业务数据读取，专业模块不需要经过 Atlas；Agent 模型获得的 tool output 独立最小化及目的地判定，UI live data 不写入未知保留的会话历史。当前不暴露任意 SQL、原始 journal、通用 execute 或动态代码注册。后续关联新领域、操作/审批及 workflow 需新增相应领域契约并审查，非此次工程授权。
+
+### 5. 既有工程复用、验证与未决
+
+已核对基准仓库 tree 与 [ADR0001](../adr/0001-sim03-production-stack.md)：现有 src/sim03/runtime.ts 含 node:sqlite DatabaseSync、AdapterRuntime/Sim03Runtime；connector.ts 管 HTTP 及源类型、adapter.ts 有 mapSource/snapshot/Ajv；src/sim04/runtime.ts 直接复用 sim03 runtime/connector，rules.ts 持异构企业映射。现有测试 oracle 独立保留，已验收切片与在途任务不重写或移动。可审计复用 connector/mapping/schema 验证、事务和回归数据，逐项检查正式 C08/SEM/PER/CTX 的差异，不能把现有模拟结构当生产最终架构。上述候选目录未创建；原 A 的逻辑 DAG 已执行拓扑验证，B 的物理包与内部依赖仍须落实实际静态检查，未执行代码或宿主实验。
+
+未决：Effect A/B H1–H4 对照（§12），真实 DSH client/build/peer 兼容、业务权限送达与隔离，数据库单独选型（驱动、事务、迁移、日志、恢复），本地运行拓扑性能 H3/H5。若 Effect 不满足条件，只更改 runtime 实现与组合层，不改纯 core/SDK/DTO；若 TanStack 未证收益则不引入。TD-02 有包/依赖/责任证据，TD-03/04 部分接口和运行时序，TD-05/06 后续以现有 oracle/反例补细节，TD-07 领域优先软件组织方向已确认，仍需收敛数据库、关键接口及实证分支，TD-08 待详细设计及最终交接；不宣称理论完成、工程 Ready 或改变授权。下一轮集中完成数据库选型、核心类型/端口、实际提交/授权/感知调用链及失败恢复；局部可逆文件名由 Codex 实施。
+
