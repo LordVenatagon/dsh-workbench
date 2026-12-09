@@ -180,6 +180,16 @@ cd dsh-worknerve
 
 **查看冻结设计资产：** 用浏览器打开独立的 [Atlas HTML 原型](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html)。无需企业凭据，不修改冻结原件；GitHub 文件预览不等于浏览器运行。
 
+**运行现有工程切片（SIM03/04）：** 根 `package.json` 要求 Node ^24.16.0、pnpm 12.18.0，这是已验收历史切片的环境，不是未来 M1 工具链。在组织允许的依赖镜像下，从仓库根目录运行：
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm typecheck
+pnpm test
+```
+
+不包含 #10 封存验收、真实企业接入或正式产品验收。
+
 **运行参考回归：** 已验证环境为 Node.js 22.16.0、Python 3.13.5、jsonschema 4.26.0。使用现有 Python 环境或从组织允许的镜像安装 jsonschema。以下命令从根目录开始：
 
 ```sh
@@ -214,7 +224,10 @@ cd ../..
 | [reference/P2.1/](reference/P2.1/) | 领域逻辑、原型对照及 R01 修复候选 |
 | [reference/S1-RC02-05/](reference/S1-RC02-05/) | 协议候选、字段字典、迁移与合规验证 |
 | [reference/S2-SIM02/](reference/S2-SIM02/) | 动态模拟平台、SDK/Runtime 与 SQLite 参考 |
-| [docs/](docs/) · [evidence/](evidence/) · [archives/](archives/) | 规范、任务、历史测试证据与归档 |
+| [src/](src/) · [tests/](tests/) | 已验收 SIM03/04 切片、公开 fixture 与回归 |
+| [scripts/](scripts/) · [.github/](.github/) | 研发自举、Pages 与已有自动化 |
+| [docs/](docs/) | 统一导航、软件设计、领域契约及验收 |
+| [evidence/](evidence/) · [archives/](archives/) | 历史证据及原始交接包，非现行代码 |
 
 `reference/` 是验证资产，不是生产模块。生产技术栈与 Monorepo 结构经工程任务及 ADR 确认。ChatGPT 负责产品、理论、规范、任务及独立审计，Codex 负责已授权工程、测试及反馈，用户确认重大决策和验收；以 GitHub 作为共享事实来源，遵循 [开发治理](docs/DEVELOPMENT-GOVERNANCE.md)。
 
@@ -226,4 +239,4 @@ cd ../..
 
 ---
 
-[完整性清单](SHA256SUMS.txt) · [历史交接校验清单](docs/engineering-transition-1.0.SHA256SUMS.txt)
+[资产与完整性说明](docs/README.md#5-仓库资产与证据维护) · [历史部分校验清单（固定版本）](https://github.com/LordVenatagon/dsh-worknerve/blob/69a699ee4058cad4dc7f06c4e9936e6ea65de06c/SHA256SUMS.txt) · [初始交接校验清单（固定版本）](https://github.com/LordVenatagon/dsh-worknerve/blob/4791e4b9f9fb41379c9c772144ef841d9395079c/docs/engineering-transition-1.0.SHA256SUMS.txt)

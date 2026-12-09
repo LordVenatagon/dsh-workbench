@@ -180,6 +180,16 @@ cd dsh-worknerve
 
 **View the frozen design asset:** Open the standalone [Atlas HTML prototype](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html) in a browser. No enterprise credentials are needed. Do not modify the frozen original; GitHub file preview is not equivalent to running HTML.
 
+**Run the existing engineering slices (SIM03/04):** The root `package.json` requires Node ^24.16.0 and pnpm 12.18.0. This is the environment of the accepted historical slices, not the future M1 toolchain. Use an organization-approved mirror and run from the repository root:
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm typecheck
+pnpm test
+```
+
+These commands do not cover sealed #10 validation, real enterprise access or formal product acceptance.
+
 **Run reference regressions:** Verified environment: Node.js 22.16.0, Python 3.13.5, jsonschema 4.26.0. Use an existing Python environment or install jsonschema from an organization-approved mirror. From the repository root:
 
 ```sh
@@ -214,7 +224,10 @@ Each environment provides distinct evidence. GitHub supplies the development fac
 | [reference/P2.1/](reference/P2.1/) | Domain logic, prototype comparison and R01 candidate |
 | [reference/S1-RC02-05/](reference/S1-RC02-05/) | Protocol candidate, field dictionary, migration and conformance |
 | [reference/S2-SIM02/](reference/S2-SIM02/) | Dynamic simulation, SDK/Runtime and SQLite reference |
-| [docs/](docs/) · [evidence/](evidence/) · [archives/](archives/) | Specifications, tasks, historical evidence and archives |
+| [src/](src/) · [tests/](tests/) | Accepted SIM03/04 slices, public fixtures and regressions |
+| [scripts/](scripts/) · [.github/](.github/) | Development bootstrap, Pages and existing automation |
+| [docs/](docs/) | Single documentation map, software designs, domain contracts and acceptance |
+| [evidence/](evidence/) · [archives/](archives/) | Historical evidence and original handoff packages; not current code |
 
 Reference implementations are verification assets, not production modules. The production stack and monorepo structure require engineering tasks and ADRs. ChatGPT handles product, theory, specifications, tasks and independent audits; Codex handles authorized engineering, tests and feedback; the user approves major decisions and acceptance. GitHub is the shared source of truth; see [development governance](docs/DEVELOPMENT-GOVERNANCE.md).
 
@@ -226,4 +239,4 @@ The repository has no open-source license. It contains synthetic test data, comm
 
 ---
 
-[Integrity manifest](SHA256SUMS.txt) · [Historical handoff checksums](docs/engineering-transition-1.0.SHA256SUMS.txt)
+[Asset and integrity guidance](docs/README.md#5-仓库资产与证据维护) · [Historical partial checksums (fixed version)](https://github.com/LordVenatagon/dsh-worknerve/blob/69a699ee4058cad4dc7f06c4e9936e6ea65de06c/SHA256SUMS.txt) · [Initial handoff checksums (fixed version)](https://github.com/LordVenatagon/dsh-worknerve/blob/4791e4b9f9fb41379c9c772144ef841d9395079c/docs/engineering-transition-1.0.SHA256SUMS.txt)

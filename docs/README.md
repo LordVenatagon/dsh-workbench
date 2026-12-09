@@ -9,7 +9,7 @@
 | 产品定位与长期目标 | [PRODUCT-VISION](PRODUCT-VISION.md) |
 | 产品版本、范围及工程演进 | [PRODUCT-ROADMAP](PRODUCT-ROADMAP.md) |
 | 总体架构基准 | [Architecture Baseline 1.0](../baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)；现行领域修订见下表 |
-| 统一软件架构及工程交接 | [Phase III J06](research/SOFTWARE-ARCHITECTURE.md#j06)（最终审阅候选、待确认事项、T-DoD、工程接手索引）；各 DD01–12、J01–05 原细节见同文件。不等于正式 Theory Complete 或工程授权。 |
+| 统一软件架构及工程交接 | [Phase III J06](research/SOFTWARE-ARCHITECTURE.md#j06)（最终审阅候选、待确认事项、T-DoD、工程接手索引）；各 DD01–12、J01–05 原细节由入口指向 [现行软件设计卷](architecture/software/) 与 [历史研究](research/SOFTWARE-RESEARCH.md)。不等于正式 Theory Complete 或工程授权。 |
 | 决策、理论工作流、T-DoD、资产治理 | [DEVELOPMENT-GOVERNANCE](DEVELOPMENT-GOVERNANCE.md) |
 | 第一代发布门槛 | [FIRST-RELEASE-GATES](FIRST-RELEASE-GATES.md) |
 | 共享架构图（可维护原源） | [中文](architecture/README.md) / [English](architecture/README.en.md) |
@@ -46,3 +46,20 @@
 ## 4. 维护方式
 
 优先更新现有权威文档，在专题主入口登记独立资产；不按对话轮次新增平行规范。共享设计在其所有者文件修订，其他专项引用；历史使用固定 Git commit 链接和 ADR，不复制一整套历史设计到新目录。具体新增、归档与收尾规则以 [GOV-002 §8.7](DEVELOPMENT-GOVERNANCE.md#87-理论资产组织与增量维护) 为准。保留原文件路径、ID、图源与冻结资产，不为目录整齐牺牲可追溯性。
+
+## 5. 仓库资产与证据维护
+
+| 路径 | 资产归属与使用方式 |
+| --- | --- |
+| `src/`, `tests/` | 已验收 SIM03/04 合成工程与公开回归；正式骨架另按 J04 获准实施 |
+| `docs/architecture/software/` | 软件详细设计分卷，唯一状态与入口为 [J06](research/SOFTWARE-ARCHITECTURE.md#j06) |
+| `docs/architecture/`, `docs/adapter/` | 原共享图、专项图及契约，不按会话复制 |
+| `docs/research/` | 研究、取舍和历史证据；旧 SOFTWARE-ARCHITECTURE 路径保留为兼容入口 |
+| `baseline/` | 冻结原件、产品意图、未被替代的基准；不得机械重命名、覆盖或改哈希 |
+| `reference/` | 自包含参考包、rc.2 schema、独立 Python oracle；保留同字节副本的复现边界 |
+| `archives/`, `evidence/`, `docs/reports/` | 原始交接包、日志、验收及审计历史；不是新任务或现行规范 |
+| `scripts/`, `.github/` | 研发自举、Pages 及现有自动化；正式 CI 与 #10 合流另获授权 |
+
+**完整性与可复现性。** 根 `SHA256SUMS.txt` 是历史部分清单，最后更新见 [69a699ee](https://github.com/LordVenatagon/dsh-worknerve/blob/69a699ee4058cad4dc7f06c4e9936e6ea65de06c/SHA256SUMS.txt)；不覆盖完整 main，不得当作当前全仓校验或重签历史证据。初始交接清单以 [4791e4b](https://github.com/LordVenatagon/dsh-worknerve/blob/4791e4b9f9fb41379c9c772144ef841d9395079c/docs/engineering-transition-1.0.SHA256SUMS.txt) 为固定来源。冻结 Atlas、S1、SIM02 各保留独立清单；以对应固定资产与工具的实际字节/换行规则验证，不将 Git blob SHA 当作 SHA-256。当前开发树使用固定 Git commit、实际测试命令、CI 运行及产物摘要追溯，正式发布清单在实际发布时生成验证。
+
+**仓库整理基准 `8eb59ff`（2026-12-09）。** Git tree 209 个文件、22,367,360 字节，16 组相同 blob；根旧清单 162 条路径均存在，其中 150 条与最后更新提交 blob 一致、12 条已变化、46 个当前文件未列入（不计清单自身）。非重新计算 SHA-256 的结论。保留原参考包、归档及冻结资产；按职责拆卷，不新增软件语义、工程任务或门槛。11 个分支中 PR21/27 head 保护；其余旧分支须核实合并及证据引用，未授权不删除。公开仓库未选许可证，公开可读不等于开源许可；许可、发布、分支保护与 CI 变更另经用户决策。未运行工程回归、Mermaid 渲染、完整外链及真实浏览器验证。

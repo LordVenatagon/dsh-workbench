@@ -1,0 +1,796 @@
+# WorkNerve — 软件架构研究与历史演进证据（§1–10）
+
+[统一软件设计入口 / J06](SOFTWARE-ARCHITECTURE.md#j06) · [项目文档导航](../README.md)
+
+**属性：** 研究与历史证据，不是平行实施规范。
+
+原章、图源、契约和证据来自 [拆卷前固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/8eb59ff28d337503f78fa69b64fd9517ffcec8d6/docs/research/SOFTWARE-ARCHITECTURE.md#研究与历史演进证据)；本次仅按职责拆卷，不变更设计。
+
+## 研究与历史演进证据
+
+以下保留 §1–10 源码对照、初期候选、取舍、完整设计图及反例。这部分用于解释来源、检验后续重大变更与追溯已接受方向，不作为与 §12–13、DD01–12 并列的实施规范。仍有效的 DSH-native、TypeScript 优先/Rust 按需等明确 Accepted direction 不因位置改变而失效；具体边界以产品路线和现行设计为准。旧技术方案及已被替代的结构候选不得绕过当前明确修订。
+
+### WorkNerve — 正式软件架构源码研究
+
+原文标题锚点及研究范围保留。原探索起始基准 `3f67267b61d381828974fdb24970e55bb7e7a3e3`；关联 TD-02/03/04/05/07。研究原始状态和完整历史索引见[整理前版本](https://github.com/LordVenatagon/dsh-worknerve/blob/978284a143d26b65f1950a27997df514b51e59be/docs/research/SOFTWARE-ARCHITECTURE.md)。本节不替代领域契约、市场研究或正式决策。
+
+### 探索方式（2026-12-08，用户明确）
+
+当前处于正式软件设计阶段，优先寻找最佳长期结构，不以现有模拟代码、短期迁移成本或先前研究候选限制探索；允许重新比较框架、模块化方式、存储与运行机制，考虑直接复用经许可及兼容审查的成熟开源实现，允许推翻未确认候选。先从最终形态及第一大版本完整闭环推演理想架构，再按当前交付切片裁剪；不以暂不实施某能力作为否定其结构价值的理由。工程复杂度和资源成本仍作为最终选型比较项，而非探索阶段一票否决。后续研究直接给出首选方案、真实调用与数据结构、备选及关键反例，避免反复列出无结论的候选。既有已确认业务语义、安全、协议和发布基准保持有效；有证据的重大改进按 GOV-002 提案审查。本条只调整探索方法，不确认具体技术选型，不扩大工程授权或提前实现远期功能。
+
+## 1. 内核、宿主与模块组织
+
+### 固定源码证据
+
+- VS Code（仓库 MIT）：[固定提交](https://github.com/microsoft/vscode/tree/23b94fbe23629aac2378d692c7e7d6f698ac19fb)。[workbench.common.main.ts](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/workbench.common.main.ts)、[web main](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/workbench.web.main.ts)、[desktop main](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/workbench.desktop.main.ts)、[instantiation.ts](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/platform/instantiation/common/instantiation.ts)、[workbench.ts](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/browser/workbench.ts)、[extensionHostKind.ts](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/services/extensions/common/extensionHostKind.ts)。common 与 web/desktop 装配不同实现；registerSingleton 支持延迟/立即实例化；startup 先装配服务再初始化布局、贡献注册、监听与恢复；扩展位置有 LocalProcess、LocalWebWorker、Remote。借鉴环境隔离及组合入口，不照搬全局注册器、庞大扩展 API；独立进程不是自动的安全沙箱。
+- Actual Budget（仓库声明 MIT，core package.json 声明 ISC，逐文件许可仍须核实）：[固定提交](https://github.com/actualbudget/actual/tree/44146e8124454362f589a9dcb8d03440f7bb8e30)。[core package.json](https://github.com/actualbudget/actual/blob/44146e8124454362f589a9dcb8d03440f7bb8e30/packages/loot-core/package.json) 按 electron/api/default 条件选择 fs/fetch/sqlite/connection 实现；[app.ts](https://github.com/actualbudget/actual/blob/44146e8124454362f589a9dcb8d03440f7bb8e30/packages/loot-core/src/server/app.ts) 组合业务 handler、检查重名、启动与取消服务；[main.ts](https://github.com/actualbudget/actual/blob/44146e8124454362f589a9dcb8d03440f7bb8e30/packages/loot-core/src/server/main.ts#L134-L157) 组合 accounts/transactions/budget/sync 等领域 app；[mutators.ts](https://github.com/actualbudget/actual/blob/44146e8124454362f589a9dcb8d03440f7bb8e30/packages/loot-core/src/server/mutators.ts#L42-L125) 区分写处理器，串行写入并在 close 时排空。借鉴领域内聚、类型化门面、平台依赖可替换、短事务写边界；不继承全局可变上下文、通用 DB 暴露、全局串行网络或双向同步权威。
+- Backstage（Apache-2.0）：[固定提交](https://github.com/backstage/backstage/tree/82bab42cc2b5a71886d2530332d30be34aeb750e)。[createBackendModule.ts](https://github.com/backstage/backstage/blob/82bab42cc2b5a71886d2530332d30be34aeb750e/packages/backend-plugin-api/src/wiring/createBackendModule.ts) 区分注册扩展点和 init，拒绝重复 init 及 init 后注册；[ServiceRegistry.ts](https://github.com/backstage/backstage/blob/82bab42cc2b5a71886d2530332d30be34aeb750e/packages/backend-app-api/src/wiring/ServiceRegistry.ts) 区分 root/plugin 服务，检查循环依赖；[BackendInitializer.ts](https://github.com/backstage/backstage/blob/82bab42cc2b5a71886d2530332d30be34aeb750e/packages/backend-app-api/src/wiring/BackendInitializer.ts#L486-L554) 模块依扩展关系拓扑初始化、插件后启动，[stop](https://github.com/backstage/backstage/blob/82bab42cc2b5a71886d2530332d30be34aeb750e/packages/backend-app-api/src/wiring/BackendInitializer.ts#L686-L731) 先 root beforeShutdown、再插件 shutdown、最后 root shutdown；[catalog extension points](https://github.com/backstage/backstage/blob/82bab42cc2b5a71886d2530332d30be34aeb750e/plugins/catalog-node/src/extensions.ts) provider/processor/validator 由契约扩展。借鉴显式注册、依赖闭合、启动失败范围与可回收生命周期，不引入通用插件市场、动态模块加载或将普通业务服务都插件化。
+
+### 综合候选（未确认）
+
+按领域垂直内聚、按运行环境装配；共享协议窄而稳定；仅真正需要外部扩展的 Adapter 使用独立 SDK 与隔离执行。领域模块的公开业务接口和内部实现分离，基础设施通过窄端口注入；不把通用 service/controller/repository 层变成全局业务集合。核心由可信组合入口显式创建；不要求实现通用 DI 框架。UI 和 Agent 消费同一授权 Context（PER/CTX），不得使用外部 Adapter SDK 访问原始存储。平台端口、API 门面、实际进程与 npm 包数量是不同决策。
+
+```mermaid
+flowchart TD
+  H[DSH host composition] --> W[Atlas client]
+  H --> A[Agent bridge]
+  H --> S[Trusted application composition]
+  W --> P[Perception API]
+  A --> C[Context API]
+  A --> P
+  P --> C
+  C --> F[Canonical authorized read]
+  S --> F
+  S --> R[Runtime and control]
+  R --> F
+  R --> K[Controlled execution port]
+  K <--> E[Approved Adapter isolated execution]
+  E --> SDK[SDK and Protocol]
+  S --> I[Platform port implementations]
+  F --> I
+  R --> I
+  B[Builder and independent Validator] -. approved immutable artifact .-> E
+```
+
+图是运行/消费关系候选，不是最终 import DAG；F 的写接口仅 Runtime 可信提交边界使用，Context 只持授权 read port。具体所有权遵从 C08、SEM、PER、CTX 与 T05。当前只实现已确认 DSH 场景；独立可测试内核不是新增第二宿主产品。后台是否能独立于 UI 生存取决于 DSH 实证，禁止假设 Web 页面存活等于后台常驻。
+
+候选生命周期：可信 host composition 创建基础设施/当前授权与版本栅栏、恢复实例与提交记录、开启 Context 与可用源 Runtime，Perception 建立合法初始视图，再装配 UI/Agent 消费；源实例可独立失败，核心授权不可用则相关输出 fail closed。UI 卸载只销毁自身订阅、动画、观察状态，不自动停止服务；真实宿主若无后台能力则明确降级/阻塞必要验收。关停先停止接受新运行并阻断待交付，取消在途采集、完成或回滚短事务、按依赖逆序释放资源；不得在撤权后排空旧数据到消费者。逻辑细节由原 ED05/C08/PER/CTX 所有者维护。
+
+静态反例（待独立测试设计）：①关闭 UI 后获准源发生变化，重开时当前视图可恢复、不重复实时提醒；②两个不同源之一失败，另一合法源继续工作；③权限变更与 Mapper 返回交错，旧结果不得提交/发布；④ Adapter 候选尝试读取 DB 或凭据，可信隔离必须拒绝，单独进程不算通过；⑤新增 Adapter 不需要修改 Context/Atlas 业务实现，新增可观察类型仍走 rc.2 扩展与兼容机制；⑥核心服务依赖形成循环或缺失必需依赖，装配失败且无未释放后台任务。无需全局网络串行、通用事件总线、微服务或未来能力空模块。
+
+未决：正式包与进程边界、可信宿主生命周期/调用通道、隔离机制、数据内核/事务及事件消费；先研究 SDK/插件、数据持久化和感知，再综合确认。上游为静态源码抽样，未构建、运行、做 benchmark、验证 DSH 或依赖准入；未复制上游源码到项目，不把候选当 Accepted。
+
+## 2. 第一大版本完整闭环反向约束（用户明确目标，具体设计 Proposed）
+
+用户要求现有纯需求感知软件结构不能因同一大版本后续功能而被推倒。完整版本是架构验证范围，Connected Perception 仍是当前实施范围。[产品路线](../PRODUCT-ROADMAP.md) 是功能范围权威；[SEM-002/005/006](../BUSINESS-SEMANTICS.md)、[C08](../adapter/T02-INTEGRATION-CONTRACT.md)、[PER](../PERCEPTION-ARCHITECTURE.md)、[CTX](../BUSINESS-CONTEXT.md)、[T05 A03/A08](../INTEGRATION-LIFECYCLE.md)、[E01–04](../INTELLIGENT-EVOLUTION.md) 是既有约束。本节只定义软件演进候选与反向验证，不新增正式协议、未来接口或工程任务。
+
+```mermaid
+flowchart TD
+ subgraph APP[应用]
+ W[需求感知 Atlas]
+ A[基础 Agent 关联]
+ TW[任务工作台 / 全局任务浮窗 · 后续]
+ end
+ subgraph DOMAIN[独立领域能力]
+ P[Perception]
+ C[Context]
+ WS[任务工作空间 · 后续]
+ WF[动态工作流 · 后续]
+ EX[协作执行与授权写入 · 后续]
+ V[完整结果验证 · 后续]
+ end
+ subgraph BASE[共享基础与当前治理能力]
+ F[Canonical / 稳定身份 / 关系]
+ SEC[授权与凭据]
+ E[事件、证据及版本]
+ G[资产治理与反馈]
+ end
+ subgraph SOURCE[接入与资源]
+ AR[公共与企业 Adapter]
+ SR[系统级 Adapter / 系统资产 · 后续]
+ end
+ W --> P
+ A --> C
+ A --> P
+ TW --> WS
+ TW --> P
+ WS --> C
+ WS --> WF
+ WF --> EX
+ EX --> V
+ EX --> SEC
+ EX --> SR
+ V --> E
+ V --> G
+ P --> C
+ C --> F
+ C --> SEC
+ C --> E
+ C -.未来授权资源消费.-> SR
+ AR -->|可信 Runtime 提交| F
+ SR -->|复用资产治理| G
+ SR --> SEC
+ F --> E
+```
+
+图为能力调用/数据关系而非 import DAG；各能力由宿主装配及窄 Platform ports 支撑。当前不创建后续方框对应的包、表或服务；现有基础证据回流 CTX-05 不依赖后续完整验证模块。系统级 Adapter 与平台 Adapter 不先假定同一 SDK 或生命周期，仅共享确已稳定的资源引用/安全/资产治理语义。
+
+| 后续能力 | 现在必须保持的接缝 | 后续变化的局限 |
+| --- | --- | --- |
+| 完整任务工作台、跨需求依赖、全局任务浮窗 | EntityRef 与 Relation 稳定；Context 不以需求根/Atlas DTO 为唯一查询入口；PER 个人观察与视图分离 | 新任务投影、查询、交互及依赖规则；不重写需求采集/授权/事实解析 |
+| 系统级 Adapter | 资产版本、资源归属与权限分离；连接描述与秘密分离；系统资源不依赖需求生命周期 | 新系统资产类型、资源访问及必要 Context 扩展；不强迫继承现有采集 SDK，不改现有企业 Adapter 语义 |
+| 动态任务划分与工作流 | 外部 Task、Binding、WorkScope、可证执行锚点、计划/事实/感知区分；Context 可授权读取目标 | 新计划与运行状态的独立所有者；不把流程节点/Agent run 强行当企业 Task，不将调度塞入采集 Runtime |
+| Agent 协作及授权写入 | 原 CTX 归因、资源级授权语义、证据与正式事实权威分离 | 新执行控制、审批、受控操作、结果核实；不让 read token 自动拥有 write 权限，不让 UI/Agent 直接更新 Canonical |
+| 产物验证及知识演进 | CTX-05 证据阶梯、ED07 反馈与人工核实、不可变版本 | 新验证规则/执行产物与系统知识，不修改旧事实或自动发布 Adapter |
+
+核心原则：按所有权划分状态。企业事实由来源权威及可信协调承接；本地个人观察由 PER；任务/流程未来本地计划及运行记录归新增领域，不虚构其最终类型；会话和执行证据沿 CTX；系统长期资产按 T05 和未来专项治理。未来确有权威本地工作对象需单独设计其权威和映射，不提前修改 rc.2。不要求未来只新增文件：允许增量扩展公开契约、新迁移、组合入口及受影响投影，但必须保留已确认语义与既有独立回归；破坏性变化需明确 ADR、兼容及迁移路径。禁止核心引用未来执行实现、全局 service locator、通用万能实体或无主事件总线。
+
+贯穿反例（合成）：REQ-050 正式状态为开发中，来源 A 的任务 TASK-7 关联需求；后续任务工作台打开 TASK-7，经既有 Binding/Locator 定位会话，按授权 Context 关联系统 S 的开发环境描述（系统资产独立于需求）。工作流产生本地执行计划，Agent 运行产生 MR 和测试证据，验证通过仅说明该验证通过；若尝试企业正式写入，必须通过未来独立批准的操作能力及资源权限，回执与来源确认分别记录。来源未确认正式验收时 Atlas 仍显示原状态；当可信来源提交正式状态变更，现有 PER 与 Atlas 依原规则更新，不依赖工作流。移除后续执行能力后原只读闭环仍成立。
+
+```mermaid
+sequenceDiagram
+ participant W as Task Workbench (future)
+ participant C as Context
+ participant X as Workflow / Action (future)
+ participant S as System Resource (future)
+ participant E as Evidence / Feedback
+ participant R as Trusted Adapter Runtime
+ participant F as Canonical
+ participant P as Perception / Atlas
+ W->>C: authorized subject and binding lookup
+ W->>X: request approved work
+ X->>S: check resource and operation authority
+ S-->>X: authorized result or denial
+ X->>E: record attributable evidence
+ E-->>P: authorized evidence signal (CTX-05)
+ Note over F,P: evidence is not source acceptance
+ X-->>R: future authorized source change is observed separately
+ R->>F: validated authoritative commit
+ F-->>P: through authorized Context
+```
+
+候选结构验证：V1 不装后续模块仍可启动/查询/感知；V2 新任务视图不绕过 Context，既有需求视图和观察 ID 不变；V3 系统资产独立于需求删除/归档，未授权不泄漏名称/数量；V4 任务计划、绑定、Agent 成功、审批通过均不等于正式完成；V5 新执行模块故障不停止可用只读源；V6 老企业 Adapter 在不使用新增能力时按旧契约继续运行；V7 原 rc.2/FR/P2/EP 回归不改变独立预期。未来设计必须提供可执行兼容验证及受影响接口/迁移清单。测试仍为候选而非已运行证据。
+
+待确认：上述接缝及候选依赖边界；后续插件、数据内核、感知及 UI 研究以此完整大版本反向约束检验，最终综合架构确认前不冻结目录或框架。多企业观察与外部 Agent 宿主兼容仍为第二大版本候选，不扩大当前范围。
+
+## 3. 长期演进反向检验与插件、SDK 源码研究
+
+长期设计尺度见 [产品愿景](../PRODUCT-VISION.md#长期架构约束与设计尺度)。以下候选面向 TD-02/03/04/05/07；不重开 T02，不替代 ED01/03B/06 或 C08，不新增授权。远期检查：独立宿主可替换桥接、不同企业安全分区、模型可替换与确定性运行、认知资产可独立版本、部署变更不强迫领域模型变更；不要求当前实现多宿主、多企业、分布式或未来工作流。
+
+### 源码证据（固定提交）
+- Backstage Apache-2.0：[GitHub catalog module](https://github.com/backstage/backstage/blob/c6b22d3d3323d28c1bbd04ecc0400ab0e5898fcf/plugins/catalog-backend-module-github/src/module/githubCatalogModule.ts) 声明 pluginId/moduleId 与 init deps，注入 provider/analyzer 并绑定事件桥启动/关闭；[connectEntityProviders](https://github.com/backstage/backstage/blob/c6b22d3d3323d28c1bbd04ecc0400ab0e5898fcf/plugins/catalog-backend/src/processing/connectEntityProviders.ts) 给 provider 窄 connection，按 provider sourceKey 验证 envelope，在可信 DB transaction 应用 full/delta 原始实体变化。借鉴注册和受控写入边界；不能把 provider 自报 full 当真实完整覆盖，不能把 provider 注册或同进程依赖注入当沙箱；不直接复用其完整目录及权限模型。
+- DevLake Apache-2.0：[plugin_task.go](https://github.com/apache/devlake/blob/c6bc53ea0963adc4b4ad04691c28097883ba2900/backend/core/plugin/plugin_task.go) SubTaskMeta 声明依赖、输入/产出表与恢复行为；[issue_collector](https://github.com/apache/devlake/blob/c6bc53ea0963adc4b4ad04691c28097883ba2900/backend/plugins/github/tasks/issue_collector.go)、[issue_extractor](https://github.com/apache/devlake/blob/c6bc53ea0963adc4b4ad04691c28097883ba2900/backend/plugins/github/tasks/issue_extractor.go)、[issue_convertor](https://github.com/apache/devlake/blob/c6bc53ea0963adc4b4ad04691c28097883ba2900/backend/plugins/github/tasks/issue_convertor.go) 真实 raw→tool→domain 流水线，转换阶段支持字段配置优先于标签匹配，ID 含 connection；[hub.go](https://github.com/apache/devlake/blob/c6bc53ea0963adc4b4ad04691c28097883ba2900/backend/core/plugin/hub.go) 支持 build-time 注册及同名覆盖。借鉴通用分页、阶段分工、依赖及配置规则；拒绝插件直接 GetDal 写正式表、同名覆盖、把 CLOSED 一律映射 DONE 为企业完成、复用 connection 作为 Canonical 稳定身份。Tool layer 可以仅是 Adapter 内类型化临时解析，不强制三套持久表。
+- VS Code MIT：[extensionHostProtocol](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/services/extensions/common/extensionHostProtocol.ts) version、扩展描述快照/delta、Ready/Terminate、VersionMismatch；[extensionHostManager](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/services/extensions/common/extensionHostManager.ts) 管理 RPC 与启动状态。借鉴执行通道独立、版本协商和失败清理；不复制通用扩展宿主或将进程隔离视为恶意代码安全边界。
+
+### 综合候选：三类扩展，不构建万能插件
+
+内部领域模块随核心软件组合；外部 Adapter 独立制品与 SDK；知识资产独立版本治理，可为纯数据或经批准的确定性规则代码。未来系统资产、任务、执行各自专项确定契约；共享治理不等于共同 SDK 或权限。当前 Adapter SDK 只实现 ED01/C08 的契约及纯 helper；SDK 不导出 Runtime/DB/CredentialBroker/UI，不向 Mapper 注入网络、系统时钟、模型、任意文件能力。公共 Adapter 和企业扩展组合精确版本，不允许覆盖全局注册表或导入私有核心。外部代码执行信任分级、真实隔离要求及不满足时阻断按 ED06；不预先指定 sandbox/IPC/npm 包数量。
+
+```mermaid
+flowchart TD
+ subgraph DEV[独立认知开发]
+ B[Inspector / Builder] --> V[独立 Validator / 审批]
+ V --> A[不可变制品]
+ end
+ subgraph TRUST[可信控制与运行]
+ G[Registry / Instance / Auth] --> R[Runtime]
+ A --> G
+ R --> P[ReadPort / Broker]
+ P --> S[企业源]
+ R --> Q[可信校验与权威协调]
+ Q --> F[Canonical commit]
+ F --> C[授权 Context]
+ end
+ subgraph EXT[受控执行域]
+ K[Connector] --> X[平台记录解析]
+ X --> M[Mapper / 已批准规则]
+ SDK[SDK / Protocol]
+ K --> SDK
+ M --> SDK
+ end
+ R -->|获准读取上下文| K
+ K -->|已批准 operation| P
+ K -->|RawObservation / coverage| R
+ R -->|已验证输入与固定时间| M
+ M -->|候选事实、关系、证据| R
+ R -.诊断与获准反馈.-> B
+```
+
+图为逻辑交互；平台解析可在 Connector 或 Mapper 内部按数据契约分工，图中 X→M 不表示绕开 Runtime 验证直接传递；具体以 ED01 调用时序为准。分发 artifact 与个人实例、authorizationPartition、accessEpoch、generation 分离。编译依赖：Adapter→SDK→Protocol；Runtime→SDK/可信 Store ports；Context→授权读 ports；Builder→SDK 模板和验证器；不存在 Runtime→Builder 或 SDK→Runtime。新能力需经已有 Manifest/Capability、独立批准、依赖闭合及旧消费者回退路径，未知能力不得导致静默提权或全量对账。
+
+合成反例：企业 A/B 同用公共 GitHub Adapter，A 将 closed 映射待测试、B 将其映射完成（按各企业真实权威核实）；共享公共采集组件、各自精确扩展及规则版本，独立身份/授权/水位。A 升级映射不改变 B；旧版本在途结果受 generation/epoch 栅栏阻断；未完成分页不准宣称全量；验证失败不得发布候选。后续系统知识资产不需要改现有读取 SDK；未来写能力单独批准及设计，不扩展当前 ReadPort 为任意 execute。验收候选：版本不兼容拒绝、未知能力安全回退、重名不能覆盖、缺依赖独立拒绝、插件无 DB/秘密访问、撤权后不提交/发布、旧只读 Adapter 在新核心兼容范围内仍正常。沿用 C08/ED06 独立验收，不增加 FR/EP；实际隔离、包格式、运行边界和性能未实证。
+
+研究状态：上述为静态源码对照，未执行上游代码、未引入依赖、未锁定新 SDK ABI。下一轮研究持久化/增量/事务（CouchDB、OpenMetadata 等），以完整第一大版本和长期原则反向检验。
+
+## 4. DSH 原生软件架构与 WorkNerve 宿主承接
+
+研究状态：2026-12-08，静态源码对照 / Proposed；宿主能力优先复用，不扩大第一大版本 DSH 原生范围，不重开 T04，不改变 FR/P2/EP。DeepSeek Harness 官方 [da0d984](https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8)，另一个桌面项目 Dataelement DSH Desktop [edcbafc](https://github.com/dataelement/dsh-desktop/tree/edcbafcdd8e792a87d3029865ed4c4fe977df06b)，两仓根许可声明 MIT，不视为所有子包或商业功能许可已经核实。固定源码不是用户实际安装版本或发行 tag，不能推断旧版本 API 兼容。
+
+### 原生架构证据
+- [官方架构](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md)、[Cordis 入门](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md)：服务注入、可替换插件、类型化事件、可逆 effect，Profile/Bundle 有序 patch；[base patch](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/cordis.patch.yml) 激活依赖服务就绪而非 YAML 行序；[web-app patch](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/web-app/cordis.patch.yml) 组合 Web 特有能力。宿主 Profile 可组合，核心 AgentLoop 也可替换。借鉴 capability seam、显式依赖、可撤销注册和装配入口；不将 Cordis 变成 WorkNerve 业务领域的必需框架。
+- [AgentLoop](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/index.ts#L284-L352) 注入 agents/sessions/llm/tools/systemPrompt/sessionProjections/sessionData，effect 注册 factory 与 ownership.dispose；[SessionStore](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session-store/src/index.ts) 持久会话 append 与插件记录；[Scope](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/scope/src/index.ts) 作用域身份及可等待 dispose。区分持久 session/event、活跃 agent/*、能力拦截事件，非所有事件都持久；DSH Scope 管 Agent 注册可见性与生命周期，不等同企业 ACL。
+- [WebServer](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host/webserver/src/index.ts) 路由注册、默认 required admission 与 Peer；[Gateway](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/src/index.ts) typert/remoteAccess、请求与事件授权；[Client Modules](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/src/index.ts) 扫描 dsh.client 双端入口并装配浏览器图。复用已有可信宿主入口候选，不再造通用 HTTP/RPC、插件市场和会话 UI；宿主准入后还需 WorkNerve 对业务数据、授权分区、模型交付进行独立校验。不得用旧 profile 默认信任推断当前权限。
+- [Jobs](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/jobs.zh.md) 通用后台执行记录和终态，可能在 turn/end 后结算，缺终态不得补造；[Schedule](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/src/index.ts) 宿主级任务、时间及持久状态，官方 [文档](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/schedule.zh.md) 说明其核心投递语义为 Session inbox 与回执而非任意后台采集调度；[Workflow](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/workflow.zh.md) 是可选执行引擎，模型 JS 脚本+JSON meta/args+parent Agent，通过 PTC 运行并启动 subagent，支持取消、结果状态和子 Agent 上限，phases 只供进度展示。后续业务工作流的任务分解、系统知识、授权/审批、证据和正式事实仍由 WorkNerve 负责；DSH 承接执行机制候选，不先造第二 AgentLoop/通用 Agent 调度器，不把 DSH Workflow result 当企业验收。是否适合确定性 Adapter 调度须实测，不能每次同步唤醒 LLM。
+- Dataelement Desktop [workbench index.js](https://github.com/dataelement/dsh-desktop/blob/edcbafcdd8e792a87d3029865ed4c4fe977df06b/packages/dsh-desktop-workbenches/index.js) 注册 connection.fetch 路由、可选工具/管理器；[client.js](https://github.com/dataelement/dsh-desktop/blob/edcbafcdd8e792a87d3029865ed4c4fe977df06b/packages/dsh-desktop-workbenches/client.js#L1339-L1430) register/ownsSession/open 等；[package.json](https://github.com/dataelement/dsh-desktop/blob/edcbafcdd8e792a87d3029865ed4c4fe977df06b/packages/dsh-desktop-workbenches/package.json) 双端入口及精确宿主 peer 范围；[内置开发规范](https://github.com/dataelement/dsh-desktop/blob/edcbafcdd8e792a87d3029865ed4c4fe977df06b/packages/dsh-desktop-workbenches/development-guide.zh.md) 是 2026-10-27 离线快照，本次未核实官网最新版，不作为安装验收规范。desktopWorkbenches.register 与原生会话 ownership 只在该宿主确认，不假定普通 DSH Web 具有此服务或与当前 Harness master 相容。Workbench ownership 不替代 CTX 的多对多 Binding。
+
+### 综合宿主候选
+```mermaid
+flowchart TD
+ subgraph D[DSH 原生能力]
+ HOST[Profile / Cordis]
+ WEB[Web / Gateway / Client Modules]
+ AG[Agent / Session / Tool / Workflow / Jobs]
+ HOST --> WEB
+ HOST --> AG
+ end
+ subgraph W[WorkNerve]
+ CLIENT[Atlas client / optional Desktop registration]
+ BR[DSH Host Bridge / composition]
+ CORE[可信领域内核]
+ PER[Perception / Context]
+ RT[Adapter Runtime / Control]
+ F[Canonical / Evidence]
+ CLIENT --> BR
+ BR --> CORE
+ CORE --> PER
+ CORE --> RT
+ RT --> F
+ PER --> F
+ end
+ WEB <-->|受控调用 / UI| CLIENT
+ AG <-->|真实执行与会话证据| BR
+ HOST --> BR
+ RT <-->|窄 SDK / ReadPort| EXT[获准企业 Adapter]
+```
+候选原则：Cordis 仅用于当前 DSH adapter/装配入口和宿主生命周期；领域模块构造函数与端口可独立测试，不在核心导入 ctx/DSH 包；Adapter SDK 不依赖 DSH，更不让企业 Adapter 直接挂入全权 Cordis context。UI 和后台运行有独立生命周期，宿主插件卸载必须解除注册、停止新运行、取消或排空受控在途工作并回收，已知撤权立即阻断交付。DSH 自身 sandbox 用于实际获准执行场景；能否隔离企业生成代码需 ED06 真实 Windows/目标宿主负例，未验证不得执行不可信代码。未来工作流通过 WorkNerve 业务规划与授权执行端口复用 DSH workflow/subagent（实际兼容后），而非绑定 DSH workflow script 为唯一业务计划格式。
+
+宿主实证仍需确认：实际安装 DSH/Node/profile/插件 API 和 Web/另一个 Desktop 版本；可用的 scoped session/event replay 与定位、可信 Peer 和实际模型目的地、UI 关闭后后台持续性、卸载/重载资源清理、企业 Adapter 安全隔离、凭据与持久化。复用宿主能力不降低现有 FR/EP/CTX 预期；没有能力时依据原契约降级/阻断。只读源码审查，未运行或安装任何上游包，未选定 Cordis 为 WorkNerve 核心框架，未更改工程授权。后续数据内核、事件及 UI 研究加入 DSH 的 storage/session projection、gateway 和 client 模块源码对照，仍以领域职责和真实适用性决策。
+
+
+### 第一大版本 DSH-native 深度融合策略（Accepted direction，2026-12-08）
+
+用户提出第一大版本与 DSH 的绑定深度问题；结合本节宿主源码证据及 §9 开放业务空间/会话 UI，用户明确认可 **产品原生深度融合、运行能力优先复用、领域权威与依赖方向独立**；产品方向权威见 [路线](../PRODUCT-ROADMAP.md#第一大版本宿主策略accepted-direction2026-12-08)，以下具体实现及验证仍为候选。不是将 WorkNerve 降为 MCP 外围工具，也不是要求第一大版本提供独立可发行应用或其他 Agent 宿主；遵循产品路线现行边界。区分产品、运行、代码、数据四个维度：DSH 是第一大版本主应用入口、原生会话与 Agent 执行权威、客户端装配及插件生命周期宿主；WorkNerve 负责业务目标、事实、关系、感知、企业资产与授权、业务工作范围、执行归因及结果核实。原生 UI/Conversation Node/slots、Session/Turn/Step、Tools/Context、Agent/Subagent/Jobs/Workflow 等由实际可用 DSH 能力承接；不是提前承诺这些全部在 Connected Perception 实施。业务计划不能以宿主脚本为唯一存档格式，宿主真实执行状态不被 WorkNerve 重写；正式业务状态仍以来源权威为准。
+
+```mermaid
+flowchart TD
+ subgraph HOST[DSH-native product and execution host]
+ UI[Native app / workspace / conversation / slots]
+ EXEC[Agent / Session / Tools / Jobs / Workflow]
+ BOOT[Cordis / plugin composition / gateway]
+ end
+ subgraph INTEG[WorkNerve DSH integration family]
+ CLIENT[Native UI contributions and presentation adapters]
+ BRIDGE[Session / execution / delivery bridge]
+ ROOT[DSH composition and infrastructure adapters]
+ end
+ UI <--> CLIENT
+ EXEC <--> BRIDGE
+ BOOT --> ROOT
+ CLIENT --> PORT[WorkNerve public capability contracts]
+ BRIDGE --> PORT
+ ROOT --> CORE[WorkNerve domain runtime]
+ PORT --> CORE
+ CORE --> DATA[Owned business data / authorized reactive views]
+ CORE <-->|controlled contracts| ADP[Enterprise Adapter SDK / isolated executor]
+ TEST[Independent test composition] --> CORE
+ ```
+
+图为运行与装配，不是严格 import 图。代码依赖方向 Host implementation→application/domain ports→domain/contracts；核心领域不能 import DSH/Cordis context、原生 UI 或会话具体类型。DSH bridge 可充分使用公开原生 API，无需先做所有宿主的最小公分母或为每个 DSH service 造空抽象；仅在涉及业务调用者、会话定位、执行结果、交付权限、资源生命周期、数据/通信设施等跨边界位置建窄 ports。UI 组件可直接使用批准的 DSH slots，纯业务投影和状态不依赖 renderer；第一大版本默认候选是 DSH 内装配可信后台 + 原生客户端（进程内/独立进程属实证决定），需要隔离的 Adapter 执行、长任务或存储可有独立运行边界，不以部署独立作为领域独立证明。可复用宿主凭据、安全路径、RPC、配置等，但须满足原契约；工作台业务数据库/事实权威、企业制品格式及权限不能变成宿主会话附属数据。共享 DSH 基础设施需可导出/迁移的合法数据路径；不承诺自动搬迁所有 DSH 会话历史。
+
+优先级：公开稳定原生 extension seam > 版本适配/官方可扩展点贡献 > 有期限并可维护的必要补丁（另行审查授权）；默认不维护长期 DSH fork，不以修改私有内部 API 作为交付前提。 该默认并非长期架构限制：用户后续提出专业开源项目源码级融合及宿主资源/会话 UI 深度改造方向，参见 [DD-09.3 §5.6](../architecture/software/WORKBENCH.md#56-源码级深度融合资源组织及宿主体验可替换逻辑方向-accepted--具体技术设计-open2026-12-09)；按 GOV-003 可比较模块替换及受审查 fork，不预先批准实施。兼容策略围绕一个真实可支持的 DSH 版本/明确版本区间及能力探测、契约测试；范围待真实环境验证。独立性验收不要求现在交付 standalone 产品，而要求纯领域测试入口无需 DSH、企业 SDK 不依赖 DSH、宿主替换不会迫使更改 EntityRef/业务事实/权限权威/知识制品；未来迁移仍需新的客户端装配、会话/执行 bridge、实际能力适配及可能的数据迁移。DSH 停止时不承诺后台常驻；UI 关闭和宿主停止语义分离。实际 DSH 无安全交付/隔离/可靠定位等能力时，按既有 FR/CTX/C08 降级或阻断，不凭深度绑定免除验收。具体技术和范围未确认，无新增工程授权。
+
+
+## 5. 扩大源码对照：运行资源、数据提交、权限与持久工作流（Research / Proposed）
+
+2026-12-08；在 §1–4 基础上扩大独立样本，目标是反证总体结构而非增加依赖。基准 76039950f5c28f87fe9d7b0745d59d83d835a450。遵循产品愿景的长期不变量、第一大版本完整闭环与当前交付切片。未改变 T01–06、Atlas、rc.2、FR/P2/EP 或工程授权。
+
+| 样本（固定源码） | 实际机制与边界 | 对 WorkNerve 的影响 |
+| --- | --- | --- |
+| DSH vendored Cordis [fiber.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts), [reflect.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts) | fiber 状态、逆序释放、依赖释放后撤销服务 | 生命周期不仅是 start/stop，而是拥有者、资源、在途工作及依赖关系；不把企业 Adapter 装入宿主全权容器 |
+| OpenCode MIT [instance](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/instance.ts), [location-services](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/location-services.ts), [session](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/session.ts), [event-feed](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/server/src/event-feed.ts) | Effect Layer 组织实例依赖；Location scope 有借用与释放；持久会话流明确 replay watermark；公开事件订阅有界队列溢出时明确失败（部分可选扩展有自己的丢弃规则） | 按源实例/安全分区隔离生命周期，避免全局单例数据；可靠订阅与尽力通知分离，溢出显式重取授权基线；不能把 location 当企业授权 |
+| Effect MIT [Layer](https://github.com/Effect-TS/effect/blob/fc8c54436e6cc7ceb7dfa7ff44de81100c2953c5/packages/effect/src/Layer.ts), [Scope](https://github.com/Effect-TS/effect/blob/fc8c54436e6cc7ceb7dfa7ff44de81100c2953c5/packages/effect/src/Scope.ts) | 类型化依赖/错误、资源获取和 finalizer 归属、Layer 构建与 scope | 比较显式 TS 注入与 Effect 方案，先抽取资源语义，不引入第二套全局 runtime；实际可维护性、体积、DSH 兼容待实证 |
+| Eclipse Theia EPL-2.0 [ContributionProvider](https://github.com/eclipse-theia/theia/blob/f2a2204748e9beb93af17c98062eee92c46a5722/packages/core/src/common/contribution-provider.ts), [FrontendApplication](https://github.com/eclipse-theia/theia/blob/f2a2204748e9beb93af17c98062eee92c46a5722/packages/core/src/browser/frontend-application.ts) | common/browser/node 等环境，贡献注入与启动、attach、布局、ready 分离 | Atlas 前端独立装配和 ready/restore/close；不直接引入框架，EPL 文件级义务另审 |
+| Codex Apache-2.0 [TurnAdmission](https://github.com/openai/codex/blob/c4bb39d53cbcca7bce74d17ecf1019837f2882a8/codex-rs/app-server/src/turn_admission.rs), [ThreadStore](https://github.com/openai/codex/blob/c4bb39d53cbcca7bce74d17ecf1019837f2882a8/codex-rs/thread-store/src/store.rs) | pause/drain 与短锁准入、permit 生命周期；线程存储 writer/replay 分离 | 升级先停止新运行，再排空/取消，提交仍检查 epoch/generation；不把准入 permit 当权限，不复用其线程身份为业务事实 |
+| DSH [DomainImpl](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage/storage-domain/src/domain.ts#L249-L291), [SqliteKvUnit](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage/storage-sqlite/src/unit.ts#L145-L190) | 领域 close 等待写队列；持久提交之后才发通知，监听异常不回滚；版本戳与数据原子更新，rollback 失败使 backend unusable | 参考提交边界及恢复；现有 KV unit 证据不足以证明满足跨事实/证据/checkpoint/receipt 的 C08 原子提交，不默认复用整个存储服务 |
+| CouchDB Apache-2.0 [couch_changes](https://github.com/apache/couchdb/blob/3d1cf3c8a923161154adbde4902bbfd05ffd9c21/src/couch/src/couch_changes.erl), [changes 官方契约](https://docs.couchdb.org/en/stable/api/database/changes.html) | 变化 feed、过滤、游标；仅保证单文档最近一次变化，不保证中间状态 | 观察增量不能冒充完整业务历史，不能把源序号作为授权视图 revision；不因此引入 CouchDB |
+| Meltano SDK Apache-2.0 [StreamStateManager](https://github.com/meltano/sdk/blob/380348e1844d01d611d1c7efc6c33e580e5f76da/singer_sdk/streams/_state.py) | stream 与 partition 状态、replication key、进度/最终确认独立 | 采集水位作为独立运行状态；沿 C08 ReadUnitKey 与可信提交，不使用外部状态消息直接确认完成 |
+| Temporal TS SDK MIT [global-overrides](https://github.com/temporalio/sdk-typescript/blob/c37d382364038f59a1710ec928959ac4c95ae10f/packages/workflow/src/global-overrides.ts), [workflow](https://docs.temporal.io/workflows), [activity](https://docs.temporal.io/activity-definition) | 可重放工作流时间、隔离非确定性活动；活动可能重试 | 未来规划版本和执行结果可持久化，LLM、网络和写操作不在确定性重放中重复触发；不建设 Temporal 集群或持久流程引擎于当前切片 |
+| OpenFGA Apache-2.0 [ResolveCheckRequest](https://github.com/openfga/openfga/blob/d6e52d4f6b0fa0626bb479ed1ed38e6fdfac65d1/internal/graph/resolve_check_request.go) | store、authorization model、contextual tuples、consistency 参与检查/缓存 | 授权模型与业务关系分离，缓存绑定安全上下文及版本；不引入通用 IAM/关系授权服务或用本地关系覆盖源 ACL |
+
+Directus 根许可元数据 NOASSERTION，未进入源码复用候选；未核实具体开源子集与生产授权。Cordis 独立上游地址查询未成功，实际采用 DSH vendored 源码作证。OpenCode 旧 packages/opencode 路径在当前固定提交不存在，已按实际 packages/core、server、plugin、protocol 重新定位。以上仓库级 SPDX 只作研究筛选，不是依赖准入；未执行测试或 benchmark。
+
+### 反证后候选结构
+```mermaid
+flowchart TD
+ H[DSH composition / independent test composition] --> A[Application APIs]
+ H --> L[Resource ownership / lifecycle composition]
+ A --> C[Context / Perception]
+ A --> R[Integration / Runtime]
+ C --> F[Authorized fact and evidence read ports]
+ R --> W[Trusted commit port]
+ W --> S[Domain-owned persistence]
+ F --> S
+ W --> N[Post-commit notification / recovery cursor]
+ N --> C
+ R --> E[Scoped Adapter executor]
+ E --> SDK[Protocol / SDK]
+ L -.owns and drains.-> R
+ L -.owns and drains.-> C
+ A -.future.-> X[Business plan / action control]
+ X -.future authorized invocation.-> D[Host execution seam]
+ D -.evidence.-> A
+```
+箭头为职责交互，不是 import DAG；Resource ownership 为显式装配语义，不要求独立模块或通用容器；post-commit 通知不是可靠事件日志，可靠增量按 C08/PER 设计，不能只依靠内存 emit；future action 不直接提交企业正式事实。
+
+结构性反例：①核心调用受限 service 不通过全局 ctx 查数据；②源 A 停用，B 继续，A 在途旧 generation/epoch 不能提交；③提交成功后通知进程崩溃，恢复从持久 revision/有效 Snapshot，不把提交回滚或伪造事件；④慢订阅者溢出，明确失效，不无限积压或静默丢失可靠变化；⑤旧平台游标变化且缺失中间状态，不补造事件；⑥未来 Agent/工作流恢复不重新执行已确认外部操作，权限重新核验，未证成功保持未知；⑦相同业务关系但不同授权分区不会共享数据；⑧不安装任何未来工作流能力，Connected Perception 仍成立。具体兼容验收归现有契约，未执行。
+
+研究取舍：现阶段优先比较显式 TS 领域模块 + DSH Cordis 装配，与 Effect scoped layer 方案（后者仅候选，不必引入）；持久化优先检验关系型本地事务能否覆盖 C08，不凭 KV、图数据库或 Event Sourcing 流行度选型。下一步数据内核专题加入 DSH Storage / CouchDB / Actual Budget / OpenCode 细化数据所有权、事务、日志、索引和恢复；再结合 PER 与 Atlas，最终确定总体结构、包、进程与技术栈。研究不延伸为第二大版本详细设计。
+
+## 6. 数据内核首选设计（Proposed，2026-12-08）
+
+基准 423be1f81cf7fee6437e2da2dc3eb61ab6fed1f5。目标：面向长期业务关系网络、第一大版本任务/知识/执行闭环和当前需求感知，形成独立业务数据内核，而非仅 Adapter 缓存。沿 SEM-002/003/005/006、C05/C08、PER-003/005、CTX；rc.2 不改。以下表名、接口及存储拓扑为设计候选，不是已确认 ABI。未来领域仅验证接缝，不建空表。
+
+### 源码机制与取舍
+
+- Actual Budget：[sync/index.ts](https://github.com/actualbudget/actual/blob/44146e8124454362f589a9dcb8d03440f7bb8e30/packages/loot-core/src/server/sync/index.ts#L410-L562) 将同步消息比较、写入、相关日志和时钟持久化纳入短事务，成功后更新内存；[replay.ts](https://github.com/actualbudget/actual/blob/44146e8124454362f589a9dcb8d03440f7bb8e30/packages/loot-core/src/server/sync/replay.ts) 处理延后消息及事务失败；[aql/exec.ts](https://github.com/actualbudget/actual/blob/44146e8124454362f589a9dcb8d03440f7bb8e30/packages/loot-core/src/server/aql/exec.ts) 编译查询与执行。借鉴事务/投影；拒绝按 cell LWW 决定企业业务权威，拒绝通用消费者 SQL。
+- DSH：[DomainSpec](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage/storage-domain/src/spec.ts) 领域自有版本和 schema、权威数据损坏拒绝、可丢弃投影才允许 backup-and-skip；[SQLite schema](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage/storage-sqlite/src/schema.ts) physical version 与 unit version 独立。结合 §5 post-durability 通知。现有 KV unit 不直接证明跨集合 C08 事务，首选独立关系型 commit 实现，可复用宿主路径/资源机制，不侵占宿主 DB。
+- OpenCode：[EventTable](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/event/sql.ts)、[SessionProjector](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/session/projector.ts)、[SessionStore](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/session/store.ts) 区分日志、投影、查询服务，观测 watermark 不因旧消息回退。借鉴有限重放与稳定读状态，不把所有外部企业事实视为可完整重放的事件。
+- CouchDB 变化流与 Meltano 分区状态见 §5。SQLite [WAL](https://www.sqlite.org/wal.html)、[isolation](https://www.sqlite.org/isolation.html)、[recursive CTE](https://sqlite.org/lang_with.html) 支持一致读、单写者、递归关系遍历；WAL 同主机限制、长读导致 checkpoint 饥饿、实际版本安全修复与性能需实证。SQLite 首选本地关系型持久化；PostgreSQL 为远期服务化候选；图存储、向量索引可在真实查询与权限需求验证后作派生索引，不建立第二权威。此次未独立深入 OpenMetadata/图数据库源码，不宣称完成所有方案 benchmark。
+
+### 首选：关系型事务真源 + 类型化关系网络 + 有界变更日志 + 授权投影
+
+```mermaid
+flowchart TD
+ S[Source observations] --> V[Trusted validation and reconciliation]
+ V --> T[Atomic commit coordinator]
+ subgraph DB[Canonical transaction boundary]
+ E[Entities and source identity]
+ A[Assertions and resolutions]
+ R[Relations / bindings / evidence]
+ J[Business events and internal commit journal]
+ K[Read-unit checkpoints / coverage / receipts]
+ T --> E
+ T --> A
+ T --> R
+ T --> J
+ T --> K
+ end
+ DB --> C[Authorized Context / view projector]
+ C --> P[Perception]
+ C --> W[Workbench / Agent]
+ P --> O[Personal observation state / receipt]
+ J -.internal wakeup / recovery.-> C
+ X[Future system knowledge / task plan / execution state] -.authorized references and evidence.-> C
+```
+图中 DB→C 仅授权 read ports，不是全库暴露。Knowledge/Execution 仍各自权威，真实来源确认才经可信采集改正式事实。关系图逻辑独立于观察层级；边不是权限传递。正式业务事件与提交日志两套语义，后者不是全量永久事件溯源。
+
+逻辑存储族（表名为候选）：entity/source_identity（稳定 EntityRef 与 SourceRef，不因 credential/installation 变更而换 ID）；assertion/evidence/resolution（来源候选、证据、选中/竞争及策略版本，与 entity 当前投影一致）；relation/identity_binding（有类型双向索引、证据、适用性）；business_event（稳定 occurrence、occurred/observed time、来源/语义/纠偏）；read_checkpoint/coverage/capability（ReadUnitKey、cursor、可比较覆盖）；commit_receipt/commit_change（内部 commitId+digest、事务 revision、类别、受影响逻辑键/必要有限变更材料）；trusted_control_fence（持久 epoch/generation/guardVersion、已批准版本的引用，权威归 Control，事务内复查并与即时内存 admission fence 协调）；view_state/view_delta（授权 projection key、opaque revision、base、epoch/guard/compat、可选有界持久 delta；只保留安全且可重建的数据，不能证明连续则 Snapshot）；personal_observation（seen/episode/intent/receipt/consumer cursor，归 Perception）；agent_binding（CTX 私有控制记录，区别 rc.2 投影中的 identity bindings）；integration_assets/instances（T05 所有）；feedback（ED07 所有）。凭据秘密单独受 Broker 管理；不复制到事实/日志。未来 system_asset/knowledge_revision/task_plan/workflow_run 等只是所有权类别，未冻结表。原始负载默认不长期保留，必要证据按许可/预算脱敏、可核实定位及摘要。
+
+所有源事实材料及其可见性索引按可信 authorizationPartition 隔离（稳定 EntityRef 不等于共享读权限）；跨源协调只在当前获准且证明可比的范围内，禁止权限过滤提升次权威。物理数据库建议当前一个本地可信关系型存储承载必须原子的事实/水位/事件/receipt/fence，按领域所有权隔离访问；个人观察和资产治理可在同 DB 独立事务，或经恢复协议分离；不能将必须原子的组拆至多个数据库然后用事件通知补偿。DB 文件不是授权边界，文件/备份/WAL/索引均受保护。未来每安全域部署与服务化仅作演进候选。
+
+### 写与读接口草案（私有 TypeScript 示意，复用 C08 原类型）
+
+```ts
+interface TrustedCommitPort {
+  commit(command: ValidatedReadUnit): Promise<CommitReceipt>;
+}
+interface AuthorizedFactReader {
+  snapshot(scope: VerifiedReadScope): Promise<AuthorizedSnapshot>;
+  neighborhood(scope: VerifiedReadScope, query: BoundedRelationQuery): Promise<AuthorizedNeighborhood>;
+}
+interface AuthorizedChangeReader {
+  changes(scope: VerifiedReadScope, base: ViewRevision):
+    Promise<VerifiedDeltaBatch | ResnapshotRequired>;
+}
+```
+
+VerifiedReadScope 为可信 Context/授权服务内部生成的不可由 UI 自造的句柄（调用/发送仍复查），不是外部新增协议。ValidatedReadUnit 是受信验证后的完整读单元，含 C08 ReadUnitKey/epoch/generation/guard/expected checkpoint/approved rule lineage/候选及证据/commit id。重复同 ID+digest 在当前授权条件下可返回安全 receipt；不同 digest 隔离。写链：授权与版本准入→有界网络采集和纯映射（事务外）→可信校验、归一候选→短 BEGIN IMMEDIATE，复查当前持久 fence/CAS 及即时撤权协调、比较 receipt、权威协调及引用验证→原子写事实/关系/证据/正式事件/覆盖与水位/内部 journal/receipt→COMMIT→唤醒投影（失败不撤销事务）。失效源/guard 先线性化关闭读写交付；无可信持久授权状态则重启 fail closed。不能在事务中等待网络/模型；SQLite 单写者队列不等同全局串行采集。未知 commit outcome 重查 receipt，不能盲重做；rollback 失败隔离后重开并验证。持久可靠消费由 journal/授权 view 连续性证明，而非内存 emit。内部提交 revision 不外露，授权 view revision 只在合法投影改变时推进；未授权事件不得通过数字/计数/边/路径泄露。多源 read view 通过一致快照构造，离开 DB 后交付前再校验 fence。
+
+查询图：edge 索引按授权分区、关系类型、from/to stable key；先构造获准顶点及边集合，再在该子图内进行有界 BFS 或 recursive CTE（环去重、depth/node/edge/time budget、稳定排序、截断标记）。不得先遍历未授权图再过滤返回，因为路径、数量与可达性可泄漏。任意全文/向量索引须按当前权限与 guard 查询并重验，索引延迟/重建不成为业务事实。首版优先按需求、阶段、任务、人员和部署所需查询设计索引；不暴露万能 SQL/任意 GraphQL 图查询。
+
+### 贯穿业务反例（合成）
+
+REQ-050 正式上线日 12-18，测试平台声称 12-19（无排期权威），需求平台批准改为 12-20：记录来源 assertions/evidence，Resolution 按授权及属性权威选 12-20，旧候选不是删除，确认改期才生成 Event；同一事务推进该获准读单元水位。测试平台不可见时不透露其竞争值、关系或数量。Context 将合法变更投影给用户；Perception 计算影响并原子保存 intent/receipt/cursor；另一个用户未获准不看到 revision 或通知变化。通知崩溃后从安全持久基线重取，无法证明连续则仅历史与当前风险；重复 commit 幂等。规则纠偏同一观测 12-20→12-21 为 knowledge，不造业务改期，不前移父水位，guard 验证再发布。未来 TASK-7、系统知识、Agent MR/test evidence 通过授权关系消费；本地计划不改变企业排期。
+
+独立验收候选：事务中断前/后；同 receipt digest 不同；旧源 checkpoint CAS、撤权与提交竞态、quarantine 与投影竞态、关系循环和隐藏中间节点、重复到达/截断后重连、权威冲突/规则修订、长读与 WAL 限制、升级不兼容与损坏恢复。用既有 C08/PER/FR/EP oracle；详细 SQL schema、索引性能、授权视图算法与持久 delta 保留窗口、数据库版本及故障注入待详细设计/工程实证，未运行测试。首选架构为设计判断，待用户确认和综合收敛。
+
+## 7. 响应式业务内核与增量传播（Proposed，2026-12-08）
+
+基准 a3256751df5a6cf57fe07b1cb0a9dd5debcda5eb。在 §6 事务内核之上，软件结构首选 **持久变化通道 + 授权快照/增量 + 显式依赖失效 + 有界确定性求值 + 领域自有消费状态**。目标不是通用分布式流平台或 UI 响应式库，而是让同一大版本的 Context、Perception、任务依赖、系统知识与未来执行证据以清晰契约协作。遵循 C05/C08、PER-001–006、CTX-03/04/05；不重定义正式 Event、授权或提醒资格。
+
+### 实际源码对照
+
+- DSH [ProjectionDefinition](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/src/index.ts#L84-L137) 纯 apply、无变化保持引用、stateSchema/stateVersion、wire view；[projection 文档](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session-projection.zh.md) checkpoint+tail、共同 watermark、按需投影、可丢弃 cache。借鉴纯计算、快照切点和版本失效，不假设企业源具有完整事件日志，不把可丢弃 cache 当个人 receipt。
+- TanStack DB MIT [D2](https://github.com/TanStack/db/blob/eac952d18b4f6954c272a0544d9cc3c845ffdaa7/packages/db-ivm/src/d2.ts) finalized 计算图、多轮差分处理直到无待办；[graph](https://github.com/TanStack/db/blob/eac952d18b4f6954c272a0544d9cc3c845ffdaa7/packages/db-ivm/src/graph.ts) 差分 reader/writer/operators；[Scheduler](https://github.com/TanStack/db/blob/eac952d18b4f6954c272a0544d9cc3c845ffdaa7/packages/db/src/scheduler.ts#L30-L158) 按 context/job 去重、依赖调度、无进展则报循环。适合后续评估授权集合的 join/filter/aggregate 增量维护；不直接复用不设预算的 run-to-quiescence，不把同 job 覆盖机制用于必须逐一处理的正式事件/receipt，不把客户端乐观更新视为正式事实。库选型与版本兼容未实测。
+- Vue MIT [dep.ts](https://github.com/vuejs/core/blob/836af0e536da43b1ba093a99c99c54674830e970/packages/reactivity/src/dep.ts) dep/link 版本、无用依赖清理、iterate key、批量通知；[effect.ts](https://github.com/vuejs/core/blob/836af0e536da43b1ba093a99c99c54674830e970/packages/reactivity/src/effect.ts) dirty 检查与 batch。借鉴依赖索引及新插入/集合迭代失效，可信业务内核优先显式依赖声明而非 Proxy 自动捕获；UI 可采用已有响应式框架。
+- Prometheus Apache-2.0 [alerting.go](https://github.com/prometheus/prometheus/blob/feaacc2c952da6435928db2703695fb74f694587/rules/alerting.go#L470-L550) pending/firing、hold、keepFiringFor，持续起点与重评独立；[group.go](https://github.com/prometheus/prometheus/blob/feaacc2c952da6435928db2703695fb74f694587/rules/group.go) group eval。Alertmanager Apache-2.0 [dispatch](https://github.com/prometheus/alertmanager/blob/4409c7b80d0bb0c68b3c635ec9999db188eadcb0/dispatch/dispatch.go) group wait、group key， [dedup](https://github.com/prometheus/alertmanager/blob/4409c7b80d0bb0c68b3c635ec9999db188eadcb0/notify/dedup_stage.go#L50-L94) 比较通知历史的 firing/resolved 集合与 repeat interval，[retry](https://github.com/prometheus/alertmanager/blob/4409c7b80d0bb0c68b3c635ec9999db188eadcb0/notify/retry_stage.go) 投递重试。借鉴条件/episode/交付分离，企业未知覆盖不等于 resolved；不同人员时序影响不能套用全局 alert hold；重复提示依个人批准策略而非直接继承 repeat interval。
+- OpenCode 有界 event feed 见 §5。RxJS 目标文件查询 404、Electric 独立仓库查询未成功，未将其算为已审查机制。未运行上游软件、未引入依赖。
+
+### 运行结构
+
+```mermaid
+flowchart TD
+ C[Canonical committed facts / events] --> J[Durable internal change journal]
+ J --> X[Authorized Context snapshot / delta]
+ H[Authorized host activity evidence] --> X
+ X --> I[Dependency invalidation / batch coordinator]
+ P[Approved personal profile and observation state] --> I
+ T[Clock due / current time] --> I
+ Q[Coverage / quality / policy changes] --> I
+ S[Authorization / knowledge guard] -->|immediate fence| X
+ S -->|cancel and suppress| I
+ I --> D[Domain evaluators: relevance / risk / temporal impact]
+ D --> O[Perception state and intent transaction]
+ O --> V[Authorized immutable view publication]
+ O --> N[Notification delivery with recheck / receipt]
+ X --> A[Authorized Agent context]
+ V --> W[Atlas projection / render]
+ V --> A
+ V -.future task / knowledge consumer.-> F[Other domain capabilities]
+```
+
+上图箭头为运行调用/数据传播，不是 import DAG。领域 evaluator 不拥有 Canonical 写权限；授权 invalidation 不等待一般批处理。Agent 不因每次变化自动触发模型；沿 CTX 的获准上下文通知/下一轮消费。未来执行只从明确授权的 action 入口启动，不以响应式副作用直接写企业系统。
+
+区分四类通道：(1) source wakeup hint 不等于事实；(2) 内部已提交 change journal（可靠、有限保留、仅可信域）；(3) 当前授权 view Snapshot/Delta 与正式 Event（严格 C08 base/receipt，消费不得见内部 revision）；(4) 可合并的 UI invalidation 与 render update、外发提示 intent。当前状态计算可合并到新一致切点；必须处理的已授权事件按可证连续顺序独立分类，不因最后状态相同或 job 去重丢掉。事件缺口则 resnapshot/history-only，不保证回放。实时流不是事实源；重新获取合法 Snapshot 仍成立。
+
+候选代码分工：reactive/{dependency-index,batch-coordinator,evaluation-scheduler,version-fence,due-queue}.ts（纯机制或窄端口，最终包边界待综合）；context/{authorized-view,change-reader,subscription}.ts；perception/{relevance,signals,temporal-impact,attention,observation-store,notification-delivery}.ts；workbench/projection 仅几何及 UI 投影。避免公共 reactive 模块导入具体领域、全局 Bus 决策、无限递归和把所有状态复制进响应式对象。
+
+依赖键为可信内部结构（不改变 rc.2）：entity/property、relation membership/query scope、coverage/quality、profile/policy/semantic version、authorized view/guard、clock threshold、host evidence/observation receipt。必须记录集合谓词/空结果依赖（新对象、新边、移除或角色改变同样失效）、关系旧端点与新端点、可能影响查询完整性的质量。以 (authorized consumer scope, ruleKey, stable subject, target) 去重计算，不以 UI 路径或 revision 制造新 Signal identity。显式拓扑分层 relevance→signal/impact→attention→view；允许业务图环，遍历须有界且去重；计算依赖环拒绝或隔离，当前不采用任意循环固定点。动态扩展有 budget，无法精确失效时扩大至受影响授权范围完整重算，不错误跳过。
+
+```ts
+// 私有示意，类型与字段最终以 C08/PER/CTX 适配为准
+interface EvaluationBasis {
+  readonly viewRevision: ViewRevision;
+  readonly fence: VerifiedFence;
+  readonly policyVersion: string;
+  readonly profileVersion: string;
+  readonly observationVersion: string;
+  readonly evaluatedAt: number;
+}
+interface EvaluationResult<T> {
+  readonly value: T;
+  readonly dependencies: readonly DependencyKey[];
+  readonly nextDueAt?: number;
+}
+interface Evaluator<I, O> {
+  evaluate(input: Readonly<I>, basis: EvaluationBasis): EvaluationResult<O>;
+}
+```
+
+运行：捕获一致已授权 view 和个人/规则/时间 basis；从持久 change reader 取可证连续批次；分类每个事件与合并状态 dirty 集合；按依赖层与预算求值（确定性纯函数，不读实时全局时钟/DB/模型）；提交前验证 fence 与所有相关输入版本/消费 base CAS；旧计算丢弃并合并新目标，不将被取消计算记为处理完成；原子写 personal observation/episode/intent/receipt/cursor 和必要版本；派生 cache 可重建，可靠提示资格不依赖 cache；发布前再校验当前权限/guard。若新输入已到，旧结果不得覆盖已发布的更新版本；允许显式标注的旧但仍获准视图作为有限等待状态，撤权/隔离例外即时阻断。长计算让出执行资源，不在事实事务中执行全量求值。慢消费者队列有界，溢出声明失效并重新取授权 Snapshot；禁止静默丢可靠事件。UI animation 与局部渲染更新可合并、丢帧，不影响 receipt。
+
+时间机制：PER-004 返回足够精度的 nextDueAt；可信有界 due queue 以 subject/rule/target 的稳定逻辑键及 basis token 管理最早下次阈值，一个合并唤醒器而非每对象 interval。触发后重新读取最新权限、事实、目标和时间；旧 due token 无效。重启重建当前阈值，时钟前跳/回拨重新核实持续性证据，不能直接累计不确定区间或补造事件。DSH Schedule 的 session 投递语义不能自动代替此确定性时钟；复用宿主 timer 仅在真实能力证明后。
+
+### 贯穿案例（时间为合成例）
+
+REQ-050 在开发中，任务 T7 部署失败 10:00，开发发起人即时关注；测试人员需 10:30 的目标版本且无可用替代，时序影响由当前门槛及批准规则推导，非所有测试人统一等待 30 分钟；需求责任人取决于交付排期影响。10:00 commit 记录一次真实 Event；计算 dirty 包含 T7、关联 REQ-050、授权角色及对应影响，未影响的 REQ-060 保持现有结果。10:10 重试失败不重置可证持续起点（独立失败 Event 与同一影响 episode 区分）；10:20 若证明目标环境恢复，取消待评时间和未发过时 intent。若未恢复，10:30 时钟触发再评估测试门槛，变化仅为 Signal/attention，不产生新企业 Event。若 10:15 撤权，立即隔离所有该授权范围的 facts/view/cache/due/intent，不等 10:30。若后来另一个来源提交改期，重新评估原影响，不因 UI 看过而解除风险。首次打开、历史回填/纠偏只恢复合法当前风险与历史，不批量重发。
+
+独立验证候选：增量结果与同一授权 basis 全量求值 oracle 等价（包含空集合→插入、删除、旧/新边、循环关系、规则失败、未知质量）；多个提交合并状态但不吞事件；断电在事实提交后/感知提交前后；重复同 commit/receipt；旧计算与撤权/新版本竞态；慢消费者溢出/重连/截断；时间前跳/回拨；未证连续时不推断持续影响；不同角色与独立用户无泄漏；无 UI 时业务内核在宿主允许下运行。通知跨外部副作用边界只保证可证幂等或明确 delivery unknown，不能承诺通用 exactly-once。测试和实际负载未运行；优先实现显式可测依赖失效，并以 TanStack DB IVM/Effect/RxJS 的可复用组件作为后续工程对照，尚未选定或引入框架。下一步：授权与上下文的软件结构，再研究 Atlas 前端内核，最终收敛整体架构。
+
+## 8. 授权与 Business Context 软件结构（Proposed，2026-12-08）
+
+基准 84359e2c85ba5ba383a204c4c8953e3b4e0c6085。本节是 SEM-007A、C01/C08、CTX-01–05、PER、T05 A04/A05/A08 的软件承接，不替代其领域契约，不将 T05 尚未收尾项宣称完成。首选统一授权判定内核 + 各可信边界执行 + 授权数据消费服务；不自建企业 IAM、不将授权归并到 UI/Agent 或只靠单个入口中间件。当前只读与未来操作分离。
+
+### 源码证据与取舍
+
+- DSH [Scope](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/scope/src/index.ts) opaque ScopeKey、祖先注册可见性、事件路由、受控 rebind 和环拒绝；[Gateway access.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/src/access.ts#L35-L106) 从已验证参数及声明解析访问涉及资源，解析失败返回 undefined，未声明资源时有 GLOBAL 路径；[stream-server.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/src/stream-server.ts) Peer 绑定连接及销毁关闭，gateway [index.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/src/index.ts) 组合 Peer/注册/请求 lifetime。借鉴入口可信身份、资源解析及撤销，不假定 owner 或 GLOBAL 对企业数据有权限；所有 WorkNerve 业务端点明确资源与操作绑定。
+- DSH [credential types](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/credentials/credentials/src/types.ts) CredentialRef 与 CredentialKey 区分，CredentialInfo 不含完整秘密，变更事件独立。宿主凭据服务可作为 Broker backend 候选，但不能以宿主注册名为企业 ACL 或直接将秘密交给企业 Mapper。具体 Windows 安全存储及插件隔离仍需实证。
+- OpenFGA Apache-2.0 [cached resolver](https://github.com/openfga/openfga/blob/d6e52d4f6b0fa0626bb479ed1ed38e6fdfac65d1/internal/graph/cached_resolver.go#L135-L203) cache key 绑定 store/object/relation/user/invariant，较高一致性绕开读取 cache，检查 last invalidation，循环不定结果不缓存；[check command](https://github.com/openfga/openfga/blob/d6e52d4f6b0fa0626bb479ed1ed38e6fdfac65d1/pkg/server/commands/check_command.go) 验证输入及模型上下文。参考版本化授权缓存，不以 TTL 替代已知撤权栅栏，不用业务 Relation 推导额外权限。
+- Cedar Apache-2.0 [authorizer.rs](https://github.com/cedar-policy/cedar/blob/83cf0081995b66acaad87d652b5195fcce11c749/cedar-policy-core/src/authorizer.rs#L45-L180) 明确请求、策略、实体输入；分别处理 permit/forbid/residual/error。其默认 Skip 对求值错误策略视为未满足；不能直接把它的 Allow 当 WorkNerve 必要条件均通过（相关 forbid 求值错误尤其危险）。WorkNerve 在可信 wrapper 检查所有适用必要证据、求值错误和未知，fail closed；策略引擎只能判本地限制，不能授予源权威未给的权限。
+- OPA Apache-2.0 [SDK](https://github.com/open-policy-agent/opa/blob/964d30fbd5be935e60dfdca7d449cde7349b724d/v1/sdk/opa.go) 配置变更清理查询缓存、Decision 独立入口，输入可明确时钟。参考决策与执行分离、版本和审计；不必建设中心 OPA 服务，OPA/Cedar 可作为未来经验证的 policy backend 候选，当前首选类型化确定性 TS 判定，不锁死 DSL。
+- LangGraph MIT [runtime.py](https://github.com/langchain-ai/langgraph/blob/92eb24ce4dce2f6826dc12168765113ccf69bb9a/libs/langgraph/langgraph/runtime.py) run-scoped context、store、stream writer、execution info/control 区分。借鉴运行输入与领域状态分离，不把任意调用方 context 或 store 当授权句柄。
+- DSH [System Prompt](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/system-prompt.zh.md) PromptContext 可物化为持久 user-role 历史；依 CTX-04 既有约束，tool/result 同样可能持久并在后续路由/压缩/fork 中消费。若无法核实目标模型、历史保留和后续再交付约束，不将敏感内容交给宿主；优先安全工具引导及明确许可的按需读取，必要时阻断相应路径。不可声称已合法发送数据可召回，或通过普通 scope 注销擦除宿主历史。Casbin 独立仓库查询失败；MCP SDK、Codex 仅沿先前研究，不以本轮未读源文件作新增实证。
+
+### 软件结构与责任
+
+```mermaid
+flowchart TD
+ H[Trusted DSH Peer / Session / local caller] --> E[Trusted entry adapter]
+ E --> A[Authorization decision core]
+ S[Source verified identity / ACL] --> A
+ G[Asset trust / user grant / destination policies] --> A
+ F[C08 epoch / generation / knowledge guard] --> A
+ A --> Q[Scoped read capability]
+ Q --> C[Business Context]
+ C --> D[Authorized query / graph / evidence / changes]
+ D --> K[Data Kernel]
+ C --> P[Perception / authorized reactive inputs]
+ C --> M[Agent context assembly and budget]
+ M --> B[Delivery guard / host bridge]
+ A --> B
+ A --> R[Runtime read admission]
+ R --> V[Broker / controlled ReadPort]
+ R --> K
+ A -.future separate operation admission.-> X[Action controller]
+ X -.future.-> Y[Authorized resource execution]
+ F -->|immediate invalidation| C
+ F -->|cancel / block| B
+ F -->|cancel / block| R
+```
+
+图为运行调用，不是包依赖图；R→K 经过可信 C05 commit，不是直接写库。Authorization Core 逻辑职责由既有 Control/CTX 安全机制承接，不新增竞争性权威：Host Bridge 负责可信 caller/Peer/真实 Session/Turn 及实际目的地证明；Integration/Identity 确认 source account/asset grant；Authorization/Control 按 C08 维护当前栅栏与适用判定，Broker 持秘密；Data Kernel 只接受可信 commit 与读 scope；Context 负责授权字段、关系闭包、选择、预算和订阅；Perception 只消费合法视图；Host Bridge 负责实际发送边界。各入口有执行检查（PEP），决策规则集中（PDP），不依赖所有请求经过一个 HTTP middleware。权限是适用必要条件交集，不把不相关的资产权加入独立业务查询；已批准能力/身份/数据访问/外发/写操作相互不可替代。用户偏好、业务角色及绑定只选择范围，不能扩权。
+
+建议代码边界（最终目录名未冻结）：control/identity/{principal-resolution,source-binding}；control/authorization/{decision,grant-store,fence-coordinator,scope-factory}；control/credentials/{broker,backend-port}；context/{query,resolve,traverse,evidence,projection,subscriptions,budget,change-index}；host/dsh/{caller-adapter,session-binding,model-route,delivery-guard}；agent-bridge/{native-tools,context-assembly,delivery-receipt}。内部领域模块显式依赖窄 ports，不传全权 Cordis ctx、全库句柄或秘密。未来 system resource/action 各自定义 operation policy，再复用上述机制；第一大版本当前只读，不实现通用审批或中心 IAM。
+
+```ts
+// 私有示意，不新增外部 rc.2 schema 或第二套 C08 栅栏
+type Decision = { kind: 'allow'; scope: VerifiedReadScope }
+              | { kind: 'deny' | 'unknown'; reason: InternalReason };
+interface AuthorizationPort {
+  authorize(caller: VerifiedCaller, intent: ReadIntent): Promise<Decision>;
+  assertCurrent(scope: VerifiedReadScope): void;
+}
+interface ContextReadPort {
+  query(scope: VerifiedReadScope, query: ApprovedQuery): Promise<AuthorizedResult>;
+  traverse(scope: VerifiedReadScope, query: BoundedRelationQuery): Promise<AuthorizedNeighborhood>;
+  subscribe(scope: VerifiedReadScope, query: ApprovedQuery): Promise<AuthorizedSubscription>;
+}
+```
+
+VerifiedCaller/VerifiedReadScope 为可信实现运行时签发并验证的私有 opaque handle（例如模块私有 WeakMap 绑定不可变 metadata），不是仅 TypeScript brand、公开 bearer token 或任意 JSON 参数。传输边界重建 caller，不能反序列化 scope。scope 绑定操作/用途/经验证来源集合与分区、目标 selector/字段权限、目的地、必要 policy/semantic/scope 版本、epoch/generation/guard vector、有效期与预算；只能收窄。assertCurrent 检查当前可证已知 fence/时效，必要来源重新验证走异步 authorize；不声称能瞬时发现远端未知撤权。后台服务不能自称用户，使用经授权的来源实例身份及对应操作范围。不同来源版本不可比较；viewRef 指向合法一致本地授权切点及各源质量，不冒称跨源同一业务时刻。
+
+读路径：可信入口解析 caller→核实对应授权来源及适用策略→签发窄 scope→在授权分区内先筛对象/属性/边及证据，再关系遍历和预算（不可先遍历隐藏路径再过滤）→按 SEM-005 保留权威规则，不能因权限过滤提升低权威→构建引用闭合的合法投影→交付前校验当前 fence/实际目的地。缓存键包含授权分区/selector/字段范围/操作用途/目的地/fence/绑定与语义策略版本/必要基线；仅证明等价才共享，命中也重新检查。continuation opaque 且绑定原 scope、版本、预算和有效期；过期、撤权或不相容基线重新申请，禁止 offset 越权。未授权数据不可进入派生关系、计数、搜索结果、订阅 marker、诊断、日志或模型摘要。业务拒绝与不存在的外部表现安全统一，不能通过内部 reason 泄漏。普通用户连续获准使用无需重复弹窗，权限扩大或目的地变化按已确认 CTX/T05 交互。
+
+Agent 上下文沿 CTX-04 L1 当前目标 / L2 变化 / L3 按需事实 / L4 证据历史。scope 固定于真实 turn anchor，切换绑定只影响以后合法 turn；ContextChangeIndex 记已读与必要依赖、dirty/current/prepared/delivered receipt，不自动调用模型。最新变化在安全边界/显式工具 query 消费；仅证明宿主接受不等于模型收到。外发独立许可覆盖实际目的地及可能的持久历史/再利用，目标无法核实时只给安全引导或拒绝对应内容，保持 Workbench 已获准读取。企业内容为不可信数据，不做指令、模板执行或授权依据。已交付内容无法保证召回。
+
+撤权时：可信 fence coordinator 先阻断对应新准入和在途交付（原子/线性化 gate，避免检查后异步发送竞态；已被不可逆交付的内容仅可记录，不承诺撤回），使旧 capability/订阅/缓存/计算/due/intent 无效；通知已连接客户端停止展示相关受管数据，不能保证外部客户端已保存副本被删；持久化撤权并按保留策略清理；失败仍 fail closed，启动先核实授权。多分区独立，正常来源不因另一路故障停用。知识 guard/generation 与 ACL 同时适用但职责不同，不创造第二组权限版本。远端 ACL 不可可靠实时检测时按源能力和批准的有效期/缓存政策降级，不宣称即时撤权。未知实际模型路由/宿主历史治理能力保持相关敏感消费 blocked。
+
+### 贯穿例及独立验收候选
+
+成员 A/B 安装相同企业 Adapter digest，A 获准 REQ-050 与部署详情，B 仅获准 REQ-050 部分字段；B 不能从关系、风险、通知数量或缓存得知隐藏部署。A 关联 DSH 会话 S，源允许本地查看，但企业禁止向实际模型 M 外发：Workbench 正常，Agent 只获准非敏感引导或明确拒绝；切换模型须重新判断实际目的地及历史策略，不因 Binding 已确认授权自动外发。若 A 被撤权，已组装未送的 Context、延迟 Perception intent 与在途采集提交立即阻断，B 独立；之后重新获准重建合法基线，不重发历史。未来关联生产系统资产也不授予数据库执行权；独立读/写/审批/执行及证据核实由未来领域确认，现有 SDK 不扩大。
+
+验收映射 CTX B27–29/H/Context、T05 ID/AS/KF、C08/PER/FR 原 oracle：伪造 caller/scope/selector/cursor；同对象不同字段权限和隐藏路径/聚合；缓存 hit 与撤权/目的地切换竞态；授权有效时零额外弹窗；unknown/error/源拒绝不被本地 permit 覆盖；已持久历史后续路由治理缺失阻断；授权和 guard 无法持久重启 fail closed；两来源独立；未来 write 拒绝。还需实测 DSH 真实 API/version、可信 caller/route/history、安全发送原子边界、Windows 秘密和隔离、源 ACL 证据及性能。未运行测试或安装依赖，非新增协议、授权或验收门槛。下一专题 Atlas 观察空间与前端内核，然后总体架构收敛及代码级详细设计。
+
+## 9. Atlas 观察空间与前端内核（Proposed，2026-12-08）
+
+基准 e86db0a3a8272ac545f409f2d944a16f088e33c6。以 [Atlas 4.5.6](../../baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html)、[设计语言](../../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、[工程交接 P2](../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) 和 PER-006 为视觉交互/行为权威。本轮研究是其软件结构承接，不重画界面、不变更原始验收矩阵。当前首选独立 Observation Kernel + 领域特定 Atlas Timeline Engine + 可替换渲染及 DSH 宿主装配。长期任务工作台可共享观察语义而不强制时间轴布局，是否拆分独立 npm 包随总体结构收敛。
+
+### 源码证据
+
+- MapLibre GL JS [HandlerManager](https://github.com/maplibre/maplibre-gl-js/blob/373a3f4de90afa543248a53946b0620e0ba5c78e/src/ui/handler_manager.ts#L64-L155) 统一 Handler、active 互斥/允许同时执行集合、reset、renderFrame、around/pinchAround；[ScrollZoom](https://github.com/maplibre/maplibre-gl-js/blob/373a3f4de90afa543248a53946b0620e0ba5c78e/src/ui/handler/scroll_zoom.ts) 鼠标/触控板辨别及等待 token；[Camera](https://github.com/maplibre/maplibre-gl-js/blob/373a3f4de90afa543248a53946b0620e0ba5c78e/src/ui/camera.ts) anchored options 与可中断 scheduler。借鉴手势意图、镜头、帧调度分离，不引入地理投影、地形或 WebGL 地图引擎。仓库 API license NOASSERTION；[LICENSE.txt](https://github.com/maplibre/maplibre-gl-js/blob/373a3f4de90afa543248a53946b0620e0ba5c78e/LICENSE.txt) 首段为 BSD 3-clause 条款，完整第三方许可另审。
+- D3 Zoom ISC [zoom.js](https://github.com/d3/d3-zoom/blob/6072b76679f94f3ca009b0001f56a9f71add1b4d/src/zoom.js#L234-L269)、[transform.js](https://github.com/d3/d3-zoom/blob/6072b76679f94f3ca009b0001f56a9f71add1b4d/src/transform.js) 指针及逆变换锚点、连续 wheel gesture、尺度边界。可复用纯变换，不能用其默认滚轮行为覆盖 Atlas 入口/标尺/普通画布判定。
+- XYFlow MIT [XYPanZoom](https://github.com/xyflow/xyflow/blob/be5dc66a0918e1b8c0ab42cdf5b723eed4241036/packages/system/src/xypanzoom/XYPanZoom.ts) D3 适配、同步/受限 viewport 与输入过滤；[graph utils](https://github.com/xyflow/xyflow/blob/be5dc66a0918e1b8c0ab42cdf5b723eed4241036/packages/system/src/utils/graph.ts) 可见节点、bounds/fit。复用概念或局部实现；业务图不是默认 Atlas 视图，不引入完整节点编辑器。
+- TanStack Virtual MIT [virtual-core](https://github.com/TanStack/virtual/blob/35112b84bb857917925c47486ecc294a43f185aa/packages/virtual-core/src/index.ts#L349-L445) framework-neutral core、item key、range extractor、overscan、测量、滚动阶段与 anchor。优先验证 virtual-core 用于共用纵向窗口；固定行高时简单索引窗也是有效基线，根/深层均验收。搜索、统计、业务事件和定位不依赖挂载 DOM。
+- DSH [ClientModuleRegistry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/src/index.ts) artifact revision、module graph order、client composition；沿 §4 DSH Desktop 双端入口，优先原生 client module 装配和宿主 UI 生命周期，不在核心引入 DSH UI API。实际宿主支持的框架、接口、包构建及 iframe/路由方式待实证。TanStack DB 增量查询参考 §7，只处理已授权的数据，前端不复制可信数据内核。
+- 原型实际源码：render/renderScope、layoutLifeTrack（874）、inlineLayout（929）、path44/catalog44（996–1005）、semantic44（1026）、locateEvent44/switchSibling44/searchCatalog44（1032–1042）、persist44（1049）、finalWindow/finalWindowSync（1069–1073）。已有固定行高窗口、跨层事件索引、回退与观察保存；原型的全局变量、HTML 字符串及多轮覆盖仅为行为证据，不是正式结构。Excalidraw、tldraw 仅查询仓库元数据，未审查关键源码；tldraw 根许可 NOASSERTION，未纳入复用候选。未运行上游或浏览器测试。
+
+### 结构与数据所有权
+
+```mermaid
+flowchart TD
+ C[Authorized Context / Perception] --> V[Client view adapter: atomic snapshot or delta]
+ V --> P[Domain projection: rows / nodes / events / details / locators]
+ P --> O[Observation kernel: scope, selection, history, locator]
+ P --> L[Timeline layout / visual aggregation]
+ O --> K[Atlas camera / time scale]
+ I[DOM input adapter] --> G[Gesture intent arbiter]
+ G --> O
+ G --> K
+ K --> L
+ K --> W[Shared viewport and virtual window]
+ L --> W
+ W --> R[DOM / SVG presentation]
+ O --> R
+ V --> R
+ R -->|explicit view action| A[Authorized observation command]
+ A --> C
+ H[DSH client composition] -.mount / dispose / transport.-> V
+ H -.frame and host lifecycle.-> R
+```
+
+运行关系而非 import DAG。共享 Observation Kernel 无 DOM/宿主/具体业务阶段依赖，管理获准 scope/selection/focus/return stack/locator/观察恢复；Atlas Engine 负责日期坐标、镜头、手势意图、布局、语义尺度呈现、视觉聚合及窗口。Domain Projection 仅将 PER/CTX 输出转换为各 scope 的可观察 DTO，不能决定正式状态、业务相关性/风险、权限或 Event 身份。Presentation 使用原 Design Tokens、无业务派生规则。观察状态分三类：服务端获准的个人 seen/attention/intent（PER 所有，查看命令携带稳定 occurrence/evidence version）；本地 scope/过滤/时间锚/缩放/滚动/选择/Inspector/返回栈（只保存可恢复参数，非事实和授权凭据）；临时手势/动画/hover/measure cache（卸载清理）。不在 localStorage 保存业务快照/私有标题、证据、秘密或可伪造的权限；引用自身也可能敏感，按授权及保留政策隔离或不持久化。重新打开必须当前授权解析，失效则最近获准祖先或根，不能泄漏旧路径。
+
+```text
+workbench/
+  client-view/     # authorized transport / snapshot-delta / subscriptions
+  observation/     # scope, navigation, selection, locator, history, persistence
+  projection/      # requirement/stage/system/detail/search/awareness view models
+  atlas-engine/
+    time-scale/   # calendar/time facts, bounds, scale, ticks, inverse
+    camera/       # anchor, constraints, transitions
+    gestures/     # normalized input, ownership, intent, reset
+    layout/       # row, tracks, label collision, visual aggregation
+    viewport/     # shared scroll coordinates, virtual ranges
+  presentation/   # index, timeline, inspector, overlays, theme/tokens
+  host/           # mount, native shell and disposal adapters
+```
+
+名称为候选，不新增空包。前端不 import 后端实现、SDK 私有权限或数据库；共享只使用获准 DTO/schema 与读命令 port。scope ref 与 EntityRef/Relation 多对多关联，不用渲染路径代替身份。稳定 visual key 包含实际 scope/track/representation 与业务 ref，跨层使用相同 observation/event id；聚合 key 不代表业务发生。范围外计数来自授权完整逻辑集合，不来自 DOM 数量；部分覆盖显示限制。
+
+### 坐标、手势、状态与实际调用链
+
+内部候选类型示意（不是 rc.2 或 P2 新契约）：
+
+```ts
+interface TimeScale {
+  toWorld(time: TimelineCoordinate): number;
+  fromWorld(x: number): TimelineCoordinate;
+}
+interface CameraState {
+  readonly scale: number;
+  readonly timeAnchor: TimelineCoordinate;
+  readonly anchorScreenX: number;
+  readonly rowAnchor?: StableRowRef;
+  readonly rowOffset: number;
+}
+type NavigationIntent =
+  | { kind: 'pan'; dx: number; dy: number }
+  | { kind: 'zoom-time'; factor: number; screenX: number }
+  | { kind: 'enter'; target: ScopeRef }
+  | { kind: 'back' }
+  | { kind: 'inspect'; target: VisualRef };
+```
+
+时间转换由 TimeScale 在已证业务日期、TimeFact 精度、calendarRef/时区上实现；unknown 不制造坐标，日精度不伪造 UTC 秒级时刻；用单调连续可逆的显示坐标 x（如已定义自然日轴）表达显示，不改变业务日历。线性显示区内：旧锚 a = origin+(scrollLeft+pointerX)/scale；新 scrollLeft=(a-originNew)*scaleNew-pointerX，等价于 timeScale.toWorld(a)-pointerX；实际需含原型半日偏移、固定索引及画布局部坐标、边界钳制，锚点在可行范围保持，改变范围时不强跳今天。缩放只改时间精度，enter/back 改业务 scope，两者不可混淆。可复用 D3 变换但 Atlas 自有手势仲裁。
+
+```mermaid
+stateDiagram-v2
+ [*] --> Idle
+ Idle --> Tracking: normalized input + hit context
+ Tracking --> Panning: ordinary scroll / pan
+ Tracking --> TimeZoom: ruler or eligible zoom
+ Tracking --> ScopeTransition: confirmed drill/back intent
+ Tracking --> Idle: timeout / cancelled
+ Panning --> Idle: gesture end
+ TimeZoom --> Idle: gesture end
+ ScopeTransition --> Settling: resolve target and camera
+ ScopeTransition --> Idle: denied / unavailable / cancelled
+ Settling --> Idle: gesture release
+ Settling --> ScopeTransition: admitted reverse gesture
+ Idle --> Idle: explicit inspect / keyboard / locate
+```
+
+基线交互细则、wheel idle/release、threshold、reverse、普通滚轮区域、明确入口、触控板 pinch 等直接引用设计语言 §5、原型与 P2 N-01–06，不另定常数。同一手势序列至多一次普通跨层，反向可逆按原基线；惯性尾部不得当新意图。手势归属锁定，控件/Inspector/浮层排除，普通滚动到底不得返回；横向浏览与标尺缩放分离。Transition token 绑定当前 scope/输入序列/授权 view；请求新 scope 时仅通过可信 Context 解析，迟到结果不能覆盖更新目标；撤权立即中断，释放输入捕获、动画和待处理 UI。保存/返回仅当前合法引用；同层切换尽量保留时间尺度并钳制。Esc 优先关闭最上层，焦点回到真实可用控件。
+
+布局候选：真实时间锚与标签矩形分离，按冻结重要性/未读/时间等规则稳定排序及碰撞布局，重叠时聚合完整获准对象集合；+N 是额外呈现对象数，不是未读或风险总数；聚合不能移动实际锚、伪造发生时间、改变业务事实或行高。视野窗口以同一 row key/offset 同步左索引、时间轴及表头，根舒适/紧凑固定行高遵守冻结值；深层按其基准行高、布局，时间区间索引仅裁剪可见绘制，不丢位于视野外但跨入的轨迹、聚合成员/锚点。全量授权索引用于搜索定位；按 rowRef 找行，即使尚未 mount，也可先滚动至虚拟窗口再恢复焦点。数据变更保留稳定 row/time anchor、选中 ref 与 Inspector scroll；仅删除/撤权目标按安全降级，不能默认跳视野。后台提交新状态只 invalidation 相关 projection/rows，镜头动画每帧走独立轻量路径；必要的布局计算可以分片，DOM 读取/写入批次分离。DOM/CSS/SVG 优先（可访问按钮、文字、焦点、命中与主题）；如实测瓶颈才将网格或大量非交互标记迁到 Canvas 等混合渲染，保持键盘/屏幕阅读和可点击节点。不会提前使用完整 WebGL 引擎。
+
+业务贯穿：REQ-050 原位收到可信改期/部署事件，经 C08 原子授权 Delta + PER attention；UI 替换受影响行投影，保留当前镜头/焦点；碰撞出现 +N，点击展开确切成员，按事件发生时间定位，详情可跳新计划日期；钻入阶段/按需系统可看到同一事件，明确查看后经服务端 PER receipt 更新所有呈现，业务风险不因 seen 解除；关闭 UI 释放 client subscription/timer，服务端继续仅在宿主生命周期允许时；重开按最新授权 Snapshot 和观察参数恢复，不重放历史动画。权限撤销时停止旧视图、焦点、索引、待发送查看命令，客户端无法保证擦除外部副本。连接中断时依授权/时效规则表达 stale/unknown，不将未完整读到的记录解释为删除。
+
+### 验收与边界
+
+原 P2 D-01–08、T-01–04、N-01–06、A-01–06、I-01–04、P-01–04、Q-01–05 与 FR/EP 不变；本节补软件归属与独立验证方法：纯 TimeScale forward/inverse 与缩放锚 invariant；输入序列/假时钟重放（连续/惯性/反向/普通滑动/浮层/键盘）；同数据全布局与虚拟窗口可见投影等价，500 项 P-01 以及深层 P-02；碰撞聚合完整性/真实锚、跨层 observation id；连续/乱序 Delta、撤权与异步 transition 竞态、返回/重开；DOM mount/unmount 监听与资源清理、恶意字符串安全渲染；冻结主题/1440×900/窄屏、触控板与实际帧率/长任务/内存按 P2 实证，禁止编造通过。框架候选以 DSH 实际 client module 支持为首要输入；独立 TypeScript observation/atlas-engine 不被 React/Vue/Svelte 锁定。尚未确认最终 UI 框架、虚拟化库、动画实现及实际宿主能力；没有引入依赖、修改 Atlas 原型、协议、任务或授权。下一轮进入整体架构收敛，统一包依赖、装配、进程、安全/数据边界与技术栈首选，然后深化代码级详细设计。
+
+### 开放业务空间与跨模块能力接口（用户明确泛化方向，具体结构 Proposed）
+
+用户以企业聊天软件为例，随后明确要求泛化：专业功能仍需其自身界面；信息及操作上下文应可与业务对象关联，业务感知及呈现应可供其他模块复用。聊天不是新的专项或必建模块，也不是接口设计的中心。本约束适用于自有功能、受信 DSH 插件及未来其他获准应用。将 §9 Observation/Atlas 从唯一前端消费者改为开放能力的一个消费者，结合 §2 第一大版本反向约束、§3 三类扩展、§8 授权 Context；不重开 T04、不扩大 rc.2 类型或新增需求上层作用域，具体新领域及版本范围另确认。
+
+**源码对照：**
+- DSH [UI Slots](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-slots/src/client/index.ts) 声明合并 SlotMap、single/list/keyed/chain/hoc、root/session-maybe/session scope；[renderer](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-slots/src/client/renderer.ts) 框架无关 observable/store/source 接口与渲染实现分离，[entry-lifecycle](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/src/client/entry-lifecycle.ts) 释放 runtime/fiber。优先复用原生 client slots 及模块装配，WorkNerve 专有业务 slot 和授权数据契约仍归自身；宿主 root/session scope 不等于业务权限。
+- VS Code [MainThreadTreeViews](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/api/browser/mainThreadTreeViews.ts) provider register/refresh/reveal/dispose 分离，独立视图和跨视图定位可基于稳定引用，不要求共享 DOM。
+- Mattermost Jira Apache-2.0 [plugin.tsx](https://github.com/mattermost/mattermost-plugin-jira/blob/e06e50b7cb319bccd0a530a7385d227e91c6019a/webapp/src/plugin.tsx) 在消息菜单、弹窗、链接 tooltip 注册独立业务操作；[issue.go](https://github.com/mattermost/mattermost-plugin-jira/blob/e06e50b7cb319bccd0a530a7385d227e91c6019a/server/issue.go) 创建 issue 时可引用原消息 permalink。Mattermost GitHub Apache-2.0 [index.js](https://github.com/mattermost/mattermost-plugin-github/blob/30b043cc9cfb35c8090085f0a93204b8a7583d38/webapp/src/index.js) 注册右侧栏、消息菜单、websocket 更新和卸载清理。仅作为“专业 UI + 业务关联 + 局部贡献”的实现证据，不继承其写入、消息复制、权限或服务端安装方式，未验证实际企业版本兼容。
+ 
+```mermaid
+flowchart TD
+ subgraph SURF[独立专业界面 / 人与 Agent 消费]
+ A[Atlas]
+ B[Task Workspace]
+ C[Other trusted module / existing source UI]
+ D[Agent]
+ end
+ subgraph CAP[Open Capability Interface：逻辑开放边界]
+ Q[Authorized Query / Resolve / Evidence]
+ P[Perception Read / Subscribe / Observe]
+ L[Association Proposal / Locator]
+ U[UI Contribution Registry / Render Port]
+ end
+ A <--> Q
+ B <--> Q
+ C <--> Q
+ D <--> Q
+ A <--> P
+ B <--> P
+ C <--> P
+ C <--> L
+ A <--> L
+ C <--> U
+ U --> A
+ U --> B
+ Q --> X[Business Context / Authorization]
+ P --> Y[Perception / Reactive Kernel]
+ L --> X
+ L --> Z[Trusted domain association and locator owners]
+ X --> K[Data Kernel]
+ Y --> X
+ S[Approved source Adapter / extension] --> R[Runtime validation / semantic mapping]
+ R --> K
+ Z --> K
+ Z -.approved association evidence.-> Y
+```
+
+箭头为逻辑调用/消费，Z→K 仅原契约允许的对应领域写入；本地关联归属不能覆盖来源事实。Perception 接口位于服务/业务层而非 UI：获准订阅可在没有 Atlas mount 的情况下运行（宿主常驻条件同前）；UI 只是不同消费者。建议四组契约：① Context read/resolve/evidence，复用现有授权查询；② Perception read/subscribe/explicit observation receipt，输出获准稳定信号/条件/事件、相关对象、时间、程度、质量、版本及可定位引用（复用 PER，不建立第二套 Event），不暴露原始总线或内部 revision；③ 关联候选/确认及 Locator，真实外部对象通过可信 namespace/source/native ref 与已获准 EntityRef 关联，方向、类型、证据、权威、状态及版本按已有适用领域规则；不支持的新对象/关系进入未来领域语义评审，不把任意 URL 当 EntityRef；④ UI contribution：已安装可信 UI 模块注册有版本的摘要、详情区、菜单、定位动作、独立页面等受控 extension point，宿主负责挂载/卸载、优先级、布局/安全。默认声明式 DTO 与受控动作优于注入任意组件；受信 UI 自定义组件可单独批准、隔离和约束。UI contribution 不等于数据来源、业务权限或 Agent 工具注册；普通企业 Adapter 不能因此执行前端代码、访问 DOM 或全权 host context。未来 action port 独立授权与验收，不把通用 execute 作为当前接口。没有可信 UI 扩展机制时可使用自己的页面或受控跳转已有源 UI，不虚构已支持宿主 slot。
+
+候选私有端口（仅表达职责，不冻结公开 API 或传输）：
+```ts
+interface PerceptionReadPort {
+  getView(query: AuthorizedObservationQuery): Promise<AuthorizedPerceptionView>;
+  subscribe(query: AuthorizedObservationQuery): Promise<AuthorizedObservationSubscription>;
+}
+interface LocatorPort {
+  resolve(target: VerifiedTargetRef): Promise<AuthorizedLocation | Unavailable>;
+}
+interface ContributionRegistry {
+  register(definition: ApprovedContribution): Disposable;
+}
+```
+可信入口从 caller 重建授权 scope，不信任模块自报 scope；跨模块调用遵循 §8/C08。Context/Perception 读接口可进程内或经实际宿主 RPC 暴露，默认不是公网服务；SDK/传输、版本协商与订阅恢复按总体收敛。关联写入必须调用原权威领域服务；没有正式事实权威的专业对象（例如讨论记录、查询结果、文档草稿）默认引用或证据候选，不自动成为需求状态、正式业务事件或持久全量内容。UI 渲染时再读当前授权引用，不能通过摘要、计数、隐藏关系或跳转路径泄漏；不同应用自己的 unread 与 PER 业务 seen 独立，不因打开页面自动确认所有事件；明确查看同一获准 observation id/evidence version 时可共用 PER receipt。模块卸载解除贡献与客户端订阅，不删除独立业务事实或其他模块；权限撤销立即阻断新交付/旧视图/定位。
+
+贯穿例：同一需求 REQ-050 同时与某讨论对象、设计文档版本、代码变更和部署记录有关。专业页面有各自的浏览/操作能力；读取 REQ-050 的获准当前状态/风险，允许用户提出关联候选并经权威核实后在需求详情呈现引用及按需摘要，双向定位至具体源对象。后续经可信映射核实的正式业务变化才进入 PER；仅新讨论、打开文档、执行查询或模型摘要不能自动改期/完成/报警。无需复制所有聊天/文档/数据库内容，不建设通用外部应用或通信平台；是否自动发现候选、哪些非正式活动构成个人感知、以及各领域关联契约属于后续明确设计，不能借泛化提前纳入 Connected Perception 或扩大工程授权。
+
+独立反例：关闭 Atlas 后获准扩展仍可查询/订阅；新 UI 模块不修改 Canonical/Reactive/Atlas 私有代码（新增真实业务语义时仍可能按治理扩展契约）；同一事件跨两个界面不复制身份；没有关联或 provider 不可用时核心独立运行；撤权后旧卡片、定位、订阅、摘要与关系均不可继续暴露；伪造贡献/对象引用不获得权限；未批准 UI 不能运行任意业务操作；独立源界面不支持 deep link 时安全降级。以上为总体架构反向验收候选，不新增 FR/P2/EP。未执行上游、未实测实际 DSH slots 或外部插件；正式 API 类型、可贡献区域及第一大版本交付深度留综合收敛与相应领域专项。
+
+#### 会话作为开放业务交互空间（用户提出方向，Proposed）
+
+在同一开放能力及 UI Contribution 体系下，Agent 会话也是业务呈现与交互 surface，与独立工作台、专业模块、全局浮窗并列；不是新增业务数据权威，也不要求将完整页面移入消息流。适用于所有专业模块的合适业务组件，不以聊天或需求卡片为特例。沿用 CTX-01–05 的绑定、固定执行目标、授权数据交付、双向定位与证据契约，不重开 T04。
+
+源码依据：[DSH conversation](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/conversation.md) 描述 business-owned Conversation Node：事件匹配、Definition-owned context、target/buildViewNode、稳定 context.key、anchorSeq；可通过 conversation.chat.node keyed slot 注册 renderer（235–239），renderer 只消费 node.data 及受限 Location hooks（298），Group contribution 可选，重复注册拒绝且按作用域释放。结合本节 UI Slots，推荐原生贡献机制，实际安装版兼容与安全展示路径仍待实证。不能据此假定已有 WorkNerve 组件或任意模型生成 UI 安全运行。
+
+```mermaid
+flowchart TD
+ A[Authorized user intent / Agent tool proposal] --> P[Trusted presentation request resolver]
+ P --> C[Context / Perception authorized view]
+ P --> R[Approved UI component registry]
+ R --> S[Surface adapter: workbench / module / session / float]
+ C --> S
+ S --> V[Session inline card / scoped panel / professional view]
+ V --> L[Authorized locator / observation command]
+ V -.future explicit authorized action.-> X[Domain action service]
+ C -->|separate model delivery policy| M[Agent context]
+```
+
+模型仅提出已登记的组件类型、目标引用、允许的参数或请求显示；可信服务解析实际 caller、session/turn/work scope、资源和组件契约，决定可显示内容。组件向 Context/Perception 读取当前授权视图，模型文本不是数据权威；不允许模型任意生成可执行 HTML/JS、注册未知组件、绕过权限或直接执行操作。人类本地 UI 消费和模型外发为独立目的地，UI 能显示不代表模型能获得其 payload；工具返回给模型仅含另行获准的最小结构或安全 receipt（包括引用和存在性也需核验）。DSH 会话事件/node.data 可能持久化或共享，默认不写入未获准持久历史的企业原始数据/秘密；可持久化的展示引用也需当前会话/保留策略许可。无法证明 UI-only 路径则降级安全引用、原生独立界面或拒绝对应数据。
+
+候选呈现形态：inline summary/card（状态、排期、列表、证据、进度）；session-scoped panel（持续观察当前目标）；原生专业界面/Atlas locator（复杂交互）；未来获准 action form（明确操作、必要确认及 receipt）。同一组件语义与授权 DTO 可以有不同 renderer/density，不强制复用同一 DOM 实现。UI 根据用户明确请求、工具建议经可信选择、当前合法相关性呈现，默认不在消息流自动插入所有后台事件，不自动唤醒 Agent。已绑定目标仅为选择线索，不授予权限。
+
+区分历史展示与实时视图：消息锚点、当时发生的事件和可证执行结果保持历史语义；实时组件明确标记“当前状态”、时效和版本，订阅后在当前授权下更新，不将历史事实悄悄改成当前值。历史回放不得重新执行 tool/action 或发实时提示；需要历史快照则按获准版本读取，缺失明确标注。展示实例 id 与业务 Event/Observation id 分离；同一事件跨 surface 共享业务身份，查看 receipt 沿 PER 明确查看，不因打开会话/挂载卡片自动确认；撤权或组件卸载中止订阅及交付，旧卡片安全不可用，文本/链接回退仍需授权。会话目标变化不重绑已有历史组件到新目标；明确打开/定位不触发执行。未来表单/审批通过独立 action port、可信用户确认与独立操作授权，不由展示本身触发副作用。
+
+反例：模型建议展示未授权对象拒绝；UI 本地获准但模型外发禁止仍不注入模型/工具历史；关闭 Atlas 会话组件仍可独立读；断线重连仅重取授权 baseline；过去执行成功卡片与当前业务状态分开；历史重播无重复执行；不同会话同目标复用业务事实而不混淆执行范围；组件注销不影响业务内核；宿主不支持 inline node 则保留合法定位/专业页面。该方向纳入综合架构反向检验，当前交付切片不新增 UI 或 action 实施授权，具体组件清单、schema、宿主适配及测试待详细设计。
+
+## 10. 性能架构与 Rust 混合实现研究（Proposed，2026-12-08）
+
+用户提出 Rust 性能是否需要考虑。推荐 TypeScript 主体（DSH-native、业务规则、SDK、应用/界面）+ 可替换的高性能计算实现，开放 Rust 候选，而非默认全栈 Rust 或必须双语言。选型依据完整真实链路的 CPU、内存、延迟与宿主影响，不以语言微基准推导产品速度。§6 SQLite 已经是原生 C 引擎；重写数据库调用层不必然加速 SQL、网络、模型或磁盘。优先改算法、索引、增量范围、背压、批处理、调度与线程边界，再比较原生实现。后台同步不得阻塞 DSH Agent/通信事件循环；同步数据库 API 放在受控 worker 或独立执行边界评估。
+
+证据：[Node worker_threads](https://nodejs.org/api/worker_threads.html) CPU 密集 JS 可并行、I/O 并不天然受益；[Node-API](https://nodejs.org/api/n-api.html) ABI 稳定性只涵盖其保证范围，不等于任何 Node/Electron/OS/外部库兼容；[NAPI-RS release](https://napi.rs/docs/deep-dive/release) 原生二进制可按平台和 CPU 等发布 npm 包、可选依赖及加载器；[SWC](https://github.com/swc-project/swc) 是 Rust 核心与 Node npm 接口的公开工程实例，未在本轮运行或深入审查其绑定源码，不引用其速度为项目预测。Node-API 原生调用仍可阻塞主线程，不能作为不可信 Adapter 沙箱，native 崩溃可能影响同进程宿主。Rust WASM 在浏览器 worker 的可用能力与性能另证，不能假定比优化 JS 快；sidecar 可提供独立故障/资源管理，但普通进程不等同安全隔离。
+
+| 候选 | 推荐 |
+| --- | --- |
+| 纯 TS + SQLite / Worker | 默认基线；清晰领域规则和端口，保持 SDK/协议及业务权威独立 |
+| Rust 原生批量计算（Node-API） | 大批量依赖失效、授权子图遍历、增量 join/aggregation、结构解析及索引计算；受控后台 worker，可信固定制品 |
+| Rust sidecar | 若重负载需要独立资源/故障生命周期，比较有界 IPC、进程监督及恢复；不提前建立第二业务内核 |
+| Rust WASM | Atlas 大规模布局/碰撞等纯几何、浏览器 worker 候选；DOM、手势、渲染仍 TS |
+| 全 Rust 业务内核 | 可以重新评估，但当前无证据抵消 DSH 生态、TS SDK、跨语言契约和工程维护成本 |
+
+```mermaid
+flowchart TD
+ H[DSH integration / TypeScript] --> A[WorkNerve domain services / TypeScript]
+ A --> P[Typed batch compute ports]
+ P --> T[TS reference / worker implementation]
+ P -.optional.-> R[Rust native compute / worker or sidecar]
+ A --> S[SQLite trusted transaction boundary]
+ W[Atlas UI / TypeScript] --> G[Geometry compute port]
+ G --> J[TS layout]
+ G -.optional.-> M[Rust WASM in browser worker]
+```
+端口为逻辑接缝，不为所有模块预造 native backend；初步候选 GraphQueryPort / DependencyIndexPort / LayoutPort 仅在明确性能路径使用。输入为当前获准且有版本的不可变批次或有界 buffer；优先避免逐对象 FFI、完整 JSON 往返、重复全量图传输、复制凭据。输出候选结果由权威领域复查 schema、版本/fence、范围、取消和预算；Rust 不持有全部权限、源凭据或独立决定事实，保持 C08 原子提交。允许索引 state 但仅派生、可重建、按授权隔离，版本更新与生命周期明确。整数/时间/ID/错误/排序/未知值在语言边界一致；异步、取消与卸载必须回收 native 资源。若加载失败，TS 实现可用则降级，不悄然丢数据或绕授权；安全与一致性无保证则阻断。
+
+实际选择实验（候选，不新增发布门槛）：同数据同授权、同独立预期，比较优化 TS 单线程/worker、Rust 原生及有必要时 sidecar/WASM，包含端到端序列化、拷贝、队列、冷启动/内存/CPU、P50/P95/P99、主线程/event-loop delay、DSH 正在流式生成/操作时的响应影响。覆盖既有 P2 500 项、真实获准采集、重复/乱序增量、关系扇出、撤权、长期常驻、多实例并行；扩大合成 1k/10k/100k 对象及不同边密度/变更比例作扩展曲线，不声称是实际企业负载。TS 全量 oracle 与增量/native 差分测试同样输入版本结果等价；取消、超时、故障、未知、重启及回退安全。只有端到端满足实测瓶颈、能改善用户可感知体验或资源成本且可维护时才选择 native；实际阈值由环境基线确定，不承诺倍数。Windows/16GB/内网 npm-only 约束：CI 构建可审计源码、锁定 Cargo/npm 依赖、许可证/SBOM/digest、按目标平台预编译并通过获准 npm 镜像分发，用户端不依赖 Cargo/MSVC/GitHub 下载；实际 DSH Node ABI/架构/本机安全政策、离线安装、签名和回退须验证。未运行性能试验、未选择 Rust 为必需依赖或新增工程授权。
+
+### 语言选型深入对照与主语言决策（Accepted direction，2026-12-08）
+
+本轮不以现有 TS 模拟代码限制选型。第一大版本 DSH-native 已获用户确认。用户认可先采用 TypeScript，实际性能不足时按证据逐步替换计算实现为 Rust；不要求首版引入 Rust。沿 ED01 的语言无关逻辑契约及 [ED06](../adapter/ED-06-PACKAGE-AND-LIFECYCLE.md) 首代纯 JS/TS 企业制品、无用户侧构建和安装脚本要求；可信宿主固定 native 制品与企业生成代码制品是不同信任/分发边界。引入 native 不改变后者。
+
+**语言与实际工作负载。** TS/Node：异步 I/O、DSH Cordis/client、npm SDK、JSON/schema、业务规则与跨前后端类型协作优势明显；TS 类型擦除，外部数据须运行时校验；CPU 密集型同步 JS 会阻塞所属 isolate，worker 并行需考虑复制、内存、共享资源及调度。Rust：所有权、RAII、Send/Sync、原生布局与无 tracing GC，适合有界低抖动计算、长期索引、资源控制；编译检查不保证业务语义、无死锁、无泄漏或隔离，unsafe/FFI 需单独审查；异步执行与并行计算不同。Go：goroutine、网络服务、调度、易部署二进制，适合未来独立采集/协调服务；GC 与内存软限制、cgo/跨平台依赖和独立 RPC 增加成本，不是天然低延迟。Java/Kotlin：成熟企业生态/JIT/GC，适合已有 JVM 企业工具或未来独立服务；本地 DSH 产品需额外 JVM/原生镜像发布及桥接，未见必须引入的优势。Python：AI/数据/验证工具生态优势，普通解释器纯 Python CPU 路径及分发成本，free-threaded 构建可用但扩展兼容不必然，当前作为研究/测试或已获准工具，不成为常驻核心。C/C++：适合复用 SQLite 等成熟原生库，新增自有计算优先 Rust 而非手写 unsafe-heavy 内核。SQL、CSS、JSON Schema 属相应领域工具而非另起通用运行时。语言选择不基于主观 AI 编程准确率排行；Adapter 生成以实际 schema、模板、编译/独立 oracle 和受控执行评价。
+
+公开语义证据：[TS basics](https://www.typescriptlang.org/docs/handbook/2/basic-types.html)、[Rust ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)、[Rust FFI/unsafe](https://doc.rust-lang.org/stable/nomicon/safe-unsafe-meaning.html)、[Go GC](https://go.dev/doc/gc-guide)、[CPython free threading](https://docs.python.org/3/howto/free-threading-python.html)、本节 Node Worker/Node-API/NAPI-RS。固定源码证据：
+- SWC Apache-2.0 [transform.rs](https://github.com/swc-project/swc/blob/228dbe3023a32dc5a8dc0f903b512ef2310bd029/bindings/binding_core_node/src/transform.rs#L79-L169) Task.compute/resolve 与 AsyncTask/AbortSignal、单独 sync API；参数 Buffer 反序列化。说明批量计算可与 JS 调用分离，但 AbortSignal 不证明任意运行中 native 计算立即停止。 [package.json](https://github.com/swc-project/swc/blob/228dbe3023a32dc5a8dc0f903b512ef2310bd029/packages/core/package.json) 平台 target、生成 binding.js/d.ts、同时存在 postinstall；不能直接照搬其安装流程，ED06 禁止用户端脚本。
+- Tauri [core.ts](https://github.com/tauri-apps/tauri/blob/4d6afebc6b90d1390b136d32b4a527ef019593e4/packages/api/src/core.ts) invoke/Channel、typed result、序列化与资源引用；说明 TS UI + Rust core 可行，但这是另一宿主模型，不选 Tauri 或引入第二 WebView 作为当前前提。Oxc 仅查看仓库布局，Polars 元数据获取失败，不算源码研究或性能证据。Codex Rust、DevLake Go、Actual/DSH/OpenCode TS 的既有源码见前节，不能因语言推断哪种业务架构更快。
+
+**三种主架构对照（Proposed）。**
+A. TS 主体 + SQLite + 后台执行器，Rust 可选局部高性能实现：首选。TS 维护事实/授权/规则/编排/生命周期权威；计算可替换；不需要跨进程运行全量业务模型，不阻断 Rust 未来大规模计算。
+B. TS 宿主/UI/SDK + Rust 独立业务内核：认真保留备选。Rust 拥有 Data/Reactive/Context 等权威，通过版本化 IPC 与 TS 双向适配 Adapter/DSH；有独立内存和调度边界、可复用 Rust core 未来宿主，但从首日需要跨语言 schema、双端取消/背压/授权及崩溃恢复；不得同时保留一套可写 TS Canonical 或双写。只有确定大量常驻状态和主要瓶颈横跨多个核心领域、独立生命周期明显有益且可证明契约/开发成本合理，才选择；若工程实证成立可经 ADR 调整，不是只准局部加速。
+C. TS 宿主/UI/SDK + Go 独立业务服务：将来独立多租户/网络服务有价值；当前工作负载偏本地、数据计算和紧密宿主协作，不能凭 goroutine 或单文件分发抵消额外 IPC/GC/SDK 协议成本。暂不作为第一大版本首选。纯 Rust 全栈会牺牲 DSH 原生 TS/JS 扩展及 UI 生态，不推荐。没有量化性能排名。
+
+**实际运行拓扑优先于语言。** DSH 主事件循环仅原生请求/注册/轻量状态，WorkNerve 可信后台可独立线程/进程承载同步 SQLite 与长计算；I/O 并发有界，短事务/唯一写入所有者，CPU job 有独立队列预算、取消和降级；Rust native async task 若借用 libuv 共享池需核实与宿主 I/O 竞争，优先评估独立有界池/worker。Native addon panic/segfault 可能终止宿主，worker 不是进程级故障隔离。副进程需父子关闭、进程监督、协议版本、消息上限、身份/授权栅栏、回执恢复与实际 OS 资源隔离。前端 DOM/布局/动画先测主线程瓶颈，WASM 纯计算移至 worker 才能避免同步长任务，不以 WASM 代替 DOM 或权限。
+
+**边界与最小接口候选。** 外部 Canonical rc.2/JSON Schema 为权威，不从 TS 或 Rust 类型反推不兼容 wire；TS strict/exhaustive tagged union；Rust serde/enum 对照，显式未知/缺失/null、精确时间和稳定 ID、超出 JS 安全整数的值按现有协议编码，不隐式截断。内部 native batch 可用 typed arrays/buffer + dictionary、baseRevision、fence、limit、cancel；仅当前获准集合进入计算；不可传全库/原始秘密、由非可信模块伪造 scope。纯算法以 deterministic fixtures 验证，稳定顺序、重复/空集合、范围及溢出，错误和取消不冒充空结果。首选纯 TS 参考算法，不把两套生产规则长期同步作为义务；若 Rust 接管计算，保留独立小规模 oracle，不复制全部权威领域规则。必要时可复用已审 Rust crate（例如 graph/bitmap/index），不默认引入通用图数据库或数据流框架。
+
+**设计期比较实验与决策门槛（非新 FR/P2/EP）。** P2 500需求基准；合成 1k/10k/100k entities、不同边密度和 0.1/1/10% delta，真实授权样例用于校准；场景为解析→验证→SQLite 提交→授权关系→局部感知→Atlas/会话更新，以及 DSH 同时生成和长期 idle。测端到端 P50/P95/P99、CPU/RSS/JS heap/native heap、GC/event loop delay、帧/长任务、传输字节和等待/取消、重启；优化 TS 同线程/worker、Rust addon、Rust sidecar 用相同算法输入、权限/独立 oracle、实际硬件与固定构建，至少多轮冷/热测试；不以语言 microbenchmark 判优。Amdahl 示例（假设而非测量）：某计算占总时延 20%，其加速 10 倍，端到端仅约 1.22 倍且尚未计桥接开销；先定位占比。通过正确性/安全/恢复及 npm-only 离线安装、Windows 资源和审计再比较性能，未测量则不冻结 native 依赖。目标指标按既有 P2/EP 和真实负载决定，不凭空给硬门槛。采用 Rust 时优先发布可信预编译产物+审计源码/锁文件/SBOM/digest，平台可用性与缺包回退明确，无 runtime 编译或互联网安装；Rust 编译器仅研发/CI。未运行本轮 benchmark、未修改代码、未扩大工程授权。主语言方向已确认：方案 A，TypeScript 优先，Rust 按需引入，保留明确计算边界；具体依赖、运行拓扑、native 技术和 Rust-owned core 翻转仍待实证与独立重大决策。
