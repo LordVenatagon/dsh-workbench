@@ -1,5 +1,7 @@
 # Codex 首轮任务：Engineering Transition + SIM-03
 
+**历史规格 / Accepted：** [#4](https://github.com/LordVenatagon/dsh-worknerve/issues/4) 已按原范围验收关闭。下文保留原任务全文与回归依据，不作为当前开工指令；新实施须按 [AGENTS](../AGENTS.md)、[J06](research/SOFTWARE-ARCHITECTURE.md#j06) 和现行 Issue 获得独立授权。
+
 你负责 DSH WorkNerve 的正式公共工程建设。请直接在当前授权仓库完成工程审计、初始化和首个真实 HTTP 模拟接入切片。不要只输出计划。遵守 AGENTS.md，先读 baseline、reference 下 README、OPEN-GATES、Schema、实际源码及测试。若缺少仓库权限或依赖，明确阻塞并完成可行部分，不伪造结果。
 
 1. 检查 Git 状态与现有工程，验证 SHA256 及冻结基线；复跑 526+55+40 三套参考测试，记录实际结果。不要覆盖用户修改或混合旧版本。建立资产清单及 ADR，说明生产栈、参考代码保留方式和模块依赖。若新仓库，建立最小可维护工程（优先评估 pnpm/TypeScript/Node）；已有仓库优先复用。不要一次性创建无用模块。
