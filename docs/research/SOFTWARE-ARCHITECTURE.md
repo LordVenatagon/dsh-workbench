@@ -2309,6 +2309,8 @@ WAL：限制读事务/分页/模型前释放快照，监测 WAL bytes/pages、ch
 
 基准 31adef467d60c60d43e3bdeae51ce76164032a4b，承接 §8 源码研究、§13 已确认领域纵向组织、§14 数据/事务设计；权威为 [T05 A04/A05](../INTEGRATION-LIFECYCLE.md)、[C08](../adapter/T02-INTEGRATION-CONTRACT.md)、[CTX-04](../BUSINESS-CONTEXT.md)、SEM-005/007A、PER-002/005、ED06/07。T05 文首已确认逻辑状态优先于历史段末 Proposed；不重新批准历史版本。目标 TD-02/03/04/05/06/07 数据与授权软件承接。当前 Connected Perception；未来 system resource/action 使用共同语义但不建通用 IAM/DSL、中心 PDP 服务、通用委托或写权限。用户继续讨论不等于最终选型、T-DoD 退出或工程授权。
 
+**Phase II-A 审计候选（2026-12-09，待用户明确批准）**：基准 `d1485c5784ba72d9ad6979dfc4bb39fa9ac2248d`。AK-A01–07/B01–08/C01–09/D01–08 的合并方案见本节各职责对应细化；不替代已批准 T05/C08/CTX-04/PER、rc.2、Atlas、FR/P2/EP。用户连续“继续”仅按审计推进处理；候选归档不是批准、Theory Complete、Engineering Ready 或任务授权。现有 working baseline 保留；存在差异以现行权威为准，批准后再收敛状态。薄授权内核仅 Identity/Proof、Grant/Policy、Scope、Fence coordination 四类逻辑职责，不引入通用 IAM、ACL 镜像、Cedar/OPA/OpenFGA、审批引擎或全局模型代理。
+
 ### 1. 权威及执行边界
 
 分布式权限来源 + 统一确定性 Policy Evaluator + 多处 PEP + 实时已知失效协调。Asset access、Acquisition、Local consumption、Agent delivery、未来 Operation 各自独立；按操作取适用必要条件交集，不能将所有五项机械求交，也不允许通过资产、角色、业务关系、绑定或模型建议扩权。与 §8 对应，采用类型化 TS 判定作为首选，Cedar/OpenFGA/OPA 后置为实际复杂度驱动的可替换实现；无新依赖安装。
@@ -2375,6 +2377,26 @@ VerifiedCaller、VerifiedReadScope、PreparedDelivery 和 VerifiedDestination �
 
 判定算法：①可信 caller/operation/resource/purpose schema；②确定本操作需要的 checks（来源实际 ACL、账号绑定、适用 grant、当前制品/guard、当前 proof、消费/目的地政策、Agent 绑定）；③任何适用 deny→deny，缺必要证明/错误/过期/未知→unknown（均拒绝该操作），仅全部 allow→allow；④在当前 fence 下签发最窄 scope，使用与送达边界重验。资源不存在/未授权外部使用安全统一结果，不暴露 internal reason 或隐藏资源存在性。合法持续许可不逐次人工弹窗：连接/权限扩大/实际目的地变化需要新许可时确认；源拒绝不得通过再次同意覆盖；一般同步/查询/重算仅自动检查。未来 write/action 操作未授权默认 deny。
 
+#### Phase II-A 候选：身份、证明、持续许可及收窄（AK-A/B）
+
+本地可信 principal、source account、Adapter instance、Agent caller、business person 五类身份独立；source identity 绑定 authority/subject/source instance，显示名/邮件/业务负责人不作为安全身份。复用 T05 AccountBinding，状态 Unverified→Verified→Revalidating→Verified/Unavailable/Revoked/Replaced；同账号凭据轮换重验及栅栏失效，不改变稳定分区；不同账号建立新分区，不迁移旧材料/游标。重新授权不复活旧 handle。状态为运行行为，不要求新增全部持久枚举。
+
+权限证明方法为 explicit-check、authorized-read、verified-browser；均绑定真实账号、来源实例、resource selector、operation、field scope、evidence、observedAt、validity/revalidation、binding version、accessEpoch。P2/P3 仅在已审核且核实执行访问控制的操作语义下证明实际获准读取，不证明完整 ACL 或持久消费；HTTP 200、登录页面、匿名回退、scope 自报均不足。先按可信账号、连接许可及批准 ReadPort 发起有限采集，再验证结果形成精确 proof，随后检查存储/派生/本地消费/实际 Agent 目的地政策；不循环要求读取前存在仅由本次读取形成的证据。不把 404/401/403/429 直接等同删除/撤权，按来源语义；已知撤权立即阻断，未知远端变化按获准证明时效，断连只允许明确获准缓存。Builder 提出方法、端点/负例、证明覆盖；独立 Validator 与可信 Runtime 审核，不允许 Adapter 自批。对照 OIDC [Core §5.7](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability)、[GitHub REST troubleshooting](https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api)、[RFC 9396](https://www.rfc-editor.org/rfc/rfc9396)；不引入协议/库。
+
+```mermaid
+flowchart TD
+ I[Verified principal and source account] --> A[Approved read operation and connection grant]
+ A --> S[Source enforces actual access]
+ S --> P{Verified response and semantics}
+ P -->|yes| E[Exact authority proof]
+ P -->|unknown| B[Block or approved bounded cache]
+ E --> G[Applicable complete grant rules]
+ G --> C[Verified narrow scope]
+ C --> D[Acquisition / persistence / projection / delivery checks]
+```
+
+Grant 的每条规则是完整相关元组：resource selector × operation × field × purpose × destination × retention，绑定 principal/workspace/account/asset（适用）、validity、approval receipt/version。不同规则不能拆维度再做笛卡尔积；允许合并已分别验证的完整原子许可，不得借组合生成新操作。例：R1/title/UI 与 R2/schedule/M1 不允许 R1/title/M1。支持 exact/resource set/project/verified relation scope 等有限选择器；动态新增对象仍需当前来源证明，包含关系不可证则拒绝。必要 checks 仅全部 allow 才允许；deny/unknown/错误均阻断；源拒绝不能由用户批准覆盖。低频确认：持续许可覆盖的后台同步、查询、相关新增对象、工具调用自动检查；新增用途/范围/目的地/期限扩张才由可信 UI 展示精确差异，确认绑定 proposal digest、expected version、真实 caller/current policy，CAS 提交；拒绝/撤权不循环请求。Scope 收窄保留原规则维度关系、主体/fence/anchor/有效期；子 scope 共享原子预算账户或可信预留，不复制预算，跨进程不传 handle。预算失败不授予新权限。Approval 不得由 Agent 自行完成。
+
 ### 3. 授权投影算法与接口
 
 ```mermaid
@@ -2396,6 +2418,14 @@ flowchart TD
 公开 capability DTO 沿 CTX/PER 与 rc.2，内部使用 §14 AuthorizedFactReader + ContextReadPort；禁止任意 SQL 或暴露 raw journal/原始 Adapter cache。continuation 为可信 opaque continuation ref（或经认证的等价实现），绑定真实 caller、scope、selector/order、基线、fence、目的地、剩余预算和 expiry；每页重验，失败重取合法 baseline，不可伪造 offset 访问其他分区。Context 的 cache key 包含可信 partition set、projection spec、字段、用途/目的地、binding version、policy/semantic version、proof validity/fence、basis；只有已证明等价 scope 才共享。缓存命中、派生搜索、计数、风险及诊断均不能旁路授权。禁止以全局 revision、私有 dirty 数量、隐藏对象的详情或错误消息泄漏数据；不宣称消除所有微观时间侧信道，真实安全要求与性能需实证。
 
 视图 publication：internal journal 仅可信 wakeup/恢复；对外只有合法 Snapshot/Delta。public revision 仅在该授权视图可观察有效内容变化时推进，内部时钟/commit_seq 变化不直接进入 digest。scope/fence/guard/compat 失效独立于普通 revision；已知失效先阻断旧读与交付，不为了维持 revision 连续继续提供旧数据。隐藏变更且可证明授权结果不变不推送；无法证明安全则保守 invalidate，用不泄漏内部原因的控制结果重取获准基线。订阅 initial snapshot+delta base 校验；订阅每次发帧前检查当前 scope，队列按 scope 隔离，溢出/缺口不发送原始日志，重新 authorize/resnapshot；无证明实时连续性不得制造 live event。客户端取消/重连重新建 scope；撤权尽快通知受管 UI 清除旧数据，断线或授权证明过期时停止展示要求实时许可的数据，不承诺召回离线已保存副本。
+
+#### Phase II-A 候选：授权派生及隐藏世界等价（AK-C）
+
+Data 负责有权限的 resolution scope 内正式权威解析，消费者投影不可因隐藏权威而升格低权威；没有合法解析输入则 unknown/省略，不能假设后台全域权限。Context/Reactive/PER 共享 AuthorizedFactReader 底座。Schema-aware 投影覆盖九个 C08 集合、字段、sourceRefs、Assertion/Resolution/Evidence、Relation/contextRefs、Event/related、Coverage/cursor、诊断等；必填字段不获准且无合法 unknown 表达时抑制记录并闭合依赖，不伪造占位；rc.2 validator 仅为结构/语义检查，不能代替授权。关系两端、边、上下文及必要证据均获准后才遍历；先授权后排序、搜索、计数、分页。缓存按可信主体/工作区/分区、完整投影与用途/目的地、策略/语义/绑定、proof validity/fence、material basis 隔离，仅证明等价才共享。
+
+派生值只用当前授权输入及明确 coverage；没有可见失败不等于全局正常。独立源正式且获准的聚合风险可展示其合法内容，不自行利用隐藏事实释放新信息。派生基准含 authorized view/input basis、rule/version、coverage、evaluatedAt、fence；首代粗粒度 view/partition 失效即可，不造通用血缘平台。隐藏变化不推进公开 revision，不触发 +1、呼吸动画、风险、dirty hint 或泄漏私有计数；内部失效与消费者可见变化分离。无法证明当前合法性时阻断旧投影并取合法基线；内部保守重算不得直接显示为业务事件，控制消息也须检查隐藏世界等价。尚不承诺消除所有微观时间侧信道。
+
+独立测试固定获准输入/公开覆盖/策略/时钟，将隐藏 DEP-7 改为失败、成功、运行中或不存在；合法 Snapshot、关系、风险、计数、分页、提醒、订阅及公开 revision 相同，除非存在独立获准事实变化。另测隐藏中间节点、被隐藏权威、LIMIT 后过滤、证据字段及跨目的地缓存。
 
 ### 4. 撤权、并发与 Agent 交付
 
@@ -2426,6 +2456,27 @@ sequenceDiagram
 已知撤权先关闭相应准入/交付，不能排在普通采集/响应式队列后；fence 协调者与事务 owner 同可信线性化边界。若写事务先线性化，可以私下提交但不能以旧 scope 新交付；若撤权先线性化，旧提交必须拒绝，checkpoint 不推进。revoke ACK 只在持久 fence 更新已验证后；失败继续 fail closed，启动先证明当前授权、guard 和恢复状态，旧 DB/备份不作为独立有效权限凭证。新账号/重授权生成新的当前 scope，旧 handle 永不因 regrant 复活；跨进程不能把异步通知当即时全局撤权，需实证 owner/gate 协议，未证路径 blocked。未知远端撤权按来源可用证明、企业允许的 freshness/lease/cache 策略，过期/无法验证必要权限时阻断，不要求每次本地读都联网，也不承诺远端瞬时发现。
 
 交付 gate 线性化的是 WorkNerve 可控制的最后不可逆 handoff，而非模型实际理解/网络物理接收。在当前 fence 下确认 trusted sink/route/retention；若检查之后仍有 await、宿主队列、lazy send 或路由变化，则在实际 handoff 前再核验或使用已证明的原子 admission/取消协议；不能以 assertCurrent(); await send(...) 冒充原子交付。若宿主没有可验证边界/保留策略，相关敏感路径拒绝，Workbench 合法本地查看仍可用。不能把 Effect cancel、关闭 UI 或删缓存当撤回已交付内容。沿 CTX-04 用户已确认责任边界，不接管宿主历史/全模型请求、不编辑 DSH 历史；不允许源要求历史撤销/禁止再传输而宿主无法满足的数据交付。receipt 区分 prepared/accepted by host/observed delivery/unknown，仅记录已证阶段；未知不盲目自动重发。模型调用在固定 turn scope 内，绑定切换影响下一合法执行；动态 Context dirty 不主动唤醒模型。
+
+#### Phase II-A 候选：交付语义与宿主边界（AK-D）
+
+B1 为 WorkNerve 最后可控不可逆 handoff；B2 宿主接受/持久历史；B3 实际模型请求。三者不等同。PreparedDelivery 私有基准绑定 deliveryId、principal/workspace、session/turn/binding version、真实目的地及保留政策、fence/view basis、payload digest、expiry。所有必要条件在实际 B1 顺序化复查，不传可伪造票据，不使用 check-then-await-send 冒充原子性。IPC 询问或撤权广播单独不能保证原子性；可比较 Core 控制交付、可信 Host 原子 admission/取消协议、调整可信拓扑；真实宿主无法证明则禁止相应路径，不降低 FR-08/10。Native Tool 按需消费优先，pre-step 自动上下文仅条件启用；队列注入不是已交付。固定通用工具引导不含敏感业务事实；业务更新提示仍需许可。
+
+```mermaid
+stateDiagram-v2
+ [*] --> Prepared
+ Prepared --> Suppressed: invalid basis
+ Prepared --> Attempting: admitted and durable intent where required
+ Attempting --> AcceptedByHost: verified acceptance
+ Attempting --> Suppressed: proven not delivered
+ Attempting --> OutcomeUnknown: lost result
+ OutcomeUnknown --> AcceptedByHost: trusted evidence
+ OutcomeUnknown --> Suppressed: proven non-delivery
+ AcceptedByHost --> DeliveryObserved: separately proven
+```
+
+未知 outcome 不自动重发；已接受的副本与 DSH 后续 retry/resume/fork/compaction/route 由 CTX-04 宿主治理边界处理，不声称召回、不编辑历史、不建全局代理。实际目的地含 provider/endpoint trust domain/tenant/retention 等可证标识，不按模型名授权。当前绑定变化不撤销独立采集；旧 turn/范围不得继续新交付，历史归因仍保留。恢复见 §14：启动先验当前 fence、guard、信任及连续性，旧备份不能证明未撤权。
+
+固定 DSH 源码证据：[pipeline.ts finalizer/observer](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/pipeline.ts#L527-L546)、[post-execute](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/pipeline.ts#L611-L648)、[batch.ts Session append](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/batch.ts#L255-L258)、[agent.ts pre-step modelSelection](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L298-L301)。同步 finalizeContent 是探针候选，非已证 B1；tools/result 是观察而非撤权拦截。未验证实际安装 DSH/IPC/最终 handoff。
 
 ### 5. 文件结构（承接 §13，不新增包）
 
@@ -2473,11 +2524,15 @@ packages/dsh-plugin/src/backend/
 
 沿现有 C08/T05 ID-01–10/CTX/PER/FR 验收：伪造 caller/handle/continuation/approval；同名不同账号、轮换/切换、未知来源 proof、资产许可不等 source；字段级过滤、隐藏中间节点、闭合 schema、权威降级不升权；cache hit/分页/订阅/due/worker 与 revoke 竞态、崩溃前后持久 fence、重授权旧 scope；无权限与不存在外部安全一致；实际模型 route/retention 变更和 host handoff 未证阻断；已交付不声称召回；合法连续调用零额外人工确认；未经授权 action 拒绝。
 
-本轮实际在工具 JS 环境执行六个小型合成模型断言，全部通过：适用 deny 优先、unknown 不允许、隐藏桥节点不可达、准备数据在撤权前可准入、撤权后旧数据不可准入、重授权后旧 scope 仍失效。仅演示预期规则（非独立生产 oracle、非真实并发/DB/宿主测试），不能据此声称安全验收。尚无真实 DSH caller/route/retention、原平台 ACL、跨进程 fence、持久撤权/崩溃、字段授权性能或安全隔离实证；未运行现有 CI、未创建代码/依赖/任务，不改变工程授权。DD-02 详细设计已审阅并作为当前工作基线；下一步集中 Reactive Kernel、Context Change Index、Perception 计算和可靠消费的实际执行设计，随后整体接口/恢复与 TD 审查。
+**Phase II-A 证据及退出（待确认）**：此前对话报告的 A/B/C/D/E 断言总数及旧 JS 断言缺少独立可复核脚本/日志，不作为实际验收证据。2026-12-09 联合审查真实运行 Python 3.13.5 简化元组探针：R1/title/UI 与 R2/schedule/M1 共 8 种组合，精确匹配仅允许 2 项；该测试仅验证示例规则，不是正式授权实现。§16 记录同次 SQLite 持久消费探针。独立验收组 AT01–14：身份/精确 proof/持续许可/禁止维度交叉/Scope 总预算/确认 CAS/全记录投影/权威不升格/授权关系与分页/隐藏世界等价/撤权竞态/恢复/实际目的地/未知交付。复用 FR-08/09/10、C08、T05、CTX/PER 原验收；不新增发布门槛。AK-R01（来源证明，DD05/08 Probe Required）；AK-R02（真实 DSH 原子交付、IPC/owner，DP-02 Architecture Risk）；AK-R03（完整 rc.2 投影、派生及订阅，DP-01/04 + DD03/04/06 Design Gap/Probe Required）。TD01/05 静态方向具备，TD02–04/06–08 Open（跨域契约、独立 oracle、实际探针、用户批准及交接）；不宣称 Theory Complete 或 Engineering Ready。无新依赖、代码或任务授权。
+
+
 
 ## 16. DD-03 Reactive Kernel 响应式业务内核详细设计（Reviewed / working baseline，2026-12-08）
 
 基准 94d7c9b2ee74ee6a43ebaddc787e8fefb02279b1，承接 §7 源码研究、§12 修订技术栈、§13 已确认纵向领域组织、§14–15 数据/授权详细设计；以 C05/C08、PER-003/004/005、CTX-04 为领域权威。目标 TD-02/03/04/05/06/07。当前 Connected Perception；为第一大版本后续系统知识、计划/执行留 evaluator 接缝，不建设通用工作流、分布式流平台或任意循环计算图。用户继续推进不代表锁定 Effect/TanStack/SQLite 或批准工程任务。
+
+**Phase II-A 审计候选（2026-12-09，待用户明确批准）**：基准 `d1485c5784ba72d9ad6979dfc4bb39fa9ac2248d`；RK-A01–07/B01–09/C01–09/RK-01–14 合并细化如下，保持 §14/C08/PER/CTX 权威及原 FR/P2/EP。首选持久 Journal + 显式领域影响范围 + 对象级局部重算，授权 scope 重算为安全回退，属性/谓词级优化按实证；不建设动态计算图或通用流框架。原生 Node/TS 为执行比较基线，Effect 按实际异步资源管理 A/B 验证选型，不锁定具体依赖；TanStack DB 只作为已授权集合增量优化候选。业务行为与可靠性不依赖运行库。共享 Runtime 拥有通用生命周期/并发/clock，Reactive 拥有业务变化协调和重评机制；不同时维护两个竞争运行框架。候选归档不等于重大决策批准或新增工程任务。
 
 ### 1. 运行职责、通道及技术边界
 
@@ -2553,6 +2608,24 @@ flowchart LR
  P --> R[CAS result and replace old dependency set]
 ```
 
+#### Phase II-A 候选：最小影响定位契约
+
+复用 §14 commit_change；可信变化摘要含 qualified changed keys/必要属性、旧新 membership/关系端点与 context、coverage/quality、cause、occurrence refs、内部 seq/commit/basis。非完整前后 payload，不另建日志或完整时态图。业务关系图可环路，计算阶段是有限明确方向；领域注册固定 ImpactRule（evaluatorId/rootType/触发类别/获准关系类型及方向/上下文/深度/预算/fallback），无任意 DSL、模型生成规则或 Proxy 自动追踪。复用 Data 的授权正反向关系索引，仅补充集合/coverage/policy/binding/clock 等必要计算依赖，空集合必须登记集合依赖。D = union(old impacted roots, new impacted roots, direct roots)，去重；多个关系同时移除时只查当前图不能恢复旧多跳根。旧路径定位必须有可信保留摘要、已有依赖或等价旧基准证据，无法证明完整则回退已获准 scope，不得把未知当空集合。预算耗尽也回退或标不完整/unknown，不泄露私有 dirty 数。仅使用授权图，不以隐藏节点作为业务计算桥；旧私有摘要用于可信失效定位而非对外展示。依赖捕获、注册与提交需 CAS，index 不一致重建，不能丢未完成义务。
+
+```mermaid
+flowchart TD
+ J[Committed journal] --> K[Qualified changed keys and old/new membership]
+ K --> I[Fixed domain impact rules]
+ I --> C{Complete old and new impact proven}
+ C -->|yes| O[Deduplicated affected authorized roots]
+ C -->|no or budget exceeded| S[Authorized scope fallback]
+ O --> E[Pure domain evaluation]
+ S --> E
+ E --> T[CAS current basis and fence]
+```
+
+反例：REQ-A→TASK→PR→DEP 同一批删除前两条边，当前图的 DEP 反向搜索无法发现 A，必须依旧路径依据或 scope fallback。任务 A→B 移动重算两端；空集合新增、删除、共享 PR/部署、多跳/环路、隐藏变化、覆盖和策略变化与同一授权 basis 全量 oracle 对照。
+
 ### 3. 接口、基准和执行批次
 
 复用 §7 EvaluationBasis/Evaluator 概念，以下为私有接口示意，不冻结公共协议；具体类型沿 C08/§14/15，不重复定义可信 handle。
@@ -2619,6 +2692,25 @@ stateDiagram-v2
 
 状态为计算任务运行状态，不是 PER eligibility、业务正式状态、投递回执。Queue 满时合并 current-state dirty；若精确键集合超过预算，则为受影响已授权 scope 持久/可恢复地标 full-resnapshot-needed，保留 journal cursor/正式事件义务或按既定缺口规则降为 history-only，不能静默丢事件后宣称连续。慢 subscriber 以 C08 Snapshot recovery；关闭 UI 不影响已批准后台；关闭宿主停止 admission，取消/排空、持久 progress、恢复时再查 basis。Effect cancel 不是 durable progress。
 
+#### Phase II-A 候选：可靠消费、版本及积压
+
+首个纵向切片优先完成义务后推进 durable cursor；需要并行/合并时，可用同一 owner transaction 持久登记可恢复 dirty_work（evaluation key/generation/required cut/reason）与独立 event_obligation，再推进连续 scan watermark。逻辑记录可由现有领域表承接，非预设新表；没有可靠义务就不推进。扫描/入队/取消/内存 emit 都不是完成。current-state lane 合并最新目标，occurrence lane 保留每个正式事件消费义务，不意味着每个 journal row 都是 Event 或每个 Event 都提示。业务 occurrence、observation episode、receipt 身份分离。GC 必须依所有必需 consumer 的已完成或可证明独立持久移交水位、最早仍依赖 journal 的义务、重试窗口与保留政策，原子保存 truncation floor；短期 UI 落后重取 Snapshot，不阻塞永久回收。缺口按 C08/PER 走 history-only/合法基线，不补造实时事件。
+
+```mermaid
+flowchart TD
+ J[Durable Journal] --> C[Consumer scan]
+ C --> T[One transaction: obligations plus scan watermark]
+ T --> D[Coalesced current state dirty targets]
+ T --> O[Independent occurrence obligations]
+ D --> E[Evaluate current authorized basis]
+ O --> P[Perception eligibility and history]
+ E --> W[CAS result and progress]
+ P --> W
+ W --> G[Current delivery gate]
+```
+
+DD01 materialVersion/resolutionBasisVersion（含负谓词及全部相关分区）与 dirtyGeneration 必须同时校验；新事实已提交但扫描尚未推进时也拒绝旧结果；旧投影命中读取和发送同样检查基准，不以缓存存在即 current。首代粗粒度版本即可，无关冲突实证后收窄。评估固定 clock，跨时效阈值须重新判断，旧 timer token 不删除新 due；休眠/恢复先验权限、连续性和实际时间，不补跑全部历史 ticks、不推断未知持续时长；统一最早到期唤醒，领域给定阈值，非每对象 interval。撤权/guard 是独立高优先控制，不排普通队列；主动查询、到期感知、普通重评、维护之间有界公平；满队列先合并 dirty、限制并发，范围失效回退，保留 occurrence 义务，明确降级，禁止无界积压。运行时原生 TS/Effect 的取消不是持久提交/外发撤销。
+
 ### 4. 时间驱动、持久化和反例
 
 复用 §14 的 due_work、consumer_progress、perception_state、attention_receipt；依赖索引、dirty set/队列默认可重建，若选择持久化 index 只作加速并标 basis/formatVersion。due_work key 为 (trusted consumer scope, evaluation key) + 当前 token/version，含 nextDueAt/触发理由/计算基准；同一目标更新替代旧 timer，不新造观察 episode。一个有界优先队列/最早阈值唤醒器，应用 Effect Clock/Schedule 或等价基础设施；非每对象 setInterval，按真实 clock 重新评估。阈值到达只表示需要重评；若 nextDueAt<=now 且无进展，不允许零间隔无限调度，按有界重试/等待新输入及诊断处理。绝对日历/业务时间使用已知精度和政策，进程单调时钟仅用于 elapsed scheduling/budget；系统时钟跳跃、休眠/重启触发重验，未知间隔不累计可证持续时间。未证连续性不能按原发生时间重新实时提醒。实际下一次重评时间由 PER 规则给出，不固定全体 30min 或从失败时刻盲算。
@@ -2680,7 +2772,36 @@ packages/worknerve/src/
 
 独立验收沿 C08/PER/CTX/FR/P2：incremental vs full evaluation 在同授权 basis、相同时间、相同业务证据下等价（empty→insert、delete、move、quality/role/policy、graph cycles）；A→B→A 多 occurrence 不被 latest-state coalescing 吞掉；故障注入 cursor/intent/receipt/dep-index 的事务前后、lost wake、消费 gap、队列满、旧 basis/new dirty CAS、撤权/guard 并发、时钟跳跃/恢复/不确定、通知 outcome unknown、关闭 UI 与重启、多个来源公平及 P2/§10 合成规模，真实 DSH 生成同时测队列/CPU/RSS/事件循环。Effect A/B 和 TanStack IVM 对照仍沿 §12 H1–H5，未经证据不引入具体版本或额外框架。
 
-本轮实际运行工具 JS 的小型合成参考模型，10/10 断言通过：空集合插入、边移动旧/新端点、旧依赖清理、删除、合并当前状态保留三个独立 occurrence、旧基准不能清除新 dirty、撤权拒绝旧结果、恢复先于 due、无新业务事件的到期触发、未知连续性不能累计。前四项用全量计算与增量结果对照；其余为示意状态断言。不是仓库生产代码、独立验收 Agent 或真实 Effect/SQLite/DSH 并发测试；未安装依赖、未实现 DDL/工程任务、未变更授权。DD-03 已审阅并作为当前工作基线；下一步 DD-04 Business Context：授权 query/resolve/traverse/evidence/subscribe、版本/预算、ContextChangeIndex 与实际 Agent/本地 UI 消费的端到端接口。
+#### 联合接口审查与证据边界（候选）
+
+DD01/02/03 共用当前 VerifiedReadScope、可信 VerifiedInputBasis、C08 Result/Failure、TrustedTransactionPort，§14 后期命令契约优先于早期 TrustedCommitPort 示意；scope 是运行时能力而非可持久业务身份，p/v/o、Event、evaluation key、attempt/receipt、internalSeq、public revision、source checkpoint、dirty generation 独立。业务事实/receipt/checkpoint/journal/必要投影失效原子；领域 observation/episode/receipt/progress/due/必要可恢复义务原子，不能让 Reactive 写企业事实。影响定位与评估在事务外，可信短事务验证全部基准；网络、模型、外发不在 DB 事务内。权限 owner 与 writer/gate 协同，已知失效独立优先、durable ACK、恢复前闭门；外部发送不声称 exactly-once。原 §14 AuthorizedFactReader/AuthorizedChangeReader 面向合法读/公开 delta，内部 JournalReader 不等于公开订阅；可消费 journal 的变化摘要仅可信内核，UI/SDK/Agent 不直接读取。依赖 DAG 与运行协作/反馈区分；Reactive 不 import 具体 Context/PER 实现，composition 注入 evaluator，Runtime 统一资源 owner。
+
+```mermaid
+sequenceDiagram
+ participant A as Authorization
+ participant D as Data and Transaction owner
+ participant R as Reactive
+ participant E as Domain evaluator
+ participant G as Delivery gate
+ A->>D: Verified scope and current fences
+ D->>D: Fact checkpoint receipt journal and invalidation commit
+ D-->>R: Wake plus durable head
+ R->>E: Authorized immutable basis
+ E-->>D: Owned observation or projection update
+ alt Current material generation and fence
+ D-->>R: Durable result and progress
+ R->>G: Prepared authorized delivery
+ G->>G: Actual sink and current admission
+ else New material or revoked
+ D-->>R: Reject stale or block
+ end
+```
+
+本轮联合审查实际运行 Python 3.13.5 / SQLite 3.46.1 临时库，WAL/synchronous=FULL，独立子进程在同事务写 dirty、三条 occurrence obligation、cursor 前/后 os._exit(13)：重开 DB (cursor,dirty,obligation) 分别 (0,0,0)/(3,1,3)，重复后仍 (3,1,3)。控制材料版本 1→2 而 generation 未变，旧 CAS 拒绝；旧 generation、旧 epoch 拒绝，当前组合接受。另以合成前后边集合正向遍历确认多跳删除使原根不再可达（非生产 old-path resolver）。§15 同次精确元组测试见其证据。临时探针未归档独立脚本，非完整 WorkNerve、DSH、生产 DDL/驱动、真实并发/休眠/安全/性能。前序 A–D 报告的 104/250 批次、计算次数/百分比、Node 断言总数及旧 JS 10/10 等缺少可独立核对执行资产，保留为历史报告，不计为已复核结果。Effect/TanStack DB 固定源码证据沿 §7/12，未安装或实测 A/B；真实 Runtime 选型未冻结。
+
+风险与退出：RK-R01 旧/新多跳定位（Design Gap，DD01/03/04/06，旧摘要或获准 scope 回退及独立全量 oracle）；RK-R02 持久消费/恢复（DP-03 Probe Required，故障注入 progress/obligation/receipt/GC）；RK-R03 跨域 basis/授权与最终交付（DP-01/02 Architecture Risk，DD01/02/04/06/07/10）；RK-R04 原生/Effect A/B、真实 DSH 并发/性能（DP-04 与 H3/H5 Probe Required）。验收固定 C08/PER/CTX/FR-08/09/11/P2，空集合/多跳删除/移动/环/覆盖/权限、隐藏世界、A→B→A、lost wake、gap、崩溃前后、旧 material 未扫描/dirty CAS、休眠/时钟、队列积压/公平、通知未知、不自激，记录固定输入、独立 oracle、命令、版本、实际及失败/跳过。TD01/05 静态具备，TD02–04/06–08 Open；整体软件 DD10–12 归档与并行专项联合核查仍待完成，本节不擅自替代其资产。无新任务、新依赖、协议改动或工程授权。
+
+
 
 ## 17. DD-04 Business Context 业务上下文详细设计（Reviewed / working baseline，2026-12-08）
 
