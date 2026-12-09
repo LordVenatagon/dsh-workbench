@@ -3404,6 +3404,48 @@ flowchart LR
 
 运行时最小实现：dsh-plugin backend host bridge 提供 verified actual model identity/config（缺项 unknown）；worknerve infrastructure 中 data-only import/loader 加载本地缓存，已有 owner 持久化分区存本地 probe/task evidence；DD08 既有 facade 使用 ModelCapabilityEvidencePort 读取事实和适配建议。初次见到未知路由、显式校准或可证配置变动时，经预算/授权使用合成样本在企业内部模型端点验证必要工具调用、JSON/参数约束、错误处理、上下文可用性与耗时；不在每次会话跑评测、不要求跑完整公开测试集。可由已有 Node test/独立 runner 实现少量 WorkNerve 专项用例，记录实际 tool trace、真实耗时、配置、版本及结果；专项隐藏 oracle 仍由验收方独立控制。性能大规模压力测试可选独立工具/企业已有评测环境，不绑运行时。无准确公开 ID 对应的内部模型不猜测匹配，允许管理员提供有来源的别名映射，但保留未知 revision 和本地探测证据。离线导入、评估和真实业务消费分别授权，不向公网模型回退。
 
+**离线评测具体执行设计（同节增量补齐，基准 [4bcc689](https://github.com/LordVenatagon/dsh-worknerve/commit/4bcc689e7857b8eb12cfdc540b419605faf76563)，Proposed）：** 以上网络隔离和数据包方案保持。公共评分不是本地评测的前置；针对实际端点和 DSH 工具链的实测是核心。进一步核实 [EvalScope 官方 quick start](https://evalscope.readthedocs.io/zh-cn/latest/get_started/basic_usage.html)、[性能测试](https://evalscope.readthedocs.io/en/v1.13.0/user_guides/stress_test/quick_start.html)：本地数据集 local_path、OpenAI-compatible 服务、并发、TTFT/TPOT、吞吐、延迟分布及成功率；[Promptfoo 配置](https://www.promptfoo.dev/docs/configuration/reference/)、[缓存](https://www.promptfoo.dev/docs/configuration/caching/)、[FAQ](https://github.com/promptfoo/promptfoo/blob/main/site/docs/faq.md) 支持自定义 provider/断言和关闭 response cache，严格隔离仍需实际网络控制（包括遥测、分享、云 judge/下载路径）；[Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai)（3477 stars/MIT）、[Task/scorer](https://inspect.aisi.org.uk/tutorial.html)、[Agent Bridge](https://inspect.aisi.org.uk/agent-bridge.html) 支持自定义 Agent 评测，尚无已验证 DSH bridge；[OpenCompass](https://github.com/open-compass/opencompass)（7686 stars/Apache-2.0）、[lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness)（14625 stars/MIT）可作通用评测工具。首选产品自带小型 TS/Node 原生专项评测，复用 ED02/04/07 的公开 fixture/可信 runner 与真实 DSH（不重复建 Agent harness/通用 scorer DSL），EvalScope 优先作为可选独立通用/性能 runner 或导入企业现有报告；Promptfoo/Inspect 只有在证明可减少实际 DSH 集成维护成本、完整免费开源依赖闭包与离线安全后，才通过同一窄 runner port 替换/补充。不得要求 Python/GPU/联网或付费服务才能启动产品。
+
+| 级别 | 运行内容 | 目的/触发 |
+| --- | --- | --- |
+| Q0 轻量能力探测 | 合成 JSON/参数、工具结果多轮、错误恢复、取消、上下文、中文指令 | 首次见到未知配置、明确校准、配置变更；实际必要能力缺失仅对应智能路径受限 |
+| Q1 产品专项 | 合成异构业务状态、证据与未知、分页/ACL、简单 TS Adapter 生成与实际构建/验证、知识修正、个人策略预览 | 真实 DSH/Skill/可信工具链；确定性断言、独立固定期望；语义歧义人工核实，不默认模型 judge |
+| Q2 可选深入评测 | EvalScope 固定本地数据/必要 tokenizer，获准内网 API，质量/延迟/TTFT/TPOT/吞吐/错误率、负载条件 | 企业明确请求或已有离线报告；压测另获资源/时段许可，不默认运行，不关闭安全门 |
+
+```mermaid
+flowchart TD
+ U[User approved local evaluation and budget] --> M[Verified DSH route / actual config]
+ M --> C[Local evaluation controller]
+ F[Versioned synthetic suite + deterministic expected results] --> C
+ C --> A[Native DSH / WorkNerve tests Q0/Q1]
+ C -.optional.-> B[Isolated EvalScope Q2]
+ A --> T[Approved internal model endpoint]
+ B --> T
+ A --> R[Local evidence reports]
+ B --> R
+ S[Optional imported public knowledge] -.prior only.-> P[Task-specific capability profile]
+ R --> P
+ P --> W[Existing Skills and trusted operation admission]
+ W --> V[Unchanged independent artifact validation]
+ V -.local evidence.-> R
+```
+
+```ts
+// private ports; exact types follow original owner contracts
+interface LocalEvaluationPort {
+  run(request: VerifiedLocalEvaluationRequest): Promise<Result<EvaluationRunRef>>;
+  status(run: EvaluationRunRef): Promise<Result<EvaluationProgress>>;
+  cancel(run: EvaluationRunRef): Promise<Result<void>>;
+}
+interface ModelCapabilityEvidencePort {
+  assess(input: VerifiedTaskModelBasis): Promise<Result<TaskCapabilityAssessment>>;
+}
+```
+
+请求由可信入口绑定当前实际 route/config fingerprint、policy/budget、suite/scorer/host/tool/Skill/SDK 版本、fixture digest、获准负载；禁止自报身份、任意 endpoint。保存 runRef/attempt、planned/running/completed/partial/failed/cancelled、报告与 evidence refs；取消不标通过，重启核查 owner checkpoint，不能盲重放。Profile 按企业/route config generation（revision 不可见标 unknown，不跨不可证代次复用）、suite/scorer/host/tool/Skill/SDK、运行条件隔离；保存每项 supported/limited/unknown/unsupported 与样本数、日期、失败及波动。端点 API 与真实 DSH 端到端评测分证据层级；性能评测禁用响应缓存，token usage 不可测明示 unknown。按实际资源确定首版样本量和重复次数，不虚构固定阈值；隐藏业务 oracle 不放进产品探测资产。当前证据和实际任务优先，公共缓存仅历史先验。配置/工具/Skill 变化影响的证据失效，已批准制品及确定性运行独立继续。
+
+具体接缝：dsh-plugin/src/backend/host-model/（可信实际 route 与评测调用）；worknerve/src/domains/integration/application/（评测入口、预算和适配）；对应 ports/（窄端口）；infrastructure/model-evaluation/（runner、profile 持久化、可选报告导入）；tests/（公开合成 fixture 与独立验收分区）。发布时固定产品小任务集、scorer、依赖与摘要；可选离线 EvalScope 包单独提供完整依赖/数据/许可，无公网路径；不强制创建空目录或新数据库。结果转行为：工具多轮可靠但长上下文弱→按接口分段；代码能力不足→已批准模板和小能力切片；JSON 不稳→确定性 schema 检查及有界修复；端点 TTFT/负载过高→获准并发/预算调整、保留进度；未知→保守人工/小探测。不得自动换模型/目的地或提高费用权限；同一 ED04 独立制品、业务真值及权限硬门不降低。新增具体验收：无公共知识包仍能独立执行 Q0/Q1；无真实 DSH 证据不宣称产品任务已验证；缓存命中不冒充实测；未批准压测不执行；真实工具错误/取消/部分评测不得记通过。未安装/运行上述工具、模型、真实宿主或离线依赖闭包，具体工具选型仍待审阅，无新增任务授权。
+
 独立验收候选：隔离公网 DNS/网络路由，安装仅含获准离线依赖及数据，验证导入、首次启动、公开数据读取、内网模型合成探测、任务策略、重启均不发起公网访问（含 optional tool 的下载/遥测；不能把本项当 DSH 全宿主已通过）；无任何公共缓存仍能保守使用内网模型和已批准 Adapter；同名不同企业部署记录独立；未知/旧评测不阻断确定性运行；损坏/越界数据包拒绝且保留有效旧版本；公网恢复不自动外发；内网端点不可用时智能任务 checkpoint 可恢复。复用原独立验证与权限/FR，不另设发布门槛。未实测宿主、断网、模型、第三方依赖或数据包；具体文件名、包签名实现、样本及阈值为候选工程设计，当前不创建新任务或扩大授权。确认网络隔离原则后回归跨模块契约审查主线。
 
 
