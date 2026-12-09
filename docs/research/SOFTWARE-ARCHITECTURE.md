@@ -1988,6 +1988,14 @@ T02/T03/T04 原 Theory Complete 不变；T05/T06 Accepted logic、正式退出�
 
 **任务池现行状态说明（2026-12-09）**：复查全部 Issue，#3/4/9 closed/completed，#10 In Progress，#11–14/#28/#29 Deferred，#17–20/#24–26 closed/not_planned（取消旧任务划分，不是完成；不得复活），#2/#8/#16/#23 开放需求，#5 真实源只读另行授权。PR21 draft、PR27 开放。本文 §13.6.6–7 及各 DD 中旧任务编号/依赖表仅保留能力/历史验收追溯，以现行 Issue 为任务权威，不得按旧表开工。统一骨架候选归 #2，关联 #8/#16/#23，需总体审计后查重及独立授权。未新增 Issue、改状态、分配人员、修改代码/协议/发布门槛；未执行真实运行、CI、图渲染、独立 Agent 或安全/负载试验。主要入口及现行候选记录已核对，未做全部历史链接和图的逐项验证。
 
+##### 6.7.5.2 Phase III J01 权威合流登记（2026-12-09；部分核验，Open）
+
+实际 main 启动 HEAD 为 `3772de15a5a07a02728c3467e6153f81332f502c`，相对 `7783cbf483c44883219b50fb665f285f524cdc96` ahead 10 / behind 0，仅本研究文件变化（+596/-15）。依 GOV-002/003，DD01–08 独立审计候选保留原章节状态，不批量升级为正式领域契约：§14 Data、§15 Authorization、§16 Reactive、§17.0 Context、§18.0 Runtime、§19.0 Perception、§20 Host、§21 Integration；§22.0 接手 DD09 最新用户确认及候选，正式产品替代原则归 PRODUCT-ROADMAP，P2 验收映射归 FR，历史 baseline 不改。T02/03/04 原 Theory Complete 不撤销；T01 方向、T05/06 逻辑与正式退出状态依领域入口。共享语义及 C08 仍由原所有者维护，候选不能覆盖正式业务语义。
+
+任务实际状态复核：#17–20/#24–26 均 closed/not_planned，#3/4/9 closed/completed，#10 open/in-progress（独立验收原封存、SDK、oracle、权限、任务不变；A 首版失败，A-v2/B 已交付，未见独立通过），#11–14/#28/#29 仍 open，以 Issue 的实际前置及授权为准，#5 真实接入另行授权，#2/#8/#16/#23 需求保持，PR21/27 open。旧任务编号仅历史/能力追溯，H1/H2、H5 等 owner 不再绑定被取消任务，须在 J04 按骨架与合流条件提出新的建设方案，另行批准前不创建或恢复任务。不得因 #27 历史议题使用 GOV-003 名称覆盖现行治理文档中已 Accepted 的 GOV-003 结构性复审原则。
+
+后续 J02/03 必须解决 §6.7.5.1 的共享可信入口、权威/guard、事务、版本基准、门槛私有契约和实际宿主交付，J04/05 核对骨架、技术实证及独立验收。J01 本轮只是归档明确产品决定及 DD09 候选、核对目录和任务状态；DD09 R1–6 原完整逐轮图表及全部历史链接未核实，完整领域契约逐项及图渲染、独立 Agent、生产运行均未完成。当前不标记总体 Theory Complete、Task Ready 或验收，不启动工程。
+
 ##### 6.7.6 下一会话：独立架构与工程就绪审计
 
 按用户要求，DD12 之后不继续编号扩展，固定含本节的 Git commit 作为待审输入；审计先锁定 SHA 和授权范围，读取 GOV-001/002/003、产品目标、现有代码、真实 Issue/PR 及专项索引；不依赖原会话结论。先从业务目标独立推导合理总体架构，对照免费开源可审计的实际项目源码、固定 commit/官方资料与机制/失败案例；不以热度、同名模块或原设计沉没成本决定方案。再按 DD01→DD12 逐项详细审查职责、技术与代码落点、接口/数据/算法/时序、依赖/安全/异常、复用、测试预期、工程自主范围；每个 DD 模拟从实际任务到实现、联调、故障和验收，给出具体缺口及引用。至少用一条纵向 R-101 和一条撤权/纠偏反例做跨模块推演。发现结构性问题按 GOV-003 比较延伸、拆合、替换、复用的可行方案，用户确认前不改已接受契约；不重开无重大反例的已退出领域。
@@ -4879,6 +4887,42 @@ T-DoD 静态审查：TD01/04/05/06 具备设计证据（本节原样例、时序
 
 用户要求回归主线继续，基准 873e72d5cee48c0c8886e36a8020effbcf2836a3；读取 GOV-001/002/003、§4/9/12/13/17/21、原 [Atlas 设计语言](../../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) blob 9e3a8c1325155f2f00771f0ef210b656c7cf3038 与 [P2](../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) blob 9974817fc922441aaa4ade9b7dec65e9b0e8a017、FR 及实际 main tree/package.json。当前生产代码为 src/sim03、src/sim04 和对应测试，无 packages/presentation、React app 或正式 DSH plugin，不能将原型当已工程化前端。此轮深化前端总体结构与数据交接，TD-01/02/03/04/05/06/07 部分证据；不修改冻结交互、领域语义、rc.2、FR/P2/EP 或授权。需求工作台为首切片；后续任务工作台、系统专属业务空间、完整 L2–4、Action UI 只验证结构接缝，不提前建设。
 
+
+### 0. Phase II DD-09 独立审计接手（2026-12-09；Review-ready / 联合退出 Open）
+
+Phase III 启动基准 `3772de15a5a07a02728c3467e6153f81332f502c`。用户明确确认的产品原则由 [PRODUCT-ROADMAP](../PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09) 唯一维护，P2 等价验收候选由 [FR](../FIRST-RELEASE-GATES.md) 维护。下文旧 DD09.1–5 的固定像素、原型手势阈值、动画周期、DOM 日常 renderer/双 Canvas 过渡、小步等价迁移等仅作为历史实现参考；在该产品决定下不再构成排斥其他等价或更强方案的理由。原件、原图、业务语义、授权、安全、可访问性、必要观察能力及原 P2 ID 保留。旧下文中与现行原则冲突的强制实现解释被替代。下表根据用户提供的 DD09 R1–R6 收敛候选补归档；不是对未检索到的全部前序图表/轮次细节的完整性声明。
+
+| 接缝 | 独立审计收敛候选（Proposed，不自动批准） |
+| --- | --- |
+| 产品观察内核 | 共享观察内核 + 专业业务空间 + 混合图形能力 + DSH 原生装配。业务关系与观察路径分离，时间精度与业务层级分离，稳定焦点/定位/返回与空间连续性保留；语义缩放不能把真实业务日期或权限改写为显示坐标。 |
+| 数据与视觉 | DD04 授权事实/关系及 DD06 资格/观察投影经合法组合进入客户端；重要性、风险、seen/receipt 与视觉表现分离。画面不推断企业业务完成、不维护第二事实或权限权威。保留 DD09.1–5 的基准、取消、恢复与安全边界。 |
+| 软件组织 | React 负责应用、装配、表单、可访问 DOM、低频业务视图；独立 TypeScript 承担观察路径、时间坐标、镜头、手势仲裁、布局与局部失效。Atlas 时间轴专有逻辑不进入共享观察逻辑，专业空间不依赖 Atlas 私有 renderer；不提前建设通用图形平台、多 renderer 框架或宿主复制品。 |
+| 图形选型 | DOM/SVG/Motion 与 PixiJS 为 Atlas 主 renderer 的平等候选，Canvas 2D 为轻量对照；Three.js/R3F、deck.gl 保留未来专业空间候选，不预装入当前生产骨架。WebGPU、Worker、OffscreenCanvas 按真实瓶颈、兼容与资源证据引入。原型 DOM/双 Canvas 不预设最终选择；各候选仍需免费开源、版本固定、源码及许可证审查。 |
+| 工程并行 | Atlas 可在统一共享契约和合成授权 view fixture 基础上与内核并行推进，不能等待全后端；合流以正式 Context/Perception 端口、合法 locator/receipt、基准/撤权和真实宿主验证为条件。不得用模拟 provider 替代最终真实消费验证。 |
+| 验收与退出 | 原 P2 逐 ID 等价或增强；真实宿主、Agent 持续输出、长时运行及输入设备、访问安全、可访问性、异常恢复均覆盖。DD09 Review-ready；TD02/03/06/07/08 联合契约、实证分支、等价验收及交接仍 Open，不宣称 Theory Complete。 |
+
+```mermaid
+flowchart TD
+  C[DD04 Authorized context] --> V[Authorized view composition]
+  P[DD06 Committed perception] --> V
+  A[DD02 Authorization / fence] --> V
+  V --> O[Shared observation state: path / focus / locator]
+  O --> AT[Atlas time / camera / gesture / layout]
+  O --> SP[Independent professional business spaces]
+  AT --> RL[Render Lab: DOM SVG Motion or PixiJS]
+  RL --> UI[React application / accessible UI]
+  SP --> UI
+  HB[DD07 native DSH host bridge] --> UI
+  UI --> CMD[Trusted owner commands / receipts]
+  CMD --> V
+  A -. invalidate and clear .-> O
+  A -. invalidate and clear .-> UI
+```
+
+图是候选数据/控制关系，不是源码 import DAG，不新增 runtime 服务；Render Lab 是选择阶段，不是生产必经组件。
+
+**Render Lab 候选执行设计（H5 的有界实证，不创建工程任务）**：共同输入为同一获准 synthetic view（含原 P2 fixture、500/498、复杂系统/活动、改期、并行阶段、聚合/人员/文档、乱序和撤权）；同一操作脚本覆盖时间缩放/层级进出/反向、搜索、Inspector、主题/窄屏/键盘、原位提示和动态数据。比较真实帧与交互延迟、P50/P95、长任务、CPU/内存/GPU（可测时）、布局及绘制失效范围、挂载卸载资源释放、实际 DSH 持续 Agent 输出下响应与长时稳定性。记录环境/构建/依赖版本、原始 trace 和人机体验对照；无真实宿主结果只能证明开发候选。对所有候选先以正确性、授权清除、可访问/可操作性及必要体验覆盖为硬门，再比较性能、工程维护和宿主兼容。若 DOM 路径达目标且总成本更低可选 DOM；若 PixiJS 在共同负载下有实质收益且可访问 DOM/文本/焦点/定位接缝可证则选混合图形路径；均失败则诊断瓶颈、回到目标架构比较，而非降级产品。选择依据、阈值及等价 P2 变更经独立证据和必要用户确认后才成为现行方案。无多 renderer 通用层预建要求。
+
 ### 1. GOV-003 结构对照与目标结构
 
 比较 Atlas 为中心向外扩展（容易让专业模块依赖时间轴及私有状态）、多个独立前端（查询/导航/状态重复与宿主割裂）、通用低代码页面引擎（牺牲专业交互且配置/组件安全复杂）、共享体验内核+独立业务空间+DSH 原生装配。第四种为首选：不是新增通用 UI 平台，而是在 §13 已确认 presentation/dsh-plugin 物理边界内，纵向组织各 surface/feature，提取实际共享的授权视图、业务 locator、观察状态、设计语言及生命周期；Atlas Engine 保持纯 TS 领域特定软件，不成为所有模块的基类。核心数据/业务推导仍在 worknerve；专业页面独立决定布局但复用授权上下文。没有强制所有界面订阅全部数据、共享一个巨大 store、使用 Atlas layout 或自建宿主路由/会话；按实际需求逐步注册。未来新模块需重新审视结构而非机械追加 feature。
@@ -5575,7 +5619,7 @@ sequenceDiagram
 
 #### 7.4 实际代码承接与剩余收敛
 
-当前 main 035cc0b 真实目录 src/sim03、src/sim04、tests/sim03、tests/sim04；package.json Node ^24.16.0 / TypeScript / Ajv、现有 node:test/typecheck，不存在正式 packages/presentation 或 DSH plugin。#21、#27 为 open PR，#29 开放环境任务，#8/#10–14、#16–20、#23–26 等仍有既有开放项；不由 open 状态推断授权或完成度。按 GOV-003 采用目标结构优先，不以模拟目录限制正式结构，也不授权直接重写：先识别已有可复用能力和独立验收；按经确认的目标包、可信 composition 及最小真实纵向路径规划迁移/并存，保留已验收切片和独立 oracle，避免双写权威。工程授权、PR 和实际交付仍以原任务为准，不创建新任务。
+当前 main 035cc0b 真实目录 src/sim03、src/sim04、tests/sim03、tests/sim04；package.json Node ^24.16.0 / TypeScript / Ajv、现有 node:test/typecheck，不存在正式 packages/presentation 或 DSH plugin。历史快照的任务状态以 §13.6.7.5.2 最新登记和实际 Issue 为准（#17–20/#24–26 已取消；#21、#27 为 open PR，#29 开放环境任务）；不由 open 状态推断授权或完成度。按 GOV-003 采用目标结构优先，不以模拟目录限制正式结构，也不授权直接重写：先识别已有可复用能力和独立验收；按经确认的目标包、可信 composition 及最小真实纵向路径规划迁移/并存，保留已验收切片和独立 oracle，避免双写权威。工程授权、PR 和实际交付仍以原任务为准，不创建新任务。
 
 剩余重大验证分支：实际 DSH 支持版本/native slot/可信身份/确认/UI-only 与历史隔离；不满足时优先原生安全替代入口，必要时按 GOV-003 提交宿主装配 ADR，不能默许权限降低。SQLite/Node/驱动安全版本、事务与当前 fence 同 owner、资源预算若实证不满足则复审可信运行拓扑；不能默认拆 DB writer 失去撤权时序。SDK 制品隔离/凭据、实际浏览器与独立验证能力不足时对应受影响任务不得 Ready。正式软件包迁移、真实宿主和工程切片的授权/依赖须由 DD01–09 联合交接确认，保留原 FR/P2/EP。未来专业应用和宿主级深度改造仍按 §5.6–5.7 Open，不阻断当前优先切片但不虚报技术设计完成。
 

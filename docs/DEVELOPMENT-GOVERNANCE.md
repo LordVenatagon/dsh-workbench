@@ -23,7 +23,7 @@ UI 与交互设计、工程审计、技术研究为持续横向工作。建议�
 
 ## 3. 工程协同
 
-工程候选方向 E01 基础设施、E02 Atlas 工程化、E03 最小数据契约、E04 Adapter Runtime、E05 GitHub Adapter、E06 工程反馈。沿用 PRODUCT-ROADMAP 和 S0–S10/SIM03–SIM08，不另立竞争路线。当前权威入口仍为 CODEX-TASK-01；仅执行其授权范围内的 E 项。GitHub 项目作为首个候选真实自用验证场景，验证需求、任务、PR、事件与反馈闭环；真实 API 接入、凭据、写入和正式实现任务须另行授权。Atlas 原件保持只读，原 P2 与第一代门槛不变。
+工程候选方向 E01 基础设施、E02 Atlas 工程化、E03 最小数据契约、E04 Adapter Runtime、E05 GitHub Adapter、E06 工程反馈。沿用 PRODUCT-ROADMAP 和 S0–S10/SIM03–SIM08，不另立竞争路线。当前权威入口仍为 CODEX-TASK-01；仅执行其授权范围内的 E 项。GitHub 项目作为首个候选真实自用验证场景，验证需求、任务、PR、事件与反馈闭环；真实 API 接入、凭据、写入和正式实现任务须另行授权。Atlas 原件保持只读；现行体验演进按 [产品路线的 Atlas 替代原则](PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09)，原 P2 覆盖与第一代门槛不降低，具体等价验收见 [FR](FIRST-RELEASE-GATES.md)。
 
 ## 4. 重要决策必须持久化
 

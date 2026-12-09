@@ -58,6 +58,12 @@ flowchart TD
 
 用户认可 **DSH-native 产品深度融合、原生运行能力优先复用、WorkNerve 业务内核独立**。第一大版本以 DSH 原生 UI、会话与 Agent 执行环境承接产品交互，优先使用公开扩展机制；不为未来独立牺牲当前原生体验，不要求同期建设独立宿主或其他 Agent 兼容层。业务语义、事实及关系权威、企业 Adapter SDK、感知与授权契约独立于 DSH 私有实现；允许集成层深入依赖实际获准原生接口。具体软件结构及反例见 [软件架构研究 §4](research/SOFTWARE-ARCHITECTURE.md#第一大版本-dsh-native-深度融合策略accepted-direction2026-12-08)，具体兼容版本、运行拓扑及后续能力实施深度待确认；不默认维护 DSH fork，不变更 Connected Perception、Atlas、rc.2、FR/P2/EP、其他宿主后置边界或现有工程授权。
 
+### Atlas 产品体验基线的替代原则（Accepted，2026-12-09）
+
+用户在 DD-09 独立审计及 Phase III 启动中明确确认：Atlas 4.5.6 是探索产品方向、梳理业务观察意图的原型，而非必须逐像素复现的最终产品。保留核心骨架、必要业务信息及已有有效能力；正式产品允许重新设计视觉、布局、手势、动效及技术实现，目标是超越原型体验，不得以减少工程复杂度为由缩减能力或降低体验。地图式观察空间、时间维度、业务层级、原位变化感知、空间连续性及观察上下文必须保留。具体渲染技术不受历史 DOM 或双 Canvas 限制。
+
+本决定替代 Architecture Baseline 1.0 AB-01 及原 P2/前端设计语言中将具体视觉参数、固定手势/动画实现和迁移方式视为不可替代产品约束的解释；不修改原型、原交接包、历史验收证据及其哈希，原件继续作为能力覆盖与体验对照基线。业务语义、权限、原 FR/EP、P2 验收覆盖和真实宿主/物理触控板要求不降低。每项实现或参数变更须映射原 P2 ID、给出等价或更强的可验证体验预期、失败判据及实际对比证据；不得静默取消原测试。重大体验取舍及新等价验收标准仍需用户确认。具体映射由 [FIRST-RELEASE-GATES](FIRST-RELEASE-GATES.md) 管理，软件候选及 Render Lab 见 [DD-09 §22](research/SOFTWARE-ARCHITECTURE.md#22-dd-09-experience--workbench-integration-软件详细设计proposed2026-12-09)。本条为产品决策，不批准具体 renderer、完整 DD-09 Theory Complete 或新的工程任务；不改变 #10 固定 SDK、原独立 oracle 与验收授权。
+
 ## 产品演进
 
 | 阶段 | 方向 |
