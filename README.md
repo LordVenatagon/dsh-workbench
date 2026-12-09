@@ -160,7 +160,7 @@ DSH WorkNerve 采用可扩展的 Canonical Protocol：用稳定身份、实体�
 | SIM-02 | 五个独立模拟来源、12 个生命周期检查点、SQLite 事务参考 |
 | Engineering Transition 1.0 | 526 项领域测试 + 55 项协议测试 + 40 项模拟测试通过 |
 
-上述为历史回归记录，不是实时 CI 状态或生产验收；测试包含参数化及跨层回归。当前正式工程入口为 [SIM-03 HTTP 最小端到端切片](docs/CODEX-TASK-01.md)。后续沿异构模拟、Builder/Evolution、制品治理、宿主融合及可靠性验证推进，最终进行真实授权接入和第一代验收。
+上述为历史回归记录，不是实时 CI 状态或生产验收；测试包含参数化及跨层回归。[SIM-03 HTTP 最小端到端切片](docs/CODEX-TASK-01.md) 与 SIM-04 已按原范围验收；#10 保持原独立验收，正式软件建设准备见 [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06)，实际实施授权以 [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) 及用户批准为准。M0/M1 尚未授权；第一代发布仍须原 FR/P2/EP 验收。
 
 [产品及工程路线](docs/PRODUCT-ROADMAP.md) · [第一代发布验收](docs/FIRST-RELEASE-GATES.md) · [测试证据](evidence/) · [协议未完成项](reference/S1-RC02-05/OPEN-GATES.md)
 
