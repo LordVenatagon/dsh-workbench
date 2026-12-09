@@ -1823,6 +1823,120 @@ sequenceDiagram
 
 **联合审查阶段小结（review candidate，不是 Theory Complete）**：§6.5.1–3 已覆盖主要正向变化链、纠偏/撤权/升级链和通用可信消费边界；统一口径是 owner 窄接口、scope/fence、actual dependency basis、typed receipt、safe quality、三类入口及可降级订阅。既有文档如 DD01 TrustedTransactionPort 行为列表与 §6.2.1 领域窄 port、DD09 的 ViewClient 与此处 subscription envelope 是同一行为的不同层级，不是竞争 API；优先实现满足合同的最小适用切片，不为每个示意 interface 创建类。未发现必须重开冻结 rc.2 或引入新核心域的证据。待用户确认这三轮收敛；允许在设计层继续下一阶段“工程迁移路径与建设顺序”，不等于软件设计最终确认、Task Ready 或扩大工程授权。TD03/04/05/06 有新增逻辑证据，真实 host/gate/DB/compatibility/independent tests、任务依赖与完整交接、最终资产收敛和 TD01–08 审查仍开放。下一阶段按实际 main tree/Issue/PR、已有 SIM03/04 oracle 与授权逐一核对；规划纵向可执行切片、兼容迁移/失败回退、公共平台最小真实接入与原任务复用，避免重做已验收成果或改写盲测，区分当前 Connected Perception 和第一大版本后续能力。
 
+
+##### 6.5.4 Phase III J03 统一接口落点与联合审查（2026-12-09；Proposed / Review-ready 候选）
+
+基准 `e28d6be613d26c892eb87b810f86c7fff7e804e4`，复核 GOV-002/003、原 C08 §2–5、DD01–09、PER004/005、CTX04、T05 身份授权和现有 XCON01–30 §6.5.1–3。J02 A–G 尚待明确确认；此处只收敛跨域行为和私有接口，不改变领域已批准语义、rc.2 schema、在途 #10 SDK/独立 oracle、FR/P2/EP 或工程授权。J03 不是第三份公有协议或新任务。TD03/04/05/06/07；以下接口名称为既有接口的工程落点，不要求复制所有示意类型或新建 class。
+
+**1. 固定调用与共享边界。** 外部只用现行 capability DTO / C08 wire；可信入口绑定 actual caller/operation/purpose/destination/schema/expiry，重建 VerifiedReadScope（不接收客户端宣称的可信句柄）。当前合法普通操作自动校验，不重复人工确认；扩大范围、精确审批和特定外发仍按原 owner 确认。私有端口优先复用 DD01 commit/receipt、DD04 ContextReadPort、DD06 PerceptionInputPort/PerceptionPort、DD02 DeliveryGate、DD08 ED06/07 commands。DD01 TrustedTransactionPort 的行为清单拆为原 owner 的窄 commit port（adapter read unit / evolution correction / perception observation），可信 infrastructure 注入一个静态事务协调者，不建通用 command bus、公开 SQL/任意回调或第二事实库。固定类型化 query/command/subscribe；内部 journal/dirty/due 只表达已提交变化与处理义务，不代替审批、调用结果或业务发生。Authorization 逻辑拥有当前 grant/epoch/guard 判定，Integration 拥有 active artifact/generation lifecycle，受信 Control/Transaction 对这些私有栅栏同序写入（只一份 KnowledgeGuard 记录，DD08 负责 impact/verification evidence）；不新增独立 Guard 服务，不因共库将其他 owner 的状态改归 Data。具体文件/表名可逆实现交工程。
+
+**2. 事务、基准、版本与恢复的唯一行为（承接 DD01/02/03、C08）。**
+
+- ReadUnitKey = verified authorizationPartition + instanceId（或已独立验证等价实例）+ streamKey + capabilityKey + scopeKey + cursorContractVersion；编码沿 C08 实际已验证 codec，不另造公有 ID。默认跨 instance 不共享 checkpoint。sourceInstanceId 是来源身份，不是 instanceId；credential 轮换与授权 epoch 更新不能改变稳定业务身份。执行票据绑定 exact package/profile/rule refs、run/attempt、当前 fence 和预算；SDK/Mapper 只提供未受信候选，可信验证后形成 ValidatedReadUnit，不能自签批准/证据/来源权限。
+- 私有 VerifiedInputBasis 只由可信读取生成：包含 partition、安全/语义/权威规则版本、所读 material/resolution 版本、实际 predicate/membership/absence 依赖（含影响选择的竞争 assertion、关系新旧成员）、coverage/quality、适用时 profile/observation/due/clock validity。实现可用持久 object/predicate revision 或经独立证明等价的保守 scope 版本；不能只比较 global journal seq、public view revision 或返回行。保守失效仅对合法内部计算，隐藏变更不得产生公开 revision、计数或诊断差异。评估基准另含 dirtyGeneration、固定求值时间及当前 fence；时间敏感输出在相关阈值跨越后需重算或明确未知，不把旧结果声明当前。未能证明不相关则拒绝提交/组合，不能按字段值偶然相同接受 ABA。
+- read-unit 提交：当前授权与可用控制状态 → 同 key+digest 持久 receipt 查询（旧 expected checkpoint 不挡合法查询）→ 仅新写复查 exact refs/fence/checkpoint/完整 input basis → 同一短事务原子写事实、证据、引用、真实 occurrence、合法 coverage/checkpoint、receipt、journal/失效义务 → COMMIT → 尽力唤醒。相同 key 不同 digest 拒绝。私有 command idempotency 绑定当前核实 actor/namespace、owner、operation、requestId，digest 由规范语义 DTO 计算；旧预览对合法旧 receipt 查询不造成重复执行。错误/超时/取消不能证明 rollback。receipt 缺失仅在 store 完整且重试窗口/未提交可证时才允许同一意图合法重试；否则 recovery/unknown，不换 ID 盲重放。事务中无外部 IO/模型/长求值，受信静态原子组不允许任意 domain SQL。
+- Perception commit 同一短事务复查全部依赖/fence/dirty/profile/observation 并保存自身 observation/episode/intent/receipt/consumer progress/due 或可恢复等价义务；source checkpoint 不动。逻辑处理前缀不得越过尚未处理且未持久化义务的 occurrence。可合并状态重算，不吞真实发生；通知/宿主投递不在 DB 原子事务，另由 owner 记录 actual outcome。
+- Context 基础查询不调用 Perception evaluator；capabilities 在一致获准切点或可证明相容的 basis 组合当前事实与已提交派生。每次对外送达再重验当前权限、目标、相关 basis/时效；不相容时 current facts + pending/unknown derived 或整份仍获准且策略允许的 prior coherent stale view。已知撤权/guard 或必要许可未知时不使用 stale。公开 revision 仅同授权 view stream 有意义。现有 Snapshot/Delta 格式保持不变，私有 envelope 含 stream incarnation、basis、必要 transport version；缺连续证据用 invalidation + fresh snapshot，实际无 push 用有界轮询，不伪造 delta 或 live。分页短读事务+opaque continuation 绑定 query/basis/fence/budget/expiry，相关谓词变化重取，重放与并发不可扩大预算。
+
+**3. 必须实证的跨进程撤权与交付接缝（XCON06/16/20/24/29/30）。** 现有 C08/T05 要求已知失效优先关 admission/delivery，持久 fence 与写入共同线性化。独立可信进程若选用（J02-G 候选），写入的最终 admission/fence 和持久事务仍在单 owner；宿主侧必须在真正不可逆交付边界验证实际 caller、route/retention 和当前准入，并与该边界的失效顺序协调。仅 core 生成 token/检查 epoch 后跨 IPC 排队，再由 host 异步注入历史/模型，存在 TOCTOU，不能宣称满足即时撤权；已获准准备 payload 不是已交付。候选安全路径：让实际 sink admission 由能证明与相关失效共同排序的可信边界承接（优先复用真实 DSH 原生能力）；所有相关失效必须进入该边界，不能仅依双进程缓存或无证异步通知。必须分别记录 known-at、gate-close、durable revoke ACK、actual irreversible acceptance；不能把远端尚未知的源 ACL 变化、传播延迟或外部已交付历史冒称已撤回。跨进程/宿主交付无法证明该行为时，对应敏感交付 blocked，不能用短 TTL、重试、用户确认或事后删除替代；仅保留合法本地替代视图。已连接受管 UI 收到失效/断开/证明到期立即清除或按明确允许的合法缓存政策处理；不得承诺已复制数据可召回。H1/H2/H3 必须使用实际 DSH/Windows 交付/重载/断链/延迟和事务竞态实证，失败复审拓扑或阻断该交付路径。不同 owner incarnation / lease / stale frame 拒绝，不以重新授权复活旧句柄。此处是实证阻塞路径，不假定已有可用宿主 API。
+
+```mermaid
+sequenceDiagram
+ participant A as Adapter / evaluator
+ participant T as Trusted transaction owner
+ participant G as Current authorization and guard
+ participant H as Actual host delivery boundary
+ A->>T: verified update / expected basis
+ G->>T: invalidate or ordered commit admission
+ alt revoke precedes commit
+ T-->>A: stale-fence / forbidden
+ else commit precedes revoke
+ T-->>A: durable private receipt
+ end
+ A->>H: prepared payload, not receipt
+ G->>H: relevant invalidation (ordering must be proven)
+ H->>H: actual sink admission ordered with applicable invalidation
+ alt current legal handoff proven
+ H-->>A: actual acceptance evidence
+ else stale / uncertain / no proven boundary
+ H-->>A: block or unknown outcome
+ end
+ Note over A,H: asynchronous check then enqueue is not a proof
+```
+
+**4. DD08→DD04→DD06 企业必要门槛的最小私有契约（补齐 §19.0、§6.7.5.1 Design Gap）。** 产品语义沿 PER004 和 SEM，批准的业务知识仍由现有 Profile/RuleBundle/Descriptor owner 管理；不改变公共 SDK/rc.2，不为在途 #10 增加输入或评测要求。建议从已批准的精确 artifact/规则及证据归一出可信私有只读 gate descriptor，首版仅「必要组的 AND，每组内明确批准替代项的 OR」，不支持任意脚本、递归表达式、模型即时推断、自动关键路径或未知语义默认补全。以下为逻辑结构，不强制 ABI 或新增公有字段：
+
+```ts
+// Private normalized view derived from approved knowledge, not SDK input.
+type GateTruth = 'satisfied' | 'unsatisfied' | 'unknown' | 'not-applicable';
+interface ApprovedGateView {
+  semanticRef: string;
+  exactRuleRef: ArtifactRef;
+  target: EntityRef;
+  applicabilityRef: string; // approved finite rule + version
+  requiredGroups: readonly {
+    groupKey: string;
+    alternatives: readonly {
+      conditionKey: string;
+      evidenceSelectorRef: string; // fixed approved selector, no raw query
+      targetRef: EntityRef;
+      requiredVersionRef?: string;
+      validityRuleRef: string;
+    }[];
+  }[];
+}
+interface AuthorizedGateInput {
+  // Only currently authorized condition proof; no hidden group count/IDs.
+  definition: ApprovedGateView;
+  proofs: readonly AuthorizedConditionProof[];
+  basis: VerifiedInputBasis;
+  evaluatedAt: number;
+}
+```
+
+这是私有逻辑形状；仅当 definition/组合及相关证据对 evaluator 获准且无隐含泄漏时使用，不能把隐藏 condition ID 传给不获准消费者。授权 Context 负责合法证据闭包、当前语义及适用性证明；无法证明隐藏依赖的安全投影时以不泄漏的 unknown/suppressed 表达，不能用可见项数量当完整定义。PER 纯求值：适用性 unknown→unknown，明确不适用→not-applicable；只在批准规则明确 N/A 时剔除项/组，剔除后空集合不推定成功（整目标明确不适用才 N/A）。有效 OR 存在可证 satisfied→satisfied，否则所有有效项可证 unsatisfied→unsatisfied，否则 unknown；AND 存在可证 unsatisfied→unsatisfied，否则全部有效组可证 satisfied→satisfied，否则 unknown。不可比较时间精度、未知目标版本、过期/断连证据均不转成 false/true。隐藏世界等价：不得由隐藏条件改变公开结果、计数、理由、诊断或通知资格；如独立获准正式阻塞事实或独立可见充分条件足以证明，按其许可展示，不暴露隐藏原因。可证门槛不满足仍不自动等于当前业务阻塞，须有当前必须使用且无法继续的获准证据；计划冲突与阻塞、个人注意力独立。GateTruth 不写正式 State/Event，不使用模型。无法表达的合法业务关系留 unknown 并按 ED07 反馈核实；新表达能力另经 GOV003 审核。候选具体结构需用户确认，原领域语义不重开。
+
+合成例：REQ-050 当前测试依赖目标有效版本 v2；批准 A/B 环境替代组、必需接口组。A 部署失败但 B 当前 v2 可用且接口满足→门槛满足，不推断整体交付；B 只证明 v1 或时效不明→替代组未知；两条获准替代均明确不可用且当前必须测试无法继续→有证据的前置阻塞；接口未获准且无独立充分合法证明→unknown/suppressed，不透露隐藏接口。个人 30min 容忍只影响注意力，不写企业 SLA；真正当前阻塞可按现行策略立即关注。恢复需实际所需目标满足；重试成功、用户 seen、Adapter 更新均不能单独解除。
+
+**5. XCON-01–30 接口落点核验索引。** 下表为对既有 XCON 的逐条调用/owner、判据和原权威引用，原 §6.5.1–3 的输入/预期仍是验收所有者，不另设 ID/门槛。本轮判定是静态设计可追溯，所有实际用例仍待独立工程验证；06/16/20/24/29/30 涉及实际交付边界的路径及 H3/H4/H5 实证不可用静态索引替代。
+
+| ID | 实际调用落点（示意） | 共同契约 | 原失败判据及恢复 | 原设计 |
+| --- | --- | --- | --- | --- |
+| XCON-01 | Adapter→Data · `commitReadUnit(unit)` | 原子事实/证据/occurrence/coverage/checkpoint/receipt/journal；仅已证源发生 | 事务失败全回滚；不从日期差值造事件 | C08/ED05/DD01 |
+| XCON-02 | Adapter→Data · `lookupReceipt(key); commitReadUnit(unit)` | 当前授权→相同 key/digest 查回执→新写 CAS | 同摘要不重复；异摘要 conflict；旧 cp 不阻合法查回执 | C08/DD01 |
+| XCON-03 | Reactive→Perception→Txn · `capture; evaluate; commitObservation` | material+predicate basis 与 dirty generation 同验 | 旧结果/旧 clear 拒绝；保留两个 occurrence 与最新义务 | DD03/PER003/005 |
+| XCON-04 | Data→Reactive · `record change; capture affected basis` | 前后 membership/空谓词及权威依赖 | 往返日期两 occurrence；新增关系使原空查询失效 | SEM/DD01/03 |
+| XCON-05 | Context→view · `query; read compatible projection` | 授权视图 revision 与内部 journal seq 分离 | 无关依赖可继续；隐藏提交不泄漏序号/计数 | C08/CTX04/DD04 |
+| XCON-06 | Authorization→all · `invalidate; commit gate; final delivery` | 当前可信 fence；已知失效优先阻断；持久 ACK | 旧 scope/未发内容拒绝；已合法不可逆交付不承诺撤回；H1/2/3 | T05/C08/CTX04 |
+| XCON-07 | Data→Reactive→Context · `readJournal; recover; openView` | 持久 head/进度；wake 非权威 | 重启/丢唤醒/缺增量重取；不退 source cp 或伪 live | ED05/DD03/04/PER003 |
+| XCON-08 | Context+Perception+Binding · `readJoint; prepare/deliver` | 相关 basis 相容；pending/整份合法 stale；dirty 代次 | 新日期不拼旧风险；旧 Agent receipt 不清新 dirty | DD04/06/07 |
+| XCON-09 | Adapter→Context · `read qualified coverage; query` | 来源独立质量/覆盖、授权子图 | 断连 partial/unknown；不泄漏隐藏对象或伪 complete | ED05/SEM/CTX |
+| XCON-10 | Presentation→Perception · `markSeen(exact shown ref/version)` | 当前权限及实际展示版本；个人 observation owner | 仅 E1 已读；E2 保留；持续风险不解除 | PER005/006 |
+| XCON-11 | Evolution→review · `submitFeedback; verifyCase` | 候选与可信核实分离 | 未核实不改 guard/active/facts | ED07/T06 |
+| XCON-12 | Evolution→Control/Context · `quarantine(verified impact); read` | 依赖闭合、适用组及可证独立输出 | X/Y 隔离；L 可用；Z unknown；不暴露隐藏依赖 | C08/ED07/PER004 |
+| XCON-13 | Integration→Adapter · `activate(exact approved release)` | 独立批准、持久 active pointer+generation；guard 保留 | 安装不是修复；旧执行拒绝 | ED04/06/C08 |
+| XCON-14 | Evolution→Data/Adapter · `commitCorrection(plan); commitReadUnit(unit)` | knowledge/business 分离、当前输入 CAS；各自水位行为 | 旧重释不覆盖较新日期；纠偏不前移 source cp | ED07/C08/SEM |
+| XCON-15 | Control→Data/Integration · `verifyAndRelease(proof)` | 当前 epoch/gen/guard/active/basis 同序复验 | 新 guard 或相关事实变化拒旧 proof；继续隔离 | C08/ED07 |
+| XCON-16 | Authorization→Control/Data/Host · `invalidate; activate/correct/release; deliver` | 共同控制/写边界；实际不可逆交付 gate | 先线性化提交或先失效；无旧授权后续交付；H1–3 | C08/T05/CTX |
+| XCON-17 | Integration/Evolution→recover · `lookupReceipt; recoverActive; revalidate` | 唯一持久 pointer、guard、correction proof | 各 crash cut 恢复或 fail closed；不盲重放 | ED06/07/DD01 |
+| XCON-18 | Integration→Adapter/Data · `rollback(approved safe plan)` | 新 generation、保留当前真实事实/历史 | 已知错误 D1 不重启受影响能力；合法独立部分可恢复 | ED06/07/C08 |
+| XCON-19 | Evolution→Control · `verifyMemberClosure` | 实例/分区/组/精确版本分别证明 | U 修复不关闭 V；离线不冒称全员已修复 | T05/ED07 |
+| XCON-20 | Control→Context/Perception/Binding · `invalidate; rebaseline; re-evaluate` | 解禁后才合法投影；未发旧 payload 清理 | 不补发隔离期间原始增量；不伪 live/召回历史 | C08/CTX/PER |
+| XCON-21 | Host/UI→facade · `typed handler(verified caller,dto)` | 固定 operation schema + 实际 caller/目的地/owner | 伪造 actor/approval/任意 handler 拒绝 | DD02/07/09 |
+| XCON-22 | UI→owner · `confirm(previewRef,expectedVersion,requestId)` | 确认绑定 exact digest/route/scope/basis | 新请求旧预览拒绝；不静默刷新执行 | ED04/06/PER/CTX |
+| XCON-23 | facade→owner/Txn · `lookupReceipt; confirm/accept` | 授权→id/digest→新命令确认 CAS；单用确认消费原子 | 丢响应返同 receipt/op；异摘要冲突；过期不当新请求 | C08/DD10.3 |
+| XCON-24 | facade→owner/Host · `status/cancel/recover` | accepted≠completed；取消≠回滚；实际外发未知 | 已发生不撤销；无幂等/未送证据不盲重试 | ED05/06/07/CTX/PER |
+| XCON-25 | Context · `query/traverse/evidence` | 先授权子图、字段、筛选/排序再计数 | hidden bridge/排序/不存在无泄漏；partial 非空全集 | SEM/CTX/DD04 |
+| XCON-26 | Context · `query(continuation)` | 绑定 selector/sort/basis/fence/budget/expiry；可信 CAS | 相关改期重取；无关可续；重放不复制预算 | DD04/DD10.3 |
+| XCON-27 | Context→Journal · `openView` | 注册 wake→一致 cut→重验 head/fence→基线 | 注册窗口提交不丢；无可靠 push 则明确轮询 | DD04/DD10.3 |
+| XCON-28 | Context→Presentation · `subscribe/apply/reset` | 同 stream incarnation/epoch/base/commit digest；原子应用 | 重复去重；gap/overflow/旧回调重取；不丢后台义务 | C08/DD04/DD09 |
+| XCON-29 | Authorization→Context/Host · `assertCurrent; admit` | cache/cursor/receipt/prepared/frame 皆当前许可 | 撤权拒绝；重授权不复活旧 handle；H1/2/3 | C08/T05/CTX |
+| XCON-30 | Perception/Binding/Context · `markSeen; recordAcceptance; readJoint` | 回执按 owner/type/target/版本独立；实际基准相容 | UI ack 非 seen；宿主接受非模型理解；旧 receipt 不清新 dirty | PER005/CTX04/DD10 |
+
+**6. 贯穿业务控制流（原 R-101/REQ-050 合成反例复用）**：R-101 在源已证连续改期 18→20，U-A/cp40、E7/G3/K5 → Runtime 受控采集/校验 → commit C81/cp41/J81 与 occurrence EV-1 → Reactive capture B1/D9 → Context 取合法当前 20 → Perception 纯求值与原子观察提交 → joint view 当前事实与相容派生；未完成求值先 current facts+pending，Atlas 原位呈现合法变化。源再改期 20→22 后，C82/EV-2 独立；B1/D9 迟到不能覆盖 D10，seen EV-1 不吞 EV-2，Agent receipt A9 不清 D10。断线后基线取最新 22，不补造 live；已知撤权拒绝旧 scope/frame/delivery，若重启只证明当前授权及基线则不声称全历史连续。随后核实 D1 门槛映射错误：设置 affected guard→D2 独立批准/安装 fresh generation→合法 correction CAS（不推进父水位、不覆盖较新真实 22）→独立验证当前 proof→guard release→合法重取/重算；若验证前新源输入/guard/epoch 到达，旧 proof 拒绝、仍隔离；独立可证 L 与其他成员继续。业务事实、知识纠偏、观察提醒、Agent 执行与 UI 状态分别保留身份与回执。该链不运行模型，不要求新的工作流服务。
+
+**7. 退出判定与证据。** 本轮逐条复读 XCON01–30 并核对原 C08/PER/CTX/软件端口，明确共享 owner、事务、basis、错误、有限门槛与恢复；以手写 JS 真值函数与 11 项明确预期执行有限 AND/OR/空/unknown/N/A 对照（11/11），仅为桌面逻辑检查，不是独立 oracle 或实际 XCON 运行。TD03/04 有进一步静态设计证据，TD05/06 有原场景/负例覆盖但未执行，TD07/08 仍开放：J02 A–G、J03 私有结构与重大契约待明确批准，H1/H2 实际可信交付线性化及 H3 同 owner 事务/H4 ABI 隔离/H5 性能待实证；完整历史图表、引用及独立接手仍开放。未运行仓库 tests、真实宿主/企业/DB、图渲染；未改正式领域协议、发布门槛或工程任务，未接触 #10 隐藏 oracle。J04 按已确认骨架先行方向重排工程建设建议，受阻路径单独 gate，不复活 #17–20/#24–26。J05 复核原 FR/P2/EP/H/XCON 和 T-DoD；本次不宣称整体 Theory Complete、Task Ready 或验收通过。
+
 #### 6.6 DD-11 工程迁移路径与建设顺序（Accepted direction: architecture skeleton first / implementation Proposed，2026-12-09）
 
 基准 [95b0e9f](https://github.com/LordVenatagon/dsh-worknerve/commit/95b0e9fc8026e441bb4bbfd1f98694b1d5afb1d7)，承接 §6.5 三轮候选联合契约及 §6.2.1 已确认方向；用户继续推进，不等于批准 DD10/11 或自动授权任务。复读 GOV-001/002/003/§8.7 84936e2、AGENTS 3651778、TRANSITION 182eef8（正式结构不受旧模拟布局约束）、PRODUCT-ROADMAP 32c8bd1（Connected Perception 与第一大版本范围区分、EP）、FR 690c240、main tree/package/tsconfig、全部现有 Issue 和开放 PR、五个 TS 源码及 SIM03/04 test/CI。引用原权威任务和验收，不另造版本门槛或重复任务。此处规划当前优先交付切片，不提前建设任务工作台、系统 Adapter、企业写入、专业 Fork、其他宿主、多企业并行或模型决策；第一大版本后续能力仍按路线确认。
