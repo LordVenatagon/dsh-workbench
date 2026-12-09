@@ -2803,9 +2803,52 @@ sequenceDiagram
 
 
 
-## 17. DD-04 Business Context 业务上下文详细设计（Reviewed / working baseline，2026-12-08）
+## 17. DD-04 Business Context 业务上下文详细设计（Phase II 审计方向已归档，2026-12-09；联合退出 Open）
 
 基准 bd2cd51d5c44e0a10a850bdfe52d0d0aca979786。承接 §13–16 共享内核及 [BUSINESS-CONTEXT](../BUSINESS-CONTEXT.md) 已确认 CTX-01–06（Theory Complete）、SEM-005/006A/007A、C08、PER；本节仅为软件实现承接，不重开 T04 或另立消费语义。当前 Connected Perception：工作台、Perception、DSH 及获准专业模块共同消费；未来任务/系统知识通过同一受控能力扩展，不提前实现知识检索/执行/审批。DD-01–03 及技术依赖仍为相应候选；不增加工程授权。
+
+### 0. Phase II-B 独立审计收敛（2026-12-09）
+
+审计基准 `168e13a58a0850461f745c92b57f825a69f83234`；总体审计起点 `7783cbf483c44883219b50fb665f285f524cdc96`。用户在 C06 收敛及待归档说明后回复“继续”，按同意沿该方向归档并接续审查处理，非对未验证共享接口、宿主能力、工程任务的批准。T04 CTX-01–06 Theory Complete 不变。以下为 DD04 软件实现方向；联合退出 Open，原 rc.2、Atlas、FR/P2/EP、独立 oracle 和工程授权不变。
+
+| 决策 | 收敛内容 |
+| --- | --- |
+| BC-A01 | Context 是可重取的授权业务投影，不是记忆或新事实库；L1–L4 沿 CTX-04；授权、个人感知、任务范围独立。 |
+| BC-A02 | 目标驱动、确定性 Selection Plan、批准关系路径优先于图距离；必要约束、质量及引用优先；不建第二规则引擎、通用 RAG 或图数据库。 |
+| BC-A03 | D1 固定非敏感引导+获准 Native Tools；D2 增加自然执行边界最小变化提示；D3 增加获准最小核心摘要。后两者为渐进策略候选，需宿主与政策验证，不新增发布门槛；不唤醒空闲 Agent。 |
+| BC-A04 | 复用 DD03 依赖及正式 journal；Dirty/Basis/Generation/Receipt；合并当前状态不替代正式 occurrence，无第二消息队列；固定 Turn 与当前授权独立，防自激。 |
+| BC-A05 | DD02 统一授权；人工确认边界，逐次后台校验；授权子图内筛选/排序/聚合，消费前复验实际目的地与保留；不接管宿主历史。 |
+| BC-A06 | 来源/用途时效，授权有效性独立；读取、计算、交付各维度取可信限制交集；请求级去重、有界缓存、授权绑定分页，无全局 TTL 或独立缓存服务。 |
+| BC-A07 | 同一 ContextReadPort 供多消费者；Workbench 投影、Perception 影响、Binding 目标、Integration 知识各归其主；可信进程内窄 Port 优先，跨进程走获准 facade；专业模块保留自身执行及私有状态，不直接改正式事实。 |
+
+选择流程：可信 caller/固定 scope→当前授权→一致读取 basis→按目标类型、用途、批准语义编译内部 SelectionPlan（roots、required/optional selectors、approved relation paths、semantic refs、budget）→有界授权遍历→必要组装→辅助组装→依赖 capture/register/recheck→最终交付 fence。不是新的公开 DSL。去重需保留路径状态，循环和重复路径仍受总节点/边/深度/时间上限；稳定 canonical tie-break。P0 主目标/强制约束/关键不确定性，P1 直接依赖，P2 相关变化，P3 辅助背景，P4 历史证据；必要证据及约束变化提升 P0，不以文本相似度替代。必要信息不全或预算不足明确 incomplete/budget-exceeded，不能裁掉安全约束称完整。读取预算包含扫描/关系/证据，计算预算含并发/取消/时间，交付预算含 bytes/token/page；预算跨页累积。依赖包含空查询 membership；不持长 SQL 事务；SQLite 索引/批量邻接读取优先，受限 CTE 可由工程比较。未知 tokenizer 不承诺整个 host prompt token 精度。
+
+```mermaid
+flowchart TD
+ B[Binding fixed scope / explicit consumer goal] --> Q[Trusted caller / Authorization]
+ Q --> V[Authorized consistent basis]
+ V --> P[Selection plan: approved paths and constraints]
+ S[Approved semantics] --> P
+ P --> T[Bounded authorized query and traversal]
+ T --> A[Required then optional projection / quality / budgets]
+ A --> R[Capture register recheck dependencies]
+ R --> F[Current fence and destination]
+ F --> H[Authorized handoff]
+ J[Committed journal / Reactive] --> R
+ J --> D[Dirty generation]
+ D --> N[Natural boundary or explicit pull]
+ N --> V
+ H --> C[Proven matching acceptance]
+ C --> D
+```
+
+消费状态仍以 CTX-04/§5 为准。preparedRef 必须绑定消费范围、实际载荷种类/摘要、basis、dirtyGeneration、fence 和有效期限。变化提示的接受只能确认该提示，不证明完整事实已消费；相应事实仍可按需重取，不能用 hint receipt 清除未交付事实的消费义务。v10 已接受→v11/v12 dirty 合并→prepare v12→v13 到达→v12 receipt 只确认匹配版本，v13 保留 dirty。拒绝/取消/未知 receipt 不盲重发；重启按合法基线恢复；无可信宿主自动边界退回合法工具查询，工具交付亦不可证则仅获准人类视图。已知撤权立即阻断受管交付，不承诺发现尚未同步的源 ACL 或召回已交付历史。
+
+REQ-050（§4、CTX-04 固定样例）继续作为贯穿 oracle：排期12-18→12-20、DEP-7 失败、指定版本测试门槛；Workbench 原位观察、Perception 独立角色/时间影响、Agent 获准必要约束，隐藏生产环境不出现在结果/路径/计数；个人静音不改变 Agent 任务约束。补充反例：环路、合法三层必要约束与无关一层关系、隐藏中间边、空查询后新增阻塞、必要预算不足、分页中基准改变、缓存/准备后撤权、目的地变化、迟到 receipt、重启/无自动唤醒、企业内容 prompt injection、单消费者超限、模块缺席不影响核心、禁止实现循环。复用 CTX-04 C01–10、CTX-06 X01–05、C08/PER/FR/P2；不替代独立 oracle。Backstage 实体关系、DataLoader 批量去重、SQLite CTE、Kubernetes 基线分页/Watch 为机制对照方向；本轮未新读其固定版本源码，不视为新外部实证，不引入依赖。
+
+代码以 §6 现有 domain/application/ports 为基线，SelectionPlan、预算、消费状态是内部实现；纯 domain 无 IO/宿主 SDK。装配层连 owner narrow ports，不允许 Context→DSH/Perception/Workbench UI/Adapter 内部实现，也不允许专业模块绕过授权直接读写内核表。未来 Fork 专业模块只接入获准上下文、资源引用及独立执行契约，其私有专业数据不强制迁入 Canonical；当前不提前建任务工作台、系统级 Adapter、数据库管理或执行框架。
+
+TD01/04/05/06：具备静态设计/验收证据；TD02/03/07/08：Open，待 DD10 联合核对一致读取基准（DD01）、授权栅栏及目的地（DD02/07）、空查询依赖及恢复（DD03）、消费确认（DD04/07）、知识纠偏传播（DD08/03/06）、实际宿主 H1–H5 与代表性负载、最终独立交接完整性。已有图及细节不删除；未执行真实宿主、性能、安全、独立接手或 Mermaid 渲染测试。#10 原独立盲测不变，#5 另行授权，#11–14/#29 Deferred 不自动恢复；#23–26 保持 Proposed 未授权。无代码、任务、协议或发布条件变更。
 
 ### 1. 职责与组件
 
