@@ -3517,9 +3517,11 @@ packages/dsh-plugin/ # actual host delivery adapter
 
 本轮仅对 GitHub 现行 PER/SEM/FR/软件设计静态审查及软件承接设计，未执行工程测试、未改代码、未安装依赖或创建任务；未最终确定阈值、物理 schema、实际宿主 delivery API 或框架版本。DD-06 Proposed，下一步 DD-07 Agent Binding / Host Bridge（T04 固定 scope、会话定位、活动与产物证据）；T03 Theory Complete 原状态不变。
 
-## 20. DD-07 Agent Binding & Host Bridge 软件详细设计（Proposed，2026-12-08）
+## 20. DD-07 Agent Binding & Host Bridge 软件详细设计（Phase II 审计候选已归档，2026-12-09；待确认，联合退出 Open）
 
 基准 0e5270be5a14b554aa22c38c5ccc545a5b05ee59。承接 §13 纵向领域组织、DD-01–04 已审阅工作基线及 DD-05/06 候选；以 [CTX-01A/B/C、CTX-02/03、CTX-04、CTX-05、CTX-06](../BUSINESS-CONTEXT.md)（T04 Theory Complete，实读 blob 432123b10d9a4a4a66db32a8334904bd6dacee0f）、C08、PER、FR-08/09/10/11/13 为权威。不重开 T04、不替代原契约、不增加 rc.2。当前 Connected Perception 只做 DSH native binding/locator/minimal context/activity/evidence；未来 V1 任务工作台与系统资产/协作执行复用接缝，其他 Agent/宿主支持第二大版本。非目标：第二聊天 UI、通用 MCP/ACP host framework、业务编排、写入、审批、接管宿主历史或全量日志采集。TD-02/03/04/05/06/07 软件承接；继续讨论不代表 DD-05/06 整体冻结或新工程授权。
+
+**Phase II 独立审计候选**：基准 `3e3edd0768653d3531ffb50bf3462e739596f002`；HB-A/B/C/D 合并至现有职责，不重开 T04 Theory Complete。保留 DSH-native、Binding/WorkScope/Attribution、原生双向定位、可信活动与证据回流；不造 Agent Harness、第二聊天 UI/历史库、任务编排/队列控制、通用外部协议或强制自动关联。以下细化仍待用户明确批准；与已批准 CTX/C08/FR/P2/EP 不一致时以现行权威为准。“继续”仅解释为审计与候选归档，不是工程实施授权。
 
 ### 1. 职责与宿主装配
 
@@ -3579,6 +3581,30 @@ flowchart TD
 
 复用已审上游固定 da0d9842537f4ce472691d53ad9467eaa5a0b0a8 的 [session](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.md)、[core](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/core.md)、[navigation.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-workspace/src/client/navigation.ts)、Todo/Subagent/PromptContext/llm-streaming 证据（CTX-01B/C、02/03、04 有对应 blob 与反例；本轮重读仓库证据而非声称重验上游最新版）。现行用户实际 DSH 版本及 plugin API 未验证，不锁定方法签名；真实 host H1/H2/CTX-06 实证仍是门槛。
 
+#### Phase II 候选：原生装配与可信边界（HB-A/D）
+
+DSH Cordis 是宿主插件注册与顶层生命周期 owner；独立可信 Core 为 §14 DP-02 待证拓扑，Host Bridge 在受信宿主端、只持窄能力/授权 DTO。运行协作如下（不是 import DAG）；业务领域不 import DSH，共享 Runtime 依 §16 比较原生 TS/Effect，不锁定库。
+
+```mermaid
+flowchart TD
+ subgraph Host[DSH host]
+ B[Cordis / Session / Tools / Jobs]
+ U[Client renderer / native navigation]
+ H[Trusted backend bridge]
+ C[Client adapter and slot]
+ B <--> H
+ U <--> C
+ end
+ H <-->|verified peer and narrow intents| K[WorkNerve Core owner]
+ C -->|authorized facade| K
+ K --> D[Binding / Context / Perception / Integration]
+ D --> S[Data / Authorization / Reactive / Transaction]
+```
+
+真实上游固定 da0d984：[Cordis lifecycle](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.md#L9-L45)、[extension cookbook](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/extension-cookbook.md)、[slot observable](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-slots/src/client/renderer.ts)、[workspace client](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-workspace/src/client/index.ts)、[plugin manager](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/plugin-manager/README.md#L14-L44) 确认 inject、disposer、原生 tool/hook、slot 与 bundle/HMR；Host 插件执行于 workspace sandbox 外，不把 Cordis scope/进程分离视作安全 sandbox。源码存在不等于当前安装版对第三方 plugin 公开或授权；核实 package exports/peer/engines.dsh、实际 profile/preset、权限与行为，避免 deep import/private URL/直接读宿主 DB/覆盖宿主代码。
+
+能力记录复用 CTX-02/03 capabilities：每能力独立 supported/unknown/unsupported，加 evidenceRef、profile/build/plugin composition、ownerIncarnation、验证时点、durability/coverage；manifest 或 typeof 只能发现候选，行为验证才能标 supported。supported 仍不等于当前业务许可；读取、导航、交付实时验证真实 caller/account/workspace/route/retention/fence。运行拓扑、配置、升级、权限或 capability 变化使相应证据失效并重验；未知不能默许。身份/绑定/双向定位/基本活动/最小 Context 为 FR-10 核心；缺必要条件则相应验收 blocked，不降低门槛。Todo/child/job/FS 结构化结果等依实际支持渐进，不能因缺可选项伪造观察。live-only/snapshot-only 明示覆盖，不能报历史连续。MCP/ACP 不必建，其他宿主第二大版本。
+
 ### 2. 长期 Binding、默认 WorkScope、本轮 Attribution
 
 三层数据独立：Binding 是显式持久多对多边，WorkScope 是一个会话面向未来执行的默认主目标及明确辅助目标，Attribution 是在真实 TurnAnchor 捕获的不可变归因。绑定不等执行、授权、关注、原平台关系或任务完成；没有绑定时合法显式 query 仍可用。第一代可绑定有意义的需求/阶段/系统/任务/缺陷等可解析对象，不增加上层业务管理 UI。首次明确绑定可同时选择主目标以减少操作；会话可无主目标，不从唯一边或模型文本推断正在工作。
@@ -3634,6 +3660,33 @@ sequenceDiagram
 ```
 
 TurnAnchor 以实际可信 turn/start seq 捕获，不能把排队输入、自然语言、UI 当前选择当开始证据；同一真实事件与 scope 变更须有可证顺序（可信 host callback 捕获/序列化或等价验证）。如果先后不确定，记录 unknown，提供获准会话级观察及静态显式 query；禁止猜历史 scope。已有 A 关联与权限仍有效时 T1 可继续按 A 固定范围查询；T2 才用 B，不能将 B 事实自动注入 T1。子 Agent 只有可证父因果及当前允许时继承收窄范围；同会话多个 Turn 不互相继承执行归因。无可信锚点不能宣称精确归因验收通过。
+
+#### Phase II 候选：实际输入与执行归因（HB-B）
+
+固定源码 [agent.ts L285–348](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L285-L348)、[Inbox L280–344](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/core.md#L280-L344)、[pre-step L375–406](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/core.md#L375-L406)、[TurnBoundaryProjection L482–501](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/core.md#L482-L501)：turn/start 先于 claim；claim 包含全部 next-step 与在 turn boundary 的一个 next-turn；后续 waterfall 可 reject 或修改进入批次。Turn 开始不等于模型已运行/业务开始。MessageId 只证原生输入身份，不能自行证明业务意图。
+
+归因复用 CTX-01C 三层，不增通用第四层。正常已选 A 且有可信范围顺序、实际输入无冲突时自动捕获 TurnAnchor+scope revision；切 B 只影响未来明确执行。目标变更与宿主边界必须建立可证顺序（受信 host 同步回调+已验证生效范围，或等价 admission receipt）。跨 IPC 的 getCurrentScope 或异步广播单独不足；不能用时间戳推断。若采用 host 同步范围镜像，切换请求、Core 持久提交、Bridge 应用/确认期间标过渡不确定；未证明与实际输入/Turn 的顺序时 unknown，不声称镜像已生效。可在无待处理/在途输入且可信边界确认后选择下一轮；不接管、清空或改排宿主 Inbox。实际 claimed/entered 证据、早期排队/替换/取消必须区分，最终 entered 证明缺失时不宣称实际处理。私有证据只保留必要 anchor、scope version、qualified message refs/coverage/顺序依据，不存 prompt 或全 Inbox。
+
+```mermaid
+sequenceDiagram
+ participant U as User
+ participant H as DSH Host
+ participant C as Core
+ U->>H: Enqueue M1 under A
+ U->>C: Select future B
+ C-->>H: New scope evidence
+ H->>H: Turn start then claim M1
+ H->>C: Actual anchor and input ordering
+ alt Exact evidence for A or B
+ C->>C: Persist proven attribution
+ else Mixed or incomplete ordering
+ C->>C: Unknown; suppress ambiguous automatic context
+ end
+```
+
+A→B 旧排队输入不得归 B；同 Turn 中有冲突/未知 steering 时，原始 Turn attribution 不改写，后续活动精确归属无证则 unknown，暂停歧义自动 Context；不默认提升 B 权限、不撤销宿主已接受的 A 历史，不主动唤醒。后续显式查询仍须真实调用者、固定执行允许范围、当前授权/route，并遵 CTX-04；非可证明执行范围的敏感交付不得借静态查询绕过。初始捕获依据不足记 unknown；不依据后来的 scope 回填。子 activation 需独立可信父因果，继承仅收窄，父预算共享及子实际目的地重验。Fork 无自动继承。
+
+原生定位已读 [navigation.ts L309–310](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-workspace/src/client/navigation.ts#L309-L310)、[replaceMain L567–601](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-workspace/src/client/navigation.ts#L567-L601)。latest intent 在异步 resolve 后、真实 openSession 前复查当前权限与目标；void 仅调用结果，不是成功证明，须实际 selection 证据。未授权/不可用安全处理，打开不自动执行或切换范围。
 
 ### 3. 双向定位及真实 DSH 消费
 
@@ -3692,6 +3745,41 @@ flowchart TD
 
 CTX-05 evidence tiers：Agent claim/Todo、actual host operation、independently verified artifact/hash/structured check、authoritative source CI/PR/commit/deploy、formal enterprise completion 分开证明，不是自动信任升级阶梯。工具返回 success 不证测试通过（shell 非零 exit 可在普通 tool result、后台 job ID 仅 admission）；path 非内容版本，repo/worktree/target/attempt/env/commit exact versions 区分，K1 与 K2 不等价。经 source identity/结构化真实关系或可信人工确认链接；标题、分支名、时间邻近、模型 URL 仅候选。人工确认只确认关联不认证证据；不盲扫 FS/repo/其他会话，不发未批准请求；无外部 Adapter 时只展示允许本地操作及外部 unknown。真实活动和证据通过 Context/Reactive/PER 复用观察身份、事件分类及个人 receipt，不以 host unread 当 PER seen；执行完成不改正式 work.task.status，活动不自动触发 Agent 新 prompt。
 
+#### Phase II 候选：原生 Job、Activation、Todo 与产物（HB-C）
+
+实际固定源码：[Job registry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/jobs.md#L21-L62)、[JobSettledData 与 JobOutcome](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/jobs/jobs/src/types.ts#L23-L87)、[shell processOutcome](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/tool-bash/src/background.ts#L44-L67)、[SubagentRunInfo](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/src/types.ts#L99-L135)、[Todo](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/todo.md#L7-L32)、[fs mutationResult](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/tool-fs/src/mutation-result.ts)、[persistence](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/persistence.md)（session/event 同步内存通知、append 可缓冲、flush 耐久保证；读取/修复/seed 不能当新实时事件）。
+
+```mermaid
+sequenceDiagram
+ participant H as DSH Turn
+ participant J as Native job registry
+ participant O as Scoped observer
+ H->>J: Register J1 with original owner and tool evidence
+ J-->>O: job registered
+ H-->>O: turn end
+ Note over O: Turn ended; J1 remains independently observed
+ J-->>O: job settled
+ O->>O: Lifecycle ended; outcome only from exact evidence
+```
+
+Job key=(verified host namespace, original owner SessionKey, jobId)，registration/settlement 各自 occurrence；job/settled 可迟于 turn/end。缺 settlement 不造结束时间，producerReported 不独立证明资源释放；job completed 可 exit!=0，JobOutcome 有 exitCode 但 JobSettledData 没有独立结构化 exitCode；不能靠任意 stdout 或 detail 文本推断测试通过，实际可用结构化来源需验证。Activation key qualified runId，child Session 与 activation 分离；parentSessionId 只是 creator，不是具体父 Turn，冷恢复新 activation 不继承旧执行；迟到旧结算不覆盖当前 run。普通 fork/inherited history/repair 不生成新活动。Todo whole-list 无跨版本 item ID，列表下标只在当前 snapshot 有意义；不自动算业务进度或唤醒 Agent。fs/observed 携 provider FsVersion 与 ToolExecution，是操作证据候选；版本不自动等于内容 hash/Git SHA，须核实 provider/环境及版本语义；不扫描 FS、不复制 diff/source/stdout/推理或任意 tool meta。
+
+```mermaid
+flowchart TD
+ H[Host operation / claim] --> L[Authorized candidate or observed evidence]
+ R[Independent report for exact K1] --> L
+ A[Adapter verified commit CI K2 attempt env] --> L
+ L --> V[Exact version and relation verification]
+ V --> P[Authorized local observation and Perception]
+ A --> F[Formal authority resolution]
+ F --> W[Business status]
+ P --> W
+```
+
+证据的 claim、操作、独立报告、source record、正式业务状态是不同证明轴，不是自动升格阶梯。exit0 不能证明测试通过，匹配目标 K1 的测试不能证明 K2；CI attempt/environment 精确区分，同一发生只在身份可证时去重，补链/回填/知识纠偏不造新到达。用户确认 link 不是认证报告。活跃会话/后台 job/child 观察均经 scope allowlist；只用现有 CTX-05 ArtifactEvidencePort/HostObservationPort、Data/Context/PER，不新增 rc.2 字段/实体、正式企业写入、CI 或制品管理系统。UI 原位轻量活动与证据引用沿 Atlas，提醒由 PER 现有政策，Todo/Token 不当企业任务进度。无独立证据保持 unknown；未知不等失败。
+
+实时观察与已验证持久历史是同一活动 identity 的不同质量，不产生第二 occurrence。仅可证 durability/coverage 才推进 reliable cursor；订阅/快照屏障、重复/乱序/overflow、gap 与恢复用 §14/16，不能强制每事件 flush 或阻塞 DSH。
+
 ### 5. 软件组织与工程接缝
 
 ```text
@@ -3740,11 +3828,44 @@ packages/worknerve/src/infrastructure/persistence/ # binding and observation rep
 
 文件名示意；无额外 package/host framework，不机械建空目录。domain 纯 TS，application 经注入 ports 和可信事务；host native subscribe/resolve 等具体实现在 DSH plugin，由 Cordis owner 持有资源，Effect 候选仅内部执行；Host Bridge 不直接开放数据库。Binding 不 import Context 实现，Context 通过 WorkScopeReader 读取固定 scope；证据只经授权 reader，避免 Context↔Binding 循环。客户端仅原生导航/明确确认/获准 DTO；UI 关闭不释放合法 backend observation owner，插件 unload 先关 admission/delivery、dispose subscriptions、取消/核实持久义务。实际安装版本若缺核心身份/定位/基本活动/消费能力，FR-10 blocked 而不是改用伪会话或未经验证 deep link。
 
+#### Phase II 候选：启动、重载与版本兼容
+
+启动顺序：解析 approved bundle 和实际 DSH profile/版本/API→可信 Host Bridge 建立 capability 状态及 peer→Core 唯一 owner/当前授权/guard/恢复→注册或打开已验证的 narrow facade/tools/observer→client 绑定获准 DTO。未完成安全恢复时注册入口可以明确 unavailable，但不返回业务数据。UI 关闭只释放其订阅；backend owner 生命周期独立。停止/HMR：先关闭受控 admission/delivery、撤销旧 owner handles，再取消与释放 scoped subscriptions，持久义务按原 recovery/receipt 核实，有限 drain 或可信终止；旧回调/route/IPC 消息不可进入新 incarnation。不因插件卸载而取消独立 DSH 用户任务或删除历史；版本回退不恢复旧授权/旧 schema。Plugin Manager 更新恢复不是 WorkNerve 数据恢复证明。真实兼容矩阵按批准的实际安装版本/Node/OS/profile/preset/peer/loader/slot/打包与内网 npm 离线闭包记录，未实测不列为支持版本；不默认启用版本豁免，所有依赖按项目开源许可/供应链要求。
+
+```mermaid
+stateDiagram-v2
+ [*] --> Discover
+ Discover --> RecoverClosed: capability candidate
+ RecoverClosed --> Active: verified owner and current authority
+ RecoverClosed --> Limited: optional capability unavailable
+ RecoverClosed --> Blocked: required identity or boundary unproven
+ Active --> Closing: reload or revoke or disconnect
+ Limited --> Closing: reload or revoke
+ Closing --> RecoverClosed: fresh incarnation
+ Blocked --> Discover: approved remediation
+```
+
+Limited 仅开放独立已验证能力，未完成安全恢复的路径仍关闭。优先公开 service/slot/event，若缺接口先区分可选降级与 FR 核心阻塞；再提出最小通用上游 API 候选（可信作用域顺序/实际输入因果证据、授权且有 durable prefix 的观察、最终 handoff/route 证据、合法定位入口），以固定复现和真实版本证明必要性；不默认 fork DSH、不直接修改上游、不预造通用代理。最终原子 handoff 复用 DD-02 DP-02，pre-step/post-execute/observer 或 IPC 查询单独不等原子性，无法证明则敏感路径 blocked，本地获准工作台可独立运行。
+
 ### 6. 贯穿案例及验收
 
 合成 REQ-050 及整改任务 T-7：用户从需求工作台显式关联 DSH 会话 S1 到 T-7 并设当前主目标，另一会话 S2 同样可绑定 T-7；S1 另有 T-8 辅助/未来目标。Turn A 启动后捕获 T-7 scope；用户切未来 T-8；迟到工具操作 K1 仍归 A/T-7，下一 Turn B 才读 T-8。用户在原任务详情查看真实 Agent 执行完成及 K1；CI K2 通过但 SHA 不同，K1 验证仍 unknown、企业任务未完成。若 12-18→20 真实改期影响 A，ContextChangeIndex 只标 dirty，在合法下一步骤重取最小范围，不主动唤醒。A 权限撤销时阻断未交付结果及旧活动视图，不停止/重写宿主；S2 独立依实际许可。Workstation UI 跳原生会话及反向定位，打开不执行。fork 不继承有效绑定或旧 occurrence。此为设计样例而非实测。
 
-复用 CTX-06 已有验收与 #23–26 工程候选（任务实际状态以 Issue，未重新核验或修改）；B14–18 导航、CTX-01C 绑定/归因、CTX-02/03 durable prefix/filtered coverage/fork/child/Todo、CTX-04 actual destination/dirty/revoke、CTX-05 exact version/证据及组合 X01–05、FR/P2。重点独立反例：同名跨 workspace session、同时绑定重试、确认后权限收紧、A→B 切换迟到结果、缺 turn start、fork inherited log、crash provisional tail/seq conflict、snapshot-follow race、slow observer、native blocked vs user pending、后台 job admission、K1/K2 mismatch、旧 payload 已准备未交付、导航 A/B 竞态及开历史无执行副作用。H1/H2 实证用获准真实 DSH 两测试会话及 native child，固定独立预期并记录版本、能力、anchor、durability、route/retention、权限、失败/未支持；不得访问未授权历史或企业真实数据。具体 ABI、组件/slot、可靠宿主 capability、收敛 SQL DDL 与性能尚未实证；本轮静态审查与详细设计，无实际代码/CI/宿主测试、未改工程任务或授权。DD-07 Proposed，下一步 DD-08 Integration & Evolution（T05/T06 资产治理、反馈分流及局部知识纠偏）。
+复用 CTX-06 已有验收；2026-12-09 本轮实际核验 #23 父需求 open，#24–26 closed/not_planned，历史任务分工仅作追溯，不恢复、不重复创建；#10/#13/#14 open，具体实施依原授权；B14–18 导航、CTX-01C 绑定/归因、CTX-02/03 durable prefix/filtered coverage/fork/child/Todo、CTX-04 actual destination/dirty/revoke、CTX-05 exact version/证据及组合 X01–05、FR/P2。重点独立反例：同名跨 workspace session、同时绑定重试、确认后权限收紧、A→B 切换迟到结果、缺 turn start、fork inherited log、crash provisional tail/seq conflict、snapshot-follow race、slow observer、native blocked vs user pending、后台 job admission、K1/K2 mismatch、旧 payload 已准备未交付、导航 A/B 竞态及开历史无执行副作用。H1/H2 实证用获准真实 DSH 两测试会话及 native child，固定独立预期并记录版本、能力、anchor、durability、route/retention、权限、失败/未支持；不得访问未授权历史或企业真实数据。具体 ABI、组件/slot、可靠宿主 capability、收敛 SQL DDL 与性能尚未实证；本轮静态审查与详细设计，无实际代码/CI/宿主测试、未改工程任务或授权。DD-07 Phase II 候选已归档，待用户批准与联合退出；DD-08/04/05/06 由并行专项负责。
+
+#### Phase II 综合证据、风险与退出
+
+固定上游源码为本次实际静态核对证据，非发布版插件实测。A–C 对话中曾报告 7/13/9 断言组，未取得可独立核对的执行记录，不计入本轮实证。D 本次真实执行 Python 3.13.5 / SQLite 3.46.1：固定 5 个合成 capability 判定（全部 verified 才 eligible），内存库 owner incarnation/route/gate 变更条件 INSERT 5 次，仅 initial 与 reverified 两条记录被接受；旧 incarnation、恢复未验证、旧 route 均拒绝。仅简化逻辑与 SQL 条件写入，非 DSH/IPC/真实 handoff、安全测试、生产 schema 或独立验收；临时命令未归档可复现资产。无真实宿主、npm 安装/兼容矩阵、并发、真实企业访问或上游改动。
+
+| 风险 | 分类与责任/退出 |
+| --- | --- |
+| HB-R01 原生装配/身份/导航 | H1 + EP-04 Probe Required；实际获准 DSH profile 两会话/工作区，包 exports/peer、生命周期、真实 selection、零副作用及权限，失败阻断 FR-10 相应能力 |
+| HB-R02 因果归因/最终交付 | H2 + DP-02 Architecture Risk，DD01/02/04/07；真实排队/steering/切换/child、跨进程顺序、route/retention、撤权竞态；旧 scope 错归因或越权交付即失败，无法证明降级 unknown/blocked |
+| HB-R03 观察持久性及证据 | DP-01/03 + CTX H01–09/A01–10 Design Gap/Probe Required，DD01/03/06/07；durable prefix/filtered coverage/overflow/restart/fork、job/child late settlement、exact version oracle、rc.2 兼容 |
+| HB-R04 运行负载/装配升级 | H1 + DP-04 Probe Required，真实 DSH 同时生成、订阅规模、HMR/unload、owner 资源释放、包兼容、重启失败；不预设未证阈值 |
+
+联合验收直接复用 CTX B01–29/H01–09/C01–10/A01–10/X01–05（MCP 条件项不必建）、FR-08/09/10/11/13、P2/EP，按固定输入与独立 oracle 记录实际 DSH 版本/profile、命令、权限、native anchor、覆盖/耐久、目的地、实际/预期、失败/跳过、脱敏证据。实际接手责任 #23 与已存在共享依赖，未新增任务。TD01/05 静态具备；TD02–04/06–08 Open（接口/owner/capability 实证、独立复验资产、确认/联合交接）；不宣称 Theory Complete/Engineering Ready。现有 T04 Accepted 不变。
+
 
 
 ## 21. DD-08 Integration & Evolution 软件详细设计（Proposed，2026-12-09）
