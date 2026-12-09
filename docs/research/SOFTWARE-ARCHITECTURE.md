@@ -3100,7 +3100,7 @@ flowchart TD
 
 **基本原则：以能力缺口驱动演进，以整体职责结构选择方案，以工程实证决定保留。最小充分不等于最小改动，优先复用不等于维持现状。** 将宿主原生能力、已有 Skill、已批准 SDK/Tools 和共享专业 references 作为可复用候选，而非必须保持的结构；知识/数据用其原权威资产，确定性操作用既有工具或代码，只有需要 Agent 运用专业知识进行判断、组织和执行的独立能力才适合 Skill。禁止用新增 Skill 替代可信授权、确定性运行时、验证、审批或持久状态；不默认引入第三方框架或新模型。
 
-**结构性复审（用户明确补充，2026-12-09，新增独立入口或重大职责变更的必经步骤）：** 在决定复用、局部扩展或新增之前，以当前已确认范围内全部相关用户任务、实际能力和新的需求重新审视整体 Skill 体系，不能只以最小 diff、现有目录、已投入成本或当前三个入口为默认约束。反向检验：若今天从零设计、已知现有及新增需求与当前模型/宿主能力，是否仍选择这一职责结构？至少检查业务目标覆盖、职责内聚/耦合、知识与唯一权威、触发冲突、依赖方向/重复加载、工具和可信控制边界、跨会话交接、上下文/验证/维护成本，以及原技术假设是否仍成立。轻量审查覆盖体系全貌，深入分析限制在受影响领域与必要共享边界；普通文字/资源修正按风险比例处理，不强制重开所有专项。
+**结构性复审（用户明确补充，2026-12-09，新增独立入口或重大职责变更的必经步骤）：** 本规则是 [GOV-003 全局架构原则](../DEVELOPMENT-GOVERNANCE.md#gov-003--目标架构优先与结构性复审) 在产品 Skill 体系的特化执行，遵全局权威。 在决定复用、局部扩展或新增之前，以当前已确认范围内全部相关用户任务、实际能力和新的需求重新审视整体 Skill 体系，不能只以最小 diff、现有目录、已投入成本或当前三个入口为默认约束。反向检验：若今天从零设计、已知现有及新增需求与当前模型/宿主能力，是否仍选择这一职责结构？至少检查业务目标覆盖、职责内聚/耦合、知识与唯一权威、触发冲突、依赖方向/重复加载、工具和可信控制边界、跨会话交接、上下文/验证/维护成本，以及原技术假设是否仍成立。轻量审查覆盖体系全貌，深入分析限制在受影响领域与必要共享边界；普通文字/资源修正按风险比例处理，不强制重开所有专项。
 
 结构比较不得只给“扩展旧 Skill vs 新增一个”。至少比较现状延伸与有实质差异的合理结构方案；适用时包含重新划分职责、拆分/合并/替换入口、抽取共享资源或将能力移交原生工具/确定性应用，允许提出整体重组方案。比较业务完成率/可靠性、知识重复与加载、调用协作、测试可独立性、安全及兼容、当前迁移代价与长期维护/演进成本；不按 Skill 数量或改动行数评分。若原结构仍最佳，保留并记录理由；若结构调整长期更优，则推荐该结构并说明阶段迁移、兼容与回归，不因现有投入排除。重大设计变化按 GOV-002/ADR 和相应用户授权审查，保留未受影响已批准契约、实际制品及运行语义；不把重新审视等同于无边界重写或扩大工程范围。新增独立 Skill 前不要求先试错所有局部补丁；可凭明确结构反例提出调整候选，正式采纳仍依独立验证。局部最小变更原则只适用于选定合理目标结构之后的实施策略。
 
@@ -3205,4 +3205,57 @@ guard clear/quarantined/correcting/verified 遵 C08 §5；图不是第二状态�
 
 复用 T06 E04 固定输入/权限/时钟：同企业 L/X/Y/Z 的 status=30 分别为已核实开发阶段完成、待代码审核、待测试验证、未知；D1 错将全部视为完成，用户反馈先候选，核实错误后隔离受影响组，L 仍可验证则继续。D2 独立回放、维护者批准、成员 U 安装并实际纠偏，V 未升级不算修复。U 同时明确只记录系统 A 成功部署、保留失败提醒，经 DD-06 预览确认 P2，仅本人变化。真实日期 12-18→12-20 有独立同语义源前后证据才恰一次 business change；修订不造虚假完成/退回；无证据 unknown。验收复用 T05 J01–08/KF、ED06 PKG-01–14、ED07 EVO-01–14、PER-002/P06、CTX X03/X05、FR/P2/EP；不造新的验收编号。独立 oracle 覆盖跨用户目录/账号/反馈隔离、恶意制品与路径、首次安装无授权、401/429 与语义漂移分流、未确认反馈无隔离、精确预览变化/过期拒绝、确认后撤权、同源值跨流程、真实事件与修订并发、升级/解禁各崩溃窗口、未知发送、D2 失败回滚限制、V 离线、模型不可用正常业务继续。依原 #10/#11/#12/#13/#14 及相关候选的实际授权和依赖；未创建或修改任务。真实宿主身份/秘密库/隔离、真实企业目录版本与信任、独立测试、实际 UI 及性能待验证。
 
-本轮 DD-08 Proposed，仅归档于现有软件架构研究入口。未运行代码、独立 Agent 或 Mermaid 渲染，未改领域契约、工程范围或源代码；未声称 T05/T06 Theory Complete。下一步 DD-09 Experience & Workbench Integration（Atlas 4.5.6 基线、DSH 原生装配、实际查询/订阅/渲染/交互与接入、配置、预览、诊断入口），之后统一软件架构跨领域契约与端到端验收审查；后续任务工作台只验证结构接缝，不提前开发。
+本轮 DD-08 Proposed，仅归档于现有软件架构研究入口。未运行代码、独立 Agent 或 Mermaid 渲染，未改领域契约、工程范围或源代码；未声称 T05/T06 Theory Complete。收敛审查见 §7。
+
+### 7. DD-08 结构性复审与工程接缝收敛（Proposed，2026-12-09）
+
+用户明确 GOV-003 后回归主线。基准 2d86e3aa403a77d75e8184240e7d0c466257dcbd；已读 GOV-001/002/003、AGENTS、DD-08 §1–6、T05/T06 现行状态、ED02/04/06、C01–08、FR 组合审查、#9/#10 当前 issue、main 的 src/sim04/rules.ts（ae1d2fccafe2df3f99e30ab26bb1df9ddb038bf8）、runtime.ts（bc5a267de532a6f926723ffa96f1e5d40b2066f9）。#9 已关闭且任务正文明确原 SIM04 范围 Accepted、PR #15 已合并；实际代码有 RuleBundle/Decision、两企业规则、materialize、Sim04Runtime 组合 AdapterRuntime 与授权分区，但不是可任意生成、独立发布的正式企业 SDK 全量实现。#10 已 in-progress，任务正文记录独立 Validator 交接与等待 Builder 冻结候选/FR05 盲测；PR #21 是草稿引用，不将其当 main 或通过验收。本轮不访问隐藏 oracle、不介入在途测试、不要求重做已验收 SIM04。#11–14 等 open 不等于获准启动；以各任务实际状态及依赖为准。
+
+**GOV-003 结构对照**：在仅 Connected Perception 及其第一大版本结构接缝范围，比较万能单 Agent（简单入口但混合审查/实现/批准职责、难独立验证）、多个独立角色 Agent（可隔离但多上下文、执行与恢复复杂，独立验收不必要求第二模型）、确定性低代码工作流（可重复但未知平台语义适配不足）、自研通用 Harness（重复宿主机制）、DSH 原生 Agent+三个专项入口/共享知识+可信 owner（保留非确定性认知与确定性运行边界）。首选最后方案；独立验证依据信任隔离而非 Agent 数量；不以原三入口的投入决定结论。真实评估发现语义任务或宿主限制使该结构失效时按 GOV-003/SKL-001 复审。不是提前冻结软件或授权任务。
+
+**接缝核对与补齐**：§2.1 的九个工具仅为 Agent-facing 候选，不能遗漏用户/维护者可信操作，也不需为每个操作注册模型 tool。工程入口采用一个轻量应用 facade 装配原 owner，不拥有第二状态机。下面是实际最小调用组织（私有 DTO/命名候选，接口语义仍由原 owner 维护）：
+
+| 操作 | 可信入口和原 owner | 返回及禁止 |
+| --- | --- | --- |
+| 用户指定平台、工作区及目标 | 本地可信设置/DSH 已验证交互 → Integration 解析 current actor、scope、permissionRef、approvedTargetRef | 授权引用，未授权仅建议；普通聊天文本不构成许可 |
+| 观察、文档、只读验证 | inspect_observe 对应 ED02 execute 的 import/observe/verify-read，分别使用获准 inputRef/actionId 及模式；verify-read 须原许可/readSafety | 脱敏证据、限制、receipt；不开放任意 URL/CDP 端点 |
+| 候选 Profile 和问题 | Agent 经获准工作区提交精确候选引用；Controller 校验 ED02 claims/questions，问题展示经授权投影 | 稳定 questionRef/证据摘要/影响；候选不是核实 |
+| 核实业务问题 | 可信 UI 或经验证的原生交互→ED02 askHuman/review 语义；明确主体、问题及证据/适用范围的当前 basis | reviewRef；拒绝/未知/过期保留；不能作为权限或制品批准 |
+| build/start/submit | ED04 BuilderController + 固定模板/SDK、真实隔离 workspace、可信 runner | buildRef/attemptId/exact source tree 和 artifact digest，候选冻结后修改须新 attempt |
+| validate/review | 独立验收方控制 runner/oracle、ED04 report 与审批；应用显示 exact report/artifact/能力和限制 | 可获准诊断与 reviewRef；无隐藏答案，无 model 自批 |
+| install/authenticate/enable | ED06 Manager、T05 IdentityBindingService、Broker 分别执行，明确 actor 与当前权限 | 安装/个人认证/激活各自 receipt；首次 baseline 独立可观察 |
+| status/resume/cancel | 原 ED02/04/06/07 owner checkpoint、DD01 receipt；可信用户操作或已批准 operation 内允许工具调用 | 当前状态和合法 next actions；恢复重新核验版本/许可，取消 fence 后拒绝迟到结果，不自动重放真实操作 |
+| feedback/revision/correction | ED07 原 owner + C08 guard/correction、DD03 invalidation | 分类/影响/候选/实际修复 receipt，不能把升级当修复 |
+
+可信应用 facade 只组合现有调用及投影，所有 mutation 由各 owner 执行；不增加通用编排引擎。实际实现需有可查询的 operationRef 与 ownerKind，必要时保存 session 关联，按当前主体/授权分区过滤。UI 可以显示统一进度但不得覆盖 owner 状态。命令输入含 operationRef、action/attempt、expected basis/版本、必要幂等键，trusted caller 由宿主提供，输出使用原 Result、owner checkpoint、receipt 和最小诊断；不把客户端提供的 actor/approval 当事实。对模型交付的证据/diagnostic 和本地 UI 预览分别按 DD02/DD07 校验目的地与授权，不能通过工作区引用绕过。宿主无法安全实现可信确认时保留本地明确交互/手工批准路径；无法隔离通用工具/生成代码时阻断对应能力，不以 Skill 代替隔离。
+
+```mermaid
+sequenceDiagram
+ actor U as User
+ participant H as Native entry / trusted application facade
+ participant A as Agent + scoped Skills
+ participant O as ED02 / ED04 / ED07 owners
+ participant V as Independent validation domain
+ participant M as ED06 / Runtime
+ U->>H: Select target and grant scoped permission
+ H->>O: Create authorized operation
+ H-->>A: Safe operationRef and task
+ A->>O: Allowed observation / candidate / build
+ O-->>H: Questions and checkpoint (authorized projection)
+ U->>H: Verify exact question and evidence
+ H->>O: Trusted reviewRef / resume
+ O-->>A: Current allowed actions
+ A->>O: Freeze exact candidate
+ O->>V: Validate exact artifact
+ V-->>O: Independent report
+ O-->>H: Authorized review preview
+ U->>H: Explicit authorized decision
+ H->>M: Install then authenticate then enable
+ M-->>H: Baseline / coverage / receipt
+ Note over H,O: Resume or cancel via owner, not conversation text
+```
+
+图描述责任和时序，不新增跨域 wire 或状态权威。语义核实、制品批准、个人认证及启用分别发生；在原任务许可内可合并界面而非合并权限。失败出口沿 §2–6：关键证据不足 partial/blocked；构建失败新 attempt；独立验证失败保留安全诊断；批准过期/撤权拒绝；安装/升级中断按 journal；已核实错误持续隔离直到独立修复证据+CAS。日常运行不依赖 Agent/Skill。
+
+**静态收敛及交接判断（非 T05/T06 正式 T-DoD）**：TD01 范围、TD02 责任、TD03 调用组织、TD04 失败/恢复、TD05 贯穿例、TD06 既有独立验收、TD07 结构选择、TD08 文档与任务入口均有候选设计证据；尚待用户审阅当前软件结构、DD09 实际交互/查询/订阅的接缝、跨 DD01–09 统一验收与独立接手复核。特别将 #10 已在途的盲测作为工程证据输入，不能因新增设计任意更改其已冻结 oracle、任务范围或验收标准；如后续证据显示新结构必要，按授权 ADR/后续任务处理。生产 SDK 提取、正式模板/runner、真实 DSH 能力和安全隔离、实际企业目录/认证/权限及性能仍未实证，分别依 #10–14 和已批准的宿主/企业验证安排；未复验 #9 CI、未测试任何代码、独立 Agent 或 Mermaid 渲染。当前 DD08 设计候选已形成闭合路径，仍为 Proposed / 静态审查，T05/T06 正式 Open，不宣称 Theory Complete 或 Task Ready。后续主线为 DD09 Experience & Workbench Integration，严格遵冻结 Atlas 4.5.6、DD04/06/07/08 的可信投影与交互边界；其后才做统一跨域验收及正式理论退出审查。无新增任务、代码或实施授权。
+
