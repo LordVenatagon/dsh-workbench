@@ -3392,3 +3392,114 @@ sequenceDiagram
 沿现有 FR-01/08/09/10/13、P2 D/T/N/A/I/P/Q、PER-006/CTX、C08，无新 release gate。独立测试：①相同事务跨行更新不暴露半状态；②A scope 请求延迟、用户已切 B，A 返回不覆盖；③同一 event 两 surface 共享稳定业务身份，打开不自动 seen，明确查看 receipt 后同一合法观察状态更新；④撤权/guard/断连/慢消费、旧 epoch 与增量 gap、重取 baseline，未验证 stale 禁止；⑤500 行、深层、稳定镜头/选择与仅受影响渲染，真实动效/手势、内存、长任务和卸载回归遵 P2；⑥专业 module 不 import Atlas 私有代码即可消费 Context/Perception，卸载不影响独立后台/其他模块；⑦无 native slot/可信 UI-only 路径时允许获准独立开发 harness 或安全 locator/本地专业入口降级，不把开发 harness 当宿主验收。纯函数/状态测试可用现有 Node test；组件/真实浏览器依实际宿主选 Vitest/Playwright 等开源可审计候选，保留原独立 oracle，未新增依赖。未执行代码、真实 DSH/Windows、UI 渲染或 Mermaid、独立 Agent；具体 slot 注册/API、可信确认、传输及实际 React peer 仍需支持版本实证，不能把本文接口当可运行 ABI。
 
 后续 DD-09 在同一章节继续深化：Atlas 具体布局与手势执行/动画生命周期、真实组件组织与数据投影；跨业务空间 locator 和会话原生交互；企业接入/语义核实/个人策略的预览确认、诊断与恢复的实际入口；最后原 P2/FR 与 DD01–09 联合工程交接。当前只是 DD-09 首轮候选，未改 T05/T06 正式状态或工程任务，不重开已结束专项。
+
+
+### 4. DD-09.2 Atlas Engine：统一场景、坐标、手势与局部渲染（Proposed，2026-12-09）
+
+基准 3d7f662010924105c98785b2b4a77af349c53f35；依 GOV-002/003、§9、DD-09 §1–3、PER-006、DD04/06，重新实读冻结 [Atlas 4.5.6 HTML](../../baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html) blob ffc96857b864ffd35d3877d3e2e3f3659e182537，重点 L519–529、L616–686、L699–770、L874/929–935、L1026–1049、L1069–1104、L1110–1136 与 CSS L363–405；设计语言 §4–7 及 P2 原矩阵。§9 的 D3/MapLibre/XYFlow/TanStack Virtual 固定源码参考不重复引入依赖。当前是静态源码和软件设计，未运行原型、宿主或生产代码。
+
+#### 4.1 目标结构与渲染分工
+
+GOV-003 比较纯组件驱动（布局/高频交互及副作用耦合）、全 Canvas/WebGL（大量命中、文本、焦点、表单、辅助技术和专业浮层需自建）、通用地图/Gantt 引擎（地理或任务管理语义不匹配冻结递归观察空间）、纯 TS 观察引擎+混合 renderer。选最后者，依据业务连续性、交互可访问性与独立验证，而非最小 diff。原型日常以 DOM/CSS 呈现，L645–678 已采用两个临时 Canvas 表达镜头过渡；§9 的 DOM/CSS/SVG 优先需明确为**日常交互 renderer**，不应去掉镜头 Canvas。正式设计改为同一授权 Scene/RenderPlan 供 DOM/CSS/SVG 与 Canvas 过渡 renderer 消费；避免从 DOM 抓取业务数据/全量截图作为真值、两套几何及布局。不是引入通用图形引擎或命令式重写全部 UI。Canvas 仅装饰且 aria-hidden/inert、pointer-events:none，过渡结束恢复正常可操作 DOM；失效立即清除。后续只有实测日常绘制瓶颈才考虑静态网格等进一步混合，不提前 WebGL/OffscreenCanvas。
+
+```mermaid
+flowchart TD
+ V[Authorized View / current basis] --> P[Requirement projection]
+ O[Observation state / scope / focus] --> P
+ P --> T[TimeScale / row geometry / layout]
+ I[DOM input / measured hit context] --> G[Pure gesture arbiter]
+ G --> K[Camera / observation intent]
+ K --> T
+ T --> S[Immutable scene / render plan]
+ S --> W[Virtual viewport / hit refs]
+ W --> D[Interactive DOM CSS SVG renderer]
+ S --> C[Temporary dual scene Canvas renderer]
+ A[Trusted attention / receipt] --> S
+ F[Frame scheduler / lifecycle] --> D
+ F --> C
+ D -->|explicit inspect / locate / seen command| O
+ O -->|authorized query or command| V
+```
+
+源码模块沿 §22 §1 feature/workbench/atlas-engine，内部 time-scale（坐标、bounds、tick hysteresis）、camera（纯 transform/transition）、gestures（归一/仲裁）、layout（row、track、collision、aggregation）、viewport（window/anchor）、scene（不可变绘制语义、视觉 key）；browser adapters（DOM measurement、ResizeObserver、input/rAF、Canvas painter）与 React components 负责副作用；共享 experience/observation 管稳定 scope、selection/history/locator，不依赖 Atlas Engine。纯核心无 DOM/React/DSH/网络/时间全局依赖；注入 Clock/measure metrics，测试可固定。不是每个子目录都必须独立 package。
+
+#### 4.2 坐标系统与场景契约
+
+三个坐标独立：业务时间（来自授权 TimeFact 与 calendar/timezone/精度）、连续显示时间坐标 u（纯单调显示域）、物理视口像素（CSS px，设备像素仅 Canvas backing store 使用）。日期只按已确认业务日历表达；date-only 用显示日单元中心，原型 .5 日偏移是视觉约定，不是实际中午发生；瞬时/小时精度按已证时区转换，未知/无日期不强制映射为 0/今天；DST 等真实时区边界保持可证含义，刻度允许实际一天非固定 24h；超出已知可表达范围使用限制/无日期详情。不可逆混合精度不宣称恢复原始业务时间；fromWorld 返回 display coordinate 用于指针锚、刻度与浏览，绝不反写业务日期。
+
+```ts
+interface AtlasTransform {
+  origin: DisplayTime; pxPerUnit: number;
+  scrollX: number; scrollY: number;
+  plotWidth: number; bodyHeight: number;
+}
+interface VisualMark {
+  key: VisualKey; rowRef: StableRowRef; targetRef: AuthorizedTargetRef;
+  anchor: DisplayTime; intervalEnd?: DisplayTime;
+  kind: VisualKind; label: string; tone: VisualTone;
+  observationRefs: readonly ObservationRef[];
+  // Actual attention/semantic fields from authorized projection, not derived from color.
+}
+interface ScenePlan {
+  basis: ViewBasis; scopeRef: ScopeRef; geometryRevision: string;
+  rows: readonly RowLayout[]; marks: readonly MarkLayout[];
+  groups: readonly VisualGroup[]; visibleWindow: VirtualRange;
+}
+```
+私有 UI 类型候选，非 rc.2 结构；ViewBasis/AuthorizedTargetRef/ObservationRef 复用已有可信投影，只取必要字段。VisualKey 按 scope/row/representation/target/occurrence 稳定编码；同一业务对象在两空间可不同 visual key 但保留相同业务引用。VisualGroup 记录全量获准 member visual refs、各真实 anchor、代表 label/tone、额外数量与 label rect；group key 不是真实事件，不用数组 index 代替成员身份。ScenePlan 可按行/区段结构共享，只存当前合法范围，不要求每次 materialize 全量，Canvas 只接受过渡所需受限场景。
+
+统一变换：画布局部 x=(u-origin)*s-scrollX，逆 u=origin+(scrollX+x)/s；x 已扣固定左索引和 viewport 左缘。指针缩放先算 u，再计算新 scrollX=(u-originNew)*sNew-x，最后按真实时间域/plotWidth 钳制。只在钳制不可避免时失去锚点。例：origin=0，s=60px/day，scrollX=300，指针 x=120，则 u=7；放大至90，新 scrollX=510，7*90-510=120。真实业务 date-only 由转换层先加显示半日偏移，不能重复加。纵轴 y=prefixHeight(row)-scrollY，固定 header 单独处理；左右索引共用同一 scrollY 和 row plan，禁止两套虚拟列表自己估算。保留默认 today 约54%、初始尺度公式、根行120/96、左316、详情410等基线（实际视口和设置适用）；范围按真实已知时间，缺数据使用明确空态而非虚假日期。日期标尺日/周/月/小时及滞回沿原设计语言和原型，原型 minScale=plotRoom/span，maxScale=max(minScale, root124/deep960) 是基线证据而非跨环境新业务约束；不能用图表默认 fit 全量覆盖。Inspector 打开只变化 plotWidth/必要最小平移，尺度不变；窄屏覆盖式。
+
+#### 4.3 手势仲裁与镜头事务
+
+```ts
+type GestureMode = "idle"|"native"|"pan"|"timeZoom"|"armedEnter"|"armedBack"|"camera"|"consumed";
+interface InputSample {
+  sequenceRef: string; timestamp: number;
+  dx: number; dy: number; ctrl: boolean; shift: boolean;
+  hit: HitContext; scopeGeneration: string;
+}
+interface GestureResult {
+  state: GestureState;
+  preventDefault: boolean;
+  intent?: NavigationIntent;
+}
+```
+DOM adapter 归一 deltaMode（原型 line=16、page=max(120,viewport*.8)），保留真实 modifier/方向/输入时钟和命中区域，不以 delta 猜硬件类型；ctrl+wheel 是 pinch 候选，需实际 Windows 触控板验证。按原 wheelRoute/规范：普通画布纵/横滚动 native/pan，标尺 timeZoom，Shift 横向，局部可进入入口向上累计，深层观察周期/面包屑向下累计返回；普通节点/人物/文档/浮层控件不触发进入或普通返回；深层明确 pinch 可返回，入口 pinch 可进入；实际 native scroll 不 preventDefault。锁定连续输入来源、方向、目标与当前 scope generation；意图改变/目标离开/失效/卸载取消；明确排除普通滚动到底。局部入口容错12px/7px、标签最大152px，wheel idle225/release125、enter68、back44/pinch32、pinch gain3.5、至少两次输入，镜头逆向34（原型累积截断，不能解释成物理距离）；保持原始行为与原测试，不调参求过测。惯性尾部 consumed，reverse 仅符合冻结的反向 pinch，普通滚轮不反转镜头或多层跳转。输入合并仅针对可累积位移，不能丢方向/命中/双输入计数或取消事件。
+
+```mermaid
+stateDiagram-v2
+ [*] --> Idle
+ Idle --> Native: ordinary scroll / blocked UI
+ Idle --> TimeZoom: ruler or legal zoom
+ Idle --> Armed: eligible entry or return band
+ Armed --> Consumed: target changed / invalid
+ Armed --> Preparing: two inputs and threshold
+ Preparing --> Camera: authorized target scene ready
+ Preparing --> Idle: refused / cancelled / superseded
+ Camera --> Camera: admitted reverse pinch
+ Camera --> Settled: forward progress reaches 1
+ Camera --> Restored: reverse progress reaches 0
+ Camera --> Idle: revoke / guard / dispose
+ Settled --> Consumed
+ Restored --> Consumed
+ Consumed --> Idle: gesture released
+ Native --> Idle: released
+ TimeZoom --> Idle: released
+```
+
+镜头是 UI transition，不是正式业务事务；但必须保证观察路径、栈、选中及 Scene 切换的一致性。原型 L665–678 capture old→commit target→capture new→双 Canvas→若反向 rollback 原 view/history/cache；正式实现可保留可逆暂态，但建议 prepare 两份合法 scene 与目标观察参数，token 绑定 scope generation、当前可读授权 basis、from/to、theme/geometry version；完成后一次提交观察路径/返回栈，反向到0恢复合法 from，不把中途 target 持久化为正式导航。若宿主必须先 mount target 测量，则 staged DOM inert/不对外发布、不提交历史，取消必须回收。缺授权或关键数据不开始镜头；等待时保留合法当前界面、取消可用。共享同一真实时间 anchor a，两个场景在 progress p 使用同一 transform：s(p)=s0*(s1/s0)^ease(p)，xAnchor(p)=x0+(x1-x0)*ease(p)，所有 markX=xAnchor+(u-a)*s；按原300ms、双场景揭示与垂直聚焦（原型 t=.18 后 reveal、.50 toolbar cut）复现，easing/视觉曲线以冻结源码/真实对照为准。改变 playDirection 连续逆行，不重启或跳帧位置；减少动效直接安全提交最终状态。Canvas 绘制受 viewport 限制，DPR cap2 为原型参考，不常驻两块全业务画布。正常数据变化不冻结后台：镜头中的视觉场景可短暂固定，仅在仍授权/guard 有效时；有新合法 basis 时最终 commit 前重新解析目标与布局，受影响选择/行失效安全降级；已知撤权/已核实知识错误立即撤下两场景及 DOM 派生内容，不能等待300ms动画结束。尺寸/主题变更优先中断或以新一致 geometry 重建，不能旧 Canvas 覆盖新宿主。保存/反转时重验当前合法路径，不能恢复旧事实快照。只持久化已 settle 的安全观察参数。
+
+#### 4.4 事件布局、聚合与虚拟窗口
+
+业务投影传入真实日期锚、阶段/计划/实际/事件类别、重要性、seen/attention、稳定引用、合法 locator；布局不从时间或颜色重新推导风险、阶段完成、资格或相关性。Track 分为主正式阶段/状态与次级事实轨迹，行高保持基线；并行、整改、回滚用已获准独立阶段实例，不强行六阶段。Label placement 与 anchor 分开：测量当前字体/主题/density 的标签宽度，得到受限 rect，按已批准重要性/未查看/时间及稳定 key 组织碰撞组；参考原型 inlineLayout 相邻重叠合并后重新计算代表 label/宽度、检查上一个组，避免单次扫描遗漏传递碰撞；组中心/标签位置仅视觉坐标，每个真实 anchor 保留。+N=额外成员数（总数-1），不是未读/风险数。主线节点、计划与实际、文档版本和活动用各自冻结呈现，不把所有 mark 合并成单一规则；视觉聚合的具体代表选择以原型/P2 为准，数据不完整时不得宣称全量计数。单独排序/索引完整合法集合，用于搜索、计数、聚合成员、视野外提示和定位；窗口不能成为唯一数据来源。展开聚合按真实成员引用请求或读取合法完整列表，支持分页/搜索、焦点恢复；当前 viewport/theme 不同可以重新聚合，不能修改 occurrence ID 或生成事件。
+
+纵向固定行高可用 O(1) prefix window：first=max(0,floor(scrollY/h)-overscanBefore)，last=min(n,ceil((scrollY+bodyHeight)/h)+overscanAfter)（end exclusive）；实际 bodyHeight 不含固定表头。原型根层 n<=30 全挂载、前8后10 overscan、近边缘再换窗，是可比较基线而非强制沿用未验证阈值；深层统一窗口机制，若实际变高需求则用有界测量/前缀和并锚定。用一个虚拟行窗口驱动索引和主画布；目标行未 mount，先按授权稳定 rowRef 解析 index→滚动定位→挂载→焦点/详情；筛选/插入/改期时以 rowRef+offset/timeAnchor 还原，原锚失效选择合法相邻行或祖先，不能泄漏旧目标。横向按 interval intersection 而非仅 start point 裁剪，纳入跨入窗口的活动/轨迹、标签宽度 overscan 与碰撞闭包；如果不能证明局部 layout 等价则先全行计算再裁剪，不为了性能漏事件。完整集合的统计不从 DOM 计算。500 项/498未归档 P-01、3个8系统/32活动 P-02 以冻结 fixture 独立验证；不把估算挂载行数当实际帧率。
+
+#### 4.5 帧调度、动效、错误出口及测试
+
+三个时钟/失效通道：业务 view revision 更新（原子替换受影响投影/row plan）；交互 frame（镜头/滚动/尺寸的最新合法 geometry）；注意力 eligibility 与动画（PER 已授权规则+视觉策略）。真实业务提交不能被 rAF 当持久事件队列丢弃；同帧可合并几何与最新当前状态，但保留已证独立 occurrence/receipt，重复 Delta 不重播。FrameScheduler 按 view/scope/geometry/metrics 版本标记 dirty，read measure→pure compute→write/publish，同一帧只调度必要工作，避免循环 DOM measure；React external store 更新语义状态/窗口，帧内镜头 transform 与 Canvas paint 不驱动每帧全树 setState。scale 变化需要相关行重布局，单行状态变化只失效该行及确有依赖的跨行/总览；尺寸/字体/主题改变再失效测量 cache；有界 memo，未测不得声称 O(1) 全业务更新。
+
+动效 owner 使用当前合法 PER observation/event identity、unread、deadline eligibility，不从 DOM class 判业务。原型 L1115–1136 明确 visible representations 全部适用、无任意8目标 cap、deadline 与 unread completion 独立；保留冻结 3.6s 有峰值/静息的呼吸及静态风险色，具体节点动画，纯 +N 计数绝不呼吸。普通新变化一次，已查看完成停止其未读动画但独立风险继续；视野外提供正确方向/计数及定位，不在所有离屏 DOM 上动画；首次 baseline/重连/历史查询不伪造 arrival。默认在无用户关闭/系统 reduced motion/页面 hidden 等条件时允许必要动效；禁止测试 harness 默认 reducedMotion=reduce 或 attention off 后宣称真实动效通过。诊断至少区分 eligible（获准应提示）/visible representations/animated targets、reducedMotion/attention setting/hidden、拒绝与未挂载原因；不记录私有业务 payload。显式关闭/后台停止动画而不丢文字、颜色、风险、未读及静态计数；恢复重评当前状态，不重播已查看事实。已知撤权/guard 优先阻断，不等动画/虚拟窗口更新。卸载取消 rAF、ResizeObserver、事件监听、定时器、Canvas、请求、缓存及订阅，原生宿主重新挂载不重复 handler。
+
+独立验收沿 P2 不新建门槛：T01–04 固定日期/坐标/锚/碰撞（比较全布局与窗口结果）；N01–06 固定归一输入序列、双确认、惯性、反向、普通滚动到底、Inspector 窄屏与目标失效；A01–06 使用冻结 fixture 和真实帧录制验证 3.6s/峰静/颜色/风险独立、跨层 identity、+N、后台/reduced/off、重新进入；I01–04 事件发生日与新计划日、历史/未挂载定位及完整人员文档详情；P01–04 记录真实 DOM 数/布局计算范围、帧率、长任务、内存、连续滚动缩放与 Delta 竞态；Q01–05 保留原主题/焦点/重开/恶意字符串/Windows 物理触控板及当前已批准浏览器兼容范围，不重新引入已取消 Chrome119 专项。额外组合反例：过渡 .4 时撤权立即清除双 Canvas、旧 target 延迟返回不得覆盖、反向到0不增加 history、用户缩放同时改期保留锚与事件、跨入窗口 interval 保留、主题改变不留旧色、两个 surface 同一 occurrence 显式查看同步但风险独立。纯逻辑采用固定时钟/测量 fixture、DOM/Canvas 对同一 RenderPlan 的几何等价与真实视觉基线测试；实际相机曲线/性能和宿主验证必须在获准工程进行，不能以本文公式或原型截图替代。未执行代码/测试、独立 Agent 或图渲染；未修改冻结资产、任务或权限。下一步 DD-09.3 开放业务空间与跨模块 locator、会话贡献及可信显示交接。
