@@ -1306,9 +1306,9 @@ flowchart TD
 
 该 DAG 按类别是允许方向而非每节点必依赖全部节点；同域内部仍禁止文件循环，kernel model/ports 也要满足叶级依赖（相互引用共同值类型应从实际 owner 共享纯模型，不以图省略循环）。composition 是装配入口，不持业务规则或第二套流程状态。runtime ports 是共享时钟、任务、队列、取消等框架中立接缝；Effect 等具体机制在 runtime implementation，应用可按 §12/13 真实证据使用 Effect bridge，纯 domain 不接触 Effect/IO/DSH/React。基础设施可依赖外部 driver/SDK 与必要可信纯模型，不能 import application/composition；上层调用依赖接口，不依赖具体实现。§13 原内部图为原则级，本图明确端口、实现与组合层，不取消原原则。两个候选类别 DAG 已用 JS DFS 拓扑检查（8 个物理角色、12 个内部类别，无环）；这是手写候选图的静态检查，不是扫描未来生产源码，更不证明实际构建/运行或安全。
 
-##### 6.2.1 三处结构风险的具体软件实现（Proposed，2026-12-09）
+##### 6.2.1 三处结构风险的具体软件实现（Accepted direction，2026-12-09）
 
-基准 [cf45711](https://github.com/LordVenatagon/dsh-worknerve/commit/cf457117f12df02cb8ff21ad364a12703523c475)。用户要求明确如何解决三处关键结构风险。本节细化 §6.2 的内部装配方式，复用 DD01–08/C08/PER/CTX/ED07，依据 §1 已审 Actual Budget 领域 handler/mutators、Backstage 服务依赖装配、§7/16 响应式依赖机制。不是新的公有协议、业务语义或工程授权。以下 TypeScript 名称仅示意私有端口；实际类型沿各 owner 现有契约，不重复定义。
+基准 [cf45711](https://github.com/LordVenatagon/dsh-worknerve/commit/cf457117f12df02cb8ff21ad364a12703523c475)。用户要求明确如何解决三处关键结构风险，随后明确回复“可以”，确认 A/B/C 三种结构解决方向；实际端口、事务/依赖实现及工程验证仍开放，不授予工程权限。本节细化 §6.2 的内部装配方式，复用 DD01–08/C08/PER/CTX/ED07，依据 §1 已审 Actual Budget 领域 handler/mutators、Backstage 服务依赖装配、§7/16 响应式依赖机制。不是新的公有协议、业务语义或工程授权。以下 TypeScript 名称仅示意私有端口；实际类型沿各 owner 现有契约，不重复定义。
 
 **A. 事务内容与事务机制分离。** 采用领域事务端口 + 唯一可信事务协调器 + 静态装配的具体原子操作组。领域 application 拥有业务命令及校验；消费者只接受其有权执行的窄端口。原 DD01 TrustedTransactionPort 的 commitReadUnit/commitObservation/commitCorrection 是行为清单，不要求通用 kernel import 全部领域类型。具体端口分别归 adapter/perception/evolution（纠偏协调调用原事实 owner，非赋予直接写权限）；Data/Authorization 继续拥有自己的合法 mutation。共享 transaction 仅理解低层 admission、共同线性化与当前 fence、basis/CAS、原子事务、receipt、journal、恢复，不认识部署、风险、企业知识等业务语义。
 
@@ -1401,7 +1401,7 @@ sequenceDiagram
 
 上述是已核实语义错误的例子，不是每条普通反馈立即停用。已核实且影响正式输出的错误按 ED07/C08 精确隔离；部分独立能力继续。候选未经独立验证和精确批准不可激活；安装成功不等于已修复，受影响输出 guard 仍关闭直至当前批准版本、纠偏实际回执、授权及 closure basis 均可证。重启按各 owner journal/receipt 重新核验；未知结果先查原 operation，拒绝重复激活/副作用；升级失败保留 guard，不恢复已知错误，只有经验证的安全路径可恢复，否则继续隔离。U 的修复证据不关闭 V 的未修复实例。个人感知偏好走 Perception，不触发企业语义修订。
 
-**最小独立验收与风险。** A：纯 kernel 不 import domain，模拟写入在事实/checkpoint 中间故障时均回滚、已知撤权竞态拒绝迟到交付、lost receipt 重查无重复；B：Context/Perception 无源码环，固定改期与并发更改/撤权时合并视图基准合法，感知提交不会无限自激，增量与全量 oracle 等价；C：未批准候选无法改变 active generation，安装成功但纠偏未验证仍隔离，U/V 独立闭环，重启无盲重放。复用既有 C08、PER、CTX、ED07 和 FR08/09/11 测试，不新增发布门槛。实际 TypeScript 端口命名、具体事务实现与安全宿主/隔离、计算依赖及恢复需工程验证；本轮仅静态候选，未运行测试、真实宿主/DB 或独立 Agent，不声明通过，待用户确认后再进入跨模块契约整体审查。
+**最小独立验收与风险。** A：纯 kernel 不 import domain，模拟写入在事实/checkpoint 中间故障时均回滚、已知撤权竞态拒绝迟到交付、lost receipt 重查无重复；B：Context/Perception 无源码环，固定改期与并发更改/撤权时合并视图基准合法，感知提交不会无限自激，增量与全量 oracle 等价；C：未批准候选无法改变 active generation，安装成功但纠偏未验证仍隔离，U/V 独立闭环，重启无盲重放。复用既有 C08、PER、CTX、ED07 和 FR08/09/11 测试，不新增发布门槛。实际 TypeScript 端口命名、具体事务实现与安全宿主/隔离、计算依赖及恢复需工程验证；本轮仅静态候选，未运行测试、真实宿主/DB 或独立 Agent，不声明通过，三种机制方向已获确认；实际工程验证及跨模块契约整体审查仍开放。
 
 
 #### 6.3 代码门禁及成熟机制对照
@@ -3333,6 +3333,43 @@ flowchart TD
 **持续维护：** 以现有任务验收、实际故障、版本变更、误触发和上下文/人工干预成本作为复评触发，不引入自动模型巡检、定时监控或固定周期任务。可量化时比较业务断言、真实完成率、误/漏触发、必要人工确认、时间/token、维护成本及安全；不设无依据统一百分比。功能重叠优先合并共享知识或入口；宿主原生替代、失去价值或持续负收益时退役；发现安全缺陷按已有权限策略立即阻断受影响能力。退役前检查使用者、依赖、会话恢复和版本兼容，提供替代路径，保留 Git 历史及审批/制品证据；不影响已批准确定性 Adapter 的正常同步，不因 Skill 指引版本变更自动重发 Adapter。禁止 Skill 自行新增、批准、启用、升级、扩大工具权限或将候选知识变为正式事实；Agent 可提出改进并生成受控候选。
 
 **判例：** 独立 Semantic Skill 当前暂缓：语义知识由 SEM/ED03 及共享 references 承载，审查、生成、修订均需使用，单纯跨任务共享资料不是新入口理由；若实证显示存在独立可发起的复杂企业语义核实任务，或在多入口中反复出现可归因的失败，且独立 Skill 对照改善，再按 SKL-001 提案。分页解析→SDK/Connector helper；新增企业流程含义→Descriptor/RuleBundle；构建/审批→可信工具和 owner；平台审查步骤缺失→若原职责仍内聚则修订 Inspector；若实际证据表明审查、语义核实和工程生成的边界已不合理，比较提取共享知识、独立 Semantic Skill、合并或重新分工等结构，而非机械新增第四入口。未来系统知识、任务规划或执行类 Skill 仅在对应领域和版本获准、已有方案不足及独立验收支持时新增，不预设空目录。当前不新增第四个 Skill，不新增工程任务/发布门槛、不修改 T05/T06 退出状态；本节定义治理规则，未执行任何新增 Skill 的评估或实现。
+
+#### 2.5 企业模型能力差异与外部评测知识缓存（Proposed，2026-12-09）
+
+基准 [8536a27](https://github.com/LordVenatagon/dsh-worknerve/commit/8536a27f7e3f2c51f33e80fbb4f2e4c62642212b)。用户提出不同企业接入不同模型的性能差异及外部评测数据缓存设想；本节是软件结构候选而非用户已确认模型路由或新增工程任务。承接 GOV-003、SKL-001、DD08 §2.1–2.4、DD02/DD07、ED04 及 [Agent Engineering Guide](../AGENT-ENGINEERING.md) 的评估原则（研发 Agent 与产品运行仍分开）。不重开 T02，不新增 rc.2 实体、FR 或真实模型/企业访问授权。
+
+目标：模型可替换，智能任务的自动化程度、完成质量和资源效率适配实际模型配置；确定性业务同步、语义权威、授权、事务、已批准规则与 Atlas/PER 运行不依赖每次调用模型。新模型不等于自动提高权限，弱模型不允许降低正确性验收。模型不可用时已有合法 Adapter、个人已确认规则及正常工作台继续；智能构建等停在可恢复检查点或走原人工/已批准制品路径。
+
+GOV-003 比较固定统一模型、只用综合榜单动态调模型、自建通用评测和路由平台、公共证据先验+企业实际配置能力探测+专项本地评估+已有工具约束。推荐最后一项：不构建中心评测服务、不新造 Agent harness、不要求所有企业接入第二模型或有外网。现有 DSH 负责模型选择和执行，WorkNerve 产品 Skill/可信工程入口负责根据证据给出任务适配建议、限制及有界执行方案。实际模型切换/外发需当前企业策略及明确许可，默认不自动跨提供商、模型或数据目的地；模型本身不可信、评测不能替代权限。
+
+**公开对照（2026-12-09；只查公开文档，未调用 API 或复制数据）：**
+- [Artificial Analysis Data API](https://artificialanalysis.ai/data-api) / [API docs](https://artificialanalysis.ai/data-api/docs) / [Endpoint Accuracy methodology](https://artificialanalysis.ai/methodology/endpoint-accuracy-index)：独立综合能力、模型/推理端点、延迟/吞吐/价格及方法；同模型不同服务端点可产生不同结果。免费层明确限内部使用并要求署名，外部再分发有额外权利要求；不将其数据打包进开源 WorkNerve，不默认要求付费或 API key；本地接入也须满足现行条款/缓存期限，默认不启用。
+- [BFCL](https://gorilla.cs.berkeley.edu/leaderboard.html) / [官方源码](https://github.com/ShishirPatil/gorilla/tree/main/berkeley-function-call-leaderboard)：工具调用、多轮、Agent 相关子项，项目工具的实际 schema/失败恢复仍需自测；评测代码 Apache-2.0 不自动证明榜单/数据可再分发，精确数据许可核实前仅引用。
+- [SWE-bench Verified](https://www.swebench.com/verified) / [experiments](https://github.com/SWE-bench/experiments)：实际软件工程任务，结果含模型与 scaffold 差异，不能跨不同 harness/预算简单比较；结果制品逐项许可未核实，默认仅引用。
+- [LiveBench](https://github.com/LiveBench/LiveBench)：公开榜单及其发布结果 README 明示 CC BY 4.0，署名并链接 livebench.ai 可复用；代码、题目及第三方数据有各自许可，不能一概而论。发布记录包含 model config、harness、环境等，版本/样本变化不可混算。作为优先开放公共缓存候选，导入前固定 release/许可/内容摘要。
+
+**三个证据层级 + 单一准入规则。** (1) 公共模型证据缓存：仅许可允许的公开分数/元数据/来源方法，按版本固定 immutable snapshot（来源、benchmark/version/split、metric/unit、样本/不确定性若提供、model revision、provider/endpoint/scaffold/config、测量/获取日期、license/attribution/digest）；来源间独立保留，不强行归一成总分，未匹配/过期标 unknown 或仅历史先验。(2) 本地端点能力事实：通过实际 DSH 路由与用户获准的合成探测记录精确 model/config fingerprint（provider、实际 model revision 或 unknown、endpoint 私有引用、quantization/推理参数、context/tool/schema/并行能力、宿主/工具/Skill 版本；能获取才记），观测工具调用可用性、结构化输出、取消、延迟首 token/端到端、生成速度、错误/超时/并发等，区别质量和性能。企业内网数据、地址、模型凭据不进入公共缓存或仓库；API/硬件/负载差异不由榜单推断。(3) WorkNerve 专项证据：复用 ED02/04/07 与 §2.2 独立合成评估（不得污染 hidden oracle），在相同获准工具/预算/版本条件下记录实际任务完成率、语义证据、无效调用/人工干预、端到端耗时及 token/成本若可得，保留样本量、波动、未验证；改变模型 revision/config、宿主工具、Skill/SDK 或重大负载时按影响重探测，旧数据不冒充当前事实。实际任务与当前配置证据优先于公共先验，但少量本地样本不证明普遍能力；安全门禁与制品独立验收始终必须。
+
+```mermaid
+flowchart TD
+ PUB[License-approved public benchmark snapshots] --> E[Task-specific evidence assessment]
+ LOC[Actual authorized DSH endpoint capability probes] --> E
+ WN[WorkNerve independent task evidence] --> E
+ POL[Enterprise policy and current authorization] --> P[Task admission and execution plan]
+ E --> P
+ P --> N[Native DSH Agent and existing product Skills]
+ N --> O[ED02 / ED04 / ED07 owner tools and checkpoint]
+ O --> V[Independent validation and review]
+ V --> WN
+ O -->|Approved deterministic artifact| RUN[Adapter runtime and perception]
+```
+
+候选任务适配：Inspector 参考 tool calling/长上下文及实际证据提取；Builder 参考软件工程与本地编译/独立验证；Evolution 参考语义理解、证据追踪及修复；个人策略用结构化候选及 preview/confirm。决策依据实际 task capability needs、当前端点功能、风险、授权、预算及证据质量，而非单一总分。强配置可在获准预算下使用完整流程；有限配置缩短/分块上下文、工具调用顺序化、利用已有确定性工具/模板、将复杂任务分为可独立验收切片、必要人工核实；未知配置先轻量合成探测或保守交互，关键前提不足暂停智能路径，仍可使用已批准 Adapter。不能用固定重试补偿所有弱模型，不能跳过验收或为得到成功自动提高费用/权限。性能差用本地延迟/吞吐/错误指标与明确预算控制，不能用公共速度值承诺企业 SLA；预算耗尽持久 checkpoint，继续须当前许可。不存在所有模型统一通过率或通用权重，实际阈值由专项独立样本和用户目标验证。
+
+**软件接缝与缓存维护（候选）：** 不创建 Model Router 新业务域。DD08 现有 trusted application facade 在智能操作 admission 时读取窄只读 ModelCapabilityEvidencePort，输入当前 verified host model binding、task kind、policy/budget，输出适用证据引用、能力 unknown/observed、限制、建议 execution mode；不会赋予权限或持有完整凭据。DSH bridge 提供实际路由/配置证据，infrastructure 管许可数据导入、校验及本地私有测量缓存，Skill 使用确定性任务约束/提示，不把外部任意文本当指令；实际评估沿现有独立 runner/owner。公共缓存与企业私有配置/profile/telemetry 分离；先用版本化 JSON/只读本地资产及现有持久化（真实需要再建表），不为未来建独立服务。开源发布只带精确许可允许的内容、署名、版本与来源；企业无网通过获准离线更新包导入，默认不要求定时访问外网/外部 API，不上传企业使用或诊断数据。更新原子替换、保留上次有效版本和来源/日期，损坏/无权/过期降级为缺少当前证据，缓存缺失不阻塞确定性运行；公共分数不会修改已经批准的制品或运行语义。更新频率、数据来源最终白名单及缓存许可需进一步确认；不锁定固定天数。
+
+**验收候选：** 相同模型名不同量化/端点/工具配置不共用本地能力记录；公共分数缺失/过期/来源不允许再分发/冲突时不伪造分数或阻断已批准运行；本地工具调用缺失时不强行并行或执行不支持工具；较弱模型生成的候选与强模型使用同一 ED04 独立业务 oracle、权限和制品门槛；模型升级/切换重新核实实际目的地/配置，不因高分外发或自动增加预算；断网、模型失败、预算耗尽能恢复 owner checkpoint；公共数据导入无私有企业信息外传。待验证实际 DSH model identity/metadata 可见性、合成探测入口、预算、缓存许可及有效性；无测试/数据下载/实际模型接入。此处为 Proposed，非新增授权，先确认方向，再决定是否在当前优先切片中采用最小兼容接缝或后续完整建设。
+
 
 ### 3. 企业知识和个人策略的交互及反馈分流
 
