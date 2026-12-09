@@ -160,7 +160,7 @@ Generation one prioritizes adaptive adapters, trusted data, business context, re
 | SIM-02 | Five independent simulated sources, 12 lifecycle checkpoints, SQLite transaction reference |
 | Engineering Transition 1.0 | 526 domain, 55 protocol and 40 simulation tests passed |
 
-These are historical regression records, not live CI or production acceptance; counts include parameterized and cross-layer tests. The current authorized engineering entry is the [SIM-03 minimal HTTP end-to-end slice](docs/CODEX-TASK-01.md). Later work covers heterogeneous simulations, Builder/Evolution, package governance, host integration and reliability, followed by real authorized integration and first-generation acceptance.
+These are historical regression records, not live CI or production acceptance; counts include parameterized and cross-layer tests. The [SIM-03 minimal HTTP end-to-end slice](docs/CODEX-TASK-01.md) and SIM-04 have been accepted within their original scope. #10 retains its independent validation track. Formal engineering preparation is governed by [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06); implementation authorization comes from [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) and explicit user approval. M0/M1 is not yet authorized; original FR/P2/EP acceptance remains required.
 
 [Product and engineering roadmap](docs/PRODUCT-ROADMAP.md) · [First-release gates](docs/FIRST-RELEASE-GATES.md) · [Test evidence](evidence/) · [Protocol open gates](reference/S1-RC02-05/OPEN-GATES.md)
 
