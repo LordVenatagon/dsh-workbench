@@ -3283,9 +3283,67 @@ REQ-050：需求平台 capability requirements.read 先读可信完整 unit，�
 
 验收直接引用 T02 [ACCEPTANCE MATRIX](../adapter/T02-ACCEPTANCE-MATRIX.md)、ED05/06/07、C08、FR/P2/EP，覆盖 operation/credential/redirect 隔离、恶意/失控 executor（真实 OS 实证）、同 unit single-flight+ticket cancellation、限流公平性与重启、分页 token loop/partial/no parent cursor、同源旧版本/重复/冲突、unknown commit outcome、撤权/升级与在途结果、304 scope、缺口与回填、source failure isolation、SDK 兼容及 guard 纠偏。独立测试须覆盖用户不同授权及同一制品的多实例，真实宿主/内网、公共平台、负载与隔离未执行。此轮只做 GitHub 源码/契约静态审查与软件设计，未安装依赖、未运行工程测试、未修改代码或任务、未访问企业来源；不是 Task Ready。DD-05 Proposed，下一步 DD-06 Perception Engine，详细承接 PER-001–007、角色时序、episode/receipt、个人策略与 Atlas 观察投影。
 
-## 19. DD-06 Perception Engine 软件详细设计（Proposed，2026-12-08）
+## 19. DD-06 Perception Engine 软件详细设计（Phase II 审计候选已归档，2026-12-09；联合退出 Open）
 
 基准 ea1d181d959a01c386aae636d4f1a02e461132ab，承接 §14–17 已审阅共享内核与 Context、§18 Adapter Runtime 候选。领域唯一权威为 [PER-001–007](../PERCEPTION-ARCHITECTURE.md)（T03 Theory Complete，实读 blob 2b9649bddb9685901e4d8cb0c3e6abfdef71f72c）、SEM-005/007A、C08、CTX-04、Atlas 4.5.6/P2；本节只承接其软件实现，不重新定义感知语义、不重开 T03。当前 Connected Perception，未来 V1 任务/系统/执行通过授权领域 evaluator 扩展；不建通用告警中心、行为推荐训练、跨用户通知、自动企业写入。目标 TD-02/03/04/05/06/07。继续讨论不代表 DD-05/06 最终批准或新工程授权。
+
+### 0. Phase II-B 独立审计收敛（2026-12-09，候选归档，联合退出 Open）
+
+基准 `77893983421d0ee908221d35828d0c26721d4d5d`；总体审计起点 `7783cbf483c44883219b50fb665f285f524cdc96`。用户在 P07 后回复“继续”，据此接续归档与联合审查，不将普通继续当作重大架构、安全或工程授权批准。T03 Theory Complete、PER-001–007、rc.2/C08、Atlas 4.5.6、FR/P2/EP 不变。
+
+| 决策 | 审计收敛方向 |
+| --- | --- |
+| PE-A01 | 对象中心；Profile/Evaluation/Observation/Delivery 四组内聚职责；确定性纯求值，正常运行零模型调用；模型只辅助候选及解释。 |
+| PE-A02 | 企业知识与个人意图独立；有限 selector/trigger、同算法预览、可信确认/CAS、显式反馈、低频获准发现；暂缓隐式行为学习。 |
+| PE-A03 | 正式发生由 DD01/DD05 验证登记，PER 判定实时资格；稳定 occurrence 身份、可信净变化、独立时间和顺序；无连续证据仅当前/历史。 |
+| PE-A04 | 客观信号、目标影响、个人注意力独立；四值、直接必要关系、批准门槛、可证时间窗口及可解释分档，不做风险总分、递归推测或关键路径。 |
+| PE-A05 | Activity/Event/Condition 分立；稳定观察、episode、seen 与 UI 无关；保持 Atlas 原位/聚合、纯 +N 静止。 |
+| PE-A06 | 单次合格到达/首次条件或实质影响阶段；持久 intent/claim/receipt；未知外发不盲重试；终态立即归档且合法最后一次感知。 |
+| PE-A07 | 对象级局部重算，授权 scope fallback；复用 DD03 journal/index/due/basis；状态合并不吞 occurrence。 |
+| PE-A08 | 幂等范围/时效诉求、分流知识/采集/上下文/感知错误；基本有界、正确性及 FR11 优先，深度优化后置。 |
+
+```mermaid
+flowchart TD
+ C[Authorized Context / facts / evidence] --> E[Evaluation: signal, activity, event, impact]
+ S[Approved semantic assets] --> E
+ P[Confirmed personal profile] --> R[Relevance and attention]
+ E --> R
+ J[Reactive journal / due / dependency basis] --> E
+ R --> O[Observation / episode / seen]
+ O --> T[Owned atomic result / dependency / progress / intent]
+ T --> V[Authorized perception view]
+ T --> D[Delivery claim / current gate / receipt]
+ V --> W[Atlas]
+ D --> W
+ V --> X[Authorized context consumer]
+ W -.explicit seen / preference.-> O
+ E -.authorized freshness intent.-> A[DD05 Runtime]
+ E -.knowledge gap candidate.-> K[DD08 Evolution]
+```
+
+图为运行协作，非 import DAG。Context 消费 PER 派生依据时用窄只读已提交投影，不由 query 同步调用 PER 再调用 Context；不得形成执行递归，具体装配及 basis 在 DD10 联审。Profile 候选只执行已批准语义词汇；原始聊天不成为事实。预览/实际同一纯匹配算法，确认绑定 exact candidate/semantic/base/profile/fence，撤权、过期、含义变化拒绝旧确认；新职责匹配无需逐项确认。
+
+PER-004 七类信号不变。有限必要门槛组合为实现候选，仅在 DD08 已批准明确适用性、组合及替代关系时求值：必要 AND 中可证未满足即不满足，否则未知传播；批准 OR 中可证有效替代满足即满足，否则存在未知则未知；空集合或未知适用性不推定满足，not-applicable 仅按批准定义剔除，不能作成功。隐藏依赖不得通过结论泄漏，独立可见正式阻塞仍可展示。不建通用 DSL。直接必要计划余量 = need time - delivery plan，仅可比日历/精度且前置未满足时计算；负余量为计划冲突非必然延期；同日不能证明先后。当前门槛阻塞另需当前必须使用且不能继续。日期按 Atlas 三自然日含今日；未知起点/断连间隔不累计已证持续时间。Immediate/sustained/deadline-or-gate 非固定升级序列；真实已证影响无需机械等个人容忍窗口。多角色合并相同目标的允许理由，不隐藏独立目标。候选不得改正式 State/Event。
+
+```mermaid
+stateDiagram-v2
+ [*] --> Unknown
+ Unknown --> Active: sufficient current evidence
+ Active --> Active: repeated evaluation or retry
+ Active --> Uncertain: proof lost
+ Uncertain --> Active: reverified without proven clearance
+ Active --> Cleared: verified clearance
+ Uncertain --> Cleared: verified clearance
+ Cleared --> Active: verified new episode
+```
+
+该图仅持续条件；退出范围/排除/撤权/不适用/纠偏是独立停止原因，非 cleared。新 occurrence 与同一 episode 可并存；seen 仅确认实际获准展示的 ID/evidence version，不能吞并发新增项。投递 pending→claimed→accepted/failed/uncertain；只在可证未送或宿主幂等时同 key 有界重试，所有重试均复验当前许可/语义/资格/时效/目标，accepted 非 seen。终态/转交严格沿 §5 既有例外，不改变归档时机；原相关性非授权。Atlas 原件、交互、动效与 P2 不改。
+
+复用 DD03 现行基线及 Phase II-A 候选（未最终批准）：对象级求值、旧新 membership 并集、空查询依赖、无法精确定位时受影响授权 scope fallback；固定 clock，统一 nextDueAt，过时 token 不清新义务。事实/解析及负谓词 basis 与 dirtyGeneration、profile、observation、fence 同时 CAS；新事实未扫描也不能提交过期结果。当前状态合并与 occurrence 消费独立，同一 owner transaction 更新 observation/episode/intent/dependency/due/progress，或经验证持久义务等价方案；外部 handoff 不属于 DB 原子事务。无连续证据按 PER-003 恢复，不声称全历史/通知补齐。freshness intent 表达幂等期望，不每次 evaluation 发新读请求；Runtime 保留限流/许可/公平决定。知识缺口按 ED07，正式源错误归源，个人策略归 PER，Context/host 错误归对应 owner。
+
+复用 §6 REQ-050 样例：10:00 失败，10:10 新 attempt 失败同 episode，10:30 证实门槛阻塞且策略允许则候选，查看不清风险，10:45 目标满足门槛才解除，历史保留；替代可用、断连、旧计算、撤权、纠偏、终态、回执丢失均按原规则独立验证。所有时间为合成示例。补充有限门槛组合/空集合、同日先后、旧新依赖及负谓词/未扫描版本、反馈自激反例。增量当前投影与同一授权 basis 独立全量 oracle 比较；另对 occurrence/receipt/episode 历史独立断言，不能用当前状态 oracle 代替。沿 PER-007 90 项、XCON、FR/P2/EP、RT16；代表性负载记录实际资源、时效、队列、请求、计算次数与零常规模型调用，不冻结未实测数字。公开对照沿 PER 已有 Prometheus/Grafana/Home Assistant、Linear、Jira/Azure Boards/GitLab 等机制；Airflow trigger rules 仅为有限组合参考，不引入运行框架，未做固定源码/运行复验。
+
+§7 原文件职责保留，四组内聚不强制独立服务；#16–20 既有工程候选依赖不变。TD01/04/05/06 有静态设计证据；TD02/03/07/08 Open，待 DD10 核对共享提交/授权/读取/失效、DD08 门槛语义、DD07/09 宿主及观察交付、联合独立接手及明确批准。未执行真实宿主、企业、压力、故障注入、图表渲染、独立 Agent 接手测试，不声称工程 Ready/Accepted；#10 独立盲测保留，#5 另授权，#11–14/#29 Deferred 不自动恢复，#16–20/#23–26 不自动启动。无代码、任务、协议或发布条件变更。
 
 ### 1. 模块与计算图
 
