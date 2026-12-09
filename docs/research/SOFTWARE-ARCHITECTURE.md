@@ -4421,6 +4421,50 @@ sequenceDiagram
 
 
 
+### Phase II-B 独立审计收敛（2026-12-09）
+
+基准 40f9afe7d388191fe7b47c44599b660c87e6d7d6。用户在 IE-A01–07 整体方向确认请求后回复“继续”，按继续推进方向记录；具体新增接口、技术选型及工程授权不视为批准。原 ED02–07、C08、FR/P2/EP 不变。本节为目标架构细化与联合审查入口，不宣告 Theory Complete。
+
+| 决策 | 目标方向 |
+| --- | --- |
+| IE-A01 | 企业知识逻辑独立，物理复用版本化企业工程；不建设第二知识权威、通用记忆或知识数据库 |
+| IE-A02 | 能力驱动、证据缺口驱动；复用优先，Agent 提议、可信 Controller 执行，预算及证据闭合决定退出 |
+| IE-A03 | 操作授权、业务核实、独立验证、发布批准分离；集中审查按精确 claim/digest/applicability/authority 逐项核实，未知不强制确认 |
+| IE-A04 | 企业一次建设、成员独立安装及个人授权；复用 Git/registry/离线渠道，轻量目录而非中心服务 |
+| IE-A05 | 不可变制品及精确依赖；安装、实例、授权、运行状态独立；升级新 generation，回滚不回滚业务事实 |
+| IE-A06 | 反馈分流、确定性异常发现、lineage 影响分析、最小修订及独立回放；有限证据保留 |
+| IE-A07 | 可信内核纠偏，修正不伪装真实事件；发布不等于修复，按实际授权范围及 ClosureEvidence 关闭 |
+
+沿用本节原有详细时序、Skill、工具、工程样例及 ED02/03/04/06/07 权威契约。AcquisitionPlanner 与批量 ReviewView 仅为应用层派生视图候选，不新增持久权威或公开协议。缺口按 capability/claim、证据类型、阻塞范围及获准动作派生；重复无新增证据、预算耗尽、撤权、无可靠读取路径时停止或部分交接。批量确认逐项检查审查资格、精确候选摘要、证据访问、适用范围与冲突；旧确认不可批准新候选。模型差异只影响效率，不降低验证门槛。
+
+```mermaid
+flowchart TD
+ U[Approved capability goal] --> P[Inspector / evidence gaps]
+ K[Approved reusable knowledge] --> P
+ P --> E[Scoped observation / evidence]
+ E --> Q[Technical verification / semantic review]
+ Q -->|unresolved| P
+ Q --> B[Builder / exact candidate]
+ B --> V[Independent Validator]
+ V -->|failure| P
+ V --> A[Authorized release approval]
+ A --> I[Catalog / install / personal authorization]
+ I --> R[DD05 Runtime]
+ R --> D[Shared Kernel]
+ D --> X[Context / Perception / Workbench]
+ X --> F[ED07 Feedback routing]
+ R --> F
+ F -->|knowledge issue| M[Impact / minimal revision]
+ M --> B
+ F -->|runtime or personal issue| O[Existing responsible owner]
+ D --> C[Actual correction verification]
+ C --> F
+```
+
+反例与验收：同 status 不同流程不得共用错误解释；未知日期不得解释为排期；部分覆盖不得推导删除；批量审查不得覆盖未解决项；普通成员不得批准全局知识；候选变更须重新核实；撤权拒绝迟到结果；升级不得恢复旧业务事实；旧规则错误隔离后按 C08 纠偏；无合法历史证据则重读或 unknown；离线未升级成员不得宣称已修复。复用 INS01–12、GEN、PKG、EVO01–14、KF 及原发布门禁，不新建验收体系。无中心服务时离线即时撤销不可保证，信任有效期及已知撤销阻断按 ED06；具体期限和机制待实证。
+
+T-DoD 静态审查：TD01/04/05/06 具备设计证据（本节原样例、时序及上述反例、ED 验收）；TD02/03 Open：DD10 联合核对 lineage/依赖索引、纠偏与真实事件并发、授权 fence、应用视图及 owner 接口；TD07 Open：实际 DSH Skill/tool/caller、浏览器/凭据、Windows R3 隔离及模型对照评估，未验证能力不得 Ready；TD08 Open：联合交接、完整性与独立接手验证。保留 #10 独立盲测、#11–14 暂缓状态及既有任务授权；不新建任务。未执行真实宿主、企业、代码、独立 Agent 或 Mermaid 渲染测试。后续 DD04/DD06 可并行独立审查，不代表本专项正式退出。
+
 ## 22. DD-09 Experience & Workbench Integration 软件详细设计（Proposed，2026-12-09）
 
 用户要求回归主线继续，基准 873e72d5cee48c0c8886e36a8020effbcf2836a3；读取 GOV-001/002/003、§4/9/12/13/17/21、原 [Atlas 设计语言](../../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) blob 9e3a8c1325155f2f00771f0ef210b656c7cf3038 与 [P2](../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) blob 9974817fc922441aaa4ade9b7dec65e9b0e8a017、FR 及实际 main tree/package.json。当前生产代码为 src/sim03、src/sim04 和对应测试，无 packages/presentation、React app 或正式 DSH plugin，不能将原型当已工程化前端。此轮深化前端总体结构与数据交接，TD-01/02/03/04/05/06/07 部分证据；不修改冻结交互、领域语义、rc.2、FR/P2/EP 或授权。需求工作台为首切片；后续任务工作台、系统专属业务空间、完整 L2–4、Action UI 只验证结构接缝，不提前建设。
