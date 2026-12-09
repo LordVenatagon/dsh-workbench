@@ -1,6 +1,6 @@
 # DSH WorkNerve — T03 感知与事件体系
 
-状态：2026-12-07 **Theory Complete / 理论完成**。PER-001–006 为已确认的第一代设计基线；[PER-007](#per-007最终反向验证与工程交接final--theory-complete) 为最终 T-DoD、成果索引与工程交接入口。用户认可理论及路线，并授权在细化充分时正式退出；静态交接复核无新增阻塞设计缺口。T01 总体方向、T02 Theory Complete 不变。工程候选 [#16](https://github.com/LordVenatagon/dsh-worknerve/issues/16) 与 #17–20 仍 Proposed、未授权实施；#9/PR #15 Review Ready，待独立审查及用户验收。实际工程状态以 Issue 为准；不改变协议、Atlas、FR 或既有授权。
+状态：2026-12-07 **Theory Complete / 理论完成**。PER-001–006 为已确认的第一代设计基线；[PER-007](#per-007最终反向验证与工程交接final--theory-complete) 为最终 T-DoD、成果索引与工程交接入口。用户认可理论及路线，并授权在细化充分时正式退出；静态交接复核无新增阻塞设计缺口。T01 总体方向、T02 Theory Complete 不变。工程候选 [#16](https://github.com/LordVenatagon/dsh-worknerve/issues/16) 保持 Proposed、未授权实施；#17–20 于 2026-12-09 取消（not_planned，非完成），原 PER/FR/P2 验收义务保留；#9 已完成，PR #15 已合并。历史任务/验收记录保留。实际工程状态以 Issue 为准；不改变协议、Atlas、FR 或既有授权。
 
 ## 启动边界与复用基准
 

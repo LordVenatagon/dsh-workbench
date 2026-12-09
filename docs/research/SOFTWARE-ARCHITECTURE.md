@@ -1,6 +1,6 @@
 # WorkNerve — 正式软件架构源码研究
 
-状态：Research / Proposed candidates（2026-12-08）。维护入口：[TRANSITION](../TRANSITION.md#正式软件架构重新设计2026-12-08用户确认设计方法)。本文件专门保留正式软件结构的源码对照、选型反例及候选演进证据，不替代 T01–T06 的领域契约、市场研究或正式架构决策；后续研究增量维护于本文件，不按聊天轮次新增报告。关联 TD-02/03/04/05/07，基准 3f67267b61d381828974fdb24970e55bb7e7a3e3。不得据此扩大已有工程授权；Atlas、rc.2、FR/P2/EP 保持不变。
+状态：Research / 已确认方向 + 待确认详细设计（Phase III J06 Review-ready，2026-12-09；正式 Theory Complete / Task Ready 仍 Open）。现行联合交接、待确认决策和 TD-01–08 判定集中于 [J06](#j06)，§1–12 研究及 §13–22 各原 owner 细节保留。维护入口：[TRANSITION](../TRANSITION.md#正式软件架构重新设计2026-12-08用户确认设计方法)。本文件专门保留正式软件结构的源码对照、选型反例及候选演进证据，不替代 T01–T06 的领域契约、市场研究或正式架构决策；后续研究增量维护于本文件，不按聊天轮次新增报告。关联 TD-02/03/04/05/07，基准 3f67267b61d381828974fdb24970e55bb7e7a3e3。不得据此扩大已有工程授权；Atlas、rc.2、FR/P2/EP 保持不变。
 
 ### 探索方式（2026-12-08，用户明确）
 
@@ -2333,7 +2333,134 @@ T02/T03/T04 原 Theory Complete 不变；T05/T06 Accepted logic、正式退出�
 
 后续 J02/03 必须解决 §6.7.5.1 的共享可信入口、权威/guard、事务、版本基准、门槛私有契约和实际宿主交付，J04/05 核对骨架、技术实证及独立验收。J01 本轮只是归档明确产品决定及 DD09 候选、核对目录和任务状态；DD09 R1–6 原完整逐轮图表及全部历史链接未核实，完整领域契约逐项及图渲染、独立 Agent、生产运行均未完成。当前不标记总体 Theory Complete、Task Ready 或验收，不启动工程。
 
-##### 6.7.6 下一会话：独立架构与工程就绪审计
+
+##### J06
+
+**Phase III 总体架构联合审计与工程交接 · 最终审阅候选（2026-12-09）**
+
+审计输入 `1dc5fc95c1822e826bd576d3fe9de8f71f49c6b2`，起点 `7783cbf483c44883219b50fb665f285f524cdc96`；输入相对起点 ahead 15 / behind 0，仅 6 份设计/治理文档改动。实际复核 GOV001/002/003/§8.7、产品路线、领域入口、DD01–12、J01–05、实际 main tree、Issue/PR 及 #10 公共证据。总体方向具备集中确认条件，停止无边界理论扩展；当前状态 **Review-ready / 待用户明确确认，不是 Theory Complete、Task Ready 或工程验收**。用户此前确认领域模块化单体、DSH-native、Atlas 替代原则、正式骨架先行、DD01/DD05 部分独立审计方向；普通“继续”不是所有新增重大决定的批准。不重开已退出 T02/03/04；T01 按原已确认语义/方向、T05/T06 逻辑已确认而正式退出 Open，不能由软件总审自动关闭。
+
+**1. 当前优先交付与目标结构**
+
+当前 Connected Perception：单企业多平台、成员独立身份/授权、需求最高观察维度、企业接入→正式事实→授权 Context→个人感知→Atlas/基本 DSH Agent 关联/消费→知识反馈纠偏。第一大版本后续仍包括完整任务工作台、系统级 Adapter、动态工作流与经批准业务执行；只保留兼容接缝，不提前建空模块或通用执行平台。第二大版本再评估其他宿主/Agent、多企业观察。现行正式发布 FR/P2/EP、rc.2/C08、T02–04 原契约不降；常规业务采集、求值、交付资格不依赖大模型，模型画像仅被动记录且非前置。详细优先级、范围和非目标以 [产品路线](../PRODUCT-ROADMAP.md) 为准。
+
+```mermaid
+flowchart TD
+ subgraph HOST[DSH native host]
+  UI[Atlas / authorized professional surfaces]
+  AG[Native agent and session]
+  H[Host bridge / supervisor / actual delivery gate]
+  UI <--> H
+  AG <--> H
+ end
+ subgraph CORE[One trusted WorkNerve runtime - preferred separate process candidate]
+  F[Typed capability facade]
+  IN[Integration]
+  AD[Adapter]
+  CT[Context]
+  PE[Perception]
+  BI[Binding]
+  EV[Evolution]
+  AUTH[Authorization / trusted control and guard]
+  DATA[Data / thin transaction coordinator]
+  RE[Reactive change coordinator]
+  DB[(SQLite candidate)]
+  F --> CT
+  F --> PE
+  F --> BI
+  F --> IN
+  F --> EV
+  IN --> AD
+  AD --> DATA
+  CT --> DATA
+  CT -->|authorized evidence input| PE
+  BI --> DATA
+  PE -->|owned observations / receipts| DATA
+  DATA --> DB
+  AUTH -->|ordered fences / guard| DATA
+  DATA -->|durable journal| RE
+  RE --> CT
+  RE --> PE
+  PE -. knowledge gap .-> EV
+  CT -. authorized feedback .-> EV
+  EV -->|verified correction / approval requests| IN
+  EV -->|verified impact / release evidence| AUTH
+  EV -->|verified correction| DATA
+ end
+ X[Controlled executor / approved exact artifact]
+ S[Enterprise sources]
+ H <-->|verified caller, scoped DTO, actual handoff evidence| F
+ AD <-->|bounded acquisition and mapping| X
+ AD <-->|trusted broker / permitted operation| S
+```
+
+图为运行协作及数据控制流，不是 import DAG；Context 不 import Perception evaluator，查询门面只组合已提交且相容的授权结果。实际源码依赖按 §13.6.1–3；Data/Transaction/Authorization 共享线性化 owner，逻辑所有权仍独立；可信业务进程与外部 Adapter 执行边界不同，独立进程不是恶意代码沙箱。具体拓扑仍待 H1–5，已知撤权下不能证明真实 sink 排序则敏感路径 blocked，不静默降低产品安全。
+
+**2. 最终确认清单（一次性确认结构原则，不批准未实证实现或任何工程任务）**
+
+| 组 | 建议确认的最终原则 / 对应现有决策 | 未被本组批准的内容 |
+| --- | --- | --- |
+| F1 结构与技术机制 | J02 A–G；六域模块化单体、Data + 薄 Transaction、薄 Authorization、可靠 Reactive、静态 facade/装配；原生 TS 优先、Effect 按实证；SQLite 优先、node:sqlite 优先验证；DSH 管理独立可信进程优先验证（进程内可证备选） | 驱动/Node/IPC/真实宿主版本、最终部署、库和依赖准入仍 H1–5/DP |
+| F2 统一契约与安全 | J03 §6.5.4、DD01–05 的共享接口：唯一可信 Control/guard，窄 owner ports、read-unit 原子提交、完整 material/predicate basis、dirty/journal/receipt 分离、当前授权、相容 joint view、固定命令与订阅、有限必要 AND/替代 OR 私有门槛结构 | 不改 rc.2/既有 SDK ABI；DP01 实际 codec/迁移及 H2/H3 真实边界仍须证明，未证 Delta/敏感交付不得 Ready |
+| F3 业务与产品实现 | DD04–09 各原审计表 BC/PE/HB/IE/DD09：Context 是授权投影，D1 合法显式工具先行，D2/D3 仅在证明后；确定性感知与精确个人观察、正常零模型调用；原生身份/归因；企业知识精确批准、安装≠修复；Atlas 核心骨架及等价增强，DOM/SVG/Motion、PixiJS 对等 Render Lab，Canvas2D 对照 | 不批准具体 renderer、未证宿主通道、R3 执行、自动企业写入、未来域或大模型画像决策 |
+| F4 工程组织 | J04 M0–4 与 K/B/X、统一骨架及最早 R-101 纵向合流、共享 integrator、#10 独立，至少三个真实公共平台（GitHub #5 先行，后续候选经实证批准） | 不创建/启动任务，不分人、不授权代码/真实网络/部署，不复活取消任务 |
+| F5 验收 | J05 L1–6、XCON01–30、FR01–13/EP01–08/H1–5、FR 的 P2 全37项逐 ID 等价/更强候选判据及独立 oracle、真实环境、原验收覆盖和历史证据保留 | 具体量化阈值、替代实现实测及用户验收另定；不宣称测试 Pass，不改 #10 |
+
+确认 F1–F5 只将相应结构与行为原则由 Proposed 收敛为 Accepted direction/design；各 owner 应在原章节更新状态并明确不适用的旧候选，保留历史 Git 证据，不能整体把本研究所有示意和技术候选冻结。未获得确认前继续使用原已批准契约，冲突不得由工程自行选择。具体局部文件/函数、可逆算法、索引和框架内组织按 GOV002 交 Codex；重大安全、语义、兼容及跨域权威不得下放。
+
+**3. 工程接手统一索引（唯一导航仍 ../README.md，原 owner 是权威）**
+
+| 接手问题 | 必读资产与落点 |
+| --- | --- |
+| 允许实现什么 / 不做什么 | [产品路线](../PRODUCT-ROADMAP.md)、[FR](../FIRST-RELEASE-GATES.md)、[AGENTS](../../AGENTS.md)、[GOV](../DEVELOPMENT-GOVERNANCE.md) |
+| 正式身份/事实/关系及协议 | [SEM](../BUSINESS-SEMANTICS.md)、[C08/ED](../adapter/T02-INTEGRATION-CONTRACT.md)、[Adapter 专项入口](../ADAPTER-ENGINEERING-DESIGN.md)、[唯一 rc.2 schema](../../reference/S1-RC02-05/schemas/protocol.json) |
+| 采集、授权、事务及可靠变化 | 本文件 §14–16、§18、§13.6.5.4（J03）及 §14 DP01–04；DD01/02/03/05 的具体数据/ER/时序/恢复 |
+| Context、感知、Agent | [CTX](../BUSINESS-CONTEXT.md)、[PER](../PERCEPTION-ARCHITECTURE.md)，本文件 §17/19/20，J03 共享 basis/receipt/delivery |
+| 企业知识、制品、反馈 | [T05](../INTEGRATION-LIFECYCLE.md)、[T06](../INTELLIGENT-EVOLUTION.md)、C08/ED06/07、本文件 §21 |
+| 产品体验、开放空间及渲染 | 本文件 §22、[产品路线](../PRODUCT-ROADMAP.md) Atlas 现行替代原则、[FR P2逐项候选](../FIRST-RELEASE-GATES.md)、[原始P2](../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) |
+| 源码结构 / 工程建设 | §13.6.1–3 物理与内部 DAG、§13.6.6 M0–4/6.6.4 J04 workspace/端口/并行与合流；[TRANSITION](../TRANSITION.md) |
+| 实际验收 / 失败恢复 | §13.6.5 XCON01–30 及 J03 索引、§13.6.7 L1–6/J05；[SIM03](../../tests/sim03/)、[SIM04](../../tests/sim04/)、[FR](../FIRST-RELEASE-GATES.md)、EP、H1–5/DP01–04 |
+| 当前授权 / 任务 | [#2](https://github.com/LordVenatagon/dsh-worknerve/issues/2)、[#8](https://github.com/LordVenatagon/dsh-worknerve/issues/8)、[#16](https://github.com/LordVenatagon/dsh-worknerve/issues/16)、[#23](https://github.com/LordVenatagon/dsh-worknerve/issues/23)、[#5](https://github.com/LordVenatagon/dsh-worknerve/issues/5)、[#10](https://github.com/LordVenatagon/dsh-worknerve/issues/10)；执行前复核最新 Issue/PR 与独立授权 |
+
+静态接手演练（未运行独立 Agent）：M1 实施者可由 J04 得到 workspace、owner/ports、装配、负例、根命令、CI、退出及非目标；M2 实施者由 J03 R-101/REQ-050、XCON 与 J05 获得输入/预期/故障/证据；真实 DSH/企业的工程师须先获得具体授权、目标版本及 H/DP gate，不得从示意图自行推断真实宿主接口。现有主分支未提供正式 workspace，M1 尚无独立已授权任务，工程交接为候选，不称 Task Ready。推荐第一个任务为 #2 关联的单一共享基础骨架包（M0+M1）；确认 F1–F5 和适用验收后另行明确 scope/分支/负责人/独立授权，先查重。验收必须包括干净锁定安装、所有已确定模块可编译/装配、合成查询、unsupported/deny、启停/取消/资源释放、实际 DAG 正负例、原 SIM/schema 回归、PR CI；不得改 #10 冻结 SDK/候选/lock/CI/oracle 或访问封存域，不执行真实企业、未证 Adapter、未来域，不自动合并发布。M1 在独立分支可不等 #10 结果而开展合成工作（不共享冻结资产）；正式 SDK 合流等 exact 通过和授权。H1/H2/H3/H4/H5 的非敏感有界探针、#5 真实只读需分别确认范围与权限。M2+ 依据真实产物逐次划分工作包，原 #11–14 Deferred 先复核，#17–20/#24–26 closed/not_planned 不恢复；#3/#4/#9 原 completed 保持；#28/#29 治理另轨。#10 当前 A 首版 Fail/Blocked、A-v2/B 已交付未见独立通过，PR21 draft 8ed5a04；PR27 治理提案不覆盖已 Accepted GOV003。
+
+**4. 仅保留真正阻塞的开放事项（不增加新的理论专项）**
+
+| 分类 | 内容 / owner | 退出与失败路径 |
+| --- | --- | --- |
+| Design decision | F1–F5 用户明确批准 | 统一原章节状态；未确认的重大结构不自动实施 |
+| Design Gap / compatible implementation | DP01 实际 rc.2/C08 codec、所有集合/消费者、ABI 及迁移；K/B | 9 集合、引用闭合、序列/epoch、旧 codec/兼容 ADR 与新授权基线；未证 Delta/共享 ABI blocked，允许安全 snapshot 及合成骨架 |
+| Architecture Risk | H1/H2/DP02 实际 DSH caller/route/retention/IPC 与撤权-交付排序；X/K | 真宿主 gate、单 owner、失效及恢复证据，失败禁对应交付并按 GOV003 复审拓扑 |
+| Probe / Architecture Risk | H3/DP03 SQLite/Windows、WAL/实际驱动、持久 fence/receipt、迁移与恢复；K/B | 真实事务故障/恢复与 single writer，失败阻断生产写入/更换驱动或拓扑 |
+| Probe / Trust | H4 #10 exact ABI 与 ED06 真实 executor/制品信任、R2/R3；B/K | 独立结果、真实权限与隔离；未证 R3 禁止；不能拿普通子进程当安全沙箱 |
+| Probe | H5/DP04 Render Lab 及真实 DSH 并发/P2/长期资源；X/B/K | 真实同场景旧/新证据，用户确认体验/预算；未达不删能力 |
+| Handoff evidence | 独立接手、图渲染/fragment 校验、DD09 先前会话完整图源是否全部归档 | 由现有设计所有者核实、补齐且不新建重复资产；未核实则披露，不称 TD08 完成 |
+| Deferred | 未来任务/系统 Adapter/动态工作流/多宿主，实际企业授权与发布 | 按原产品阶段、真实环境与独立权限，非本轮增加的理论前置 |
+
+H/DP 的技术实证不是要求理论阶段提前完成全部生产代码。仅当其可能改变重大权威/安全/契约时阻断对应工程，局部可逆实现可在批准边界中自主进行。不要用一个未决 probe 阻断所有合成结构工作，也不允许在 probe 未通过时宣称相应真实功能完成。
+
+**5. GOV002 T-DoD 最终审阅（明确区分静态设计通过与正式退出）**
+
+| TD | J06 审阅状态 | 证据及剩余动作 |
+| --- | --- | --- |
+| TD-01 | Pass（静态范围审查） | 产品路线、当前/后续/非目标明确，无范围扩大 |
+| TD-02 | Open（待确认） | J02 F1–3、原六域/DAG/运行图与 J03 所有权；明确确认收敛方案 |
+| TD-03 | Open（待确认/局部阻塞） | C08、DD01–10、XCON30、J03 私有有限门槛；F2/3 批准，DP01/H2/H4 影响真实 ABI/交付的路径保留 blocked |
+| TD-04 | Pass（静态行为设计） | DD01–10 时序/状态机、XCON、R-101 及撤权/纠偏反例；实际 H/DP 风险仍开放，不是工程 Pass |
+| TD-05 | Pass（静态样例与对照） | R-101/REQ-050、异构/权限/ABA/纠偏、§1–12/Phase II/J02 固定上游对照，未声称运行上游 |
+| TD-06 | Open（待确认） | L1–6、XCON30、FR13/EP8/H5、原 P2 37逐项及独立 oracle 已有设计；F5 重大替代判据确认，实际试验按工程授权 |
+| TD-07 | Open | F1–5 尚未批准、H/DP 分类和失败出口已列，未将设计风险交工程盲猜 |
+| TD-08 | Open | 本索引/图/任务/边界/验收已提供；独立 Agent、完整图渲染/fragment 与历史归档核验未完成，用户确认后仍须记录实际独立接手或诚实的静态限定 |
+
+上述 Pass 只针对该项本轮静态设计内容，整体退出需要所有适用 TD 满足与用户确认。T05/T06 原独立状态不改变，不因 J06 自动完成。建议结束大规模理论扩展，将缺口压缩为一次性确认和有界交接检查；不再开 DD13 或重复总体审计。
+
+**6. 资产完整性核查及实际限制**
+
+在输入 SHA 上实际读取 12 份主要文档（SOFTWARE、docs/README、ROADMAP、FR、GOV、AGENTS、SEM、C08、PER、CTX、T05、T06），通过 Git tree 对 239 个可解析的 Markdown 相对文件链接目标作静态存在性检查，未发现缺失路径；这些文档共识别 173 个 Mermaid 图块及已闭合代码 fence，未执行 Mermaid 渲染、未核对全部 fragment/外部链接。对初始审计 SHA 与输入的软件设计文件作 Mermaid 源逐块比较：91→113，90/91 完全相同，1 个 ER 图扩充 membership/assertion head，原图每行关系仍保留；这是源码保留证据，不是实际图渲染或历史会话完整性证明。原 Atlas/协议/业务 oracle/生产代码在起点至输入 compare 中无改动。DD09 历史会话 R1–6 的全部图源未逐项取得，不能证明已完整归档；完整各领域逐接口细节与所有历史引用未逐字复验。J02 手写分类 DAG 20/39 无环、J03 11 项逻辑真值、J05 37 P2 ID 匹配只是静态/抽象检查；未执行仓库 tests、真实 DSH/SQLite/企业、隔离、性能、独立 Agent，未访问 #10 隐藏 oracle。正式 T-DoD 仍 Open。
+
+本段作为 Phase III 最终审阅入口，原 J01–05 分项与领域所有者保留，后续只修订对应有效资产及状态，不追加重复总结。当前不新建工程任务、无代码/依赖/授权/发布改动。下一动作：用户集中确认 F1–F5（可指定例外），另行完成有界资产/交接复核和适用 TD 退出；若用户明确授权 M0/M1，按 J04 独立骨架范围给出任务入口与执行证据，不从此审计记录推断已授权。
+
+##### 6.7.6 历史独立审计启动说明（已由 Phase III J06 接续；保留历史）
 
 按用户要求，DD12 之后不继续编号扩展，固定含本节的 Git commit 作为待审输入；审计先锁定 SHA 和授权范围，读取 GOV-001/002/003、产品目标、现有代码、真实 Issue/PR 及专项索引；不依赖原会话结论。先从业务目标独立推导合理总体架构，对照免费开源可审计的实际项目源码、固定 commit/官方资料与机制/失败案例；不以热度、同名模块或原设计沉没成本决定方案。再按 DD01→DD12 逐项详细审查职责、技术与代码落点、接口/数据/算法/时序、依赖/安全/异常、复用、测试预期、工程自主范围；每个 DD 模拟从实际任务到实现、联调、故障和验收，给出具体缺口及引用。至少用一条纵向 R-101 和一条撤权/纠偏反例做跨模块推演。发现结构性问题按 GOV-003 比较延伸、拆合、替换、复用的可行方案，用户确认前不改已接受契约；不重开无重大反例的已退出领域。
 
