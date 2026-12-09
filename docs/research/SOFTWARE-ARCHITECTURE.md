@@ -943,7 +943,7 @@ flowchart TD
 | host / composition | 最新合适正式 DSH + Cordis 管 native bridge、supervisor、顶层生命周期；WorkNerve 独立 composition root，Effect Layer / ManagedRuntime 管内部资源 | 两层明确所有权，不平行注册同一服务；领域/SDK DTO 不泄漏 Cordis/Effect |
 | runtime core | **Effect 4 stable/LTS 优先采用验证**：Scope/acquireRelease、Fiber、Queue、Stream、Schedule、Clock、typed Error/Exit、Layer、ManagedRuntime、TestClock（核验 v4 稳定 API） | 承接常驻多源同步、取消、重试、背压、生命周期、资源关闭；无需自研通用队列/调度/DI；原生 Promise/AbortSignal 为边界及对照备选，非默认全面自研 |
 | reactive business | WorkNerve durable journal + dependency/dirty/due/basis/receipt + Effect 执行机制 | 业务事实、版本、权限、正式 occurrence 仍独立；Effect queue 不可靠持久日志；不自研通用响应式框架 |
-| incremental relational compute | **TanStack DB 优先局部验证**，授权后可重建的纯集合 join/filter/aggregate、增量观察投影；1.0 RC 仅试验，生产选择稳定且合格版本 | 不把可信 Data/Transaction、授权、时态风险、journal/receipt 交给客户端 DB；无收益不引入，避免双存储权威 |
+| incremental relational compute | §16.3 推荐：SQLite 授权索引查询 + 对象级纯 TS 重算，初始不引入 TanStack DB（Proposed）；仅实际重复 join/filter/aggregate 瓶颈时有界验证 | 1.0 仍 RC；可重建授权纯投影才是候选接缝，不作为事实/事务/授权/事件权威，不预装或建立第二数据库 |
 | database | SQLite + node:sqlite（用户确认选型方向），typed repositories、真实 SQL、prepared statement/SQL migrations，single trusted writer | Node26 实际 SQLite source ID、安全/WAL/Win 实证；better-sqlite3 仅发现重大能力缺口后按 GOV003 复审的备选，不作为并行生产驱动 |
 | typed SQL | §14.6.3 的本轮推荐：窄 typed repository + 已确认 node:sqlite，Effect 负责运行编排；Effect SQL 仅在可证显著净收益时采用（Proposed） | 不为统一框架引入 unstable 抽象，不默认 Kysely/ORM；同一可信事务/连接 owner；保留已有 Effect SQL 候选实证，不要求完整双实现 |
 | data contract | 唯一 canonical rc.2 JSON Schema + Ajv；Effect Schema 可内部 DTO/decode/typed error | 不重复定义公开标准、变更冻结协议/#10 SDK；DP01 独立 oracle；单个可信转换边界 |
@@ -3386,6 +3386,55 @@ flowchart TD
 
 DD01 materialVersion/resolutionBasisVersion（含负谓词及全部相关分区）与 dirtyGeneration 必须同时校验；新事实已提交但扫描尚未推进时也拒绝旧结果；旧投影命中读取和发送同样检查基准，不以缓存存在即 current。首代粗粒度版本即可，无关冲突实证后收窄。评估固定 clock，跨时效阈值须重新判断，旧 timer token 不删除新 due；休眠/恢复先验权限、连续性和实际时间，不补跑全部历史 ticks、不推断未知持续时长；统一最早到期唤醒，领域给定阈值，非每对象 interval。撤权/guard 是独立高优先控制，不排普通队列；主动查询、到期感知、普通重评、维护之间有界公平；满队列先合并 dirty、限制并发，范围失效回退，保留 occurrence 义务，明确降级，禁止无界积压。运行时原生 TS/Effect 的取消不是持久提交/外发撤销。
 
+#### Runtime / Reactive / Perception 实际纵向集成（2026-12-09；Proposed）
+
+基准 `5346257d1d37d7e62a5400887c09e3f453bae45a`；复核 GOV002/003、§12 已确认技术净收益原则、§14.6.3、DD03、DD06、PER003–006 与 CTX04 权威约束，延续同一可信 owner/原验收。推荐首个生产实现采用 SQLite 授权索引查询、明确影响定位、对象级纯 TS 重算、Effect 4 scoped worker/wake/timer；**不默认安装 TanStack DB、Effect PersistedQueue 或其他消息/流中间件**。TanStack [Live Queries](https://tanstack.com/db/latest/docs/guides/live-queries) 是有真实差分计算能力的集合机制，[官方项目页](https://tanstack.com/db/latest) 仍标 RC，不为 WorkNerve 业务事件/权限/事务提供直接权威；[Effect Queue](https://effect.website/docs/v4/concurrency/queue) 可复用有界内存调度，[PersistedQueue](https://effect.website/docs/v4/api/effect/persistence/PersistedQueue) 有自己的完成/重试语义，但不能未经整合就替代本项目同事务的业务义务/receipt/progress。首版保留一条事实 journal，不为每条变更再写一个框架级 durable queue。若后续证明需要高并发消费，按既有上段可靠义务模型演进，不提前建设。此为技术候选细化，不重开 PER/CTX 已确认设计，也不授权实现。
+
+**A. 初始简单执行方式与升级边界。** 每个可信 consumer scope/evaluator lane 一个逻辑已完成 prefix，按小批读取 journal；有限共享 Effect worker pool 运行各 scope 的任务，不为每个对象创建常驻 fiber。每个 scope 的当前状态可以合并为同一根对象一次求值，但必须逐个处理该批的正式 occurrence 义务。首个纵向切片在该批全部适用结果/事件义务完成后，才在可信短事务内推进连续 cursor（同一事务写 owner-specific observation/episode/intent/dependencies/due/receipt/progress；依赖记录或可恢复依据不能漏）；不要求另外持久化 scan watermark 或逐任务 queue。对过大的批次缩小边界，不用一个超长数据库事务跨所有 evaluator。按独立合法消费者公平调度；无法完成的义务不通过其他已完成的 scope 跳过自身 prefix。长期失败按原规则隔离/可证明的持久义务或显式历史-only 连续性重建，不能悄然推进 cursor；保留边界/诊断和 GC 规则沿原 §16.3，不将失败伪成功。实测表明整批重试/头阻塞或公平调度无法满足预算时，才引入持久 dirty_work/event_obligation 与分离 scan watermark；不是两套默认生产实现。Effect 的内存 wake 可以合并/丢弃，因为恢复依据为持久 journal 与 progress；实际接收端仍做 register→read head→recheck 与有界 reconcile，队列不持久不等于业务变化可丢。
+
+```mermaid
+flowchart TD
+ S[Verified source change] --> C[Trusted short commit]
+ C --> J[(Durable journal and basis invalidation)]
+ J --> K[Bounded consumer prefix / wake]
+ K --> A[Old and new roots / authorized dependency lookup]
+ A --> V[Capture immutable authorized basis]
+ V --> P[Pure TS current-state evaluator]
+ V --> O[Each formal occurrence obligation]
+ P --> T[Revalidate complete basis / fence / generation]
+ O --> T
+ T -->|valid| D[Atomic owner result and progress]
+ T -->|stale| K
+ T -->|revoked| B[Block / no old delivery]
+ D --> E[Current authorized view and due]
+ E --> G[Actual delivery gate]
+```
+
+**B. 工程落点与调用边界（文件名示意；不新建 package 或竞争接口）。** 沿原 §16.5 目录，change-coordinator 按 current verified scope 读取可信 journal、消费者 prefix 及 change summary，impact resolver 使用 Data 已有旧/新关系摘要、正反向索引、固定 ImpactRule 与缺失/集合依赖定位根；dependency-index 最初不复制完整业务关系图。evaluation-scheduler 按受限预算调用 composition 注入的 evaluator，Effect 管 scoped worker、wake、取消及最早 due/reconcile；recovery 负责 cursor、gap、授权 baseline、过期义务，不拥有领域规则。Context 通过获准 reader 产生不可变输入/完整 basis，不 import Perception；Perception 四组 owner（Profile/Evaluation/Observation/Delivery）复用原 pure evaluator、commitObservation/相关窄命令、receipt/delivery intent；composition 负责 DAG 装配。伪代码仅展示流程，不另定义跨域 ABI：
+
+```ts
+// 固定可信消费者 scope，内部 change reader，不是公开 delta。
+const batch = await readBoundedPrefix(scope);
+const roots = resolveAffectedRoots(batch, approvedRules);
+// 受信旧/新摘要或保守获准范围；不可只读当前边。
+const input = await captureAuthorizedBasis(scope, roots);
+const current = evaluateCurrentRoots(input);
+const events = evaluateOccurrenceObligations(batch, input);
+// 上述为领域 application 的私有调用，实际 evaluator 不接 DB、网络或模型。
+// occurrence 需自身事件时序、证据及资格；不能只从 input 当前状态反推历史。
+return commitOwnedBatchIfCurrent({
+  basis: input.basis, prefix: batch.cut, current, events
+});
+```
+
+commitOwnedBatchIfCurrent 是内部伪代码的流程名，不新增通用事务接口。实际实现由 DD01 可信 owner 的静态命令承接；多个 owner/过大批次用各自合法 prefix 与静态原子组，不要求把所有结果放在一个任意跨领域事务。允许 current-state 重算与 occurrence 处理采用不同业务输入及状态；只有在全部适用义务有可恢复完成证据时推进该消费者 prefix。CAS 必须同时复查 material/resolution/负谓词及 policy/profile/observation/fence/dirty generation 与 due 适用性，不以 dirty generation 单独证明基准；当前事实已变而扫描尚未来得及标 dirty 时仍拒绝过期结果。只在事务提交后唤醒发布，不重复调用自己写出的结果形成无界回路。旧投影如授权仍成立且无 guard 可按 CTX 明确 stale/derived-pending，不能冒称 current；失效授权时不展示旧数据。外部 sink 单独 H2，取消不等于回滚/外发撤销。
+
+**C. 贯穿现有 REQ-050 例，保持 PER 已确认语义。** 以 500 个需求的合成 fixture 中 DEP-7 只关联 REQ-050 为例；10:00 可信部署失败只触发相关根，按用户批准的角色策略计算而非通用 30 分钟：发起人符合即时提示条件时生成候选 intent；测试人员若确实依赖环境、30 分钟容忍获准且连续性可证，则设置 nextDueAt 10:30；负责人按真实节点/必要门槛与替代条件。10:10 新尝试失败为独立可证 occurrence，不重置同一持续异常 episode；10:20 恢复取消过期未发意图及 due，10:30 不因旧 token 提醒；若直到 10:30 仍有可证持续异常则重评关注资格，不由 timer 伪造企业事件或自动判定阻塞。若关系移动 REQ-050→REQ-060，定位旧与新根并重算，空集合/隐藏子图需按授权和质量规则判断，不以缺失必然为无风险。若一次消费内失败→恢复最终状态与初始相同，保留每个可合法消费 occurrence，当前状态可只计算一次；没有连续实时证据、已过时或不满足当前规则时仅保留合法历史，不承诺每个事件都通知。seen/提示状态独立于真实业务风险；终态按原 PER 立即归档，最后一次感知例外仍经当前授权及原条件。撤权或 guard 阻断先于普通调度，无权结果/计数/旧通知不得交付。
+
+**D. 净收益与退出。** 首代使用 SQLite 现有正反向索引 + 范围保守失效，不默认自建差分集合引擎、通用状态机、持久队列或每对象 timer。性能证据复用 H3/H5/DP04 和原 P2/FR：同 fixture 对比独立全量求值与对象级，记录实际被评估根数、查询计划、per-scope backlog/延迟、P95/P99、CPU/RSS、长任务、实际授权/事件恢复及维护复杂度；先排除无界查询/粗失效/重复采集等结构性问题。只在纯集合重算确为瓶颈且减少资源或代码维护成本足以抵消额外依赖、复制/订阅/版本一致性负担时，评估 TanStack DB 稳定版本的只读授权投影；无明显净收益则跳过，不使其成为 M1/M2 前置。Effect stable core 仍承接生命周期与调度，原生对照按已有 H3；不再逐框架开新理论专项。
+
+本轮另做本地 Python SQLite 3.46.1 临时合成库实际检查（500 req、1 dep、change_log、progress、obs、occurrence、basis；无 Effect/Node、无真实权限、无性能测量，非生产 schema/独立 oracle）：初始 dep root1 ok，写 seq1 failed/seq2 ok，在更新 obs/occurrence 后、progress 前抛异常回滚，结果 (obs count, occurrence count, cut)=(0,0,0)；重试影响根 [1]、当前 failed=0 且两个 occurrence ID 均保留；关闭重开同 prefix 不重复消费，cut=2/count=2；seq3 root1 failed、seq4 移至 root2，旧新根 [1,2]，结果 [(1,0),(2,1)]；捕获 material/dirty/epoch 后先写新 material、dirty 未更新的 CAS 拒绝；捕获后增加 epoch 的 CAS 拒绝。8/8 手工明确断言通过（含受影响根固定预期比较，未对全部500需求独立求值、无真实 crash/并发/权限证明）；临时库已清理，未归档独立脚本，不把此处当可复现正式验收报告或性能跑分。原 RK-R01–04、H2–5/DP01–04、XCON、FR/P2/EP 保持；完整实际 evaluator、真实 Effect、Node26/Windows/DSH、可靠性/性能、独立接手及用户最终设计确认仍开放。未改代码/依赖/任务/协议/发布标准。下一步回归 J06 已有主线的 Host Bridge / Context / Presentation 组合交付接缝，按真实宿主 gate 与 P2 而非扩展更多技术候选收敛。
+
 ### 4. 时间驱动、持久化和反例
 
 复用 §14 的 due_work、consumer_progress、perception_state、attention_receipt；依赖索引、dirty set/队列默认可重建，若选择持久化 index 只作加速并标 basis/formatVersion。due_work key 为 (trusted consumer scope, evaluation key) + 当前 token/version，含 nextDueAt/触发理由/计算基准；同一目标更新替代旧 timer，不新造观察 episode。一个有界优先队列/最早阈值唤醒器，应用 Effect Clock/Schedule 或等价基础设施；非每对象 setInterval，按真实 clock 重新评估。阈值到达只表示需要重评；若 nextDueAt<=now 且无进展，不允许零间隔无限调度，按有界重试/等待新输入及诊断处理。绝对日历/业务时间使用已知精度和政策，进程单调时钟仅用于 elapsed scheduling/budget；系统时钟跳跃、休眠/重启触发重验，未知间隔不累计可证持续时间。未证连续性不能按原发生时间重新实时提醒。实际下一次重评时间由 PER 规则给出，不固定全体 30min 或从失败时刻盲算。
@@ -4014,7 +4063,7 @@ stateDiagram-v2
 
 该图仅持续条件；退出范围/排除/撤权/不适用/纠偏是独立停止原因，非 cleared。新 occurrence 与同一 episode 可并存；seen 仅确认实际获准展示的 ID/evidence version，不能吞并发新增项。投递 pending→claimed→accepted/failed/uncertain；只在可证未送或宿主幂等时同 key 有界重试，所有重试均复验当前许可/语义/资格/时效/目标，accepted 非 seen。终态/转交严格沿 §5 既有例外，不改变归档时机；原相关性非授权。Atlas 原件、交互、动效与 P2 不改。
 
-复用 DD03 现行基线及 Phase II-A 候选（未最终批准）：对象级求值、旧新 membership 并集、空查询依赖、无法精确定位时受影响授权 scope fallback；固定 clock，统一 nextDueAt，过时 token 不清新义务。事实/解析及负谓词 basis 与 dirtyGeneration、profile、observation、fence 同时 CAS；新事实未扫描也不能提交过期结果。当前状态合并与 occurrence 消费独立，同一 owner transaction 更新 observation/episode/intent/dependency/due/progress，或经验证持久义务等价方案；外部 handoff 不属于 DB 原子事务。无连续证据按 PER-003 恢复，不声称全历史/通知补齐。freshness intent 表达幂等期望，不每次 evaluation 发新读请求；Runtime 保留限流/许可/公平决定。知识缺口按 ED07，正式源错误归源，个人策略归 PER，Context/host 错误归对应 owner。
+复用 DD03 现行基线及 Phase II-A 候选（未最终批准；Runtime/Perception 的初始批次消费、Effect 调度及技术净收益细化见 §16.3）：对象级求值、旧新 membership 并集、空查询依赖、无法精确定位时受影响授权 scope fallback；固定 clock，统一 nextDueAt，过时 token 不清新义务。事实/解析及负谓词 basis 与 dirtyGeneration、profile、observation、fence 同时 CAS；新事实未扫描也不能提交过期结果。当前状态合并与 occurrence 消费独立，同一 owner transaction 更新 observation/episode/intent/dependency/due/progress，或经验证持久义务等价方案；外部 handoff 不属于 DB 原子事务。无连续证据按 PER-003 恢复，不声称全历史/通知补齐。freshness intent 表达幂等期望，不每次 evaluation 发新读请求；Runtime 保留限流/许可/公平决定。知识缺口按 ED07，正式源错误归源，个人策略归 PER，Context/host 错误归对应 owner。
 
 复用 §6 REQ-050 样例：10:00 失败，10:10 新 attempt 失败同 episode，10:30 证实门槛阻塞且策略允许则候选，查看不清风险，10:45 目标满足门槛才解除，历史保留；替代可用、断连、旧计算、撤权、纠偏、终态、回执丢失均按原规则独立验证。所有时间为合成示例。补充有限门槛组合/空集合、同日先后、旧新依赖及负谓词/未扫描版本、反馈自激反例。增量当前投影与同一授权 basis 独立全量 oracle 比较；另对 occurrence/receipt/episode 历史独立断言，不能用当前状态 oracle 代替。沿 PER-007 90 项、XCON、FR/P2/EP、RT16；代表性负载记录实际资源、时效、队列、请求、计算次数与零常规模型调用，不冻结未实测数字。公开对照沿 PER 已有 Prometheus/Grafana/Home Assistant、Linear、Jira/Azure Boards/GitLab 等机制；Airflow trigger rules 仅为有限组合参考，不引入运行框架，未做固定源码/运行复验。
 
