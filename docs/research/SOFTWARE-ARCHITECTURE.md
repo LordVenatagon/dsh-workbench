@@ -3677,9 +3677,9 @@ Current card 标记当前状态/更新时间/覆盖/质量，随当前合法订�
 独立预期复用 CTX B14–18、CTX X03/04/05、PER-005/006、C08、FR08/09/10/13、P2 I01/I03/I04/N05/A03（以各原权威用例为准，不新增门槛）：①同名 S1/S2 稳定 ID、打开仅导航、快速 A/B 与迟到 native confirmation、归档/删除/断连/跨 workspace、业务/宿主任一撤权拒绝；②关闭 Atlas 后 session 持续合法查询/订阅，退出 session 释放 owner 不停止后台，重复注册/不兼容/卸载安全退出；③本地 UI 可读而模型禁止时检查实际 tool/history/prompt/transport 不泄漏，历史引用也须获准；若不能证明隔离，按分支拒绝；④当前卡片更新而历史事实不改，reload/prepend/replay 无重复执行或 arrival，切 scope 不改变历史卡；⑤同一事件跨多个 surface 显式查看只提交一次合法 receipt，独立风险不清除；⑥伪造 key/schema/target/caller、越权目标、未经批准 UI code/URL、旧 generation/guard，必须拒绝且无泄漏；⑦专业模块/未来任务空间只通过 capability/locator 接缝消费，静态 import 审计及独立最小 fixture 验证不依赖 Atlas 私有代码；新增真实业务语义仍走领域治理，非要求零修改；⑧locator 恢复合法观察位置、跨层/未挂载目标、目标消失时安全降级，不降低原冻结交互。证据需真实宿主支持版本、Web/Desktop、native selection/slot/identity、实际 UI-only 路径/retention、生命周期及权限测试；无实证不声称可用。无新工程任务、依赖或实现；#24 等依既有任务授权。未运行代码、真实 DSH/独立 Agent 或 Mermaid 渲染。DD09.3 仍 Proposed；下一轮 DD09.4 深化企业接入、业务知识核实、个人策略预览确认、诊断恢复与真实入口，随后 DD09.5 / DD01–09 联合收敛。
 
 
-#### 5.6 源码级深度融合、资源组织及宿主体验可替换（用户提出方向，具体方案 Proposed，2026-12-09）
+#### 5.6 源码级深度融合、资源组织及宿主体验可替换（逻辑方向 Accepted / 具体技术设计 Open，2026-12-09）
 
-用户明确开放空间不仅指独立页面/组件/接口：为快速复用成熟开源能力，可以 fork 并改造专业项目，重组资源管理及 UI；会话 UI 与宿主资源划分亦可按实际目标调整。以 GOV-003 复审 §4、§9、§22/5.1–5.5；此前“不默认维护 DSH fork”是实施默认而非禁止重构或 fork 的永久约束。保留 [产品路线](../PRODUCT-ROADMAP.md) 已确认 DSH-native、业务内核独立、真实宿主验收、首切片范围；本节允许提出源代码级与宿主级融合候选，不等于决定立即 fork DSH、另建宿主、开发数据库管理、系统级资产、其他 Agent 或企业写入。Atlas 4.5.6 冻结观察体验保持有效，宿主其他界面可评审改变。重大宿主/产品改造、依赖和版本路线须独立 ADR、用户确认及工程授权。
+用户随后明确认可本节逻辑方向，并指出尚未完成详细技术设计。下列原则不构成具体 Fork、框架、API、资源模型或 UI 实施方案的确认。用户明确开放空间不仅指独立页面/组件/接口：为快速复用成熟开源能力，可以 fork 并改造专业项目，重组资源管理及 UI；会话 UI 与宿主资源划分亦可按实际目标调整。以 GOV-003 复审 §4、§9、§22/5.1–5.5；此前“不默认维护 DSH fork”是实施默认而非禁止重构或 fork 的永久约束。保留 [产品路线](../PRODUCT-ROADMAP.md) 已确认 DSH-native、业务内核独立、真实宿主验收、首切片范围；本节允许提出源代码级与宿主级融合候选，不等于决定立即 fork DSH、另建宿主、开发数据库管理、系统级资产、其他 Agent 或企业写入。Atlas 4.5.6 冻结观察体验保持有效，宿主其他界面可评审改变。重大宿主/产品改造、依赖和版本路线须独立 ADR、用户确认及工程授权。
 
 **目标是组合后的完整产品体验，不是保存各上游应用的原有 UI。** 评估四种融合深度（无固定递进顺序）：接口/服务复用；原生页面/组件贡献；源码级专业能力提取或 fork（可删除原 shell、重构资源分组和 UI，保留实际有价值的专业内核）；宿主级改造（调整 DSH 导航、资源呈现、会话视图、输入或模块装配，必要时评估可维护 fork）。按 GOV-003 比较整体目标结构、授权、专业能力、上游升级和安全修复、运行资源、独立验证与长期成本；不因局部最小补丁而排除更合理整体改造，也不以 fork 越深越好。每个接入项目独立选择保留/替换/桥接边界，不能把所有第三方应用都强制纳入同一前端技术栈或进程。
 
@@ -3720,3 +3720,34 @@ flowchart TD
 **会话 UI 的改造边界：** WorkNerve 可以按需要重构会话导航/分组、关联业务信息、会话头部、侧栏、消息流/业务组件、工作区及 Composer 体验；不要求保留原有 DSH 外观/资源管理方式。优先将 native host 的 session/turn/step、AgentLoop、工具调用、权限提示、模型交付、真实运行/中止/恢复能力作为执行内核，而 UI 作为可替换产品呈现层。可使用已批准 slots/替换模块；若不能实现合理目标，允许评估重组/重写 UI 模块或 host fork，保留原会话 identity/日志与执行归因、不重建竞争 SessionStore/AgentLoop、不把消息渲染成执行权威，原有授权/停止/错误/工具审批等关键能力必须可用。跨原生视图与定制视图切换需真实验证导航、历史、fork、并发 turn、输入/停止、工具审批、资源卸载、UI-only/model/retention 安全以及可迁移性。原生 DSH 客户端支持的功能与需改源码的功能不得混为已可用。
 
 工程治理候选：每个深度融合项目记录 upstream repo/固定 commit、许可/NOTICE/依赖/商标/免费开源可审计性、保留与替代的能力及数据 owner、明确 seam/patch 范围、构建与发布方式、上游安全更新/冲突及迁移/退回、独立验收和维护 owner。可独立维护 fork 或版本固定的可复现源码/patch，主仓库保存 WorkNerve 契约/装配与可追溯依赖，不将整套第三方源码无序复制进 core；实际选择按构建、隔离、维护成本，而非规定每个项目一种仓库结构。宿主可替换 UI/插件装配版本与业务契约独立，禁止运行时任意覆盖核心或让普通企业 Adapter 注册高信任组件。重大改造前对照现成扩展/模块替换/结构调整/fork 的长期收益，确认必要能力、升级/撤权/故障隔离，按已授权任务渐进落地；不立即实施任何 fork，不将未来资源管理、专业模块或宿主 UI 改造加入现有 FR/P2/EP。独立反例：卸载专业模块不影响 Atlas/Agent 核心；同一连接引用被两个系统合法使用仍各自核实授权；改分组不改源身份/正式状态；会话 UI 替换前后同一 native SessionKey、TurnAnchor、审批及恢复行为不变；无 UI-only 隔离不得泄漏企业数据；上游更新失败可停用或回退到已批准兼容版本（不恢复已知安全错误）；移除集成模块不损坏业务内核。实际工程、性能、版本兼容与许可需独立实证，本轮未运行/修改源码或新增任务。
+
+
+#### 5.7 深度融合的公共装配技术接缝（Proposed；专项技术设计 Open，2026-12-09）
+
+基准 3e193e0a3c543ffd5b8e3258fb7c6d82ce5ff2e8。区分本次 DD 的共享结构与未来具体项目详细设计，不能将 §5.6 逻辑方向当工程就绪。按 GOV-003/002，当前确定能够约束后续实现的最小公共技术边界，而不是提前实现通用专业应用接入 SDK 或完整资源管理器；未来若具体工程反例揭示共享结构问题，重新审视并按 ADR 变更，不以兼容旧接缝否决合理目标结构。
+
+**实际装配入口证据：** DSH 固定 da0d9842537f4ce472691d53ad9467eaa5a0b0a8 [web-app patch](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/web-app/cordis.patch.yml) blob 94199b292fd65803451f74a4cd968e3a1ac1bed5、[base patch](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/cordis.patch.yml) blob 163c06e7686a54f4a904096cc91f60ec1f199623：profile/bundle 通过 row id 覆盖，config 整体替换而非深合并，激活按服务依赖而非行序；dsh.client rows 由 module loader 装配 browser roster；[ui-conversation package](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-conversation/package.json) blob 64b273f03225e699404366880244a58fd314fd25、[ui-chat package](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-chat/package.json) blob b484a9e825a5865ee615cfcce05a77ecf2b52a0b；二者分别拥有 shell/composer 与 chat target/node，声明 ./client export 和 dsh.client.inject；[entry-lifecycle](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/src/client/entry-lifecycle.ts) blob 81b99768fadde3634dff3f199edad1aae8b08949 释放 runtime/fiber。故应优先验证实际 profile 装配和模块依赖是否可安全替换，不凭 slot 名称推断替换一定可行；若不满足，可设计受审源码重组或 fork。固定源码不等于真实安装版验证。
+
+| 技术接缝 | 当前约束（候选） | 具体专项仍须决定 |
+| --- | --- | --- |
+| 构建与依赖 | §13 pnpm workspace/现有 packages；宿主集成由 dsh-plugin 组合，纯 worknerve/contracts 不 import 第三方 UI；依赖固定版本/commit、可复现产物及许可记录 | 实际 fork 仓库、构建工具、依赖替换与离线分发 |
+| 前端融合 | 共享 §22 client-view/observation/ui tokens/composition；可信 React singleton 与 scoped CSS、native registration/disposal；其他技术栈可独立呈现并使用受限桥，不直接注入任意脚本 | 具体组件拆解、页面布局、样式迁移、native slots 或替换模块 |
+| 专业后端 | 不同语言/执行器允许独立进程；由实际专业 owner 提供有类型的窄接口及隔离、取消、资源配额；WorkNerve 只经批准 capabilities 获取业务 context/locator/证据 | 真实服务 API/IPC、进程生命周期、数据 schema、凭据及执行控制 |
+| 资源组织 | 通过现有 authorized read/resolve/locator 的组合，显示稳定 owner 引用，不复制资源真源，不由分组继承权限；新系统资产关系由未来专项 | 系统资源实体、连接/环境结构、配置共享与授权、资源管理 UI |
+| 会话改造 | DSH 的 session/turn/tools/Agent 执行权威保持，presentation 与 host bridge 分离；确定替换版本及全部原依赖、实际行为回归 | 真实受支持 DSH 版本、完整 UI 源码依赖与替换 profile、迁移及目标交互 |
+
+实施结构示意（不是创建目录或新接口 ABI 的授权）：现有 packages/dsh-plugin/src/client/surfaces 与 backend host bridge 负责原生装配；packages/presentation/src/experience 与 composition 负责统一呈现/定位；具体专业项目在获准后拥有自己的独立实现及 integration adapter，依赖 contracts 或实际 host 接缝而非 worknerve 私有核心。可独立维护上游 fork，装配层只引用精确产物；必要时调整物理结构，经 GOV-003 评审。专业组件使用 §5.2 PresentationDefinition 与 ViewClient，跨空间使用 §5.3 Locator；不另外建一套通用专业模块运行框架、资源总线、会话仓库或默认服务代理。首切片无需实际第三方专业项目来证明 API 通用性，先验证 native Workbench/session 两个消费者和真实 DD07/09 契约。
+
+```mermaid
+flowchart LR
+ U[Reviewed upstream sources / locked artifacts] --> C[Approved DSH composition and integration adapters]
+ C --> F[Professional UI / host UI]
+ C --> E[Professional owner or execution service]
+ F --> P[Presentation and locator]
+ P --> A[Existing authorized capabilities]
+ E -->|explicit scoped evidence / context| A
+ A --> W[Independent WorkNerve core]
+ C --> H[Native session and agent owner]
+```
+
+具体深度融合启动时必须交付源码依赖/能力保留清单、合理替代结构对照、真实 UI/API/权限/存储/进程接口与时序、精确版本构建/升级/迁移、失败回退和独立验收；仅有开源仓库及逻辑图不能标 Task Ready。源码改造失败不得影响独立 WorkNerve 权威数据；未知执行结果查专业 owner receipt 而非盲重试；撤权停止受管数据交付，失败回退不恢复已知错误。实际 DSH profile 替换、React 构建、专业服务、资源模型、会话 UI 详细设计和真实版本兼容均 Open；本轮无实际代码/Fork/依赖/任务或新增 FR。先回归 DD-09.4 当前企业接入、知识及个人策略交互详细设计，随后 DD-09.5 / DD01–09 综合收敛；具体专业应用和宿主级改造在相应范围确认及实际选型后深化，不为未来功能阻断当前 Connected Perception，也不虚报这部分详细技术设计完成。
