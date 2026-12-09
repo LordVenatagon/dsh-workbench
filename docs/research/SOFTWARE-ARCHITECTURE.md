@@ -1745,9 +1745,11 @@ sequenceDiagram
 
 **联合审查阶段小结（review candidate，不是 Theory Complete）**：§6.5.1–3 已覆盖主要正向变化链、纠偏/撤权/升级链和通用可信消费边界；统一口径是 owner 窄接口、scope/fence、actual dependency basis、typed receipt、safe quality、三类入口及可降级订阅。既有文档如 DD01 TrustedTransactionPort 行为列表与 §6.2.1 领域窄 port、DD09 的 ViewClient 与此处 subscription envelope 是同一行为的不同层级，不是竞争 API；优先实现满足合同的最小适用切片，不为每个示意 interface 创建类。未发现必须重开冻结 rc.2 或引入新核心域的证据。待用户确认这三轮收敛；允许在设计层继续下一阶段“工程迁移路径与建设顺序”，不等于软件设计最终确认、Task Ready 或扩大工程授权。TD03/04/05/06 有新增逻辑证据，真实 host/gate/DB/compatibility/independent tests、任务依赖与完整交接、最终资产收敛和 TD01–08 审查仍开放。下一阶段按实际 main tree/Issue/PR、已有 SIM03/04 oracle 与授权逐一核对；规划纵向可执行切片、兼容迁移/失败回退、公共平台最小真实接入与原任务复用，避免重做已验收成果或改写盲测，区分当前 Connected Perception 和第一大版本后续能力。
 
-#### 6.6 DD-11 工程迁移路径与建设顺序（Proposed，2026-12-09）
+#### 6.6 DD-11 工程迁移路径与建设顺序（Accepted direction: architecture skeleton first / implementation Proposed，2026-12-09）
 
 基准 [95b0e9f](https://github.com/LordVenatagon/dsh-worknerve/commit/95b0e9fc8026e441bb4bbfd1f98694b1d5afb1d7)，承接 §6.5 三轮候选联合契约及 §6.2.1 已确认方向；用户继续推进，不等于批准 DD10/11 或自动授权任务。复读 GOV-001/002/003/§8.7 84936e2、AGENTS 3651778、TRANSITION 182eef8（正式结构不受旧模拟布局约束）、PRODUCT-ROADMAP 32c8bd1（Connected Perception 与第一大版本范围区分、EP）、FR 690c240、main tree/package/tsconfig、全部现有 Issue 和开放 PR、五个 TS 源码及 SIM03/04 test/CI。引用原权威任务和验收，不另造版本门槛或重复任务。此处规划当前优先交付切片，不提前建设任务工作台、系统 Adapter、企业写入、专业 Fork、其他宿主、多企业并行或模型决策；第一大版本后续能力仍按路线确认。
+
+**建设顺序修订（Accepted direction，2026-12-09）**：用户明确提出“工程方面我认为可以先构建一个大的架子，毕竟模块方面已经确定，需要的是往模块中填东西”。据此选择正式目标架构骨架先行、并行填充领域实现、纵向业务验证，而不是等每个业务切片才建立已确定模块。替代 [5d6e917](https://github.com/LordVenatagon/dsh-worknerve/commit/5d6e917b96e5250d0845d750b9c1de8e88262eef) 中 M1 按使用时逐个建立已确定模块的顺序，保留基线保护、独立验证、单一权威和渐进切换。确认的是建设方法，不是正式冻结全部示意 ABI、批准新增任务、启动代码改动、安装依赖、合并或变更 #10 盲测。骨架是可编译、可装配、有实际依赖契约和最小生命周期测试的工程基础，不是空目录、假成功实现、未来未确认模块或提前建设全部产品功能；具体交付参数见 M1。与 TRANSITION 中不建空包/空模块原则一致：已确定模块具有明确当期职责、端口及可验证装配，而非占位目录；无明确职责的未来能力仍不建。
 
 ##### 6.6.1 实际工程与复用判定
 
@@ -1763,32 +1765,35 @@ sequenceDiagram
 
 #3/#4/#9 closed/Accepted 原范围；#10 in-progress、PR #21 draft 当前 head 8ed5a04f1d173034c02c8f3a303f432e0eaeee62（Issue 记录旧交付及封存启动门禁，不能据此视为最新已验收候选）；#11–14、#17–20、#24–26、#5 均 Proposed 未授权；#28/#29 治理/Dev Lab 另轨，依 #27 未合并及明确权限/资源，不阻塞不相关产品工作。仅 GitHub 可见状态，未检查用户未提交本地文件，未执行 tests/CI/宿主/真实平台。若实际授权分支变化以执行前重新读取为准。
 
-GOV-003 比较：(A) 在 sim03/04/05 目录无限叠加：快速局部开发，但模拟机制成为生产真源、跨域/授权/DAG 债务增长；(B) 一次性推倒重写：可追目标架构，但丢失已验证行为、扩大冲突、很晚才可验证真实业务；(C) 首选目标结构先行、纵向切片渐进替换：保留旧 oracle 与可复用算法，新业务通过可信接口和目标包实现，先用合成对照再切换单一权威。不是机械 strangler 双写/长期双运行；不因为复用省改动放宽安全。§13.6.1–2 的目标 DAG 与 owner 继续约束，代码文件/类/库选择仍由 Codex 在批准边界决定。
+GOV-003 比较：(A) 在 sim03/04/05 目录无限叠加：快速局部开发，但模拟机制成为生产真源、跨域/授权/DAG 债务增长；(B) 一次性推倒重写：可追目标架构，但丢失已验证行为、扩大冲突、很晚才可验证真实业务；(C) 首选完整已确定目标骨架先行、领域并行填充、纵向切片渐进替换：保留旧 oracle 与可复用算法，新业务通过可信接口和目标包实现，先用合成对照再切换单一权威。不是机械 strangler 双写/长期双运行；不因为复用省改动放宽安全。§13.6.1–2 的目标 DAG 与 owner 继续约束，代码文件/类/库选择仍由 Codex 在批准边界决定。
 
 ##### 6.6.2 迁移的可执行顺序与失败出口
 
 ```mermaid
 flowchart TD
- A[Preserve accepted SIM03 and SIM04 oracle] --> M[Verify current baseline and toolchain]
- B[Existing SIM05 / independent FR05] --> F[Accepted exact candidate and SDK requirements]
- M --> P[Target package and dependency boundaries]
- F --> P
- P --> D[One authorized read-unit vertical slice]
- D --> C[New core projection / differential comparison]
- C --> E[Perception and Atlas vertical slice]
- C --> I[Integration / correction lifecycle]
- E --> H[DSH native scoped consumption]
- I --> H
- H --> R[Joint recovery / security / pilot evidence]
- X[Public-source validation #5 then other platforms] --> R
+ A[Preserve accepted SIM03 / SIM04 oracle] --> M[Verify baseline and toolchain]
+ M --> P[Executable confirmed-module skeleton in isolated branch]
+ P --> D[Data / transaction / auth / reactive]
+ P --> E[Adapter / integration / evolution]
+ P --> C[Context / perception / binding]
+ P --> U[Presentation / DSH backend and client]
+ P --> X[Public adapter seams and approved fixture]
+ B[Existing SIM05 independent FR05] --> F[Accepted exact candidate / ABI evidence]
+ F --> I[Shared integration and real SDK / executor activation]
+ D --> I
+ E --> I
+ I --> V[Authorized read-unit vertical slice / differential oracle]
+ C --> V
+ U --> V
+ X --> V
+ V --> R[Joint recovery / security / P2 / pilot evidence]
 ```
 
-图为迁移工作流概念，不替代下方 Issue 实际依赖（尤其 #13 尚依 #12，#17–19 的纯 fixture 可单独授权；E/I 的局部准备非正式任务完成）。F 是涉及共享 ABI/制品迁移的前置，不要求与 #10 无冲突的独立合成工作等候；不得在其正在封存/盲测时切换 root/SDK、改候选、改 oracle、重基准或自动合并。若用户批准早期只读 baseline/probe/纯内核任务，独立工作树、不触及候选路径、不得影响冻结输入；共享结构整合安排在 #10 正式验收/明确交接后。若 #10 失败，修复或依据独立证据复审，不为迁移降低门槛。当前任务/代码均不在此轮修改。
-
+图为骨架及实现的工程依赖，不替代 Issue 完整验收依赖。获独立授权后骨架可在隔离 branch/worktree 与 #10 并行设计构建；不得改变 #10 已冻结输入、共享 SDK/lock/CI、候选或 oracle，不提前合并冲突修改。F 是实际 ABI 定稿及共享整合的前置，不要求其前的骨架、纯领域测试与 host probe 等待。任何跨分支合流须重新核对 #10 exact candidate/approval、实际最新 main 与用户授权；若 ABI 不相容，先修适配并重验，不修改 oracle 或降低门槛。
 - M0 基线保护：核对实际授权分支和工作区，锁定 #4/#9 接受的 commit/测试/协议原件、#10 exact candidate freeze/report/approval 状态；在独立 worktree 按实际 package/lock/CI 跑既有 typecheck/test、独立参考 Python oracle 与 Atlas 原始回归，记录实测环境/失败，不以本轮静态检查替代。不要求重做已验收范围，变更触及旧行为才跑相应回归。受影响代码无法复现基线则停迁移相关部分并核实，不修 expected。工具链版本按 §12/H1–5 真实宿主及内网 npm 镜像兼容；先保留现有 Node/pnpm/TS 和 tests，再按实证批准兼容升级；确认实际 SQLite runtime（SELECT sqlite_version 等）、WAL 适用性与安全修复；不能从 Node 或包名推断。当前 CI branch filter 不覆盖新迁移 PR，拟在获准共享基线任务中补相应固定入口/独立检查、least privilege、锁定安装、无 secrets/hidden oracle、必要 Windows 环境；不修改 #10 独立验证 CI 或 #27 治理状态，不宣称新 CI 已运行。
-- M1 物理边界随真实切片建立：先 contracts（引用唯一冻结 schema，独立校验/typed DTO）、adapter-sdk（依据 ED04/#10 实际已验证 ABI，不能假设示意为 ABI）、worknerve 中实际 read-unit 的 data/transaction/authorization/adapter/context 窄端口与可信 composition/infrastructure；必要 executor 与公共 Adapter 首次用到才建。pnpm workspace/exports、server/client TS 可达 import DAG、schema hash、包可用性/类型/权限负例；不新建全部空包/空领域或强制 monorepo orchestrator。保持 root test 入口和旧 src/simXX 兼容 import/fixture；生产不可 import 测试/模拟企业或旧可信写入通路；可暂用测试桥调用新端口来做对照，桥不成为产品 API/第二 writer。M1 的共享基础工作实际归属由任务审查决定，现有 #11–14/#17/#24 有相邻职责但未明确授权全仓迁移；如跨多个任务必须独立管理，提出一个明确范围/依赖/退出的基础迁移任务候选并由用户批准（本轮不创建 Issue、不拆机械 DD 任务）。
-- M2 首个真实目标结构下的合成纵向切片：选 R-101 read unit 的 HTTP→validated candidates→authorization/current fence→atomic facts/evidence/event/checkpoint/receipt/journal→authorized query，以固定 rc.2/SEM/C08 和独立预期验证正常+分页失败/旧 epoch/duplicate/lost receipt/crash，至少覆盖 XCON-01–09 适用边界。先短事务和显式依赖失效，Effect 只在原 §12 H3 对照确有收益/兼容时引入；不同时强制 Effect/TanStack DB/worker/Rust 等。现有 SIM03/04 oracle 使用同一个独立 fixture 驱动旧/新实现，各自隔离临时 DB、固定时间/输入；可证规范化仅对内部生成 token/时间等非语义字段，独立期望覆盖 identity、authority、quality、event/occurrence、checkpoint/negative outputs，不能只旧新相同（旧也可能错）。不是双重请求真实企业或双写生产。已有 SIM04 collectionKey 与真实协议键测试继续，若需变更按 C08 ADR+授权 resnapshot。新 slice 独立通过后才改对应 consumer adapter；原源码/回归仍保留至覆盖及迁移安全获准，不提前删除历史。
-- M3 按真正业务纵向扩展：① #11 制品信任、安装/授权与生命周期、executor 隔离 H4；② #12 纠偏/反馈、guard、恢复；③ #13 真实共享 Context/query/定位/证据/兼容订阅、纠偏传播；④ #17/18 确定性感知、个人状态/可靠消费，先独立合成 fixture，再接已验收共享端口；⑤ #19 presentation/Atlas Provider 以冻结 4.5.6/P2 为准，先独立模拟 Provider，后真实授权数据；⑥ #24 host bridge H1/H2 合法身份/关联/双向定位（已获准探针可早做），#25/20/26 对应活动/策略/联合消费；⑦ #14 多源/常驻/资源与恢复整合，H3/H5 及完整验证。不能把阶段划分视为自动启动；具体依赖和完整验收见 §6.6.4。实现某领域时按其真实需求建立剩余 packages（presentation 与 dsh-plugin 两端图、adapter-executor IPC、public-adapters/<actual>）；不另建 Context/Reactive 等独立服务。V1 model evidence 仅被动记录，非关键路径或前置依赖，只有可信 host attribution/owner receipts 存在且另获批准才添加数据包与采集；不预建 matcher。
+- M1 **完整已确定模块的可执行工程骨架（Skeleton milestone，细节 Proposed）**：按 §13.6.1–2 / DD01–10 建立 contracts、adapter-sdk、adapter-executor、worknerve、presentation、dsh-plugin（backend/client 独立编译入口）、public-adapters 的明确布局。worknerve 一次建立四 kernels data/transaction/authorization/reactive、六 domains adapter/context/perception/binding/integration/evolution，以及 capabilities/runtime/infrastructure/composition 的实际边界。public-adapters 是平台项目集合；首个 GitHub 目录/包仅在有获准接口与合成 fixture/独立编译责任时建立，不自动调用 GitHub，不预建 OpenProject/Jenkins 等空包。各模块交付 owner 说明、窄 TS input/output/port、可注入依赖和至少一项该边界的编译或装配测试；已有权威接口直接引用，未实证 ABI 标候选、保留适配接缝，不把所有文档示意类型复制成不可变公共 ABI。contracts 复用唯一 rc.2 schema/codec、Ajv 与现行 Result/Failure；SDK 的真实对外 ABI 待 #10 exact evidence，executor 外部执行未隔离验证默认拒绝。定义 backend composition root、统一资源生命周期 start/stop/dispose、可信 facade 静态入口、最小诊断及 host port、client view provider/test fixture；禁止模块自己创建生产 DB、重复权限真源、通用 service locator、运行时任意 handler。所有实际配置未验证、未实现功能返回明确 unsupported / unavailable 或 blocked（依原 C08 安全映射），不返回假 empty-complete、success、批准或生成业务数据；未验证授权 deny；mock 仅 test/dev harness、与生产编译隔离，不允许 mock provider 被正式配置选择。骨架可执行性指本地合成 harness 启停、注入获准 fixture、合法静态接口调用与故障退出，非可投产/真实 DSH 兼容；实际 DSH adapter 需 H1/H2，真实 executor H4。一次性确定物理 import DAG、pnpm workspace/exports、root typecheck/test/build/architecture-check（命名候选）、backend/client TS 图与打包产物检查、禁止 SDK/浏览器导入可信内部/秘密/Node storage，负例确保检查器确实拒绝违规依赖；沿现有工具链先构建，Effect/TanStack/Rust/新依赖按 H1–5 实证而非默认装齐。M1 退出验收：全 workspace 干净锁定安装/类型/构建/依赖检查；每一已确定模块存在实际端口/装配或隔离测试；故意逆向 import、伪造 scope/确认、未实现读取/执行等被拒；合成 runtime 重复启动/关闭、局部 unavailable、资源释放且无真实网络/模型/凭据；既有 SIM03/04 及 schema hash 回归，冻结 Atlas/原 oracle 保持；交接记录 module owner/入口/依赖/完成与缺口，标为 skeleton 而非功能完成。M1 不建设全量 SQLite DDL、所有算法、真实企业连接、完整 UI、任务工作台、系统 Adapter、模型决策或尚未确认后续模块。允许工程人员在已确认契约内自行细化可逆目录/函数。由于这是跨所有轨的共享实际工程产物，建议一个独立的基础骨架任务候选归 #2（关联 #8/#16/#23 及现有任务），明确 scope、独立分支、共享修改 integrator、#10 合流门槛及退出证据；不能机械拆每个模块成新 Issue，先查重及确认授权后创建/Ready。此轮只记候选，不创建任务。
+- M2 在统一骨架中并行填充、以首个合成纵向切片验证接口：选 R-101 read unit 的 HTTP→validated candidates→authorization/current fence→atomic facts/evidence/event/checkpoint/receipt/journal→authorized query，以固定 rc.2/SEM/C08 和独立预期验证正常+分页失败/旧 epoch/duplicate/lost receipt/crash，至少覆盖 XCON-01–09 适用边界。先短事务和显式依赖失效，Effect 只在原 §12 H3 对照确有收益/兼容时引入；不同时强制 Effect/TanStack DB/worker/Rust 等。现有 SIM03/04 oracle 使用同一个独立 fixture 驱动旧/新实现，各自隔离临时 DB、固定时间/输入；可证规范化仅对内部生成 token/时间等非语义字段，独立期望覆盖 identity、authority、quality、event/occurrence、checkpoint/negative outputs，不能只旧新相同（旧也可能错）。不是双重请求真实企业或双写生产。已有 SIM04 collectionKey 与真实协议键测试继续，若需变更按 C08 ADR+授权 resnapshot。新 slice 独立通过后才改对应 consumer adapter；原源码/回归仍保留至覆盖及迁移安全获准，不提前删除历史。
+- M3 按真正业务纵向扩展：① #11 制品信任、安装/授权与生命周期、executor 隔离 H4；② #12 纠偏/反馈、guard、恢复；③ #13 真实共享 Context/query/定位/证据/兼容订阅、纠偏传播；④ #17/18 确定性感知、个人状态/可靠消费，先独立合成 fixture，再接已验收共享端口；⑤ #19 presentation/Atlas Provider 以冻结 4.5.6/P2 为准，先独立模拟 Provider，后真实授权数据；⑥ #24 host bridge H1/H2 合法身份/关联/双向定位（已获准探针可早做），#25/20/26 对应活动/策略/联合消费；⑦ #14 多源/常驻/资源与恢复整合，H3/H5 及完整验证。不能把阶段划分视为自动启动；具体依赖和完整验收见 §6.6.4。在 M1 已确立的 package/domain 中填充实际实现（presentation 与 dsh-plugin 两端图、adapter-executor IPC、public-adapters/<actual>）；仅新增经确认的真实平台包或必要局部实现，不重复建竞争骨架；不另建 Context/Reactive 等独立服务。V1 model evidence 仅被动记录，非关键路径或前置依赖，只有可信 host attribution/owner receipts 存在且另获批准才添加数据包与采集；不预建 matcher。
 - M4 联合端到端与平台接入：原 #5 GitHub、OpenProject（或已确认替代 Jira）、Jenkins 至少三种真实公开产品的授权运行验收（GitLab 第四推荐），EP-01–08 全部证据聚合。真实来源不替代合成独立 oracle，真实未知企业试接入仍需单独授权；#10 完成后只能在获准环境做探索性指定平台审查，不等可持续试用。正式 FR-01–13/P2/S0–10 不减少，不将试接入等同发布。
 
 ##### 6.6.3 数据迁移和切换规则（不批准破坏性迁移）
@@ -1814,11 +1819,11 @@ flowchart TD
 
 对于 2–3 名贡献者与 Agent 的实际协作，建议按 A/B（共享核心指定单一负责者，先 M0 保护在途）、C（感知/前端独立纯测试）、D/E（宿主/平台按可用资源择一并行）组织，不默认分派实名/改 Issue/自动认领。各分支固定 base SHA 与文件 ownership、schema/SDK/lock 共享修改先约定一个 integrator，短 PR + independent review；#10 freeze 与独立 Validator 资产不共享给 Builder。共同接口 fixture/测试合约先沟通，最终合流以真实 dependency artifact+receipt，不以聊天完成/PR merge 代替验收。无需 6 个团队或同时开 6 个任务；无可用人员或授权则串行。无已确认时间/资源，提供依赖而非猜工期。
 
-候选优先顺序：① 保持 #10 正式验证；② 单独申请 #17 pure slice、#24 host probe、#5 只读平台（按可用人员/环境，禁止越权，已有 Issue 优先），以及只读 baseline/目标结构切片的明确授权；③ #10 交接后安排共享边界迁移，合流 #11/12/13；④ #18/19、#14、#20/25/26 按实际依赖验证；⑤ 三公共平台联合业务及 EP-01–08；⑥ 正式企业试用及原发布门槛另评审。该顺序是可并行的阶段安排，不是变更现有依赖或已批准排期。
+候选优先顺序：① 保持 #10 正式验证；② 优先申请一个正式骨架独立任务及只读 baseline、#17 pure slice、#24 host probe、#5 只读平台的各自授权（按人员/环境，禁止越权，已有 Issue 优先）；③ 共同骨架内并行填充，#10 交接后整合共享 SDK/lock/生产入口，合流 #11/12/13；④ #18/19、#14、#20/25/26 按实际依赖验证；⑤ 三公共平台联合业务及 EP-01–08；⑥ 正式企业试用及原发布门槛另评审。该顺序是可并行的阶段安排，不是变更现有依赖或已批准排期。
 
 ##### 6.6.5 退出条件与下一轮
 
-迁移设计候选的可交接证据：明确 source/target/复用/淘汰边界，M0–4 的进入与失败出口，实际 Issue 依赖和并行冲突，H1–5 与 XCON-01–30、原 SIM/FR/P2/EP 之间的验收衔接。尚待用户确认迁移方向、共享基础任务归属及具体授权；工程环境实际版本、SDK ABI、WAL/OS/DSH 信任与真实性能、CI 迁移和 schema 物理 DDL 需实证，若改变重大结构走 ADR；不能将当前候选标 Theory Complete/Task Ready。真实代码/test/CI/host/企业均未运行，不创建新 Issue、不更改状态、不分派、不安装、不重写已有资产。下一阶段 DD-12 统一测试、验收及工程交接：收敛已有独立 oracle、30 项 XCON 与 H1–5/FR/P2/EP 的映射、真实可执行证据与失败判据、任务独立接手入口，避免重复矩阵或以全部理论通过替代实际工程；之后按 GOV-002 TD01–08 复核、收敛现行/历史文档并经用户确认。
+迁移设计候选的可交接证据：明确 source/target/复用/淘汰边界，M0–4 的进入与失败出口，实际 Issue 依赖和并行冲突，H1–5 与 XCON-01–30、原 SIM/FR/P2/EP 之间的验收衔接。骨架先行方向已确认；尚待确认具体骨架验收参数、共享基础任务归属及独立实施授权；工程环境实际版本、SDK ABI、WAL/OS/DSH 信任与真实性能、CI 迁移和 schema 物理 DDL 需实证，若改变重大结构走 ADR；不能将当前候选标 Theory Complete/Task Ready。真实代码/test/CI/host/企业均未运行，不创建新 Issue、不更改状态、不分派、不安装、不重写已有资产。下一阶段 DD-12 统一测试、验收及工程交接：收敛已有独立 oracle、30 项 XCON 与 H1–5/FR/P2/EP 的映射、真实可执行证据与失败判据、任务独立接手入口，避免重复矩阵或以全部理论通过替代实际工程；之后按 GOV-002 TD01–08 复核、收敛现行/历史文档并经用户确认。
 
 ## 14. DD-01 数据内核与持久化详细设计（Reviewed / working baseline，2026-12-08）
 
