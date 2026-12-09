@@ -1825,6 +1825,110 @@ flowchart TD
 
 迁移设计候选的可交接证据：明确 source/target/复用/淘汰边界，M0–4 的进入与失败出口，实际 Issue 依赖和并行冲突，H1–5 与 XCON-01–30、原 SIM/FR/P2/EP 之间的验收衔接。骨架先行方向已确认；尚待确认具体骨架验收参数、共享基础任务归属及独立实施授权；工程环境实际版本、SDK ABI、WAL/OS/DSH 信任与真实性能、CI 迁移和 schema 物理 DDL 需实证，若改变重大结构走 ADR；不能将当前候选标 Theory Complete/Task Ready。真实代码/test/CI/host/企业均未运行，不创建新 Issue、不更改状态、不分派、不安装、不重写已有资产。下一阶段 DD-12 统一测试、验收及工程交接：收敛已有独立 oracle、30 项 XCON 与 H1–5/FR/P2/EP 的映射、真实可执行证据与失败判据、任务独立接手入口，避免重复矩阵或以全部理论通过替代实际工程；之后按 GOV-002 TD01–08 复核、收敛现行/历史文档并经用户确认。
 
+
+#### 6.7 DD-12 统一测试、验收及工程交接（Review candidate，2026-12-09）
+
+基准 [4236580](https://github.com/LordVenatagon/dsh-worknerve/commit/42365802f225029b01e124d56b971ce496f89707)。复读 GOV-001/002/003、AGENTS、FR、产品路线、§13.6.1–6、main tree、package.json、SIM03/04 测试源码/独立 oracle 路径及 CI 配置、既有工作项列表。用户要求 DD12 后另开会话，从外部成熟项目反向验证架构，并依次审查每个 DD 的实际工程就绪性。本轮交付待独立审核设计基准，不自评最终 Theory Complete，不开启 DD13；仅在 Connected Perception 当前优先切片范围内收敛。后续任务工作台、系统 Adapter 等仍属第一大版本后续规划，不提前实施；多宿主后置。模型画像 V1 仅被动记录，不依赖画像做在线决策；不作为主链前置。原 FR/P2/EP、rc.2 候选、Atlas 及任务授权不变。
+
+##### 6.7.1 证据结构与复用
+
+采用同一验证链的六个层次，不引入六套框架或新发布门槛：
+```mermaid
+flowchart TD
+ O[Independent business oracle / original contract and Atlas] --> S[L1 Structure and composition]
+ O --> D[L2 Domain behavior]
+ O --> C[L3 Cross-module contract]
+ S --> V[L4 Vertical business slice]
+ D --> V
+ C --> V
+ V --> H[L5 Actual host and source evidence]
+ H --> A[L6 Independent acceptance / EP and FR]
+ F[Faults / negative cases / differential oracle] --> D
+ F --> C
+ F --> V
+ F --> H
+ A -. evidenced design gap .-> O
+```
+层次不要求严格串行，测试可独立运行；最后的证据反馈只能经 GOV-002/003 修订权威预期，不允许实现反推 oracle。
+
+| 层次 | 可执行验证方法 | 既有资产/限制 |
+| --- | --- | --- |
+| L1 | workspace 锁定安装、类型检查、实际入口构建、正反 import/exports、backend/client 产物与合成启停 | §13.6.3/M1；当前只有 root 单包及 typecheck/test；正式骨架脚本尚不存在 |
+| L2 | 固定 clock/seed、原始输入和预期的纯算法测试；实际临时 SQLite、HTTP server/fixture、并发 barrier 与故障注入 | [SIM03](../../tests/sim03/)、[SIM04](../../tests/sim04/)、[S1](../../reference/S1-RC02-05/)、[SIM02](../../reference/S2-SIM02/)；现有通过历史不证明目标实现 |
+| L3 | 真实 owner port/DTO/schema、授权 fence、receipt、依赖 basis 与版本相容；跨模块共同 fixture 不用 mock 代替目标实现 | §13.6.5 XCON-01–30；ED/C08/PER/CTX 原契约 |
+| L4 | 合成原始平台输入贯穿目标结构，比较独立 oracle 与合法投影、变化事件、UI/Agent 消费；旧新实现差分仅作辅助 | [FR 组合 R-101](../FIRST-RELEASE-GATES.md)、§22.7、M2/M3；不同进程/owner 均真实运行才可称对应整合通过 |
+| L5 | 真实获准 DSH/Windows、浏览器、SQLite/文件系统、授权公开平台、安全隔离、资源采样及恢复 | §12 H1–5、EP、冻结 P2；模拟和官方说明不是实际部署证据 |
+| L6 | 独立 Validator 按 exact commit/artifact/fixture/environment 审核；用户确认对应任务与正式门槛 | AGENTS、ED04、FR/EP、Issue/PR；独立验证不等于发布授权 |
+
+当前可复现命令（实际执行前核对工具链和锁文件）：Node 24.16.0、pnpm 12.18.0，`pnpm install --frozen-lockfile --ignore-scripts`、`pnpm typecheck`、`pnpm test`。参考 Python/JS 资产按其自身 README/测试入口执行，独立保留原版本。main 的 [.github/workflows/sim03.yml](../../.github/workflows/sim03.yml) 只监听 engineering/sim03-http 与 codex/sim04 push；不能推断新 PR 受 CI 保护。M1 经授权后增加真实 workspace build/architecture-check 和合成 smoke 入口（名称候选，以实际代码为准），锁定依赖、Windows 执行、最小 CI 权限，检查失败能阻止交付；不修改 #10 封存验证通路。此轮未执行任何命令。
+
+成熟实践对照（2026-12-09）：[SQLite testing](https://www.sqlite.org/testing.html) 的崩溃、I/O、OOM 与恢复故障测试，支持在应用事务/receipt/journal 边界注入失败而非只测试正常提交；不意味着 SQLite 已替 WorkNerve 验证所有者、应用事务和实际 Windows 文件系统。[OpenFGA CLI](https://github.com/openfga/cli/blob/main/README.md) 支持独立模型测试，借鉴先定义授权正负预期、再测试实际执行；模型断言不能代替端到端缓存/撤权/历史交付检查。[Temporal TypeScript testing](https://github.com/temporalio/documentation/blob/main/docs/develop/typescript/best-practices/testing-suite.mdx) 的时间跳跃与测试环境支持确定性定时/超时场景；WorkNerve 使用可注入时钟和显式调度，不因此引入工作流平台，也不用虚拟时钟证明真实资源性能。上述为公开文档机制对照；独立会话另做固定源码级反向审查，不称已完成该审计。
+
+##### 6.7.2 现有验收 ID 的追溯（索引，不复制规范）
+
+下表是 §13.6.5 三组 XCON 的覆盖入口，全部 30 项仍以原逐项 oracle 为准；H1–5 仍以 §12 为准，FR/P2/EP 的正式预期只由原所有者维护。列出的 Issue 是既有承接候选，不表示激活或验收。
+| XCON / 主要行为 | DD 主审与联调 | 相关真实探针 / 正式门槛 | 任务入口 |
+| --- | --- | --- | --- |
+| 01–05 原子提交/重复/迟到/往返变化/依赖与隐藏范围 | DD01/03/05/06，DD02/04/09 | H3/H5；FR01/02/03/04/08/09/11/13；EP02/06/07；原 P2 变化 | #11/#13/#14/#17–19，#9 原回归 |
+| 06–10 撤权/恢复/混合 basis/覆盖/seen | DD02/03/04/06/07/09 | H2/H3/H5；FR08/09/10/11/13；EP04/06/07 | #13/#14/#17–20/#24–26 |
+| 11–15 核实/guard/激活/纠偏与并发 | DD01/02/05/08，DD03/04/06 | H3/H4；FR05/06/07/08/09/11；EP03/05/08 | #10–13 |
+| 16–20 撤权/崩溃/回滚/实例独立/恢复消费 | DD01/02/05/08，DD04/06/07/09 | H2/H3/H4/H5；FR06/07/08/09/10/11/13；EP05/06/07/08 | #11–14/#18–20/#24–26 |
+| 21–24 可信 caller/确认/幂等/取消与未知结果 | DD02/04/07/08/09，DD01/05 | H1/H2/H3/H4；FR06/07/08/09/10/11；EP04/05/06/08 | #11–14/#20/#24–26 |
+| 25–30 查询、分页、订阅、缓存与回执边界 | DD02/03/04/06/07/09 | H1/H2/H3/H5；FR08/09/10/11/13；EP04/06/07 | #13/#14/#17–20/#24–26 |
+
+不把 XCON 通过视为覆盖所有门槛：FR05/EP03 的未知平台 exact candidate 盲测继续由 #10/ED04 独立验证；FR12 需获准真实企业环境，EP01 需至少三个不同业务特征的真实公开平台，#5 及后续真实接入授权独立；FR13 原 P2 视觉、物理手势、完整 D/T/N/A/I/P/Q 及资源回归必须原样追踪，不能由工作台截图或 XCON 替代。FR01–13、EP01–08、H1–5 全部由以上索引与原专属门槛覆盖，但本索引不是执行结果。每个任务选择实际适用的逐项 ID，记录 N/A 原因，不靠测试数量计算完成率。
+
+##### 6.7.3 测试如何实际执行（复用 R-101 与 XCON 的原预期）
+
+统一测试 harness 行为要求，不要求新通用测试引擎。每个 case 具有 oracleRef、fixtureRef/version、初始事实与账号/permission/semantic basis、外部输入序列、明确 clock/barrier、触发真实 owner 入口、应有与禁止输出、清理及重启验证。业务预期先由 FR/SEM/C08/PER/CTX/XCON 定义，不读取目标数据库的输出生成预期。合成 fixture 可公开；#10 未见样本/隐藏 oracle 由独立域控制，Builder 不读取、不改用例、不获得预期或可反推出隐藏输入的反馈。测试 harness 只能在 test/dev 入口注入，生产不接受任意 fake actor、clock 或 provider。至少下列关键场景用于接手演练（不是新 FR）：
+- XCON-01/02：给定 R-101 原计划12-18，合法读单元提交 current=12-20；校验原计划、当前事实、单次事件、同事务 checkpoint/receipt；相同命令与 digest 重放返回原合法 receipt；改变 digest 拒绝。失败判据：漏/多 event、事实与 checkpoint 半提交、改写 originalPlan。
+- XCON-03/04/07/08：在 capture(B1) 后暂停计算，提交第二次改期后放行旧计算；不得覆盖当前 basis 或清新 dirty。提交后丢弃 wake，再以同一临时 DB 重启；从 durable 记录补偿或安全 reset。比较独立全量业务预期、合法投影和实际增量；不只比较实现调用次数。时间跳跃、不同源不可用、旧 delta 另按原 case 注入。
+- XCON-06/16/29：分别在抓取、事务入口、计算完成、准备 frame 与交付之前设置 barrier，可信路径撤权后再释放旧操作；区分已提交内部事实与未发外部内容。断言已知撤权后所有相关受管 query/receipt/cursor/cache/UI/Agent 新交付均拒绝，隐藏计数/关系/错误信息不泄漏，其他合法账号不受误伤；重授权新基线不复活旧句柄/伪实时。失败须停止受影响集成，不能仅标 UI 缺陷。
+- XCON-12–19：已核实错误触发局部 guard，批准 D2 不等于已修正；在 activation、correction、release 的各事务前后分别终止测试子进程，用真实临时数据库/合法回执恢复；断言当前 active generation、guard、case 与实际实例 closure，一次正确纠偏不伪造 business event，未知/其他实例不宣布恢复。不将模拟进程退出称 OS 断电；真实存储探针 H3 另测。
+- XCON-21–30：调用公开/可信入口而不是私有函数模拟通过，伪造 caller、confirmed、任意 handler、hidden sort、cursor、旧 stream、scope 切换与迟到回执均有负例；同时验证合法命令及明确获准空集能成功，避免全部拒绝的假通过。正常路径与负例至少各一个可故意破坏实现的检测例（例如关闭 fence 检查或丢弃 dirty，限测试分支），证明断言真的会失败；不得部署变异实现。
+- §22/FR13：用冻结 Atlas 原样及原 P2 的独立期望比较真实工程 Provider；500 行、滚轮/触控板、主题、抽屉、动效及原位变化；收集 render/long-task、CPU/RSS/IO、队列、延迟分布、重复 mount/dispose 等，原有阈值继续有效，无阈值的指标先记录实际基线和用户可感知限制再确认，不发明 SLA。测试数据和实际 reduced motion/attention 设置明确记录，不把配置禁用动效当通过。
+- V1 模型画像记录：仅在另获准实现时检查实际可信 attribution、数据包版本与 provenance、unknown、离线及禁外发；切换/缺少/错误画像不得改变主链模型选择、权限、任务调度、业务事实、用户提示或完成判定；采样关闭不影响主链。不新增 Matcher 或评测前置门禁。
+
+##### 6.7.4 工程任务退出与证据交付
+
+沿 AGENTS/FR 现有证据结构，工程任务的验收记录以对应 Issue/PR 为唯一入口；不另建重复进度系统。建议每个实际用例记录以下最小字段（可采用 Markdown 表或现有测试报告 JSON，不新增公有协议）：
+```text
+taskId / requirementRef / caseId / oracleRef@version
+designBaseSHA / implementationSHA / exactArtifactDigest(if applicable)
+environment: OS, Node/pnpm, SQLite, DSH, browser, dependency and fixture versions
+preconditions / test command or reproducible steps / clock-seed-barrier
+expected / prohibited outputs / observed results / pass-fail-skip-blocked + reason
+evidenceRef / cleanup-recovery result / limitations / reviewer / next action
+```
+记录结果应可追溯真实环境；不在 public CI/报告包含凭据、真实企业私有数据、隐藏 oracle。红线（安全/权威/数据丢失/原门槛被降低/伪造结果）失败不允许对应切片验收；临时环境或权限不足标 blocked，未执行标 not-run，不能 skip 后声称通过。可逆局部性能调整归工程；重大结构、权限、共享 ABI 或业务语义缺口转原所有者 ADR，保留失败证据、影响范围和独立切片进展。证据区分静态、历史参考、当前合成、当前真实及用户验收，不相互替代。
+
+M0 复现旧基准；M1 骨架只要求 §6.6.2 定义的可执行结构、拒绝未实现路径、真实装配/依赖负例、资源释放与旧回归，不要求所有业务功能；M2 首个纵向合成切片对原 oracle、XCON01–09 适用项和权限/失败路径；M3 各领域逐步落实 XCON/FR 并独立合流；M4 获准真实平台、H1–5、EP 全部证据，正式 FR/P2 仍单独用户验收。#10 在途独立盲测不因 DD12 或审核改变；#11–14/#17–20/#24–26/#5 依既有 Issue 前置和授权；骨架跨模块任务仍待确认范围与查重，#28/#29 治理/验证环境另轨，不默认激活。局部 probe/合成测试与完整任务 Ready 明确分开。
+
+##### 6.7.5 独立审核前的成果入口及初步 T-DoD 自查
+
+本文件为软件设计研究及候选的唯一专项入口：§11–13 SW 总体、技术选型、物理包及 DAG；§14–22 DD01–09（含 §21 纠偏、§22 开放空间/Atlas；模型画像与产品 Skill 细节定位各原章节）；§13.6.5 DD10 跨契约及 30 项 XCON；§13.6.6 DD11 M0–4；§13.6.7 DD12。本索引不替代 [文档导航](../README.md)、[领域权威](../README.md#2-理论专项)、[FR](../FIRST-RELEASE-GATES.md)、[EP/产品路线](../PRODUCT-ROADMAP.md)、[AGENTS](../../AGENTS.md)、[TRANSITION](../TRANSITION.md) 和 Issue。已确认/Reviewed/Proposed 与 Research 依各段明确状态；旧建议/后续描述不能覆盖 §13.6.6 用户确认的骨架先行方向。原图、样例和证据不删除。文件中的历史过程仍待独立审核后的资产收敛，不能把整份 research 当冻结规范。
+
+| TD | 自查状态（非最终 Pass） | 已有证据 / 审核退出条件 |
+| --- | --- | --- |
+| 01 | Open | 产品路线、FR、§11–13 目标；独立核对当前切片与第一大版本后续边界 |
+| 02 | Open | §13/14–22 责任、依赖及运行图；验证是否有更合理目标结构/重复权威/宿主假设 |
+| 03 | Open | DD01–10 端口、DTO、XCON、原契约；逐接口查明是否足以编译、联调及兼容，真实 SDK ABI/host 路由待实证 |
+| 04 | Open | DD01–10 时序、状态、故障及 §6.7.3；独立检验撤权、事务、时钟、恢复与资源约束 |
+| 05 | Open | R-101、XCON、异构 fixture 与源码研究；从外部项目独立寻找更强反例/替代结构 |
+| 06 | Open | DD12 与原 oracle、H/FR/P2/EP 索引；核查是否可执行、是否能发现错误、测试证据与预期分离 |
+| 07 | Open | §13.6.6 未决/依赖；逐个划分必须设计决策、可逆实现、技术 probe、后续范围；用户确认重大修订 |
+| 08 | Open | 本入口、真实 Issue/验收及固定提交；新会话不依赖聊天的独立接手演练、有效资产去重/引用/图检查及用户确认 |
+
+开放实证明确 owner 和退出：H1/H2 由 Host Bridge/Presentation/Authorization 对应 #24–26 证实实际宿主版本、可信身份与 UI-only/history 路径，失败阻断不合法交付；H3 由 Data/Transaction/Reactive 共享骨架及 #13/14 相关任务验证 SQLite/Windows/WAL、事务线性化、故障恢复与资源，失败触发拓扑复审；H4 由 Adapter/Integration #10/11 证实 exact ABI/制品隔离，未证不得执行；H5 由 Presentation/Perception #17–19 与 #14 验证 P2/并发真实性能；公开平台 #5/EP01–02 与企业 FR12 需独立获准；#10 盲测由独立域完成。具体 DDL/局部实现由工程在明确约束中收敛，若实证可能改变共享权威/契约/权限，受影响任务不得 Ready，记录判定门槛与替代方案。以上不将历史 T02–04 的正式退出状态撤销；T01/T05/T06 正式状态仍按原入口及 GOV-002。
+
+##### 6.7.6 下一会话：独立架构与工程就绪审计
+
+按用户要求，DD12 之后不继续编号扩展，固定含本节的 Git commit 作为待审输入；审计先锁定 SHA 和授权范围，读取 GOV-001/002/003、产品目标、现有代码、真实 Issue/PR 及专项索引；不依赖原会话结论。先从业务目标独立推导合理总体架构，对照免费开源可审计的实际项目源码、固定 commit/官方资料与机制/失败案例；不以热度、同名模块或原设计沉没成本决定方案。再按 DD01→DD12 逐项详细审查职责、技术与代码落点、接口/数据/算法/时序、依赖/安全/异常、复用、测试预期、工程自主范围；每个 DD 模拟从实际任务到实现、联调、故障和验收，给出具体缺口及引用。至少用一条纵向 R-101 和一条撤权/纠偏反例做跨模块推演。发现结构性问题按 GOV-003 比较延伸、拆合、替换、复用的可行方案，用户确认前不改已接受契约；不重开无重大反例的已退出领域。
+
+审计每项给出 evidence、反例、影响范围、owner、处理方案、复审条件及可独立实施切片。使用描述性分类 Ready（须同时具备工程依赖和独立授权才正式 task ready）、Probe Required、Design Gap、Architecture Risk、Deferred；这些是审计分类，不替代 AGENTS 任务状态。独立 Codex 可另行仅凭固定仓库输出实施计划或在授权下验证；新 ChatGPT 会话不是实际独立运行证明。最终在原权威文档修正、核对图源及渲染/引用、去重、统一状态，逐 TD Pass/Open/N/A 及用户确认后才可正式退出；不要求所有技术 probe 先完成，但若影响重大设计则对应范围保持阻塞。已有授权工作继续。
+
+本轮仅完成 DD12 设计候选及静态自查；未实际运行代码/CI、独立 Agent、Mermaid 渲染、真实 DSH/企业、公开平台或性能/隔离测试；未创建或修改 Issue、任务状态、授权、代码和发布门槛。正式软件详细设计退出及工程就绪结论等待独立审计和用户确认。
+
 ## 14. DD-01 数据内核与持久化详细设计（Reviewed / working baseline，2026-12-08）
 
 **DD-01–04 阶段审阅结论（2026-12-08）：** 用户明确表示“没有问题 上面以及前面的01-03的这些暂时没有看出问题”。据此记录四项详细设计已审阅、当前无异议，作为 DD-05 及后续联合设计的工作基线（Reviewed / working baseline），不再重复开启已审阅的架构讨论，除非出现跨域冲突、反例或工程证据。此状态保留用户“暂时”的限定，不等于最终冻结或 GOV-002 Theory Complete；不把 SQLite/驱动、Effect、TanStack DB、运行拓扑、最终 DDL/ABI/预算等待实证事项自动批准，也不将尚未执行的测试记为通过。现行产品范围、rc.2/C08、PER/CTX/T05/ED、Atlas、FR/P2/EP 与任务授权均不变。下一步 DD-05 Adapter Runtime；DD-10 联合审查再逐项复核 TD-01–08、接口一致性与工程交接条件。
