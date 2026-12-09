@@ -34,7 +34,7 @@
 | 用途 | 入口 |
 | --- | --- |
 | Agent 协作、授权、交付 | [AGENTS.md](../AGENTS.md) |
-| 现行工程任务 | [CODEX-TASK-01](CODEX-TASK-01.md)、[GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) |
+| 现行工程授权及准备 | [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues)、[J06 / J04](research/SOFTWARE-ARCHITECTURE.md#j06)；[CODEX-TASK-01](CODEX-TASK-01.md) 为 #4 已验收历史规格 |
 | 迁移及复用边界 | [TRANSITION](TRANSITION.md) |
 | 工程能力建设指导 | [AGENT-ENGINEERING](AGENT-ENGINEERING.md) |
 | 历史原始交接 | [ENGINEERING-HANDOFF](ENGINEERING-HANDOFF.md)、[archives](../archives/)、[历史完整性清单](engineering-transition-1.0.SHA256SUMS.txt) |
