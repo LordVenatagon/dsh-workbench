@@ -117,10 +117,12 @@ src/sim03/ src/sim04/    # legacy reference until replacement proof and approval
 
 **B. 共享骨架交付（一个工程基础包候选，归 #2；不按模块新增 Issue）**
 
+**开工前准备与实际工程的边界（Final Readiness，2026-12-09；交接解释，不新增授权或验收）**：本轮文档/仓库准备只固定现行设计入口、F1–F5 及适用 TD 的决策和实证阻塞、保护 #10/PR21、确认依赖目标及候选、贡献/安全基础和工程范围；许可证、成员治理及需要用户决定的事项按各自路径处理。开工前不要求新 lock、Nx、Syncpack、完整生产构建、真实宿主、持久化或全部业务实现提前完成。M0 在获准后执行基准保护、实际工具链/制品可用性、历史原回归与隔离前提核验，产生可定位记录；M1 交付单一可执行工程骨架、实际 package exports/owner ports、lock/build/CI/真实 import graph、合成授权 query 及拒绝/取消/局部失败/关闭/重启。实际初始版本若不满足兼容/安全必须按既有备选及失败出口处理，不能改变重大契约或宣称真实生产能力可用。现有 `structure.test.mjs` 仅有限静态 regex、手列 exports 与生命周期探针，无法覆盖 side-effect import、re-export、alias、动态加载、bundle 或实际跨包解析全部路径；M1 必须以实际源码解析及正反例门禁取代/增强，不能将其当完整依赖验证。M1 并非完整 M2 R-101 业务实现，R-101 首个纵向切片按后续 J04 合流验证；#10 保持独立，F1–F5 尚未批准前不由工程自行选择重大结构。
+
 | 骨架交付 | 可执行退出证据 | 不得冒称完成 |
 | --- | --- | --- |
-| M0 baseline | 固定 SHA、隔离分支、锁定依赖、原 typecheck/test、schema hash、#10 冻结保护及环境记录 | 未运行不声称通过 |
-| M1 workspace | Windows 干净 checkout/锁定安装、所有实际包类型检查/构建、明确 public exports 和 backend/client 分图 | 非真实 DSH 兼容 |
+| M0 baseline | 获准后固定设计 SHA、隔离分支、核实目标环境及候选制品；按各固定历史 checkout/旧锁复现适用原 typecheck/test、schema hash，保护 #10，记录当前无新 lock 的事实和环境/失败证据 | 未运行不声称通过；不提前要求完整 M1 新 lock/业务实现 |
+| M1 workspace | 目标补丁及依赖经核验后生成审核单一根 lock，Windows 干净 checkout/锁定安装、所有实际包类型检查/构建、明确 public exports 和 backend/client 分图 | 非真实 DSH 兼容 |
 | M1 module composition | 合成 harness 启动→fixture authorized query→unsupported/局部失败→取消/关闭→重启；无生产默认 mock、无真实网络/模型 | 非生产授权/SQLite/完整业务 |
 | M1 architecture gates | 实际解析依赖和 bundle；正例通过，故意逆向 import、SDK/private DB、client/backend、oracle/生产依赖违规被拒 | 静态门禁不是隔离 |
 | M1 continuity | SIM03/04 原测试、唯一 schema 及原独立 oracle 对照；禁止改 expected 使新实现通过 | 非所有 FR/XCON 验收 |

@@ -149,5 +149,7 @@ H/DP 只阻断受影响的真实能力，不应阻断已获授权且不依赖它
 | TD-07 | Open | F1–5 尚未批准、H/DP 分类和失败出口已列，未将设计风险交工程盲猜 |
 | TD-08 | Open | 本索引/图/任务/边界/验收已提供；独立 Agent、完整图渲染/fragment 与历史归档核验未完成，用户确认后仍须记录实际独立接手或诚实的静态限定 |
 
+**Final Repository & Engineering Readiness 静态核查（2026-12-09）**：起点 `c73547aceadbed59e019b9c476e2af447e558a54`，迁移与开源基础提交 `526daed2931f9508cec350126287d71aa93a6fb3` / `add26e7d32ec58f4f8f1d3e0e9e6305d192206ac`。J06 已迁至正式架构目录；八个软件设计卷的 98 个 Mermaid 图源逐块原样对照，DD01–12 显式 ID 均在，原路径保留 205 个兼容锚点。对 add26e7 的 17 个导航/设计/贡献/安全 Markdown 文件静态核验 513 个本地目标、其中 233 个可在同一批解析标题/显式锚点的 fragment，无缺失；另 16 个 Adapter/契约/交接历史与现行 Markdown 文件的 249 个相对目标无缺失。此前 14 个领域/路线相关文件的相对目标检查亦无缺失。上述是限定正则、Git tree、GitHub 风格标题近似解析的静态证据，不等于浏览器跳转、所有相对/外部链接、Mermaid 渲染或独立 Agent 验收；历史图全覆盖尚需核实。F1–F5 保持待用户联合确认，TD02/03/06/07/08 保持 Open。M0/M1 与正式开工边界见 [J04 B](ENGINEERING.md)；本轮没有安装依赖、运行构建或实测目标宿主。
+
 T02–04 原 Theory Complete 不变；T01/T05/T06 逻辑已确认、正式退出仍由各原所有者关闭。P01–P03、独立接手方案与此前审计细节见[固定历史 J06](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/research/SOFTWARE-ARCHITECTURE.md#j06)。未实际运行独立 Agent、完整 Mermaid 渲染、全部历史图覆盖或目标环境验收；文档整理不改变上述判定。工程实施、任务状态以 [AGENTS](../../../AGENTS.md)、[GOV](../../DEVELOPMENT-GOVERNANCE.md) 与 [Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) 的实际授权为准。
 
