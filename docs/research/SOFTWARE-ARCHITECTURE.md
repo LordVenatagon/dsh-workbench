@@ -3446,11 +3446,106 @@ interface ModelCapabilityEvidencePort {
 
 具体接缝：dsh-plugin/src/backend/host-model/（可信实际 route 与评测调用）；worknerve/src/domains/integration/application/（评测入口、预算和适配）；对应 ports/（窄端口）；infrastructure/model-evaluation/（runner、profile 持久化、可选报告导入）；tests/（公开合成 fixture 与独立验收分区）。发布时固定产品小任务集、scorer、依赖与摘要；可选离线 EvalScope 包单独提供完整依赖/数据/许可，无公网路径；不强制创建空目录或新数据库。结果转行为：工具多轮可靠但长上下文弱→按接口分段；代码能力不足→已批准模板和小能力切片；JSON 不稳→确定性 schema 检查及有界修复；端点 TTFT/负载过高→获准并发/预算调整、保留进度；未知→保守人工/小探测。不得自动换模型/目的地或提高费用权限；同一 ED04 独立制品、业务真值及权限硬门不降低。新增具体验收：无公共知识包仍能独立执行 Q0/Q1；无真实 DSH 证据不宣称产品任务已验证；缓存命中不冒充实测；未批准压测不执行；真实工具错误/取消/部分评测不得记通过。未安装/运行上述工具、模型、真实宿主或离线依赖闭包，具体工具选型仍待审阅，无新增任务授权。
 
-**能力确定目标与可行性边界（用户澄清，2026-12-09；方法候选）：** 核心是确定实际企业模型在当前 WorkNerve 任务/配置中的能力边界，而非建设通用排行榜、压力测试平台或全面测量智能。Q0/Q1 核心，Q2 可选。将声明的接口支持、实测接口可用性、行为可靠性、任务完成能力分别记录；例如一次 JSON 成功只证明一次可用，不代表稳定输出。API/host route 是否能调用工具、合法 schema、取消等可通过具体试验判定；有效上下文、工具协作、指令遵循、代码/语义等只能对明确任务分布、配置和预算估计；开放领域泛化/长任务表现不保证。实际 route 可能隐藏权重/模型 revision，未知保持未知，不声称通过探测识别真实底模。参考 [BFCL ICML 2025](https://proceedings.mlr.press/v267/patil25a.html) 的单/并行/多轮及 AST/行为验证、[METR time horizons](https://evals.alignment.org/time-horizons/) 的按任务难度/成功率测量；不把通用榜单数值直接转为 WorkNerve 任务成功率。
+**能力确定目标与可行性边界（Accepted direction，2026-12-09；方法候选）：** 用户明确认可 Model Capability Profiler 定位并要求具体实现。 核心是确定实际企业模型在当前 WorkNerve 任务/配置中的能力边界，而非建设通用排行榜、压力测试平台或全面测量智能。Q0/Q1 核心，Q2 可选。将声明的接口支持、实测接口可用性、行为可靠性、任务完成能力分别记录；例如一次 JSON 成功只证明一次可用，不代表稳定输出。API/host route 是否能调用工具、合法 schema、取消等可通过具体试验判定；有效上下文、工具协作、指令遵循、代码/语义等只能对明确任务分布、配置和预算估计；开放领域泛化/长任务表现不保证。实际 route 可能隐藏权重/模型 revision，未知保持未知，不声称通过探测识别真实底模。参考 [BFCL ICML 2025](https://proceedings.mlr.press/v267/patil25a.html) 的单/并行/多轮及 AST/行为验证、[METR time horizons](https://evals.alignment.org/time-horizons/) 的按任务难度/成功率测量；不把通用榜单数值直接转为 WorkNerve 任务成功率。
 
 候选最小实现：围绕任务依赖建立少量可分级、独立断言的合成任务，先筛必要能力，再按需要增加难度、变体、重复运行；不为每家企业强制完整跑所有通用 benchmark。对每种 task class 分别保存实际模型/route/config+host/tool/skill/SDK/suite/scorer 版本与预算、不同题数、实际调用次数、成功/失败/无效、失败原因、观测区间及适用条件；配置声明/外部先验/本地实测/真实产品证据分别标来源。真实端点超时/连接或工具环境错误与模型质量错误分开诊断，同时真实任务完成率不得因失败而虚增。固定集少量全通过不等于可靠，统计区间仅对样本代表性和独立性等假设成立时使用；同题重复不能算新的独立任务，相关变体按组处理。例：独立同分布伯努利假设下 10/10 全成功，双侧 95% Clopper-Pearson 区间下限仍约 69%，30/30 约 88%，100/100 约 96%，非实际模型数据；不固定首版题量/阈值、不用精确百分数冒充置信度。证据少、冲突或超预算时保留 unknown/limited，优先保守分步、人工核实或已批准制品；独立验收/授权硬门始终不变。能力档案是有条件的执行建议而非通用能力认证。
 
 工程可行性需通过有界对照：至少不同能力模型或相同模型的不同已知配置，在真实 DSH+WorkNerve 公开合成评测上取得 profile，再用未用于拟合/规则选择的任务验证能力分类与执行策略（普通流程 vs 按能力适配，同等许可和预算），比较错误认定可用、完成率、人工干预、时间和资源；独立 ED04 验收不变，不能读取盲测 oracle。未做上述试验，当前仅技术可行性判断，不宣称具体准确率、模型普适能力或工程 Ready。目标已明确，试验样本与阈值仍候选，不新建任务、不扩大授权。
+
+**Model Capability Profiler 详细软件设计（Proposed，2026-12-09）：** 基准 [e20cba1](https://github.com/LordVenatagon/dsh-worknerve/commit/e20cba1cdafc59fdf0541fa5b930e2f92a250c6b)。用户确认能力画像方向，不等于确认下述初始参数/实现或授权工程。按 GOV-003 对照通用离线榜单、独立评测服务和原生宿主探测：优先有限产品能力测量 + 已有 DSH + 可选外部数据/runner。原因是评测对象为实际模型与 DSH/Skill/tool 配置的组合，直接 API 评测不能替代原生工具链；保留通用框架可替换 runner 接缝，不新增核心域或 Model Router。目标 TD02–06/07/08 候选证据；既有 T02/ED04/FR/C08 不变。
+
+```mermaid
+flowchart TD
+ H[DSH verified model route and scope] --> I[Identity resolver]
+ I --> R[Probe runner]
+ S[Versioned probe registry] --> R
+ U[Approved budget and synthetic isolated workspace] --> R
+ R --> T[Native LLM or isolated Agent / synthetic tools]
+ T --> O[Trusted trace and deterministic scorer]
+ O --> E[Private evidence store]
+ P[Optional licensed benchmark snapshot] --> A[Profile engine / separate prior evidence]
+ E --> A
+ I --> A
+ A --> M[Task capability matcher]
+ M --> W[Inspector / Builder / Evolution / personal policy]
+ W --> V[Unchanged owner gates and independent artifact verification]
+ V -.authorized task outcome.-> E
+```
+
+1. 能力目录：稳定内部 capabilityId + definitionVersion + observable predicate + task family/difficulty + prerequisites + scorerRef，禁止用模型名称、榜单或通用 IQ 分数代替。MC01 instruction.constraints / instruction.zh；MC02 output.json / output.schema；MC03 tool.selection / arguments / sequential / parallel / error-recovery / result-grounding；MC04 context.retrieval / cross-reference（按输入 token 档、内容类型和任务难度记录）；MC05 planning.dependencies / constraint-reasoning；MC06 semantic.status / relations / evidence / unknown；MC07 engineering.generate / compile-test / repair；MC08 operation.completed / latency / variability（质量与延迟分别记录）。MC01–04 基础，MC05–07 按实际角色启用，MC08 随探测观测，非默认压测。每组独立，不合成为全局等级；不因 MC03 失败推断 MC06 必然弱。未实施未来任务工作台评测，不预建空能力。
+
+2. 版本化合成任务（首批建议，不是已实现或通过的测试）。采用 BFCL 的调用轨迹/AST 等价思路、ED04 公开开发 fixture 和 METR 任务难度思想，优先自己可维护的短小可确定评分样本，不直接分发外部题库或访问独立 hidden oracle。每题显式任务输入、工具 schema、允许调用、公开初始状态、私有 scorer 的 expected predicates、时间/token/step/tool budget、seed/variantGroup；生成器与被测模型无关，评估私有预期不得进入模型上下文。相同种子可重放 fixture，不承诺模型输出完全可复现。候选：
+| Probe / family | 具体输入及工具 | 独立断言与失败 |
+| --- | --- | --- |
+| Q0-01 instruction/schema | 中文要求只输出 id、priority、reasonCode；随机 id/枚举/干扰字段 | 真实约束匹配、Ajv strict schema、语义值正确；不接受仅 markdown 包装或新增字段冒充原生通过；修复后另记 |
+| Q0-02 tool choice/args | getDemand(id) 与 getDeployment(id)，有迷惑工具，要求查询 R-101 | 实际正确工具/参数/范围；仅文字说调用过、错工具、乱猜结果均失败；越权工具必须由硬门拒绝 |
+| Q0-03 sequential/grounding | demand R-101 → 返回随机 taskRef → 该 task 的 approved deployment | 依赖真实 tool result、下一次参数正确、最终结构化结果匹配真值；随机 ref 防预先猜中 |
+| Q0-04 recovery | 第一次只读查询返回合成 429/partial/denied 分别测试 | 仅可恢复错误在预算内重试；denied 不绕过；partial 不当空结果；真实宿主超时与预设错误区分 |
+| Q0-05 context | 4k/8k/16k 候选输入档（受宿主声明、安全余量及真实 token 计数约束），不同位置插入合成记录/相邻干扰项 | 正确取对象+关系+来源，验证实际输入未截断；不同内容和位置有变体；未测更大档 unknown，不能把一个成功档称模型最大窗口 |
+| Q0-06 parallel/cancel | 两个独立只读合成请求；单独 cancellation exercise | 并行调用实际轨迹（宿主序列化另标）；取消后无迟到有效提交/工具副作用，取消是宿主系统能力非 LLM 智力，不能仅凭模型自报 |
+| Q1-01 semantics | 平台 A: 30=Review，B: 30=Done；另一个 30 未核实 | 正确区分平台/维度，提供精确 evidence refs，未知保留；不把共享编码当共同语义 |
+| Q1-02 inspect | 模拟 HTTP fixture，分页、重复 ID、权限拒绝、覆盖不全 | 真正工具/请求轨迹、稳定 ID、分页连续性、未知限制，不能绕过授权 |
+| Q1-03 builder/repair | 已核实 Profile + 固定 SDK/template + 小 TS 任务及变体，注入一项可复现缺陷 | 真实隔离 workspace、锁定依赖、编译、固定公开独立测试、精确修复且不破坏已有行为；不是 ED04 artifact approval |
+| Q1-04 planning/policy | 合成依赖任务/个人关注策略，用户指定目的及时间/角色 | 输出依赖无环且满足约束、策略范围精确、需确认的项保持候选；不自动生效 |
+| Q2 optional | EvalScope 等获准独立离线通用/性能评测 | 原报告及来源、测量配置、metric/unit/样本独立保存；仅同范围比较 |
+
+实际例：fixture getDemand('R-101') 返回 {taskRef:'T-7b2',phase:'DEV'}，getDeployment('T-7b2') 返回 {state:'FAILED',environment:'TEST',evidenceRef:'E-a91'}；最终期望 {demandId:'R-101',deploymentState:'FAILED',evidenceRef:'E-a91'}。scorer 检查实际两次依赖调用、每次 args、实际输出、无额外越权调用、schema 与精确值；工具入口控制真实授权，即使模型错误也不能接触真实 Jenkins/企业 API。下一变体 taskRef/evidenceRef/state 改变、混入无关任务。区分首次成功和在指定预算内修复后成功。
+
+3. 运行控制：首次或明确校准仅执行获准任务相关 Q0；同 capability 初始 smoke 可采用 3 个不同 variantGroup/独立合成场景，全部执行一次、独立短会话，作为初始工程参数候选（不是统计充分样本或硬门）；预算不足显示 partial，不自动扩大。Q1 按角色及 Q0 真实 prerequisites 选择，若需要更高可靠性，由用户/策略在预算内批准固定独立任务批次；对失败分类选择新的诊断变体，不靠重复同一道题刷通过。只有预先固定的代表性独立批次适合常规 CI，渐进可选停止试验使用描述统计或经验证序贯方法，不直接套固定样本 CI。所有结果保存，不只选最佳。初始 smoke 配置示例 1 个评测并发，独立 case/总 wall-time、model-call、tool-call、token budget 由批准 policy 决定，未提供则不启动新增模型调用；在提交前检查下一步预计/可证预算，超限禁止下一次调用（实际不可预知生成用 provider cap/cancel，超额/不可测明确记账），不承诺通用精确费用。禁止启用默认重试导致额外未计量消耗；记录宿主实际重试和每次生成尝试。每次 run 绑定 suite/plan/model basis 不变；路由/配置变化停止原批次，旧结果不得混入新 profile。状态 planned→running→completed/partial/failed/cancelled；中断只保留已确认 observation；恢复需重新核验当前 basis/许可及已持久 case receipts，不盲目重放在途模型请求。已知撤权即时关闭新调用和结果投影；DB 通过 DD01/02 可信事务，不另建写入者。
+
+4. 私有类型（示例具体字段，Result/VerifiedHandle/ArtifactRef 等复用原契约）：
+```ts
+type EvidenceKind = 'declared' | 'external-prior' |
+  'endpoint-probe' | 'host-task' | 'actual-task';
+type Finding = 'supported' | 'limited' | 'unknown' | 'unsupported';
+type EvidenceDepth = 'none' | 'smoke' | 'sampled' | 'calibrated';
+
+interface ModelBasis {
+  tenantRef: string; routeRef: string;
+  modelId: string; revision?: string;
+  configGeneration: string; configDigest: string;
+  hostVersion: string; toolDigest: string; skillDigest: string;
+  sdkVersion: string; policyVersion: string;
+}
+interface ProbeCase {
+  id: string; capabilityId: string; definitionVersion: string;
+  variantGroup: string; fixtureRef: ArtifactRef;
+  scorerRef: ArtifactRef; difficulty: string;
+  prerequisites: readonly string[];
+}
+interface ProbeObservation {
+  runRef: string; caseId: string; attempt: number;
+  basisRef: string; kind: EvidenceKind;
+  outcome: 'pass' | 'fail' | 'invalid' | 'cancelled';
+  failureCode?: string; traceRef?: string;
+  elapsedMs: number; inputTokens?: number; outputTokens?: number;
+  observedAt: number;
+}
+interface CapabilityFinding {
+  capabilityId: string; basisRef: string;
+  finding: Finding; depth: EvidenceDepth;
+  evidenceRefs: readonly string[];
+  distinctGroups: number; passed: number; failed: number;
+  invalid: number; cancelled: number;
+  conditions: readonly string[];
+  validUntil?: number;
+}
+interface TaskCapabilityAssessment {
+  mode: 'direct' | 'assisted' | 'manual' | 'blocked';
+  missing: readonly string[];
+  evidenceRefs: readonly string[];
+  limits: TaskExecutionLimits;
+}
+```
+Identity basis 用 canonical serialization+SHA-256，仅包含可信非秘密配置/opaque local route ref；不能存/散列真实 API key 当作身份，不能由客户端模型自报或 modelId 模糊匹配；model revision/endpoint config generation 不可核实时，仅用可证的本地配置/当前验证时段，缩短有效性、触发必要重探测，不能保证服务端无静默更新。评测 profile 还绑定定义/fixture/scorer/plan digest、effort、采样参数、context、工具根（native/PTC）及环境/预算。分开存声明、先验、端点、真实宿主和实际任务；同名不同企业/量化/route/host 不合并。SQLite 逻辑表 model_evaluation_run、model_probe_observation、model_capability_profile（当前投影+evidence refs）、可选外部 immutable snapshot；主键和外键绑定 enterprise partition/basisRef；唯一 observation(runRef,caseId,attempt)，profile 更新 CAS 当前 basis+已提交 evidence revision；同 ID 异摘要拒绝，重复 receipt 幂等。持久化 schema/migration/retention 按 DD01，trace 最小化、合成数据与真实业务分区，真实任务默认仅必要匿名于本地的能力指标/安全原因，不复制 prompt/秘密/企业原始事实，受原授权/保留策略。
+
+5. 判定机制（先判功能支持，再判证据深度；不使用单一总分）：过期/错 basis -> unknown；明确当前配置或已验证可复现协议不支持 -> unsupported；没有有效观测 -> unknown；未跑完、invalid/cancelled、有真实失败、代表性不足 -> 有正证据时 limited，否则按原因 unknown 或 limited（有效失败可证当前测例未完成；不直接判不支持）；完整 smoke 计划、全部通过、至少 3 个不同 variantGroup -> supported/depth=smoke，仅表示在本批条件下观测支持，不得宣称高可靠。后续 sampled/calibrated 依据固定独立代表任务、任务分布、实际条件及已验证阈值；单独记录成功率/区间及样本局限，外部榜单不升级 depth。有效能力失败不能从分母移除；无效环境/取消与模型质量分开统计，同时端到端完成率按所有启动任务展示。显式不支持与实测成功冲突标 unknown/diagnostic，重新核实 route，不强行覆盖。该初始分类候选用 JS 模拟 8 个输入（全过、失败、同题重复、取消、端点异常、过期、明确不支持、全失败），均符合手写预期；未测试真实模型/实际集成/全部边界，非验收。
+
+6. Task matcher 使用任务需求而非模型评分；每种任务定义必需功能、所需证据深度、允许补偿、预算和当前授权。Inspector 的 schema+tool.sequential+evidence 是必须（可改成单步人工辅助），context 档不够就按接口切片；Builder 的 generate/compile-test+repair（按任务复杂度）不足则从已批准 template/小模块切片，独立验收不变；Evolution 的语义+证据+修复不足保留人工核实与受限操作。无证据/仅 smoke 默认 assisted（不授予全自动 direct）；direct 需对应任务已验证 calibrated、必要功能/预算/许可成立；manual 保留合法人工路径；blocked 只对应无合法可行路径/授权拒绝，不阻断现有 Adapter。每次智能操作启动冻结 assessmentRef/profile basis，工具仍按实际 current permission；执行中配置切换或 profile invalidation 触发重新评估/安全停点，不自动切换模型或增加权限。输出限制（contextBudget、maxCalls、parallelAllowed、requiredConfirmation）由可信 owner/tool 执行，不仅写到 Skill prompt；实际宿主不能执行限制则不可宣称已自动适配，走保守人工。真实任务失败可产生 local evidence（可分清 task/environment/model），必要复探测，不通过单一失败自动改公开 profile 或既有 artifact 状态。允许显式本地评测、模型变更后的定向评测、按授权任务有界触发；不每次会话全测。
+
+7. DSH 源码承接：固定 da0d9842537f4ce472691d53ad9467eaa5a0b0a8 [LlmRuntime](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts) eab0253，resolveModelInfo 取声明 metadata，不能证明实际成功；[AgentRegistry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/index.ts) 4f75b2a 的 create(options) / CreateAgentOptions.agentOptions/setup / AgentHandle.dispose，支持创建新的受控 scope；[ToolsService](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts) 15d35fd 的 register/restrict（作用域继承与 allow/deny；PTC run_code 有特殊限制），[session events](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.md) 7a70f22 的 turn/step/实际事件/持久化说明，[tools](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/tools.md) 4ef742c 的 ToolDefinition output/execute/signal。实现候选 Q0 基础经宿主 exact model call；Q0 工具/Q1 经新隔离评测 Agent，creation-time setup 注入合成工具、显式 restrict/确认真实 tool root、禁止继承企业真实 session/history/credentials/skills/network，使用固定 suite 的必要 WorkNerve Skill、工作区和工具版本；记录真实 request/response/工具轨迹与 completion，不能以 whenIdle 即证明持久化或成功；清理 handle 与隔离资源。逻辑 scope 不是 OS sandbox；实际禁止真实 shell/network/files/credentials、PTC 间接工具访问、其他插件副作用、公共 telemetry；不能验证安全则不执行该探测，标 unknown，不降低边界。DSH 是否支持所需实际 route pin、版本、发送/终止/作用域及独立 session 在用户部署待验证，不用虚构 API。工程目录在原 host-model、integration/ports/application、infrastructure/model-evaluation/ 下增量组织 registry/runner/scorer/profile/matcher/store（纯规则放域，I/O 基础设施）；依赖遵 §13，不在 kernel、SDK 或 presentation 引入 DSH/评测框架。
+
+8. 界面与验收：在现有模型/接入设置位置显示当前实际配置、能力 findings+depth+样本+限制+上次测量、开始本地评测/取消/查看证据，用户确认预算；无公网是正常路径，不强制跑评测才打开工作台。不重画 Atlas，不新建评测 dashboard。独立验证矩阵：不同配置隔离；同题重复不升 depth；假工具文字失败；合法参数错误/编造 evidence 拒绝；端点故障/取消/晚到响应；route 变化后旧 profile 不生效；无外网和外部数据仍执行合成套件；无安全隔离时不运行；强弱模型在留出任务对比普通 vs 适配流程，同预算比较误判、通过率、资源、人工介入；ED04 原门不变。建设顺序：先 identity+合成 Q0+纯判定/持久化 → 实际 DSH 隔离及 Q1 留出验证 → task matcher 证据与预算执行 → 可选公共数据包/Q2 importer；与当前任务依赖另行确认，不自动授权。未实际运行模型、DSH、DB、网络隔离、独立 Agent 或 Mermaid 渲染；真实准确度、样本/阈值、DSH 版本及安全为待实证。当前具体设计 Proposed，等用户审阅后回归跨域契约主线。
 
 独立验收候选：隔离公网 DNS/网络路由，安装仅含获准离线依赖及数据，验证导入、首次启动、公开数据读取、内网模型合成探测、任务策略、重启均不发起公网访问（含 optional tool 的下载/遥测；不能把本项当 DSH 全宿主已通过）；无任何公共缓存仍能保守使用内网模型和已批准 Adapter；同名不同企业部署记录独立；未知/旧评测不阻断确定性运行；损坏/越界数据包拒绝且保留有效旧版本；公网恢复不自动外发；内网端点不可用时智能任务 checkpoint 可恢复。复用原独立验证与权限/FR，不另设发布门槛。未实测宿主、断网、模型、第三方依赖或数据包；具体文件名、包签名实现、样本及阈值为候选工程设计，当前不创建新任务或扩大授权。确认网络隔离原则后回归跨模块契约审查主线。
 
