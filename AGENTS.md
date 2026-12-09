@@ -36,7 +36,7 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 
 ### 任务入口
 
-- 当前正式工程入口：`docs/CODEX-TASK-01.md`（Engineering Transition + SIM-03 HTTP 最小垂直切片）。当前仍以 Adapter 为重点。
+- 当前实施授权以 [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues)、用户批准及 [统一软件设计 J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06) 的边界为准。`docs/CODEX-TASK-01.md` 是已验收 #4 的历史规格，不是当前开工指令。#10 保持原独立验收轨；M0/M1 为待授权候选。
 - 后续任务使用仓库内版本化任务文档或 GitHub Issue。同一任务只设一个权威入口，其余位置链接引用。任务应包含稳定 ID、上级业务及关联任务、基准 commit、目标、允许范围、禁止事项、依赖、执行者、验收条件和交付证据。只有需要独立管理、分责或验收的子任务才建 Issue。
 - 不把整个 roadmap 当作本次开发指令，不因看到未来设计自动扩展实施。未获批准的架构审计建议仅为候选。
 - 新会话以仓库内容恢复项目状态；先确认任务是否已有实现分支/PR、是否已完成或被替代，避免重复开发。若只有本地修改，明确说明对话侧不可见。
@@ -78,8 +78,8 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 先阅读 `README.md`（英文镜像 `README.en.md`）、`docs/PRODUCT-VISION.md`、`docs/PRODUCT-ROADMAP.md`、`docs/ADAPTER-ARCHITECTURE.md`、`docs/BUSINESS-CONTEXT.md`、`docs/INTEGRATION-LIFECYCLE.md`、`docs/FIRST-RELEASE-GATES.md`、`docs/TRANSITION.md`、`docs/CODEX-TASK-01.md`、`baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md` 和冻结前端的两份规范；源资产只读。`reference/` 是参考实现，不是生产模块。`archives/` 是历史归档，不要将旧版本混合导入。模拟测试只使用合成数据。
 
 - 产品愿景与路线补充总体能力和阶段边界；Architecture Baseline 1.0 管未被正式替代的架构原则及第一代约束。Atlas 4.5.6 原件只读，作为产品意图、能力覆盖与体验对照基线；现行视觉/交互演进遵 [产品路线的 Atlas 替代原则](docs/PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09) 与 [FR/P2 映射](docs/FIRST-RELEASE-GATES.md)。不要求逐像素或固定实现复现，不允许能力缩减、体验退化、静默取消 P2；重大替代验收待用户确认。Chrome 119 专项已取消。不修改冻结 HTML、历史证据或 #10 固定验收域。
-- 当前主要建设 Adapter；继续 CODEX-TASK-01 与 S0–S10，不因长期路线自行扩大实施范围。需求、任务、会话、会话内子任务是观察维度，不是固定数据树。完整 L2–L4 UI 与授权业务操作尚待独立设计，不属于当前任务；宿主能力必须实证。中英文 README 同步维护。项目及模块名称遵循[产品愿景](docs/PRODUCT-VISION.md#产品定位)。
-- 第二轮架构补充已确认总体方向：七层逻辑职责、Adapter 四平面及实例生命周期、关系解析、独立 Builder 验证、Context 契约与集中发布矩阵。不是新一轮全量开发授权；继续当前 SIM-03。未来执行模型及具体 API、制品格式、部署和性能阈值待验证/ADR。交付证据按适用 FR ID 及原 G/P2 项记录，不提前宣称发布验收。
+- 当前优先 Connected Perception；S0–S10 原验收继续追踪，正式工程路线见 J06/J04。#4/#9 已验收，后续仅执行明确授权范围，不因长期路线自行扩大实施范围。需求、任务、会话、会话内子任务是观察维度，不是固定数据树。完整 L2–L4 UI 与授权业务操作尚待独立设计，不属于当前任务；宿主能力必须实证。中英文 README 同步维护。项目及模块名称遵循[产品愿景](docs/PRODUCT-VISION.md#产品定位)。
+- 第二轮架构补充已确认总体方向：七层逻辑职责、Adapter 四平面及实例生命周期、关系解析、独立 Builder 验证、Context 契约与集中发布矩阵。不是新一轮全量开发授权；SIM-03 已验收，保留其回归证据。未来执行模型及具体 API、制品格式、部署和性能阈值待验证/ADR。交付证据按适用 FR ID 及原 G/P2 项记录，不提前宣称发布验收。
 - 协议 rc.2 尚未正式冻结；变更须记录 ADR、兼容性及回归。保留原始语义、事实证据、稳定身份、未知状态、正式时间线；本地辅助不得覆盖企业事实。模型不得逐次参与确定性同步。
 - 企业适配工程独立；公共 Adapter 组合扩展；凭据、企业私有样本、内部地址不进入公共仓库或外部模型。正式语义变更须人工核实，用户和系统均可反馈；不得伪造批准。
 - Adapter 和 Business Context 独立于 UI。Agent 显式绑定任意业务层级，授权最小上下文；Agent 完成不是需求完成。所有访问边界应 fail closed；撤权不能等待普通同步恢复。
