@@ -1240,6 +1240,103 @@ sequenceDiagram
 
 未决：Effect A/B H1–H4 对照（§12），真实 DSH client/build/peer 兼容、业务权限送达与隔离，数据库单独选型（驱动、事务、迁移、日志、恢复），本地运行拓扑性能 H3/H5。若 Effect 不满足条件，只更改 runtime 实现与组合层，不改纯 core/SDK/DTO；若 TanStack 未证收益则不引入。TD-02 有包/依赖/责任证据，TD-03/04 部分接口和运行时序，TD-05/06 后续以现有 oracle/反例补细节，TD-07 领域优先软件组织方向已确认，仍需收敛数据库、关键接口及实证分支，TD-08 待详细设计及最终交接；不宣称理论完成、工程 Ready 或改变授权。下一轮集中完成数据库选型、核心类型/端口、实际提交/授权/感知调用链及失败恢复；局部可逆文件名由 Codex 实施。
 
+### 6. DD01–09 联合结构复审与可执行依赖约束（Proposed refinement，2026-12-09）
+
+基准 [0c513d6](https://github.com/LordVenatagon/dsh-worknerve/commit/0c513d6181eb3c26658cb3a3d915e28f090fbb42)，重新读 GOV-002/003、§13–22 与实际 main tree、package.json、tsconfig.json、src/sim03/04 五个源码。TD02/03/07/08 部分证据。§13 B 的已确认方向保留；本节补充在 DD01–09 细化之后暴露的端口所有权、编译边界及可执行依赖规则，不替代领域权威、冻结协议/Atlas、FR/P2/EP 或当前授权。用户要求继续不等于确认本节新增重大具体设计。
+
+#### 6.1 零基反向审查及物理边界
+
+GOV-003 比较传统横向层（业务规则分散）、按域独立服务（本地资源及跨服务原子性/撤权/恢复成本）、一切插件化（权威分散、运行和安全边界难以验证）、已确认 B（纵向领域内聚+窄物理包）。当前已确认 Connected Perception 目标及单企业本地优先场景下 B 仍首选；并非否认其他架构可行，不以现有模拟代码或改动量为理由。未来真实独立发布、安全隔离、资源或不同宿主需求出现时再按 GOV-003 复审。保持 §13 文件树：worknerve 内四个 kernels（data/transaction/authorization/reactive）、六个 domains（adapter/context/perception/binding/integration/evolution）、capabilities/runtime/infrastructure/composition；contracts、adapter-sdk、adapter-executor、public-adapters/<platform>、presentation、dsh-plugin 分物理边界。public-adapters 是若干实际平台工程集合，不是强制单一包。Data/Transaction 共享可信原子提交，Integration/Evolution 分所有权不拆服务，Atlas 留在 presentation/feature，不另建业务内核，产品 Skill 归 dsh-plugin native provider + 原领域 owner，不新建 Skill engine。未来系统资源、任务工作台、专业 Fork 等不预建空模块。逻辑领域、代码目录、npm 包、进程及信任边界独立决策。
+
+物理源码 DAG 的细化（箭头为 import，宿主入口及第三方依赖另列，不是运行拓扑）：
+
+```mermaid
+flowchart TD
+ B[dsh-plugin backend] --> W[worknerve public facade]
+ U[dsh-plugin client] --> P[presentation]
+ B --> C[contracts]
+ U --> C
+ W --> C
+ W --> S[adapter-sdk]
+ P --> C
+ E[adapter-executor] --> S
+ E --> C
+ A[public adapter artifact] --> S
+ S --> C
+```
+
+worknerve→SDK 仅契约/可信可复用纯能力，不能把企业 artifact import 到可信进程；dsh-plugin client 与 backend 独立 entry、构建目标及可达依赖图，禁止 client bundle 经 barrel/type alias/dynamic import 引入 backend 或 Node secrets/storage。DSH host 真实模块仅 dsh-plugin 适配层导入；worknerve 通过 host ports 接收真实宿主身份/事件/交付能力。外部 Adapter 依 SDK 精确版本，contracts canonical 唯一 Schema 仍 §13/1.1 原件，不复制成另一权威；不将内部 VerifiedReadScope、fence、transaction handle、秘密或 domain repository 导出。浏览器与 SDK 仅消费所需子路径，DTO 不等于授权。
+
+#### 6.2 联合内部 DAG：运行时双向协作不是源码循环
+
+从 DD01–09 的接口/目录反查，至少三处需显式约束：
+- Data/Authorization 与 Transaction：DD01 的 commitObservation/commitCorrection 示例若让共享 transaction 直接 import perception/evolution 的 domain/application，就会形成 kernel→domain→kernel。建议保留通用短事务/线性化/fence/receipt 机制；具体 read unit、observation、correction 的业务命令及校验属于其原 owner，窄事务端口放消费者/命令所有者，可信 infrastructure/composition 绑定具体事务实现。跨域原子组以已声明、类型化、受信组合实现，复用同一 owner、连接与 CAS，不让任意调用方提交 SQL 或动态 handler，也不要求各领域各自 commit。共享 transaction 不 import 高层 use case；其低层原子能力与当前 control fence 的最小记录/契约归 kernel model/ports，授权策略应用服务不被事务执行器反向导入。DD01 接口示例表达行为，不应当成单个 kernel 必须拥有全部 domain types 的固定 ABI。真实 fence 与事务同一线性化要求保持，跨进程需原验证。
+- Context/Perception/Reactive：Context 提供授权事实、关系、证据及基础查询；Perception 通过其消费者 owned authorized read port 读取 Context，不要求 Context import Perception。若 UI/Agent 需要综合 DTO，在可信 capabilities/owner composition 对一致 basis 进行联合读取或合法 projection；Perception 结果写回其专属 owner/journal，Reactive 只接收 typed invalidation/注册 evaluator，不 import 业务领域。禁止 Context→Perception→Context 以及通用事件 listener 内隐写入另一个权威。不是强制所有 context DTO 只含基础事实，原 CTX/PER 已确认消费契约仍有效；综合输出必须满足授权/新旧基准一致性，未可证时 invalidation/unknown，不强行拼装。
+- Integration/Adapter/Evolution 与 Binding/Host：Integration 拥有安装制品/实例 lifecycle，Adapter 读取获准 active artifact/generation 并执行采集，Evolution 通过 approved operation ports 触发修正候选、验证、精确批准及升级，不直接改 Adapter checkpoint、Integration lifecycle 或 Perception profile。Binding 通过 trusted host ports 获取 DSH session/activity，不 import dsh-plugin；反馈与个人偏好分别路由其 owner。消费者定义最小所需端口，provider 的公开行为仍归 provider；composition 注入实现而非另造通用业务总线/协议。type-only import 亦须检查跨域方向，不靠 barrel 文件隐藏循环。跨领域若需复用共享纯 value type，引用真实 owner 的窄叶级 contract，只有确属共同语义才抽取至 kernel model/contracts，禁止随意建 common/utils 垃圾桶。
+
+```mermaid
+flowchart TD
+ ROOT[composition] --> CAP[capabilities]
+ ROOT --> KA[kernel application]
+ ROOT --> DA[domain application]
+ ROOT --> INF[infrastructure implementations]
+ ROOT --> RI[runtime implementations]
+ CAP --> DA
+ CAP --> KP[kernel ports]
+ CAP --> C[contracts]
+ DA --> DP[domain ports]
+ DA --> DM[domain model]
+ DA --> KP
+ DA --> RP[runtime ports]
+ KA --> KP
+ KA --> KM[kernel model]
+ KA --> RP
+ INF --> DP
+ INF --> KP
+ INF --> RP
+ RI --> RP
+ DP --> DM
+ DP --> KP
+ DP --> C
+ DM --> KM
+ DM --> C
+ KP --> KM
+ KM --> C
+```
+
+该 DAG 按类别是允许方向而非每节点必依赖全部节点；同域内部仍禁止文件循环，kernel model/ports 也要满足叶级依赖（相互引用共同值类型应从实际 owner 共享纯模型，不以图省略循环）。composition 是装配入口，不持业务规则或第二套流程状态。runtime ports 是共享时钟、任务、队列、取消等框架中立接缝；Effect 等具体机制在 runtime implementation，应用可按 §12/13 真实证据使用 Effect bridge，纯 domain 不接触 Effect/IO/DSH/React。基础设施可依赖外部 driver/SDK 与必要可信纯模型，不能 import application/composition；上层调用依赖接口，不依赖具体实现。§13 原内部图为原则级，本图明确端口、实现与组合层，不取消原原则。两个候选类别 DAG 已用 JS DFS 拓扑检查（8 个物理角色、12 个内部类别，无环）；这是手写候选图的静态检查，不是扫描未来生产源码，更不证明实际构建/运行或安全。
+
+#### 6.3 代码门禁及成熟机制对照
+
+参考已审 §1 Backstage root/plugin service dependency/cycle、Actual Budget 领域 handler/统一 mutators、VSCode 装配；本轮查阅 2026-12-09 [TypeScript Project References](https://www.typescriptlang.org/docs/handbook/project-references.html) 的 composite/build 分组件检查、[pnpm workspace protocol](https://pnpm.io/workspaces/) 的本地明确依赖、[Node v24 package exports](https://nodejs.org/download/release/v24.22.3/docs/api/packages.html) 的 public entry/subpath（明确不是强安全隔离）、[dependency-cruiser rule reference](https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-reference.md) 的禁止依赖与 folder/module cycle。借鉴机制而非引入大型框架。候选落地：pnpm workspace 显式 workspace 依赖 + package exports allowlist + 分 client/server TypeScript 构建目标；实际 build 与原 Node direct TS noEmit 切片并存直到验证；project references 只在正式编译边界需要时采用，不能直接套当前 noEmit 配置。架构 lint 可选择 dependency-cruiser（版本/许可/离线依赖闭包待核实）或足够的 TS AST/import graph 实现，由 Codex 在授权时选择；不是批准安装。CI 应从真实源码、package manifests、resolved aliases 和 bundle/entry 检查，而非仅检查目录名；至少禁止以下反例：
+
+| 反例 | 独立预期 |
+| --- | --- |
+| presentation import worknerve 或 dsh-plugin/backend，哪怕 indirect/type-only | 静态拒绝；实际 client bundle 无 Node DB/凭据/后端实现 |
+| SDK/企业 Adapter/executor import worknerve private file | 静态拒绝；制品、进程与 ReadPort 实际隔离另外验证，exports 不是 sandbox |
+| kernel transaction import perception application / domain import sqlite or Effect | 拒绝；纯 domain 独立编译测试 |
+| context 与 perception 互 import 或通过 barrel 间接循环 | resolved graph 拒绝 module/folder 环；组合 port 注入保留真实调用 |
+| application import concrete infra / runtime import domain application | 拒绝；通过 ports + composition 装配 |
+| 新建手工可编辑 canonical schema 与原件竞争 | schema hash/生成一致性和原 rc.2 compatibility oracle 拒绝 |
+| 生产包依赖 tests、reference 实现或 simulator | 拒绝（明确 canonical schema 构建输入与只读资产例外）；独立 oracle 不从被测规则生成 |
+
+静态门禁只是源码结构质量条件，不等于 FR08 或真实权限。动态加载、OS 文件/进程权限、native gateway、secret access、IPC 与撤权需要实际独立负例。架构 lint 使用明确的正/负 fixture、解析真实路径并覆盖别名、re-export、dynamic import literal；无法静态解析的动态路径限制在受控 approved artifact loader 并单独审查，不靠字符串正则冒充完整安全保证。命令名/工具版本留工程实施；不修改在途 #28 治理门禁或 #29 独立实验环境授权。
+
+#### 6.4 实际源码承接（静态事实；迁移授权与顺序下一轮单审）
+
+固定基准实际仅 src/sim03/{adapter,connector,runtime}.ts、src/sim04/{rules,runtime}.ts 和 tests，根 tsconfig NodeNext/strict/noEmit/erasableSyntaxOnly；根 package.json Node ^24.16.0、pnpm 12.18.0、TS 5.9.3、Ajv、node:test，无 workspace/presentation/plugin。现有 SIM 切片不是生产全量内核，但不是废弃代码。
+
+| 实际文件及证据 | 目标复用/变化判断 |
+| --- | --- |
+| sim03/connector.ts (75e471f) SourceRow/Checkpoint、SyncFault、loopback connector、序列/上界校验 | HTTP/预算/错误/连续性测试候选复用；loopback fixture、Demand/Job 源类型留测试，不能当通用 SDK 或真实企业 broker |
+| sim03/adapter.ts (1754a32) mapSource、validateFragment、snapshot、Ajv | 映射、Schema 校验与 oracle 候选；sim03-v1/v2 与 source-specific mapping 不成为 canonical domain；校验留可信边界 |
+| sim03/runtime.ts (88a54c9) AdapterRuntime 直接持 DatabaseSync、authorize callback、verified/status map、sync、query、BEGIN IMMEDIATE 及 checkpoint/projection JSON | 最重要的拆分：已有原子提交、epoch/generation 检查、query/revision 机制为证据；正式采集→adapter 域，事实/事务→kernels，授权→authorization，独立授权查询→context；不能原样复制整个 runtime 成新核心，也不能将其当前回调/表结构视为完整 DD01/02/C08 实现 |
+| sim04/rules.ts (ae1d2fc) orchid/cedar 状态/collection/materialize/verifySourceVersion | 异构业务 fixture 和映射验证，候选复用经独立对照的纯能力；虚构企业规则不能成为公共 Adapter/正式知识 |
+| sim04/runtime.ts (bc5a267) 复用 sim03 AdapterRuntime、sync ticket、query/perception personal filter | 共享运行机制、取消与授权视图的回归参考；正式 Perception 不是该 personal filter，不能从 acquired snapshot 拼出全部风险或权限 |
+| tests/sim03/04 oracle.json、simulator/scenario、runtime tests、benchmark | 保留独立预期与原执行入口；生产不 import oracle；如迁移增差分证据，不由被测实现重写预期 |
+
+据此结论：不推翻已确认 B，也不按现有模拟目录迁就目标架构；保留真实可复用机制和证据，正式结构按独立责任重组。当前未实施迁移、未运行 repo tests、未验证构建/DSH/DB 或独立 Agent，未渲染图。剩余下一轮：对 DD01–09 的命令/读端口/事件/基准/错误与实际所有者逐项检查，决定是否存在必须用户确认的重大共享契约冲突，然后按真实工程依赖和现有 Issue（#8/#10–14/#16–20/#23–26 等）明确迁移次序及验收。此处不创建新任务、不授予工程权限、不标 Theory Complete。
+
 
 ## 14. DD-01 数据内核与持久化详细设计（Reviewed / working baseline，2026-12-08）
 
