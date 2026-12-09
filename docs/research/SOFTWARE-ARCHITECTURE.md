@@ -1168,7 +1168,7 @@ runtime/ 不 import 领域应用、仓储、capabilities 或 composition；infra
 
 ### 2. 首选运行拓扑与资源责任
 
-首选从 DSH 后端进程内单个可信 WorkNerve runtime 开始，Cordis 持有 runtime owner；Effect ManagedRuntime 候选管理内部任务/资源/Layer，而非双容器平行管理。浏览器客户端独立；CPU 重负载用有界可信 worker；经批准 Adapter 在独立受控子进程执行（OS 安全隔离仍需 ED06 实测）。DB 产品与驱动留单独决策；不得让同步数据库/大计算长时间占用宿主事件循环。若实际 H1/H3/H5 表明宿主资源干扰不可接受，或事务驱动需要独立线程/进程，则将**完整可信控制+事务协调所有者**迁至专属 worker/本地受信进程，保持 Promise/DTO 门面与相同业务契约；不随意把 fence 和事务拆成两个无共同线性化边界的服务。迁移前必须证明撤权顺序、可信 IPC、重启恢复及资源上限；不是无代价切换。
+历史首选（Phase III J02-G 提议改为 DSH 管理独立可信进程优先验证，尚待确认；以下保留原候选与备选细节）：从 DSH 后端进程内单个可信 WorkNerve runtime 开始，Cordis 持有 runtime owner；Effect ManagedRuntime 候选管理内部任务/资源/Layer，而非双容器平行管理。浏览器客户端独立；CPU 重负载用有界可信 worker；经批准 Adapter 在独立受控子进程执行（OS 安全隔离仍需 ED06 实测）。DB 产品与驱动留单独决策；不得让同步数据库/大计算长时间占用宿主事件循环。若实际 H1/H3/H5 表明宿主资源干扰不可接受，或事务驱动需要独立线程/进程，则将**完整可信控制+事务协调所有者**迁至专属 worker/本地受信进程，保持 Promise/DTO 门面与相同业务契约；不随意把 fence 和事务拆成两个无共同线性化边界的服务。迁移前必须证明撤权顺序、可信 IPC、重启恢复及资源上限；不是无代价切换。
 
 ```mermaid
 flowchart TD
@@ -1266,6 +1266,84 @@ flowchart TD
 ```
 
 worknerve→SDK 仅契约/可信可复用纯能力，不能把企业 artifact import 到可信进程；dsh-plugin client 与 backend 独立 entry、构建目标及可达依赖图，禁止 client bundle 经 barrel/type alias/dynamic import 引入 backend 或 Node secrets/storage。DSH host 真实模块仅 dsh-plugin 适配层导入；worknerve 通过 host ports 接收真实宿主身份/事件/交付能力。外部 Adapter 依 SDK 精确版本，contracts canonical 唯一 Schema 仍 §13/1.1 原件，不复制成另一权威；不将内部 VerifiedReadScope、fence、transaction handle、秘密或 domain repository 导出。浏览器与 SDK 仅消费所需子路径，DTO 不等于授权。
+
+
+##### Phase III J02 总体架构反向收敛（2026-12-09；Proposed / 待用户确认）
+
+基准 `d0883c8e270be7ef6220f7c04fec07e813d98eaf`；复核 GOV-002/003、产品路线、§1/4/12/13、DD01–09 与 J01 合流记录。目标 TD02/03/04/07。重新以业务认知的持续维护、可信事实、最小授权、个人感知、人/Agent 消费及核实演进六项能力反推目标结构，而非按现有代码或 DD 数量划分服务。比较横向层、独立领域服务、全插件化、纵向领域模块化单体：仍推荐已确认 B。领域所有权独立，物理部署不按领域拆分；共享短事务和权限线性化避免分布式一致性成本，外部 Adapter 单独扩展。当前仅 Connected Perception；后续第一大版本系统知识/任务/执行按真实能力增加 owner，不预建通用工作流、知识平台或空模块。
+
+| 决策 | 推荐目标（候选细化，不自动生效） | 不可省略的行为 / 反例 |
+| --- | --- | --- |
+| J02-A 六领域 | Integration（已批准制品/实例/生命周期），Adapter（采集、映射执行、checkpoint/coverage），Context（授权事实/关系/证据读取），Perception（个人策略、影响、观察、交付意图），Binding（业务范围/会话归因），Evolution（反馈 case/核实/修正协调）保持各自 owner；同一个 worknerve 可信 package。Integration/Evolution 可共享同一工程责任组，不合并其审批与事实修复状态。 | 安装成功不能关闭修复；Agent 成功不改企业事实；Context 不拥有业务事实；关闭 Atlas 不影响获准后台。 |
+| J02-B Data/Transaction | Data 是事实、稳定身份、关系、证据、正式 occurrence owner；Transaction 作为其共享可信提交机制而非独立业务内核/服务/通用事务框架。目录可保留 kernels/transaction 作为内部机制；只实现当前 fence/basis CAS、类型化静态原子组、receipt/journal 与故障恢复；其他 owner 仍拥有自己的合法记录。 | 不给普通 application SQL/DB handle/任意回调权限；不得事实先写、checkpoint 后异步补；重复 attempt/digest 正确核实回执；不允许 fence 与提交分裂。 |
+| J02-C Authorization | 独立薄授权内核，保留可信 identity/proof、grant/policy、scope、fence/guard 协调及分边界 PEP；与 Data/Transaction 同一可信线性化 owner，非全功能 IAM。 | 源 ACL、获准制品、采集、读取、模型交付按适用条件判定，不将任一层许可视为全权；UI-only 与模型 history 不混；已知撤权立即关闭本地 admission/delivery。 |
+| J02-D Reactive | 保留有界可靠变化协调机制，而非通用业务响应式计算图框架：提交日志 + 依赖/dirty generation + 有界调度/due + 受信提交重验。Context/Perception 各拥有 evaluator、结果及消费进度，静态装配已知 evaluator。初始允许精确性较低的保守失效（仍须正确、有界、不泄漏），按 H5 证据增量优化；不预建动态 DAG DSL、任意事件工作流、通用 materialized view 引擎。 | durable journal/义务不丢；wake 可合并而 occurrence 不吞；空查询负依赖/授权/知识/时间变化仍能使受影响结果失效；增量与独立全量 oracle 等价；输出不可无条件自激。 |
+| J02-E Runtime | Node/TypeScript 原生 Promise、AbortSignal、生命周期、时钟/计时和有界执行作为默认最小机制；Effect 是可选择的实际运行机制，不要求整个领域或应用被 Effect 类型/DI 容器绑定，不自研同类框架。以真实取消/资源/重试/并发复杂度证明引入收益；TanStack 等仅按已授权集合计算证据引入。 | 取消不是撤权或提交失败证明；外部调用不占用短事务；重启不丢消费义务；宿主停止、卸载、在途任务有明确退出；局部库替换不得改 C08/CTX/PER。 |
+| J02-F Capability/Host | 静态类型化业务门面、受信宿主入口及当前授权复查；不建动态 service locator、全能 event bus、第二 RPC/Agent 框架或通用插件市场。DSH-native 深度融合只在 host adapter/装配层，Atlas 与专业空间只消费合法 DTO/命令/locator。 | 客户端/SDK 无 DB、内部授权 handle、私有 journal；未知宿主能力不能假定真实 caller、实际目的地或 delivery receipt；Agent 与 UI 各自独立授权。 |
+| J02-G 运行拓扑 | 将 DD01 的 DSH 管理独立可信业务进程提升为首选验证候选（相对 §13.2 历史进程内首选），单一业务 composition root 和单一事务协调所有者；DSH plugin 管 supervisor/native bridge，不成为第二个业务容器。进程内为备选，仅在实际宿主/资源/安全满足时选择。最终选择依 H1/H2/H3/H5。 | UI 关闭不停止已获准后台；子进程退出/旧连接/宿主重载 fail closed；同一数据目录不得同时有两活跃业务 owner；宿主已知撤权立即断本地交付，业务进程持久 fence 与提交同序，确认前不声称全局撤权完成。进程隔离不等于恶意代码沙箱。 |
+
+```mermaid
+flowchart TD
+ subgraph HOST[DSH host]
+  GW[Native caller and delivery gateway]
+  SUP[Plugin supervisor and native bridge]
+  AG[Native Agent / Session / Jobs]
+ end
+ subgraph CLIENT[Presentation]
+  UI[Atlas and professional spaces]
+ end
+ subgraph CORE[One trusted WorkNerve business runtime]
+  CAP[Typed capability facade / authorized composition]
+  IN[Integration]
+  AD[Adapter]
+  CT[Context]
+  PE[Perception]
+  BI[Binding]
+  EV[Evolution]
+  AUTH[Authorization / fence / knowledge guard coordination]
+  DATA[Data / owned repositories / one short transaction coordinator]
+  RE[Reactive change / dirty / due coordination]
+  R[Bounded runtime primitives]
+  DB[(SQLite candidate)]
+  CAP --> CT
+  CAP --> PE
+  CAP --> BI
+  CAP --> IN
+  CAP --> EV
+  IN --> AD
+  AD --> DATA
+  CT --> DATA
+  CT --> PE
+  BI --> DATA
+  PE --> DATA
+  EV --> IN
+  EV --> AUTH
+  AUTH --> DATA
+  DATA --> DB
+  DATA --> RE
+  RE --> PE
+  RE --> CT
+  R -. lifecycle / bounded execution .-> AD
+  R -. lifecycle / bounded execution .-> RE
+ end
+ subgraph EX[Separate controlled Adapter execution]
+  X[Executor / exact artifact / narrow SDK]
+ end
+ UI <-->|authorized view and command| GW
+ AG <-->|native evidence and permitted delivery| GW
+ SUP -->|manage lifecycle / private authenticated transport| CAP
+ GW <-->|verified caller / actual destination / receipts| CAP
+ AD <-->|controlled request and result| X
+ AD -->|trusted broker / approved source operation| SRC[Enterprise source]
+```
+
+图表示运行协作与所有权（Context→Perception 是授权读取流，不是 Context import Perception），非源码依赖图；无新增物理服务。Host 的受信启动/连接身份、实例代次、消息界限、资源限制和退出回收必须实证。进程内备选不需要重新定义业务契约，仍需证明 Agent 持续输出下性能、事务/撤权及资源隔离；专属 worker 只作为可证可信计算或整体 owner 替代候选，不能随意拆 DB writer。未证真实隔离的生成 Adapter 路径不得启用，#10 原独立环境与 SDK 冻结不变。
+
+**源码依赖收敛**：继续以 §13.6.1–3 既有物理与内部 DAG 为准。逻辑调用不等于 import：Context 基础读→Perception evaluator 输入，capabilities 组合二者已提交获准结果；Evolution 通过窄 owner command/receipt 协作；Transaction 不 import domain；Reactive 不 import evaluator；DSH plugin backend 只 import contracts/公开 facade（进程内备选另使用受信启动入口），独立进程启动入口由 worknerve 自己拥有；客户端只依 presentation/contracts。包 exports 与 CI 依赖检查不是运行时安全边界。J02 手写分类图 20 节点/39 边 DFS 无环仅为静态候选结构检查（实际源码、barrel/alias/bundle/动态加载尚待 M1 验证）。业务核心不预建多渲染器或通用插件；Atlas 可通过 synthetic authorized view 与内核并行，最终 J03 核定同一基准、撤权、定位及回执。
+
+**源码复核与适用边界**：本轮实际复读 §1 固定 [Actual Budget mutators](https://github.com/actualbudget/actual/blob/44146e8124454362f589a9dcb8d03440f7bb8e30/packages/loot-core/src/server/mutators.ts#L42-L125)（blob 6528149a570a845f7c6e5273aacc37bb3026dd72）串行 mutator 与 drain；[Backstage ServiceRegistry](https://github.com/backstage/backstage/blob/82bab42cc2b5a71886d2530332d30be34aeb750e/packages/backend-app-api/src/wiring/ServiceRegistry.ts) root/plugin service factories（blob ca581acc74665230043caac660a7c69e16454402）；[VSCode extensionHostKind](https://github.com/microsoft/vscode/blob/23b94fbe23629aac2378d692c7e7d6f698ac19fb/src/vs/workbench/services/extensions/common/extensionHostKind.ts) local process/worker/remote（blob 9557a9d8ad7be93f8b85432d7c7e1f82aee21a22）；[DSH Scope](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/scope/src/index.ts) 路由身份与 parent cycle check（blob ef64440ac4c4aa579cc95898a467a91ff76bc4c3）。新增 [Home Assistant update coordinator](https://github.com/home-assistant/core/blob/5659b365632c2dcce69ae6465aa7f988c10fd0ef/homeassistant/helpers/update_coordinator.py#L498-L678)（blob 22f11735b3c15f7503e7597863785b7496f72059）refresh/cancel/finally/listener 与 success 状态机制；[取消导致订阅未通知的实际问题](https://github.com/home-assistant/core/issues/184529) 说明必须把失败/取消/状态变化通知纳入反例，不复制内存 refresh 机制为可靠业务日志。[SQLite isolation](https://sqlite.org/isolation.html) 和 [WAL](https://www.sqlite.org/wal.html) 支持单 writer 与 snapshot 读的结构理由，不证明特定驱动/目标性能。复用成熟机制而非引入上述整套框架；未安装依赖、复制代码或执行 benchmark，实际依赖许可、供应链、目标环境需独立准入。
+
+**J02 退出边界**：建议确认 A–G 的结构方向（G 为验证优先级而非最终部署批准），不改变 C08/rc.2/PER/CTX/FR/P2/EP、原理论退出、任务授权。J03 必须把唯一可信控制/guard、静态原子组、ReadUnitKey、basis/dirty/journal、组合视图、回执及有限门槛契约落到 XCON01–30 实际调用；J04 将 H1–5 映射新骨架候选与合流而非恢复 #17–20/#24–26；J05 复核独立验证和 TD 项。J01 历史图表/领域全量逐项核验尚开放，未运行真实 DSH/Windows/DB/浏览器、图渲染或独立 Agent，不标记 Theory Complete 或 Task Ready。
 
 #### 6.2 联合内部 DAG：运行时双向协作不是源码循环
 
