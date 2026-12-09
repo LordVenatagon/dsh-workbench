@@ -1539,6 +1539,93 @@ Use DD09 existing loading/ready/stale/unavailable mapping and optional quality/l
 
 本轮在 JS 中运行 8 个手写抽象状态用例（normal、duplicate、same ID conflict、new change、membership change、revoke、unrelated commit、return-to-previous-value），实际输出与独立预设一致。它只检验候选逻辑规则，不是仓库源码、数据库/真实授权并发/性能或完整 XCON 验收；没有新增代码测试文件、未修改 oracle。真实交易线性化、授权 delivery transport、持久 journal/recovery、跨源依赖索引仍需工程验证；无数据迁移、无任务授权。此轮收敛建议待用户审阅，下一轮继续 §6.5 的纠偏/撤权/升级并发和 owner command/subscription 边界，完成后才进入工程迁移路径。
 
+##### 6.5.2 第二轮：纠偏、制品切换、撤权的联合契约（Proposed，2026-12-09）
+
+基准 [abe729e](https://github.com/LordVenatagon/dsh-worknerve/commit/abe729ef243e6146a19e091fad5051ece9fc3174)。用户要求继续，非正式批准 §6.5.1。复读 GOV-002/003/§8.7 blob 84936e2、T02/C08 27519f0 §5、ED06 169d1a4 §5–6、ED07 1a6aa6f §4–7、T05 839b4be §A08/09/05、DD02 §4、DD08 §4–7 及 §6.2.1 A/C、§6.5.1。仅统一已有 owner 的交互，不重开 T02、复制其状态机、修改 rc.2/FR/P2/EP、增加中心服务或工程授权。T05/T06 保持现有状态。承接已审 ED06/07 独立 oracle、实际产品/API 及 §6.2.1 成熟组件对照，不将本轮合成结果当新工程实证。
+
+**三种切换而非一种 global reset。** 普通发布可发现 D2 不使 D1 失效；常规升级先离线验证精确候选与计划，正式切换才 quiesce 受影响实例。知识错误经可信核实立即 quarantine，即使 D2 尚不存在；普通反馈仅候选。已知权限撤销/信任失效优先关闭相关 admission/commit/delivery，不等待构建、升级、重算或普通队列；远端未知撤权仍沿 DD02 proof/expiry，不许诺实时。真实业务变化沿正常 ED05/C08 读单元，不视为升级或纠偏。四者在同一可信控制/事务线性化边界协调，各自 authority 保持独立。
+
+| 控制 / 业务资产 | 权威与窄 owner 操作（逻辑名） | 确切结果凭据 |
+| --- | --- | --- |
+| FeedbackCase / ImpactPlan | Evolution 核实分类、影响、协调；不写 guard/active pointer/事实 | case/impact ref，核实证据，不是批准或修复 |
+| approved artifact | ED04 independent validation + trusted approval；ED06 trust Registry | exact report/approval/release digest + 获准能力依赖闭合 |
+| KnowledgeGuard | C08 trusted control；根据 verified impact invalidate / verify / release | partition/instance/group、guardVersion、适用 lineage / evidence、当前 generation |
+| active installation | Integration / ED06 Manager prepare/activate/restore | UpgradePlan 与 durable active pointer/config/generation/lifecycle receipt |
+| read/correction | Adapter Runtime 合法只读、回放/重读；Data owner + shared transaction commit | authorized exact input basis、修正 lineage、commit receipt；ordinary checkpoint 独立 |
+| access authority | Authorization DD02 revoke/authorize/fence | current principal/account/partition proof/epoch；不由 release/rollback 改写 |
+| projection/derived | Context + Reactive + Perception + capability read assembly | 依据 §6.5.1 的 current authorized view、derived basis、各自 receipt |
+| local case close | Evolution 依据 actual owner receipts / runtime verification | exact repaired member/instance/group；不能按企业版本号推断全部修复 |
+
+**贯穿合成实例**：复用 DD08 §6/T06 E04 四流程 L/X/Y/Z，D1 将 status=30 解释为开发完成；L 确认正确、X 确认等待代码审核、Y 经独立核实等待测试环境验证、Z 不足以确定。先 X 用户反馈（候选）、证据核实其适用流程/时间/语义、再由 C08 guard 协调器隔离已证影响组；Y 错误需独立证据，不因值相同自动扩张确定性结论；若 rule metadata/lineage 不足以证明边界，隔离扩至必要受影响的已批准能力和依赖者（不扩大读取权限）。无已证可靠解释的 Z 输出合法 unknown 或抑制；L、独立排期/部署等只有依赖闭合、当前授权、知识信任和 exact lineage 通过才继续。被隔离的状态影响“进行中”范围、统计、关联、风险、注意力、Agent 约束时这些派生也阻断；不能用旧状态继续筛选、隐藏行或当完成；必要时以合法 unknown/partial 表示，不破坏引用闭合。不把已知错误标 stale 继续使用。实例级 generation bump 可使独立在途结果取消后重调度，不意味着全量数据清空；安全旧事实通过当前 fence/lineage 重新授权投影，旧句柄不复活。
+
+```mermaid
+sequenceDiagram
+ participant E as Evolution / feedback
+ participant A as Auth / C08 trusted control
+ participant I as Integration / ED06
+ participant T as Shared transaction and Data owner
+ participant R as Adapter Runtime
+ participant P as Context / Reactive / Perception
+ E->>A: verified wrong group / impact evidence
+ A->>A: close affected admission and delivery now
+ A->>T: serialize durable guard and generation
+ A-->>P: invalidate affected views and derived output
+ E->>I: D2 exact independent report and approval
+ I->>I: stage immutable bytes and verified migration plan
+ I->>T: CAS active pointer / config / fresh generation / receipt
+ T-->>I: activation receipt (guard retained)
+ I->>R: admit only currently permitted correction
+ R->>T: replay or reread; correction basis / authorized evidence
+ T-->>R: durable correction receipt; group remains quarantined
+ R->>A: current runtime verification and dependency closure
+ alt exact current basis, trust and authorization still valid
+ A->>T: verify + clear guard by CAS / invalidate old view
+ A-->>P: rebuild authorized facts / derived basis
+ P-->>E: actual owner verification evidence
+ else new source, revoke, trust failure or missing evidence
+ A-->>P: retain quarantine or authorized safe subset
+ end
+```
+
+**切换边界具体约束**：
+1. UpgradePlan 复用 ED06：绑定 instance/config generation、base/target artifact digest、report/approval/release、permission diff、cursor/semantic/private state compatibility、migration strategy、affected capabilities、recovery plan/confirmation。准备字节与 copy-on-write staging 在短事务外、校验 exact digest/安全持久可读；不能假称 filesystem+SQLite 原子。切换前 durable intent/闭门、旧 generation 失效，排空或取消旧运行；短事务重验当前信任/批准/epoch/generation/config/plan，CAS 写唯一 active pointer、获准配置/私有状态、fresh generation、journal/receipt，旧结果不再可提交。预检不得向消费者发布、不推进正式 cursor。若 cursor contract 无法证等价，清除受影响基线、ED05 重新合法读取（不是恢复历史 cursor 或假造业务删除）；无权限扩张自动通过。激活只证明制品切换，不等运行健康、纠偏完成或 guard 解禁。
+2. CorrectionPlan 复用 ED07：exact target bundle、ImpactPlan、current partition/epoch/generation/guardVersion、affectedGroups、effectiveRange、authorized sourceEvidenceRefs、base revision/input dependencies、strategy/replay-or-reread、expected contract、idempotency key。修正只通过原 owner 可信窄端口（§6.2.1 A），允许获准隔离内提交，不允许普通 sync 绕过 guard。不因重读而推进受隔离父 read unit 的 checkpoint；若独立的合法 ED05 完整单元可提交真实变化则按其契约单独推进。无法取得原始授权证据则获准重新读取；无可证输入保持 unknown/quarantine。纠偏修正旧解释，不逆转较新真实事实，不伪造业务时间或 Event；源更新与知识重释若能用同一可信语义下前后证据分离，则分别以 knowledge/business 提交；若不能证明连续或顺序，安全当前基线+history incomplete，不制造中间事件、不补造通知。新数据可以在隔离范围中通过合法纠偏读取/写入流程获得，不能为了更新水位开放普通读写。
+3. 解禁 proof 必须绑定具体 member/instance/group、当前 exact active artifact/rule/semantic、当前 epoch/generation/guard version、修正 receipt+事实及依赖 basis（含 coverage/membership）、独立运行验证 report；作为现有 guard owner 的可信内部引用，不新造公共 approval/ABI。候选窄交互 `verifyAndRelease(verifiedGuardReleaseRequest): Result<GuardReleaseReceipt>` 只是描述原 C08 owner 操作。若修正与验证解禁分两阶段，修正事务后仍隔离；验证结果在同一可信事务协调边界复核所有相关依赖、当前 gate 与 proof，CAS guard verified/clear（沿 C08 状态含义），提交必要失效并使旧 view handle 失效。任何较新源证据、scope/guard/版本或相关依赖改变，旧 proof 不得开门；重新取当前证据并有界重验。只有能证明不相关才可不因全局 revision 变动而重算。不得出现 guard clear 但仍可读取旧错误投影的窗口；优先从已提交且匹配的新事实重新构造合法 Snapshot；无法证明安全连续则 reset 授权订阅，不补发隔离期间内部 Delta。Perception 依据新事实重新计算，knowledge 不是业务发生，不重播已失效/错误通知；Context/Agent 未发送旧 payload 作废，不主动唤醒模型，既有不可逆交付无法保证召回。涉及权限未知时 deny，不是 stale；未影响范围仍可授权消费。
+4. 已知 revoke 优先关闭当前 admission/delivery，按 DD02 与同一事务 owner 序列化。若写先线性化，可合法私下完成但撤权后不允许新交付；若 revoke 先线性化，旧写/旧 correction/旧 activation/release 拒绝，不推进 checkpoint。revoke ACK 只在 durable fence 确认，错误/崩溃维持 fail closed，重启重新核验真实来源权限、信任及控制恢复，不能用历史 DB 备份恢复许可。隔离或授权变更不因失败恢复自动撤销；新授权/恢复新 token 不复用旧句柄。无真实原子 handoff/取消证据的敏感宿主路径 blocked，已合法本地独立范围继续。用户 V 的实例未安装或未验证 D2 时，U 的修复不改变 V；离线成员只能依据实际获准信任期限/已收到控制证据运行，不能承诺远端立即知晓。
+
+**具体竞态样例（公开合成）**：D1 旧解释 X=完成，源计划 18 日、source rev40、checkpoint cp40。经核实隔离 K5→K6，实例 generation G3→G4；D2 激活 G5，仍隔离。纠偏 capture rev40；合法独立排期流实际提交 18→20 或修正重读获得更近期证据。若该变化属于修正/派生依赖，旧 rev40 计划不能覆盖新日期或持旧 proof 解禁；若严格独立则可保留不受影响的修正。合法独立业务流独立 checkpoint 按 ED05，纠偏不得推进其水位。源事件有连续可证时保持唯一真实改期；status=等待代码审核是知识修正，不生成虚假“重新进入开发”事件。若 rev40 纠偏已写入而 rev41 相关变化在独立验证后、解禁前到达，release CAS 必须失败，仍隔离；重新读取当前 basis 和验证才可放行。若其间 E7→E8 已知撤权，先关 gate，即使 D2 验证成功也不得送达、重放或回滚获得权限。
+
+**失败恢复表**（复用 ED06 journal/receipt、DD01 unknown outcome、C08 guard；无通用 workflow engine）：
+
+| 故障点 | 恢复依据和合法出口 |
+| --- | --- |
+| 下载/验证/迁移 staging 未完成 | active pointer 未切换；只清理候选临时资产，常规升级旧版若仍合法继续；已知错误 guard 不变 |
+| quiesce 后切换前崩溃 | 查询 durable intent、pointer、receipt、当前信任/权限；可安全恢复仍正确旧版/独立组须 fresh generation；否则停止相关能力 |
+| active pointer 已切换但响应丢失 | lookup exact lifecycle receipt；核实目标字节、配置、新 generation；不得盲重放切换或同时启动两版 |
+| correction 事务失败或结果未知 | 先查 correction receipt/合法 basis，证实未提交才有界重试；guard 保留，源 checkpoint 不随纠偏失败回退 |
+| correction 已提交，解禁前崩溃 | 恢复当前 guard 和 actual corrected basis，重新运行必要验证；不能仅看 artifact 已安装或旧 report 解禁 |
+| 解禁事务成功、通知丢失 | 当前授权重验，从 durable control/journal 重取新投影，旧派生/缓存失效，不伪造 live 事件 |
+| D2 健康失败且需要回滚 | 另行明确操作，重验 D1 信任/兼容/当前授权及正确影响组；fresh generation；不得恢复已知错误组、旧权限、覆盖已提交的新业务事实或重放旧 checkpoint |
+| 权限/信任证明不可核实、DB 状态不明 | 相关范围 fail closed，recovery-required；不保证旧备份恢复、无授权重试、或全系统停用 |
+
+明确恢复义务：Integration 恢复 lifecycle/active pointer；Authorization/C08 恢复 gate；Data/Adapter 核实 read/correction receipt 及水位；Reactive/Context/PER 恢复合法派生/订阅；Evolution 只通过实际 owner receipts 记录 case/attempt closure。任何 owner failure 不能靠另一个模块把状态强制改为 success。未来 V1 模型观察只记经许可结果，不参与处置。
+
+**联合独立验收扩展（XCON-11–20，沿现有 PKG-08–12/14、EVO-05–13、C08/PER/CTX，不增加发布门槛）**：
+| ID | 输入/故障 | 手写预期和失败判据 |
+| --- | --- | --- |
+| XCON-11 | 反馈未核实，正常新版本可发现 | 不改变 guard/active pointer/事实；分别走核实与正常升级 |
+| XCON-12 | 已证 X/Y 错误、L 独立正确、Z 未知；隐藏依赖 | 仅授权且已证独立继续，影响闭合；未知无伪完成/计数泄漏 |
+| XCON-13 | D2 已独立批准并激活，未完成 correction | 新 generation；guard 保留；旧结果拒绝；不关闭 case |
+| XCON-14 | 同源输入重释，真实改期并发 | knowledge 与已证 business 分开，source checkpoint 仅合法读单元推进；不覆盖新日期 |
+| XCON-15 | 相关源变化/新 guard 在 capture→commit 或 verification→release 之间 | stale basis/旧 proof 拒绝；仍隔离；重验当前证据 |
+| XCON-16 | revoke 发生在 activation/correction/release/handoff 两侧 | 先线性化提交可私下完成，先 revoke 则拒绝旧写；已知撤权后无新交付或恢复旧权限 |
+| XCON-17 | 切换前后、修正后解禁前、解禁后通知前 crash / lost receipt | 恢复唯一 active generation、真实 receipt 与当前 gate，不盲重放或读旧投影 |
+| XCON-18 | D2 已提交日期 20 后故障；回滚 D1 已知错误或正确独立组 | 仅合法独立范围安全恢复 fresh gen，保留新事实/合法事件；已知错误仍阻断 |
+| XCON-19 | U 修复、V 未升级或离线、不同授权账号 | closure 仅 U 已验证 group，V 状态独立，不复制事实/权限 |
+| XCON-20 | 隔离时旧 UI/Agent payload、解禁时不连续订阅 | 未交付旧内容拒绝、授权 Snapshot/合法 Delta、重新感知；无伪 live 或历史召回承诺 |
+
+实际执行 10 个 JS 抽象转移用例，手写预期全部吻合：未核实反馈、激活未修复、修正后解禁、修正前源变化、修正后解禁前源变化、撤权、已知错误回滚、合法回滚保留事实、另一成员独立、新 guard 拒绝旧验证。该模型只验证逻辑示例，不是仓库工程、实际 SQLite/文件系统崩溃、真正并发、ACL/IPC/DSH、安全性、独立 oracle 或正式 XCON 通过。未执行 repo tests、未改代码/任务，未渲染图。真实依赖索引精度、文件 staging 持久性、事务线性化、host gate、离线信任策略待原 #11/#12/#13/#14 等获准实证。该轮 Proposed；下一轮集中 owner command/preview/confirmation、订阅/分页/receipt 的边界收敛，按共同契约审查结果决定是否可进入工程迁移顺序，而非提前宣称联合审查或 T-DoD 结束。
+
 ## 14. DD-01 数据内核与持久化详细设计（Reviewed / working baseline，2026-12-08）
 
 **DD-01–04 阶段审阅结论（2026-12-08）：** 用户明确表示“没有问题 上面以及前面的01-03的这些暂时没有看出问题”。据此记录四项详细设计已审阅、当前无异议，作为 DD-05 及后续联合设计的工作基线（Reviewed / working baseline），不再重复开启已审阅的架构讨论，除非出现跨域冲突、反例或工程证据。此状态保留用户“暂时”的限定，不等于最终冻结或 GOV-002 Theory Complete；不把 SQLite/驱动、Effect、TanStack DB、运行拓扑、最终 DDL/ABI/预算等待实证事项自动批准，也不将尚未执行的测试记为通过。现行产品范围、rc.2/C08、PER/CTX/T05/ED、Atlas、FR/P2/EP 与任务授权均不变。下一步 DD-05 Adapter Runtime；DD-10 联合审查再逐项复核 TD-01–08、接口一致性与工程交接条件。
