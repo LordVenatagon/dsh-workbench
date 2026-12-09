@@ -1306,6 +1306,104 @@ flowchart TD
 
 该 DAG 按类别是允许方向而非每节点必依赖全部节点；同域内部仍禁止文件循环，kernel model/ports 也要满足叶级依赖（相互引用共同值类型应从实际 owner 共享纯模型，不以图省略循环）。composition 是装配入口，不持业务规则或第二套流程状态。runtime ports 是共享时钟、任务、队列、取消等框架中立接缝；Effect 等具体机制在 runtime implementation，应用可按 §12/13 真实证据使用 Effect bridge，纯 domain 不接触 Effect/IO/DSH/React。基础设施可依赖外部 driver/SDK 与必要可信纯模型，不能 import application/composition；上层调用依赖接口，不依赖具体实现。§13 原内部图为原则级，本图明确端口、实现与组合层，不取消原原则。两个候选类别 DAG 已用 JS DFS 拓扑检查（8 个物理角色、12 个内部类别，无环）；这是手写候选图的静态检查，不是扫描未来生产源码，更不证明实际构建/运行或安全。
 
+##### 6.2.1 三处结构风险的具体软件实现（Proposed，2026-12-09）
+
+基准 [cf45711](https://github.com/LordVenatagon/dsh-worknerve/commit/cf457117f12df02cb8ff21ad364a12703523c475)。用户要求明确如何解决三处关键结构风险。本节细化 §6.2 的内部装配方式，复用 DD01–08/C08/PER/CTX/ED07，依据 §1 已审 Actual Budget 领域 handler/mutators、Backstage 服务依赖装配、§7/16 响应式依赖机制。不是新的公有协议、业务语义或工程授权。以下 TypeScript 名称仅示意私有端口；实际类型沿各 owner 现有契约，不重复定义。
+
+**A. 事务内容与事务机制分离。** 采用领域事务端口 + 唯一可信事务协调器 + 静态装配的具体原子操作组。领域 application 拥有业务命令及校验；消费者只接受其有权执行的窄端口。原 DD01 TrustedTransactionPort 的 commitReadUnit/commitObservation/commitCorrection 是行为清单，不要求通用 kernel import 全部领域类型。具体端口分别归 adapter/perception/evolution（纠偏协调调用原事实 owner，非赋予直接写权限）；Data/Authorization 继续拥有自己的合法 mutation。共享 transaction 仅理解低层 admission、共同线性化与当前 fence、basis/CAS、原子事务、receipt、journal、恢复，不认识部署、风险、企业知识等业务语义。
+
+```ts
+// domains/perception/ports/commit.ts (private)
+interface PerceptionCommitPort {
+  commitObservation(update: VerifiedObservationUpdate):
+    Promise<Result<ObservationReceipt>>;
+}
+// Composition binds one implementation of the port to the same
+// trusted transaction owner used by all other domain commits.
+// No DB handle / raw SQL / arbitrary transaction callback is exported.
+```
+
+可信 infrastructure 中每类端口的适配实现，以静态已声明的原子操作组执行各 owner 的窄 repository mutation；不得让普通领域应用任意写其他领域表。Adapter 合法 read unit 原子写入事实、证据、事件、checkpoint、覆盖、必要 invalidation、receipt 和 journal；Perception 原子写自身 observation/episode、receipt/intent/cursor/due；已批准 correction 按 C08/ED07 提交必要修订与 guard/basis，不能推进源 checkpoint 或伪造真实业务 occurrence。一个事务所有者持同一连接/线性化边界，不是每个 repository 自行 BEGIN/COMMIT；不会靠通用 SQL、动态插件 handler 或跨域异步事件拼出原子性。长网络/模型/计算在事务外，事务内再校验当前 fence、全部相关 basis 及约束；已知撤权即时关 delivery/admission，持久 fence 与写入按 DD02 同协调边界排序。相同 request ID+digest 在当前授权下查原 receipt；异 digest conflict；unknown outcome 先核实 receipt，不盲重试；rollback 不能推进 checkpoint。示意：
+
+```mermaid
+sequenceDiagram
+ participant A as Domain application
+ participant P as Owned typed commit port / adapter
+ participant T as Shared trusted transaction owner
+ participant S as Owned repositories on one connection
+ A->>P: Verified domain update + basis
+ P->>T: Declared atomic operation group
+ T->>T: Admission / current authorization / receipt lookup
+ T->>S: Begin; recheck fence / relevant CAS; apply group
+ alt all valid
+ S->>S: Facts or owned state + checkpoint/receipt/journal as applicable
+ T->>S: Commit
+ T-->>A: Proven receipt
+ else stale or failed
+ T->>S: Rollback
+ T-->>A: Conflict / failure / unknown as evidenced
+ end
+```
+
+**B. Context、Perception、Reactive：基础读单向依赖、变化单向传播、组合消费。** Context 提供已授权事实/关系/证据的 snapshot 与 change basis；Perception 定义它需要的窄输入端口，由 composition 注入 Context 实现。Reactive 依已有 DD03 evaluator registry/dependency index、持久 journal 和 due queue 发现受影响依赖，不 import 任一业务 evaluator 的实现；只有注册的 evaluator owner 可以写自身结果。Context 不调用 Perception，Perception 不改事实；capabilities 组合 Context 基础视图和 Perception 输出，满足同一合法查询的可证相容 basis、当前 fence/guard、profile/规则版本及相关依赖，不能仅比较两个整数 revision 或强制不同来源版本相等。基准不兼容则相关感知标 pending/unknown 或合法明确 stale（只有仍有可证授权且策略允许）；已知撤权清除，不能显示旧风险。正常上下文/事实的独立合法部分可继续，不等待全部派生任务。
+
+```ts
+// domains/perception/ports/input.ts (private)
+interface PerceptionInputPort {
+  read(scope: VerifiedReadScope, query: ApprovedPerceptionQuery):
+    Promise<Result<AuthorizedEvaluationInput>>;
+}
+// input carries DD03/DD06 basis and authorized dependency evidence;
+// composition supplies adapter over the existing ContextReadPort.
+// No source facts, profile or permission can be invented by the evaluator.
+```
+
+```mermaid
+flowchart TD
+ S[Source fact commit] --> J[Durable change journal]
+ J --> R[Reactive dependency invalidation]
+ R --> E[Registered perception evaluation]
+ C[Context authorized facts and relations] --> E
+ E --> P[Perception owned result / receipt / cursor]
+ P --> K[Authorized combined view capability]
+ C --> K
+ K --> U[Atlas or authorized Agent delivery]
+ P -->|perception view invalidation only| V[Relevant view consumers]
+ V --> U
+```
+
+区分 source business occurrence、committed change/wakeup、perception signal/receipt、UI redraw；它们不是一套可任意触发业务的通用事件。感知写入导致其观察消费者更新，不自动让 Context 重算事实或触发相同 evaluator；只有实际声明且变化的依赖（含个人 profile/seen/时间阈值适用依赖）才使相关计算失效，禁止由输出 revision 或 UI render 无条件自触发。Reactive 图须验证评价依赖的无环/有界处理、稳定键/版本及幂等消费；wake 可合并，业务事件及消费水位不得静默丢弃。示例：R-101 改期触发真实提交→Context 合法基础变化→依赖求值→Perception CAS 自身结果→一致授权视图；计算期间又改期或撤权，旧结果拒绝，按新基准重算或阻断。正常增量结果与相同授权 basis 的全量 oracle 等价。无模型、无 UI 时允许的后台仍运行。
+
+**C. Integration/Adapter/Evolution：以领域命令及持久回执协作，不能互改状态。** Integration 拥有 catalog/exact artifact、安装、身份核实及实例 lifecycle；Adapter 拥有 collection、运行健康、mapping、checkpoint/coverage；Evolution 拥有反馈、影响、核实、修正协调及闭环证据。Authorization/C08 拥有许可、guard/fence；Data 拥有事实。Evolution 可调用获准的验证、安装/升级、纠偏、实例验证等 owner application ports，但不能直接修改它们的表、active digest、checkpoint 或 grant。普通协作经窄的 owner 命令和 receipt，允许消费者 owned port 注入 provider 实现；同步调用表达明确意图，持久 change journal 通知已发生事实并触发适用失效，不能以事件到达推断批准。Evolution application 保存原 ED07 case/attempt 与相关 owner operation refs；Composition 仅组装接口，不拥有业务流程或再建通用 workflow engine。长时审批、外部验证及部署不在一个 DB transaction 内；仅当前必须原子的 guard/activation/basis 等本地组按 C08 同 owner 短事务提交。
+
+```mermaid
+sequenceDiagram
+ participant E as Evolution case owner
+ participant G as Authorization / C08 guard
+ participant V as Independent Validator and authorized maintainer
+ participant I as Integration lifecycle owner
+ participant A as Adapter Runtime
+ participant D as Data / Transaction
+ E->>G: Verified defect; authorized affected guard
+ G-->>A: Block affected old admission / delivery
+ E->>V: Candidate + exact artifact / independent validation
+ V-->>E: Verified report and exact approval reference
+ E->>I: Approved release / upgrade request
+ I->>I: Verify exact digest, trust, current approval / journal
+ I-->>A: Current approved generation (per C08)
+ A->>D: Verified correction / replay or fresh read as applicable
+ D-->>A: Durable actual correction / validation evidence
+ A-->>E: Authorized instance closure evidence
+ E->>G: Conditional guard resolution via owner
+ G-->>E: Current verified basis / closure receipt
+ Note over E,G: Install success is not proof of repair
+```
+
+上述是已核实语义错误的例子，不是每条普通反馈立即停用。已核实且影响正式输出的错误按 ED07/C08 精确隔离；部分独立能力继续。候选未经独立验证和精确批准不可激活；安装成功不等于已修复，受影响输出 guard 仍关闭直至当前批准版本、纠偏实际回执、授权及 closure basis 均可证。重启按各 owner journal/receipt 重新核验；未知结果先查原 operation，拒绝重复激活/副作用；升级失败保留 guard，不恢复已知错误，只有经验证的安全路径可恢复，否则继续隔离。U 的修复证据不关闭 V 的未修复实例。个人感知偏好走 Perception，不触发企业语义修订。
+
+**最小独立验收与风险。** A：纯 kernel 不 import domain，模拟写入在事实/checkpoint 中间故障时均回滚、已知撤权竞态拒绝迟到交付、lost receipt 重查无重复；B：Context/Perception 无源码环，固定改期与并发更改/撤权时合并视图基准合法，感知提交不会无限自激，增量与全量 oracle 等价；C：未批准候选无法改变 active generation，安装成功但纠偏未验证仍隔离，U/V 独立闭环，重启无盲重放。复用既有 C08、PER、CTX、ED07 和 FR08/09/11 测试，不新增发布门槛。实际 TypeScript 端口命名、具体事务实现与安全宿主/隔离、计算依赖及恢复需工程验证；本轮仅静态候选，未运行测试、真实宿主/DB 或独立 Agent，不声明通过，待用户确认后再进入跨模块契约整体审查。
+
+
 #### 6.3 代码门禁及成熟机制对照
 
 参考已审 §1 Backstage root/plugin service dependency/cycle、Actual Budget 领域 handler/统一 mutators、VSCode 装配；本轮查阅 2026-12-09 [TypeScript Project References](https://www.typescriptlang.org/docs/handbook/project-references.html) 的 composite/build 分组件检查、[pnpm workspace protocol](https://pnpm.io/workspaces/) 的本地明确依赖、[Node v24 package exports](https://nodejs.org/download/release/v24.22.3/docs/api/packages.html) 的 public entry/subpath（明确不是强安全隔离）、[dependency-cruiser rule reference](https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-reference.md) 的禁止依赖与 folder/module cycle。借鉴机制而非引入大型框架。候选落地：pnpm workspace 显式 workspace 依赖 + package exports allowlist + 分 client/server TypeScript 构建目标；实际 build 与原 Node direct TS noEmit 切片并存直到验证；project references 只在正式编译边界需要时采用，不能直接套当前 noEmit 配置。架构 lint 可选择 dependency-cruiser（版本/许可/离线依赖闭包待核实）或足够的 TS AST/import graph 实现，由 Codex 在授权时选择；不是批准安装。CI 应从真实源码、package manifests、resolved aliases 和 bundle/entry 检查，而非仅检查目录名；至少禁止以下反例：
