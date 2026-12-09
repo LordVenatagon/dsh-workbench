@@ -158,10 +158,12 @@ H/DP 的技术实证不是要求理论阶段提前完成全部生产代码。仅
 | 架构图演进（起点 `7783cbf483c44883219b50fb665f285f524cdc96` 至上述基准） | 软件架构 91→117 图；90 个完全一致，1 个 ER 图原关系逐行保留并增 7 行 assertion head/membership；compare ahead 26 / behind 0，7 份治理/设计文档改动；原 Atlas/schema/生产代码/既有测试文件未变 | 不证明全部历史会话图源已归档 |
 | 旧 fragment 核验（`81ba309e289d932cc2f5e973fd316bcc22cdf69e`） | 12 份主要文档及 2 个目标文档，36 个相对 fragment，35 匹配、1 个旧 §5.6 引用已修复 | GitHub slug 近似规则，不是浏览器实测 |
 | 联合设计证据 | J02 手写分类 DAG 20 节点/39 边无环、J03 11 项逻辑真值、J05 原 P2 37 ID 匹配；J04 B.1 实际共享根冲突及合成接手 | 静态/抽象验证，不是生产测试、独立 Agent 验收 |
-| 独立交接与完整性 | 已有 §22/DD09、J03/J04/J05、FR/P2、原 Atlas 归档可支撑限定的 M0/M1 静态接手 | 未取得 DD09 历史 R1–6 全部原图、未逐字复验全部接口和历史引用、未做真实图渲染或独立 Agent 实测；不得称 TD08 完成 |
+| 独立交接与完整性 | P02（基准 `39a49bd1`）静态反向定位 DD01–12 接口、原领域 owner、J03 R-101/REQ-050、J04 B.1、J05/XCON；M0/M1 合成接手路径可定位，DD07 receipt 私有键与 J03 统一范围已对齐 | 无独立 Agent 调用入口；未逐字复验所有接口、未实际运行/图渲染、DD09 历史 R1–6 完整原图待核；F1–F5 剩余批准、TD08 和独立审查仍 Open |
 | 工程实证 | 已保留 H/DP、原 #10 独立验收及失败分支 | 未在本轮实际运行仓库 tests、真实 DSH/SQLite/Windows/浏览器/企业、隔离及性能；未访问 #10 封存域 |
 
 早期 239 处路径、173 个图块及 91→113 的核验记录、后续 fragment 与增量核验原文、过程基准和审阅决定均可在[整理前完整 J06](https://github.com/LordVenatagon/dsh-worknerve/blob/978284a143d26b65f1950a27997df514b51e59be/docs/research/SOFTWARE-ARCHITECTURE.md#j06)追溯。以上统计保留其原基准含义，不用本次排版整理冒充新的工程验收。
+
+**P02 独立接手执行说明（待实际独立复核，非新增任务）**：由未参与设计的 Agent 在独立会话和只读 checkout 执行，先记录本次 main SHA 及相对 `39a49bd1` 的差异，仅读仓库，不读取聊天或 #10 封存资产、不执行实现、不改文件/Issue/PR。先从 AGENTS、GOV、产品路线、FR、统一导航独立推导当前范围、真实授权和 M0/M1/M2 非目标；再从 DD01–12、C08、SEM/PER/CTX/T05/T06 追踪 owner/port、依赖方向、输入输出、失败及验收。独立演练 J04 B.1 双主体合成查询、启动/失败/取消/停止/旧句柄拒绝；J03 R-101 18→20→22、重复/迟到、旧 basis、撤权、丢 wake、重启及 D1→D2 纠偏；J05 XCON/FR/P2/EP 的 oracle 与 H/DP 失败出口；核对 #10 公开回执及 PR21 四个共享根配置冲突。每项结论必须引用实际文件/标题/行或固定 SHA，列出 caller→owner→port→transaction/receipt→consumer 的路径、输入、独立期望、错误/恢复，缺证不得 Pass。输出适用 TD01–08 的 Pass/Open/N/A（仅静态设计），按「开工前重大设计/授权缺口」「M0/M1 可逆实现验证」「仅阻塞相应生产能力」「后续版本」分类，明确是否仍需产品决策、最小修订的原 owner 及不受影响范围；不得把对本节的复述、假设宿主 API、测试设计或旧 CI 当独立运行证据。若找不到明确授权或候选冲突，标 decision-required 而非选一个实现。将独立结果交由原所有者复核及用户确认，非工程授权。
 
 **7. 决策确认与工程授权边界**
 
@@ -3283,7 +3285,7 @@ erDiagram
 | agent_binding | (partition,bindingId); sessionKey, subjectRef, status, version, confirmedBy/ref, validFrom/To, supersedes；partial unique active edge (partition,sessionKey,subjectRef) |
 | work_scope_revision / member | (partition,sessionKey,scopeId,scopeVersion); explicit primary, supporting exact BindingRefs, policyRef, confirmation；不可变版本及 current pointer，primary 可因撤销为空（不伪造 ScopeRevision） |
 | execution_attribution | (partition,TurnAnchor); nativeStartSeq, origin confirmed-scope/unknown, immutable scope ref/member versions, evidence refs；迟到事件不能用当前 scope 回填旧归因 |
-| binding_mutation_receipt | (partition,requestId); exact digest, version/result refs, safe receipt；复用 §14 command receipt 机制而非另一幂等权威 |
+| binding_mutation_receipt | 逻辑键为 J03 §6.5.4 的可信 command scope（partition、当前核实 actor/namespace、owner、operation）+ requestId；exact digest、version/result refs、safe receipt。复用 §14 command receipt/window 机制，非另一幂等权威；仅在同一可信 scope 内比较 requestId，不以 partition+requestId 跨主体/操作查回执。物理键及命名由工程按该行为选择。 |
 | host_stream_progress | (partition,sessionKey,approved stream/capability); verified durable cursor/watermark, coverage, version, current fence, last accepted batch/receipt |
 | host_observation | (partition,sourceOccurrenceRef); kind, qualified session/anchor/activation, sourceSeq/time/observedAt, origin, durability, approved metadata, evidence and digest |
 | host_execution_view / todo_snapshot | derived authorized projection and exact source basis; todo keyed SessionKey+write seq, snapshot-local item index；非企业任务实体 |
