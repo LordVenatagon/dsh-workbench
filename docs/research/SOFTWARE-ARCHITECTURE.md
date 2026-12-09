@@ -1929,11 +1929,13 @@ M0 复现旧基准；M1 骨架只要求 §6.6.2 定义的可执行结构、拒�
 
 本轮仅完成 DD12 设计候选及静态自查；未实际运行代码/CI、独立 Agent、Mermaid 渲染、真实 DSH/企业、公开平台或性能/隔离测试；未创建或修改 Issue、任务状态、授权、代码和发布门槛。正式软件详细设计退出及工程就绪结论等待独立审计和用户确认。
 
-## 14. DD-01 数据内核与持久化详细设计（Reviewed / working baseline，2026-12-08）
+## 14. DD-01 数据内核与持久化详细设计（Phase II 审计方向已确认，2026-12-09；未达 Theory Complete）
 
 **DD-01–04 阶段审阅结论（2026-12-08）：** 用户明确表示“没有问题 上面以及前面的01-03的这些暂时没有看出问题”。据此记录四项详细设计已审阅、当前无异议，作为 DD-05 及后续联合设计的工作基线（Reviewed / working baseline），不再重复开启已审阅的架构讨论，除非出现跨域冲突、反例或工程证据。此状态保留用户“暂时”的限定，不等于最终冻结或 GOV-002 Theory Complete；不把 SQLite/驱动、Effect、TanStack DB、运行拓扑、最终 DDL/ABI/预算等待实证事项自动批准，也不将尚未执行的测试记为通过。现行产品范围、rc.2/C08、PER/CTX/T05/ED、Atlas、FR/P2/EP 与任务授权均不变。下一步 DD-05 Adapter Runtime；DD-10 联合审查再逐项复核 TD-01–08、接口一致性与工程交接条件。
 
 基准 75ea24ac6bb24f68ae026c0a76ebd9d9cfb379b8。用户确认 §13 纵向领域模块化后进入核心软件详细设计。承接 §6 数据内核研究，不另立 Canonical 或 C08 权威。以 SEM-002/003/005、[C05/C08](../adapter/T02-INTEGRATION-CONTRACT.md)、PER-003/005、CTX-04、T05、ED06/07、FR/P2/EP 和 [rc.2 原始 schema](../../reference/S1-RC02-05/schemas/protocol.json)（本轮实读 blob 943f53f97df6ddc1e965c9e77eeba790d4eeab0b）为基线；rc.2 已定义 EntityRef/SourceRef/Relation/Evidence/Assertion/Resolution/Event/FactQuality/Snapshot/Delta，不以私有表改变其语义。范围当前 Connected Perception，验证后续 V1 系统知识/任务/执行的接缝而不提前建表。目标 TD-02/03/04/05/06/07 的数据部分，非整体 Theory Complete 或新工程授权。
+
+**2026-12-09 Phase II 独立审计（用户确认收敛方向）**：基准 `7783cbf483c44883219b50fb665f285f524cdc96`；DK-A01–06、DK-B01–07 及持久化/恢复方向合并入本节原所有者资产，§6 为对 §1–5 的细化及有差异时的现行约束。目标范围仍 Connected Perception；后续第一大版本能力仅保留接缝。优先 SQLite + node:sqlite、DSH 管理独立可信业务进程、薄事务协调、确定性权威解析；具体驱动、宿主拓扑及兼容迁移待 §6.5 DP-01–04 实证。未授权新工程、未批准公开 ABI 切换、未改变 rc.2/Atlas/FR/P2/EP。任务池以现行 Issue #5/#10/#8/#16/#23 为准，#11–14 Deferred，#17–20/#24–26 not_planned（非完成），不复活旧任务。未决重大契约及 T-DoD 见 §6.5。
 
 ### 1. 数据库选择与部署
 
@@ -2087,7 +2089,7 @@ Synthetic REQ-050 deployment: authoritative demand source schedule Dec18→20, t
 
 Independent expected tests: (1) inject crash before/after COMMIT/after response lost; exact receipt & fact/checkpoint/event atomic; (2) same digest repeat/no extra event, different digest same key conflict; (3) stale checkpoint/epoch/guard plus revoke race and unknown commit; (4) missing evidence, hidden intermediate edge, hidden authority conflict, different principal / source, no leaked public revisions or counts; (5) graph cycles, empty predicate→new item, bounded query, snapshot/delta base mismatch and journal truncation; (6) full-disk / SQLITE_BUSY / IO error / failed migration / backup recovery, authority fails closed and revocation not restored; (7) baseline P2 500 requirements plus existing §10 synthetic 1k/10k/100k entities at measured relation densities, realistic concurrent DSH generation, measure p50/95/99, RSS, event-loop delay, WAL, transaction hold/queue, index query plan; (8) actual Windows/npm-only approved host, DB file access and credentials isolation, secure backup/retention. No arbitrary timing promise; use existing P2/EP/FR conditions, benchmark before locking runtime placement. Check WAL actual patched engine, driver API, no user compiler, prepared SQL/extension disable; test fixture and independent oracle kept separate. Database schema details next: exact physical fields/codecs/migrations for all current domains after user approves DB direction and core data model; no full executable schema, dependency install, workload benchmark, test or engineering change performed this round. Candidate DB SQLite + node:sqlite primary driver, alternate only based on evidence; no extra release requirements.
 
-### 6. DD-01.2 字段、关系、索引及数据生命周期（Reviewed / working baseline，2026-12-08）
+### 6. DD-01.2 字段、关系、索引及数据生命周期（2026-12-09 Phase II 收敛设计）
 
 基准 1d2d098817bab28f19b95cd8ee1701ee273048f0，用户继续详细设计，不视为最终批准 SQLite/driver。沿本节 §2–5、SEM-005、C08、PER-005、CTX-04；以下为私有 schema 的工程化字段与命令约束，不增 rc.2 字段。现行 [sim03 adapter](../../src/sim03/adapter.ts) L71/L96–104、[sim03 runtime](../../src/sim03/runtime.ts) L53/L87–117/L151–172、[sim04 rules](../../src/sim04/rules.ts) L128–170 已采用 JSON tuple key、SQLite scoped checkpoint、revision、BEGIN IMMEDIATE；正式 C08 codec 与 scope 仍需完整兼容审计。现有代码不移动。
 
@@ -2100,6 +2102,10 @@ Independent expected tests: (1) inject crash before/after COMMIT/after response 
 - SQLite private version/sequence 用 INTEGER 有符号 64 位，并在 Node 读写验证 BigInt/安全范围；rc.2 公共 revision 仍按其整数 schema 与 TS 安全整数，逼近上限须显式兼容迁移而非回绕。TimeFact 保留 JSON typed point/interval/uncertain/unknown/calendarRef，不强制 epoch timestamp；observedAt 是已知真实观测 instant，索引使用规范化 UTC instant 或等价排序列，保留必要原证据。JSON TEXT 仅通过受信 serializer/schema 验证、SQL json_valid 作为补充；Assertion.value 可能合法 JSON null，SQL NULL 仅表达字段缺失/不适用，不把 null 当删除。摘要绑定确定的规范字节/codec/version 和命令范围；重试复用同一精确已校验输入，不能任意 JSON.stringify 对象键序假设规范。不可变 Artifact digest 仍 ED04。
 - PK/FK 明示复合范围、NOT NULL、STRICT/CHECK、外键按每连接启用；限制跨安全域引用，所有 Evidence/Assertion/Resolution/Relation/Event 引用闭合由受信事务核对。FK 只能验证存在不能验证实际授权；跨来源关系和 resolution 的多来源 qualified ref 不用假单分区 FK，使用明确 link 表及允许集合/权威策略校验。数据行删除默认 RESTRICT/显式回收，不用级联删除造成事件/证据/receipt 遗失。
 
+**DK-A01 私有 codec 与公开 ABI 分离。** 私有 EntityKey 为扁平三元组，ResolutionKey 为扁平四元组，SourceKey 的 resourceScope/incarnation 缺失用私有 JSON null（源 Schema 对外可选非空字符串，缺失应省略）；拒绝不合法 Unicode，UTF-8 紧凑固定顺序，无 trim/case/Unicode 归一化，不把字符串 ID 转数字；QualifiedRef 带所属 p，ReadUnitKey 复用 C08。完整内容 digest 另按版本化精确字节契约，不能用任意对象序列化替代；评估 JCS 不等于采用。
+
+**DP-01 已证静态兼容差异（Design Gap）**：C08 §4 规定 resolution 扁平四元组，relations/bindings/evidence/assertions/events/capabilities 单元素元组，Delta revision 单调不必 +1；[历史 exchange.py](../../reference/S1-RC02-05/exchange.py) L5–13/L20–35 使用嵌套 resolution 元组、裸 id/key、强制 +1。SIM03 adapter L71–72 与 SIM04 rules L128 仅证明部分 JSON tuple 实现，非完整对外 ABI。禁止同一授权流混用 codec；保留历史参考及 oracle，不改旧测试迁就新实现。先枚举现有 producer/consumer/持久基线，交叉运行各集合 put/remove、Unicode、缺失与字符串 null、重复/乱序/间断 revision；锁定唯一 C08 ABI 或经独立兼容 ADR 选择已有等价表示，需换编码时以新授权 Snapshot 重置旧 Delta 基线，禁止静默换身份/降验收。未通过时仅可用合法 Snapshot 降级，不声称可靠 Delta。
+
 以下为当前切片字段草案，括号为 PK、分号后为必要其余字段；具体表名/局部优化可由 Codex 在授权后调整。rc.2 原始 schema 字段与 private lineage 同时保留，不能据此省略现行 required 属性。
 
 | 表 | PK；必要字段及约束 |
@@ -2108,17 +2114,22 @@ Independent expected tests: (1) inject crash before/after COMMIT/after response 
 | control_fence | (p,instanceId,scopeKey); accessEpoch, generation, state, version, approvedArtifactRefs；授权和实例代次分离，scope 关系明确 |
 | knowledge_guard | (p,instanceId,groupKey); guardVersion, state, approvedTargetDigest, reason/evidence refs, correction receipt；generation 与 guard 绑定检查 |
 | entity_material | (p,ek); namespace/type/id, validated source material, sourceRevision, materialVersion, sourceRefs, lineage |
-| source_identity | (p,sk); ek, state, identity policy/version, proof ref；active mapping 唯一，历史 retired/lineage 独立记录 |
+| source_identity | (p,sk,bindingVersion) 或等价历史+head；ek, state, identity policy/version, proof ref；(p,sk) active mapping 唯一（partial unique 或等价约束），retired 历史独立；禁止凭 revision/文本相似生成新身份 |
 | evidence | (p,evidenceId); qualified SourceRef, observedAt, approved locator/digest, ruleRef, lineage |
-| assertion | (p,assertionId); ek, property, valueJson, formation, authority, observedAt, validTimeJson, ruleRef/version, lineage；非自报 authority 决策 |
+| assertion | (p,assertionId); ek, property, slotKey, valueJson, formation, authority, observedAt, validTimeJson, sourceRevision, ruleRef/version, lineage；不可变陈述版本，非自报 authority 决策 |
+| assertion_head | (p,slotKey); assertionId、version；复合 FK (p,slotKey,assertionId) 指向 assertion 对应 UNIQUE；只由可信协调器按可证源顺序推进 |
 | assertion_evidence | (p,assertionId,evidenceId); 两侧复合 FK；跨源证据另走 qualified link+授权验证 |
 | relation_material | (p,relationId); type, fromKey, toKey, contextRefs, role, semanticKey, validFrom/To, source/evidence links, lineage |
-| identity_binding | (p,bindingId); canonicalRef, externalIdentity, active/retired, evidence links；非 AgentBinding |
+| identity_binding | (p,bindingId); canonicalRef, externalIdentity, active/retired, evidence links；非 AgentBinding；source_identity 的 rc.2 投影或等价物化，不为第二写权威 |
 | resolution | (resolutionScope,ek,property); state, optional valueJson, policyRef/version, quality, exact input basis；selected/competing assertion qualified links |
 | business_event | (p,eventId); type, subject, related, occurredAtJson, observedAt, detection, label, source/evidence links, arrival/description/severity when present, private correction lineage |
 | read_checkpoint | (p,unitKey); instanceId,streamKey,capabilityKey,scopeKey,cursorContractVersion,cursor,checkpointVersion,continuity proof；CAS |
+| entity_membership | (p,unitKey,ek); exact supported material/basis version, membership state；FK 到 unit/entity |
+| assertion_membership | (p,unitKey,slotKey); exact assertionId, membership state/version；复合 FK 到 unit 和对应 assertion 版本 |
+| relation_membership | (p,unitKey,relationId); exact supported relationVersion, state；对应版本证据与端点闭合 |
 | capability_coverage | (p,unit/capability scope); declared/approved/available state, coverage, freshness, evidence, basis；按 C08 投影 key |
-| commit_receipt | (trustedCommitScope,commitId); digest, kind, internalSeq, outcome, committedAt, receipt formatVersion, relevant partition/lineage；成功写入与事实同事务 |
+| commit_receipt | (trustedCommitScope,commitId); commandWindow, digest, kind, internalSeq, outcome, committedAt, receipt formatVersion, relevant partition/lineage；成功写入与事实同事务 |
+| command_window | (trustedCommitScope,windowId); owner/recovery incarnation, admission state, monotonic close floor 或等价不可重用标识, outstanding outcome obligations；关闭后不得重执行 |
 | commit_change | (internalSeq); trustedCommitScope, commitId, cause, qualified changed keys/old-new membership summary, retained safe lineage；unique receipt link；内部非公开流 |
 | authorized_view_state | (v); epoch, revision, basis, compatibility, digest, validity/continuity, last private journal cursor；失效与 revision 独立 |
 | entity_view / authorized_relation_view | (v,entityKey or relationId); validated authorized payload, basisRevision, type and safe endpoint indices；可重建 |
@@ -2130,6 +2141,24 @@ Independent expected tests: (1) inject crash before/after COMMIT/after response 
 
 ResolutionScope 不是任意客户端 v：由可信权威规则在可比较、被许可的完整候选集合与属性级策略中确定；消费 v 只从该可信结论/合法降级生成授权视图。不得以用户看不到胜出来源为由选择次权威并标正式；无合法证据则 unknown/省略，连竞争来源数量也不可泄露。大规模 resolution/view 更新可在同一写事务标记旧 basis invalid，之后按新 basis CAS 重建；新正式事实和旧视图不能作为同一有效快照交付。隐藏来源变化不应无端推动对外 revision；可证明仍安全相同授权结果时不变，否则保守安全失效且不泄露私有原因。
 
+**DK-A02–06 事实与采集归属**：Entity 身份载体 → 来源材料/证据 → Assertion 版本 → Data 所有的 Resolution → Context 授权投影。SlotKey 由稳定 SourceIdentity、EntityKey、PropertyKey、可证稳定语义区分键组成，不含 runId；旧 Assertion 不参与当前事实竞争，Head 只按可证同源顺序/获准纠偏推进。同版本异内容隔离，不能 LWW；跨源 revision 不可比。证据、陈述、关系版本在合法保留期内可追溯，纠偏不篡改发生历史。没有全量 Event Sourcing、通用时态库或万能 EAV 需求。实体 material 不作为可独立修改的正式属性权威。
+
+ED05 完整权威范围且可证缺失语义才允许负向变更，partial 仅获准独立正向组，不推进父 cursor。A/B 重叠 scope 支持对象但 A 独占日期：退出 A 后对象仍在，日期无支持不能提供；若 B 只支持旧日期 V1 而 A 支持 Head V2，退出 A 不自动提升 V1，只有 SEM-005 明确合法陈旧策略且证据/授权仍成立才降级。跨分区独立验权；membership 不替代授权。证据、关系版本与业务事件的闭合检查、退役/evict/retract/correct/invalidate 分离依原契约。
+
+权威解析：①从可信策略取得预期权威来源（包括未连接/缺失的高权威源）、属性/时间/上下文及一致性组；②读取 Head、精确 membership、覆盖与证据，核对版本/身份/guard/可信解析权限；③最高适用权威可证且同级一致→resolved；同级不同值→conflicting；不可证→仅明确获准降级/合法陈旧，否则有缺失证明→absent、无证明→unknown；④跨属性组验证，不能拼出不存在的业务状态；⑤同一提交写 Resolution 或原子失效，Context 仅投影，不因过滤隐藏来源升权。FactQuality 表达独立时效、可用性、一致性、访问；不新增状态、不泄露隐藏来源数量。策略采用确定性 TS 与可信配置，不预建通用规则引擎。[参考 resolution.py](../../reference/S1-RC02-05/resolution.py) L4–19 证实属性级来源排序/同级冲突，但只对已有候选排名，缺预期权威、当前授权/覆盖、版本 head 和属性组；不能直接用作正式实现。
+
+```mermaid
+flowchart TD
+ A[Approved source / scoped read unit] --> B[Stable identity and material]
+ B --> C[Evidence and versioned assertions]
+ U[Exact unit memberships] --> C
+ C --> H[Current verified heads]
+ P[Expected authority and group policy] --> R[Trusted resolution]
+ H --> R
+ R --> V[Authorized projection and closed references]
+ V --> X[Context / Atlas / Perception / Agent]
+```
+
 #### 6.2 最小关系及索引设计
 
 ```mermaid
@@ -2138,6 +2167,13 @@ erDiagram
  AUTHORIZATION_PARTITION ||--o{ CONTROL_FENCE : owns
  ENTITY_MATERIAL ||--o{ SOURCE_IDENTITY : identifies
  ENTITY_MATERIAL ||--o{ ASSERTION : subject
+ ASSERTION ||--o| ASSERTION_HEAD : current
+ READ_CHECKPOINT ||--o{ ENTITY_MEMBERSHIP : owns
+ ENTITY_MATERIAL ||--o{ ENTITY_MEMBERSHIP : supports
+ READ_CHECKPOINT ||--o{ ASSERTION_MEMBERSHIP : owns
+ ASSERTION ||--o{ ASSERTION_MEMBERSHIP : exact_version
+ READ_CHECKPOINT ||--o{ RELATION_MEMBERSHIP : owns
+ RELATION_MATERIAL ||--o{ RELATION_MEMBERSHIP : exact_version
  ASSERTION ||--o{ ASSERTION_EVIDENCE : links
  EVIDENCE ||--o{ ASSERTION_EVIDENCE : supports
  ENTITY_MATERIAL ||--o{ RELATION_MATERIAL : local_from
@@ -2198,6 +2234,12 @@ stateDiagram-v2
 
 状态图为可信提交执行观察，不把 Prepared/Writing 当必须 durable 的事务内中间状态；Published 代表可证授权投影发布，不等外部用户已读或通知送达。事务持有期间不等待网络/模型/worker；撤权即时关闭 admission/delivery、与写入协调者线性化持久 fence；已开始且先线性化的提交可以私下完成但旧权限不能新交付。Effect cancellation 不证明 rollback。源故障与全库损坏不同：独立源降级保持其它来源运行，数据库不可信则隔离该所有者，禁止静默 reset。
 
+**DK-B01–07**：Transaction 是薄的类型化领域命令协调（非任意 SQL/回调/通用事务框架）。初代采用分区 materialVersion + resolutionBasisVersion 或更保守的全局 CAS，涵盖空集合/负谓词、插入删除、旧新 membership、策略及跨源候选；不得只检查选中 assertion/对象版本。basis 由可信准备阶段产生，含 ownerIncarnation、相关 partitions/resolutions、checkpoint、fences、guards、policy/semantic version，观察命令含 observationVersion；不信任 Adapter 自报，冲突必须重新读取和计算，不替换版本号重放旧结果。准备/网络/模型/大规模计算在事务外，短事务验证并写入；授权变更、投影更新亦为窄内部命令。源提交/纠偏/观察原子组依上文，授权变更原子写 durable fence/失效记录；大投影可后置但旧 basis 同事务失效。
+
+Command window 有界重试：同 scoped commitId/digest 且当前授权许可先查回执，不能被已推进 checkpoint 误拒；异 digest 隔离；新命令查 owner、window、basis。关闭 window 以前必须处理或明确隔离 outcomeUnknown/未完成义务，关闭不可重开，清理 receipt 后仍拒绝旧命令；历史 receipt 查阅另验权限。正常重启不得复用已关闭窗口，恢复/无法确认连续性废弃旧 handle/window 并生成新 incarnation；旧备份不能作为命令未执行的证明。Commit outcome unknown 先查健康库的 durable receipt，缺失且不能证明未提交则隔离，不盲重试。内部 seq 与 public revision 分离，digest 排除 generatedAt 等非业务可观察变化；同内容/隐藏变化不可直接推进 public revision。
+
+唯一可信 Writer 首选 DSH 管理独立业务进程，fence coordinator、命令准入、事务 owner 同一可信线性化边界。OS 排他所有权、文件 ACL（DB/WAL/SHM/backup）、peer 身份与命令作用域、启动 incarnation、释放/接管证明缺一不可；PID/端口/SQLite 锁单独不能证明安全所有权。Adapter/Mapper/UI/Agent 无文件/SQL 访问，跨进程重验可信主体及 scope，不传可伪造 brand。已知 revoke 先封 admission/delivery，不排普通工作队列；已先线性化的提交可私下完成，旧 scope 不可新交付。revoke ACK 仅 durable fence 验证后。最后 handoff 在可信 sink 边界重新核验，不能 assertCurrent 后 await send；DSH 不具备可证交付边界则该路径 blocked。未知远端撤权按批准证明时效，不承诺瞬时发现。DP-02 与 §15/DD-02、DD-06 联合实证；不提前指定 IPC 库/Windows 锁实现。
+
 #### 6.4 数据生命周期和恢复
 
 | 数据种类 | 生命周期 |
@@ -2211,9 +2253,56 @@ stateDiagram-v2
 
 启动顺序 schema/format/checksum→验证持久控制与实际当前身份授权→确认 receipt/journal/guard→恢复合法源 checkpoint/消费者→重建授权视图及到期队列→开放 facade；恢复旧备份不能恢复旧权限；不知源连续则历史/当前态，不能重放 live。保留窗口数值、磁盘预算和具体 purge/加密机制须企业授权与负载证据后确定，不以未选定期限替代安全约束。
 
-#### 6.5 独立最小检查与剩余证据
+**恢复安全及迁移（DD-01.C）**：可信控制（fence/guard/批准/window）、企业事实/证据、不可重建个人状态（seen/receipt/确认/Binding/反馈）、运行连续性（checkpoint/journal/consumer progress）与可重建投影索引分别按真实保留义务处理，不机械拆库。备份用一致 Backup API 或等价一致快照，不复制活跃 .db 单文件；加密/ACL/留存含备份及 WAL/SHM，企业要求未证明则不得存储。恢复前闭所有交付，物理完整性不等于权限/业务连续性。旧备份可同时复活旧 epoch、禁用制品、已关闭窗口且丢失较新 seen。当前可信 source/host/grant/制品批准及 guard 必须重新证明，不能信任旧 DB；新 owner/recovery incarnation、作废旧句柄/窗口；如无法证明本地撤销/控制版本未回滚，则相应权限/制品保持阻断直至可信重确认（不能仅依企业 ACL 推翻本地撤销）。不强制中心服务；独立恢复锚点只有在信任域确实不随备份回滚时才有价值，同备份目录文件不能证明抗回滚。RecoveryContinuity=verified/unknown/broken；无法证明源/消费连续性则重采合法基线，旧事件作历史/backfill，个人确认/投递状态未知不自动重发，Binding/策略重新验证，不宣称恢复丢失历史。按独立获准来源逐步开放；跨源聚合依赖不完整时不伪造结论。
 
-本轮额外在分析容器 Python sqlite3 3.46.1 的 :memory: DB 对示意 STRICT/复合 FK + material/evidence/assertion/link/checkpoint/receipt/journal 七表进行三个小型检查：拒绝跨 partition evidence link、ROLLBACK 后 checkpoint/receipt/journal 全空、COMMIT 后三者全存在，均通过。仅验证 SQL 约束/事务示意的可表达性，不是完整 schema、生产实现、真实 node:sqlite/DSH、WAL 修复版本、崩溃持久性、并发撤权或独立 T-DoD 测试；该临时内存 DB 无生产数据且未提交代码。下一步按 §5 既有测试路径补完整 DDL/迁移和 real-host/fault 实证；当前已细化数据权威/键、重要表字段、索引、状态机、命令及保留行为；详细域字段（Binding/Integration/Evolution 等）留各域设计，权限判定与授权视图的具体算法下一轮优先收敛。数据库首选仍 Proposed，Effect/驱动/进程均未锁定，无工程授权变动。
+```mermaid
+flowchart TD
+ A[Restore / abnormal startup] --> B[Close admission and delivery]
+ B --> C[Integrity / schema / owner check]
+ C -->|untrusted| Z[Quarantine]
+ C -->|valid format| D[Reverify current authority / artifact / guard]
+ D -->|not proven| Z
+ D -->|proven| E[New incarnation / invalidate old handles]
+ E --> F{Continuity verified?}
+ F -->|yes| G[Resume approved checkpoint]
+ F -->|no| H[Authorized fresh baseline; history only]
+ G --> I[Reconcile personal state and outstanding obligations]
+ H --> I
+ I --> J[Rebuild authorized projection / open proved capabilities]
+```
+
+Migration：版本化静态 SQL、小 typed runner（不建重 ORM）；schema format、private codec、protocol、semantic/rules、artifact、view revision 分离。schema_migration(version PK,migrationId UNIQUE,checksum,appliedAt) 与支持事务的 DDL/数据转换/user_version 原子提交；应用未知/更高版本、缺链/摘要不符或备份失败→blocked。迁移前排他所有权、冻结读写/交付、一致备份；逐版本有界执行、校验行数/引用/业务不变量/索引/格式及授权后才开放；失败回滚或一致恢复并重新检查权限，非事务步骤需独立安全阶段及故障恢复设计，禁止自动降级、静默 reset、清空个人状态。对照 [Syncthing #10278](https://github.com/syncthing/syncthing/pull/10278) 迁移写失败使 reader 永久阻塞/重试唯一键冲突；[#10768](https://github.com/syncthing/syncthing/pull/10768) 触发器禁用时漏计数与 schema 版本；迁移不可只检查 SQL 成功。可重建索引与不可重建个人状态区分。
+
+WAL：限制读事务/分页/模型前释放快照，监测 WAL bytes/pages、checkpoint lag、最长读/写事务、队列/IO/磁盘预算；超预算有界降级或暂停相应采集而非无限积压，保留合法读取或 fail closed。WAL 物理恢复、源 checkpoint、业务 journal 三者独立。日志回收基于必需 durable consumer 水位、最早未完成义务引用、重试窗口及保留/权限要求；仅能删除满足全部条件的连续前缀并原子保存 truncation floor。临时 UI 订阅不阻塞回收，落后重取 Snapshot；持久提醒/纠偏须保留义务或显式恢复降级，不盲推进水位。回收不等于清除历史事实/receipt；TTL 不能重开命令窗口。索引依 §6.2，EXPLAIN 实证后补，不提前建设图/向量/FTS。
+
+#### 6.5 Phase II 审计证据、工程探针与 T-DoD
+
+**证据边界（2026-12-09）**：早期对话的 13/14/12 项总数及微秒/容量性能数据未具备完整可复核执行记录，不纳入正式实证。此次固化前重新在临时 SQLite 3.46.1/Python 3.13.5 分别执行以下独立局部断言，结果均符合预期；仅验证机制表达，不是生产实现、真实宿主或正式 WAL 修复版本验收：
+- STRICT assertion(p,slot,id,value JSON) + head/membership 复合 FK：拒绝跨 p/错误 slot head；A 支持 v2、B 支持 v1，删 A membership 后 head join 无合法匹配，历史三行保留；Python 紧凑 JSON 11 个不同 tuple（嵌套/扁平、null/字符串 null、空串、分隔符、Unicode 组合形式）无碰撞。未完成 JS/Python 全 ABI。
+- 临时文件 WAL、synchronous=FULL；独立 Python 子进程 BEGIN IMMEDIATE 后写 fact/receipt/journal 并更新 basis，os._exit(13) 于 COMMIT 前后三表计数分别全 0/全 1、basis 分别 0/1；第二连接持有读能力，另写在主连接 BEGIN IMMEDIATE 期间返回 SQLITE_BUSY。不是 OS 排他安全/整机断电证明。
+- 禁用自动 checkpoint，旧 control(epoch=old,window=1,seen=0) checkpoint 后更新为 new/2/1；活跃主库单文件副本读旧值，Backup API 读新值，旧备份 integrity_check=ok 仍为 old/1/0。迁移 DDL+user_version rollback 恢复无表/0，commit 为表存在/1；读事务固定快照后写入，PASSIVE checkpoint 4 页仅完成 3 页，释放后 TRUNCATE=(0,0,0)、WAL 文件长度 0。未验证实际磁盘写满、故障存储/断电、生产驱动与抗回滚。历史仓库 §6.5 旧三项探针保留于 Git 基准版本，不与此次结果合并计数。
+- 现有 Windows 实证：[ADR 0001](../adr/0001-sim03-production-stack.md) Node24.16.0/SQLite3.53.0/pnpm12.18.0 仅 SIM03 切片；生产实际 sqlite_version、适用修复与版本维护、BigInt、离线分发、真实 DSH 路径需 DP-03。Syncthing 迁移 PR 和现有 SIM03/历史 exchange.py/resolution.py 为源码证据，非 WorkNerve 正式验收。
+
+| 探针（非新 Issue） | 前置 / 独立预期与失败判据 | 责任接缝 / 状态 |
+| --- | --- | --- |
+| DP-01 Protocol Compatibility | 固定 rc.2/C08 及实际消费者清单、历史参考 oracle；9 个集合 put/remove、Unicode/缺失/大整数、重复/异 digest、base mismatch、非+1 revision、旧 codec/epoch；每个记录键与完整 Snapshot 闭合一致；混用或静默改身份、旧基线仍可增量即失败；兼容 ADR+新授权 Snapshot 迁移 | Data/Context/C08；Design Gap，未关闭前不宣称 Delta Ready |
+| DP-02 Runtime Ownership | 真实 Windows/DSH 进程、可信 peer/文件 ACL；并发启动、崩溃接管、旧 incarnation、撤权先后、持久 fence 写失败及重启、在途 Agent handoff/旧缓存；只一个可信所有者、旧命令/交付拒绝、revoke ACK 有持久证据；任一越权即 Blocked | DD-02/05/06/Host；Architecture Risk |
+| DP-03 Persistence Reliability | 合规实际驱动、版本/离线安装、BigInt；完整 DDL/复合 FK/版本/成员及 authority oracle；kill 前后、receipt unknown/window 回收、SQLITE_BUSY/FULL/IO、迁移失败/未知版本、WAL 备份、旧备份/控制与个人状态回滚、重启复验；事实/水位/回执全有或全无；任何旧权限/禁用制品复活、静默丢失/重发/重置即失败 | Data/Transaction/Authorization/Integration/Perception；Probe Required + Architecture Risk |
+| DP-04 Realistic Workload | 原 P2 500 需求及 1k/10k/100k entity 合成密度、真实关系/Assertion/Evidence、并行采集/Context/DSH 生成、长期读写；EXPLAIN、p50/95/99、RSS、event-loop、WAL/队列/磁盘/长读、资源/故障恢复；按既有 P2/FR/EP 及批准预算，不编造阈值；越权、失效投影、失控积压、超既定预算即失败 | Data/Reactive/Context/Host；Probe Required |
+
+执行交接证据：独立 oracle 固定于被测实现之外；提交 SHA、环境/驱动/源版本、完整命令/fixture、输入与预期/实际、失败/跳过/限制、故障日志与查询计划；先通过合成局部测试，再真实获准宿主/来源验证，独立审查及用户验收。上述探针是审计验证边界，不自行激活 Issue；DD-02/06 读取此 §14 共享约束，不另建竞争性事实/权限恢复规则。Data 方向与薄事务协调已确认，生产驱动/IPC、ABI 与恢复抗回滚尚未锁定；图/向量/通用 ORM、分布式事务及中心服务 Deferred。 
+
+| T-DoD | 当前审计结果 / 退出条件 |
+| --- | --- |
+| TD-01 | 范围已明确，Connected Perception 与后续接缝，FR/P2/EP 不变 |
+| TD-02 | 结构方向确认，跨域 owner/宿主拓扑待 DP-02 与 DD-02 联合证明 |
+| TD-03 | Open：DP-01、完整 schema/命令及跨域接口回归，不能以示意 DDL 冒充可执行正式 schema |
+| TD-04 | Open：DP-02/03 恢复、撤权、owner 及 unknown outcome |
+| TD-05 | 业务样例/实际参考反例及局部验证已具备，未作真实企业验收 |
+| TD-06 | Open：DP-01–04 可复现独立测试与原 FR/P2/EP 映射，正式验收未运行 |
+| TD-07 | 方向经用户确认并归档；上述重大缺口未关闭，不标 Theory Complete/Engineering Ready |
+| TD-08 | 本节为唯一 DD-01 设计入口及交接索引，已固化候选与未决证据；最终独立接手核查、依赖/任务重组与用户退出确认仍 Open |
+
 
 ## 15. DD-02 Authorization Kernel 与授权数据投影详细设计（Reviewed / working baseline，2026-12-08）
 
