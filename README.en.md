@@ -180,18 +180,17 @@ cd dsh-worknerve
 
 **View the frozen design asset:** Open the standalone [Atlas HTML prototype](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html) in a browser. No enterprise credentials are needed. Do not modify the frozen original; GitHub file preview is not equivalent to running HTML.
 
-**Layout branch / pre-M1:** Four private workspace packages and the six domains/four kernels are physically present. SDK/executor/platform projects remain gated. The shared lock is intentionally not regenerated on this branch; reproduce the exact historical slice from [the previous checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023) until the authorized M1 integrator resolves it. The layout smoke is not a product or M1 acceptance.
-
-**Run the relocated engineering slices (SIM03/04), after approved lock regeneration:** The root `package.json` requires Node ^24.16.0 and pnpm 12.18.0. This is the environment of the accepted historical slices, not the future M1 toolchain. Use an organization-approved mirror and run from the repository root:
+**Current main / pre-M1:** [packages/](packages/) is the actual product source tree; four private workspace packages, six domains, four kernels and separate DSH backend/client entries are physically present. The developer probe does not implement product behavior. SDK, executor and platform activation retain their original gates. The new root is independent of SIM03/04; its provisional toolchain is Node 26 LTS, pnpm 12.27.0 and TypeScript 7.0.2 (see [J04](docs/architecture/software/ENGINEERING.md)). No verified new lockfile yet; the obsolete lock and SIM03 workflow remain available at the [historical checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023). The following first installation commands are for the next authorized M1 toolchain verification, not an already verified frozen install:
 
 ```sh
-pnpm install --frozen-lockfile --ignore-scripts
+pnpm install --no-frozen-lockfile --ignore-scripts
 pnpm typecheck
-pnpm test:legacy
-pnpm test:structure
+pnpm test
 ```
 
-These commands do not cover sealed #10 validation, real enterprise access or formal product acceptance.
+Review and commit the actual generated lock before enabling frozen installation or formal CI. Node 24 is only a compatibility fallback if proven necessary. No product build, Nx/Syncpack, real DSH, enterprise access or full M1 acceptance is claimed.
+
+**Historical SIM03/04:** [archived source and oracle](verification/legacy/sim03-04/README.md); reproduce the exact original environment using the [fixed checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023), not the new root package.
 
 **Run reference regressions:** Verified environment: Node.js 22.16.0, Python 3.13.5, jsonschema 4.26.0. Use an existing Python environment or install jsonschema from an organization-approved mirror. From the repository root:
 
@@ -234,7 +233,7 @@ Each environment provides distinct evidence. GitHub supplies the development fac
 | [docs/](docs/) | Single documentation map, software designs, domain contracts and acceptance |
 | [evidence/](evidence/) · [archives/](archives/) | Historical evidence and original handoff packages; not current code |
 
-Reference implementations are verification assets, not production modules. The production stack and monorepo structure require engineering tasks and ADRs. ChatGPT handles product, theory, specifications, tasks and independent audits; Codex handles authorized engineering, tests and feedback; the user approves major decisions and acceptance. GitHub is the shared source of truth; see [development governance](docs/DEVELOPMENT-GOVERNANCE.md).
+Reference implementations are verification assets, not production modules. The target monorepo layout is physically present on main; production dependencies, interfaces and implementation remain subject to the M1/J06 gates. ChatGPT handles product, theory, specifications, tasks and independent audits; Codex handles authorized engineering, tests and feedback; the user approves major decisions and acceptance. GitHub is the shared source of truth; see [development governance](docs/DEVELOPMENT-GOVERNANCE.md).
 
 Before development, read [AGENTS.md](AGENTS.md), [Architecture Baseline 1.0](baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md), [frontend design language](baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md), [frontend handoff](baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md), [engineering transition](docs/TRANSITION.md), [initial Codex task](docs/CODEX-TASK-01.md), [original handoff](docs/ENGINEERING-HANDOFF.md) and [Agent Engineering Guide](docs/AGENT-ENGINEERING.md). Prefer free, open-source, auditable dependencies compatible with Windows and enterprise npm. Iterate through small changes, reproducible tests and human review. Reuse native model and host capabilities; extend a minimal engineering harness only for demonstrated value rather than duplicating generic reasoning or orchestration.
 

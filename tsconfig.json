@@ -1,19 +1,14 @@
 {
   "compilerOptions": {
-    "target": "ES2024",
+    "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true,
     "noEmit": true,
     "strict": true,
-    "types": [
-      "node"
-    ]
+    "types": []
   },
   "include": [
-    "verification/legacy/sim03-04/src/**/*.ts",
-    "verification/legacy/sim03-04/tests/sim03/**/*.ts",
-    "verification/legacy/sim03-04/tests/sim04/**/*.ts"
+    "packages/**/*.ts"
   ]
 }

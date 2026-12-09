@@ -13,21 +13,9 @@
 
 正式软件架构、详细设计与工程准备统一由 [J06 入口](research/SOFTWARE-ARCHITECTURE.md#j06) 导航至各职责设计卷；[历史源码研究](research/SOFTWARE-RESEARCH.md) 独立保留，不等于已确认架构。
 
-## 历史建议目录（须先审计真实仓库）
+## 现行工程结构与历史验证隔离（2026-12-09）
 
-以下目录为初始迁移候选，保留追溯；正式软件目标结构以 [J06](research/SOFTWARE-ARCHITECTURE.md#j06) 引用的 §13/J04 B.1 为当前审阅入口。M0/M1 尚未授权，既有切片及 #10 独立域继续保护。
-- packages/protocol: Schema、语义注册、兼容、协议测试
-- packages/adapter-sdk: 标准接口、合规测试、企业扩展
-- packages/adapter-runtime: 同步、采集策略、授权、事务、诊断；控制平面、关系解析按需要在现有模块内先实现，边界验证后再决定拆包
-- packages/business-context: 授权查询、关系、订阅、定位、证据、上下文、能力及反馈
-- packages/simulation-lab: 独立原始来源、虚拟时钟、oracle、故障注入、HTTP
-- packages/public-adapters: 公共平台适配，非企业私有规则
-- packages/perception-engine / workbench: 观察投影与冻结 UI 工程化
-- packages/agent-bridge / host: 宿主接口与显式关联
-- skills/: Builder 与 Evolution；templates/: 企业独立工程模板
-- docs/adr、tests、reference、baseline: 决策、回归和只读资产
-
-不要求创建空包。第一阶段只建立实际使用的模块。建议评估 pnpm workspace + TypeScript/Node；不将 Python 整体移植或一开始重写所有组件。Schema 保留为语言中立资产。Python 测试保留独立 oracle；生产实现必须与其做差分对照。所有依赖锁定并检查开源许可及供应链。无需中心服务器、微服务或复杂工作流引擎。
+用户明确正式工程不以早期验证代码为中心，main 已落实 [packages](../packages/) 与 [tests](../tests/)，详细维护责任、接口和 M1 退出由 [STRUCTURE](architecture/software/STRUCTURE.md) / [J04](architecture/software/ENGINEERING.md) 管理，不另建平行架构。六域、四内核、contracts/presentation/dsh-plugin 的结构已落位，未实现能力 unavailable。SDK/执行器/平台工程待原独立验收及授权，不预建竞争 ABI。正式根只面向新工程，旧 SIM03/04 源码及 oracle 归 [verification](../verification/legacy/sim03-04/README.md)，精确旧环境及初期建议目录见 [历史固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/docs/TRANSITION.md)。原 schema、独立预期及已验收事实保留，不要求继续以旧目录、运行依赖或测试默认入口约束新架构；实际复用/迁移能力仍需适用差分证据，不能降低 FR/P2/EP。#10 独立分支不改。根新 lock 及完整 M1 尚待实证；不启动业务实现或真实企业接入。
 
 ## Agent 工程能力与迁移
 

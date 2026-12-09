@@ -21,6 +21,6 @@
 
 ## 锁定依赖
 
-运行依赖 Ajv 8.18.0 与 ajv-formats 3.0.1 均为 MIT，开发工具 TypeScript 5.9.3 为 Apache-2.0，Node 类型 24.10.1 为 MIT。制品完整性见 [pnpm 锁文件](../../pnpm-lock.yaml)。初始 Ajv 8.17.1 命中 [GHSA-2g4f-4pwh-qvx6](https://github.com/advisories/GHSA-2g4f-4pwh-qvx6)，升级后的标准 npm 审计返回零条公告，切片回归重新执行。
+运行依赖 Ajv 8.18.0 与 ajv-formats 3.0.1 均为 MIT，开发工具 TypeScript 5.9.3 为 Apache-2.0，Node 类型 24.10.1 为 MIT。制品完整性见 [pnpm 锁文件](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/pnpm-lock.yaml)。初始 Ajv 8.17.1 命中 [GHSA-2g4f-4pwh-qvx6](https://github.com/advisories/GHSA-2g4f-4pwh-qvx6)，升级后的标准 npm 审计返回零条公告，切片回归重新执行。
 
 回滚以工程 Git 提交为单位。当前 SQLite 格式只用于合成样本，既有参考数据和授权均不通过回滚恢复。更换策略、停用或重新授予访问范围时，宿主必须先更新可信 epoch。

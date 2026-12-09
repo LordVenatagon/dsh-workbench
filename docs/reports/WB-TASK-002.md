@@ -11,7 +11,7 @@
 ## 实施与技术决策
 
 - [ADR 0001](../adr/0001-sim03-production-stack.md) 说明生产栈、依赖来源、模块关系及选型范围。
-- [根工程](../../package.json) 与 [锁文件](../../pnpm-lock.yaml) 固定 Node/pnpm 工程入口。生产切片位于 [src/sim03](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/src/sim03)，测试和独立样例位于 [tests/sim03](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/tests/sim03)。
+- [根工程](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/package.json) 与 [锁文件](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/pnpm-lock.yaml) 固定 Node/pnpm 工程入口。生产切片位于 [src/sim03](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/src/sim03)，测试和独立样例位于 [tests/sim03](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/tests/sim03)。
 - [HTTP 与授权契约](../SIM-03-HTTP.md) 给出运行方法、实际源协议、快照及审计恢复边界。
 
 ## 首轮交付验证

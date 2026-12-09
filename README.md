@@ -180,18 +180,17 @@ cd dsh-worknerve
 
 **查看冻结设计资产：** 用浏览器打开独立的 [Atlas HTML 原型](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html)。无需企业凭据，不修改冻结原件；GitHub 文件预览不等于浏览器运行。
 
-**结构分支 / pre-M1：** 四个私有 workspace 包、六域四内核已实际落位；SDK/执行器/平台工程受原门槛保护。本分支不手改共享 lock；获准 M1 整合前，在[固定历史 checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023)复现旧切片。结构 smoke 不是产品或 M1 验收。
-
-**获准重建锁文件后运行迁出的工程切片（SIM03/04）：** 根 `package.json` 要求 Node ^24.16.0、pnpm 12.18.0，这是已验收历史切片的环境，不是未来 M1 工具链。在组织允许的依赖镜像下，从仓库根目录运行：
+**当前 main / pre-M1：** [packages/](packages/) 是实际产品源码树，四个私有 workspace 包、六域四内核、DSH 前后端独立入口已落位。当前开发者探针不是业务实现；SDK、执行器和平台接入继续受原门槛保护。新根工程不依赖 SIM03/04；目标工具链暂定 Node 26 LTS、pnpm 12.27.0、TypeScript 7.0.2（见 [J04](docs/architecture/software/ENGINEERING.md)）。旧锁文件和 SIM03 workflow 保留在[固定历史 checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023)，不冒充当前有效锁。下列是获准 M1 时首次实际安装核验命令，不是已经验证的 frozen install：
 
 ```sh
-pnpm install --frozen-lockfile --ignore-scripts
+pnpm install --no-frozen-lockfile --ignore-scripts
 pnpm typecheck
-pnpm test:legacy
-pnpm test:structure
+pnpm test
 ```
 
-不包含 #10 封存验收、真实企业接入或正式产品验收。
+实际生成并审查 lock 后才启用冻结安装和正式 CI；Node 24 仅为必要且实证的兼容备选。未声称正式 build、Nx/Syncpack、真实 DSH、企业接入或完整 M1 已完成。
+
+**历史 SIM03/04：** [归档源码与独立预期](verification/legacy/sim03-04/README.md)，精确运行环境由[固定历史 checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023)复现，不使用新根工程。
 
 **运行参考回归：** 已验证环境为 Node.js 22.16.0、Python 3.13.5、jsonschema 4.26.0。使用现有 Python 环境或从组织允许的镜像安装 jsonschema。以下命令从根目录开始：
 
@@ -234,7 +233,7 @@ cd ../..
 | [docs/](docs/) | 统一导航、软件设计、领域契约及验收 |
 | [evidence/](evidence/) · [archives/](archives/) | 历史证据及原始交接包，非现行代码 |
 
-`reference/` 是验证资产，不是生产模块。生产技术栈与 Monorepo 结构经工程任务及 ADR 确认。ChatGPT 负责产品、理论、规范、任务及独立审计，Codex 负责已授权工程、测试及反馈，用户确认重大决策和验收；以 GitHub 作为共享事实来源，遵循 [开发治理](docs/DEVELOPMENT-GOVERNANCE.md)。
+`reference/` 是验证资产，不是生产模块。目标 Monorepo 目录已经在 main 实际存在；正式依赖、接口及实现仍按 M1/J06 原门槛核验。ChatGPT 负责产品、理论、规范、任务及独立审计，Codex 负责已授权工程、测试及反馈，用户确认重大决策和验收；以 GitHub 作为共享事实来源，遵循 [开发治理](docs/DEVELOPMENT-GOVERNANCE.md)。
 
 开发前阅读 [AGENTS.md](AGENTS.md)、[Architecture Baseline 1.0](baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)、[前端设计语言](baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md)、[前端工程交接](baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md)、[工程迁移](docs/TRANSITION.md)、[首轮 Codex 任务](docs/CODEX-TASK-01.md)、[原始交接](docs/ENGINEERING-HANDOFF.md) 与 [Agent 工程指导](docs/AGENT-ENGINEERING.md)。优先免费、开源、可审计依赖，兼顾 Windows 和企业内网 npm；小步实施、可复现测试和人工评审。优先复用模型与宿主原生能力，按实际收益增强最小工程 Harness，不重复建设通用推理与编排。
 
