@@ -3096,7 +3096,7 @@ flowchart TD
 
 #### 2.4 SKL-001 — 产品 Skill 新增与演进规范
 
-日期：2026-12-09。用户明确要求建立后续新增 Skill 的规则；本节为长期产品 Skill 治理规则，具体新增方案仍按 GOV-001/002、任务范围与权限批准执行。基准 ff7aecaf44141072ea9f7462a895307790c54081。适用 WorkNerve 内置及企业/后续系统专用产品 Skill；研发 Agent 自身的 Skill 遵 [Agent Engineering Guide §4/6/7](../AGENT-ENGINEERING.md)，不混用两者权限、资产和数据。既有三个入口只是当前最小充分候选，不设永久数量上限，不预授权未来任务工作台或其他宿主能力。
+日期：2026-12-09。用户明确要求建立后续新增 Skill 的规则；本节为 [GOV-003 目标架构优先与结构性复审](../DEVELOPMENT-GOVERNANCE.md#gov-003--目标架构优先与结构性复审) 的产品 Skill 特化规则，具体新增方案仍按 GOV-001/002、任务范围与权限批准执行。基准 ff7aecaf44141072ea9f7462a895307790c54081。适用 WorkNerve 内置及企业/后续系统专用产品 Skill；研发 Agent 自身的 Skill 遵 [Agent Engineering Guide §4/6/7](../AGENT-ENGINEERING.md)，不混用两者权限、资产和数据。既有三个入口只是当前最小充分候选，不设永久数量上限，不预授权未来任务工作台或其他宿主能力。
 
 **基本原则：以能力缺口驱动演进，以整体职责结构选择方案，以工程实证决定保留。最小充分不等于最小改动，优先复用不等于维持现状。** 将宿主原生能力、已有 Skill、已批准 SDK/Tools 和共享专业 references 作为可复用候选，而非必须保持的结构；知识/数据用其原权威资产，确定性操作用既有工具或代码，只有需要 Agent 运用专业知识进行判断、组织和执行的独立能力才适合 Skill。禁止用新增 Skill 替代可信授权、确定性运行时、验证、审批或持久状态；不默认引入第三方框架或新模型。
 
@@ -3259,3 +3259,136 @@ sequenceDiagram
 
 **静态收敛及交接判断（非 T05/T06 正式 T-DoD）**：TD01 范围、TD02 责任、TD03 调用组织、TD04 失败/恢复、TD05 贯穿例、TD06 既有独立验收、TD07 结构选择、TD08 文档与任务入口均有候选设计证据；尚待用户审阅当前软件结构、DD09 实际交互/查询/订阅的接缝、跨 DD01–09 统一验收与独立接手复核。特别将 #10 已在途的盲测作为工程证据输入，不能因新增设计任意更改其已冻结 oracle、任务范围或验收标准；如后续证据显示新结构必要，按授权 ADR/后续任务处理。生产 SDK 提取、正式模板/runner、真实 DSH 能力和安全隔离、实际企业目录/认证/权限及性能仍未实证，分别依 #10–14 和已批准的宿主/企业验证安排；未复验 #9 CI、未测试任何代码、独立 Agent 或 Mermaid 渲染。当前 DD08 设计候选已形成闭合路径，仍为 Proposed / 静态审查，T05/T06 正式 Open，不宣称 Theory Complete 或 Task Ready。后续主线为 DD09 Experience & Workbench Integration，严格遵冻结 Atlas 4.5.6、DD04/06/07/08 的可信投影与交互边界；其后才做统一跨域验收及正式理论退出审查。无新增任务、代码或实施授权。
 
+
+
+## 22. DD-09 Experience & Workbench Integration 软件详细设计（Proposed，2026-12-09）
+
+用户要求回归主线继续，基准 873e72d5cee48c0c8886e36a8020effbcf2836a3；读取 GOV-001/002/003、§4/9/12/13/17/21、原 [Atlas 设计语言](../../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) blob 9e3a8c1325155f2f00771f0ef210b656c7cf3038 与 [P2](../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) blob 9974817fc922441aaa4ade9b7dec65e9b0e8a017、FR 及实际 main tree/package.json。当前生产代码为 src/sim03、src/sim04 和对应测试，无 packages/presentation、React app 或正式 DSH plugin，不能将原型当已工程化前端。此轮深化前端总体结构与数据交接，TD-01/02/03/04/05/06/07 部分证据；不修改冻结交互、领域语义、rc.2、FR/P2/EP 或授权。需求工作台为首切片；后续任务工作台、系统专属业务空间、完整 L2–4、Action UI 只验证结构接缝，不提前建设。
+
+### 1. GOV-003 结构对照与目标结构
+
+比较 Atlas 为中心向外扩展（容易让专业模块依赖时间轴及私有状态）、多个独立前端（查询/导航/状态重复与宿主割裂）、通用低代码页面引擎（牺牲专业交互且配置/组件安全复杂）、共享体验内核+独立业务空间+DSH 原生装配。第四种为首选：不是新增通用 UI 平台，而是在 §13 已确认 presentation/dsh-plugin 物理边界内，纵向组织各 surface/feature，提取实际共享的授权视图、业务 locator、观察状态、设计语言及生命周期；Atlas Engine 保持纯 TS 领域特定软件，不成为所有模块的基类。核心数据/业务推导仍在 worknerve；专业页面独立决定布局但复用授权上下文。没有强制所有界面订阅全部数据、共享一个巨大 store、使用 Atlas layout 或自建宿主路由/会话；按实际需求逐步注册。未来新模块需重新审视结构而非机械追加 feature。
+
+**源码实证（静态）**：既有 §9 固定 D3/MapLibre/XYFlow/TanStack Virtual 源码继续作为手势、坐标、虚拟化参考。此次实读 DSH [client module](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/src/index.ts) blob dce6334ded25201c3f6a7bbcf5f20cff2608ec67，dsh.client dual-face、./client export、artifact revision；[ui-slots](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-slots/src/client/index.ts) blob 74ad0c31dfddf82cd81f52050feccb4bb939c3d5，typed SlotMap / single/list/keyed/chain/hoc / root/session scope；[renderer](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-slots/src/client/renderer.ts) blob caae9de6a964a81d1b485b42987d9891d15d586b，React-free HostObservable getSnapshot/subscribe 与 renderer contract；[conversation definition registry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-conversation/src/client/conversation/definition-registry.ts) blob c51722ce0be0904bb4a8d1e804c812c2f2134a35、[view registry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-conversation/src/client/conversation/view-registry.ts) blob 1abf07a5e3d10b82869dd8f2f2d827be1453fad1：owner effect、可撤销注册、重复 target 拒绝；ui-slots package MIT，源码快照 0.2.3-alpha.4 devDependency react ^19.3.1 不等于实际安装宿主 peer 要求。DSH Desktop 的 desktopWorkbenches 仅 §4 固定参考版本实证来源，不假定普通 Web 同样支持。复用现有 native client module/slots/renderer/gateway 与 observable，不重建第二路由/聊天 UI 或强制 iframe；真实入口、框架 singleton、CSS scope、可信身份及 node 数据保留需支持版本测试。未实际安装运行上游或引入依赖。
+
+```mermaid
+flowchart TD
+ subgraph H[DSH native shell]
+  S[Client module / slots / conversation views]
+  G[Host gateway / trusted backend]
+ end
+ subgraph P[presentation]
+  F[Surface composition: typed registered components]
+  A[Atlas requirement observation space]
+  C[Session context cards / locators]
+  E[Integration / configuration / knowledge review]
+  T[Task or professional spaces - later]
+  X[Shared experience: observation / locator / tokens / controls]
+  L[Atlas-specific TS camera / gestures / layout / viewport]
+  V[Authorized view client: scoped external stores]
+  F --> A
+  F --> C
+  F --> E
+  F -.future seam.-> T
+  A --> L
+  A --> X
+  C --> X
+  E --> X
+  T --> X
+  X --> V
+  A --> V
+  C --> V
+  E --> V
+ end
+ S --> F
+ V <-->|typed view / command / receipt| G
+ G <--> W[WorkNerve capabilities / authorized use cases]
+ W --> CT[DD04 Context / DD06 Perception]
+ W --> BI[DD07 Binding]
+ W --> IN[DD08 Integration / Evolution]
+```
+
+运行职责图，源码 DAG 按 §13：presentation→contracts；dsh-plugin client→presentation/contracts/actual host client; dsh-plugin backend→worknerve facade/contracts/actual host server；presentation 不 import backend、企业 SDK 执行器、SQLite 或 DSH 内部实现。首选 React 组件与 host renderer，纯 TS observation/atlas-engine；DOM/CSS/SVG、external store/useSyncExternalStore + selectors、local hooks；虚拟化与 D3 纯变换按 §9 实证，暂不锁定额外全局状态库。无需另建 npm 包或空目录；复用 §9/13 的候选布局，feature vertical 内聚，实际共享才提取。
+
+```text
+packages/presentation/src/
+  experience/
+    client-view/         # authorized query, subscription, store, commands
+    observation/         # navigation, focus, locator, history, safe restore
+    ui/                  # Atlas design tokens, accessible shared primitives
+  features/
+    workbench/           # requirement projection + Atlas presentation
+      atlas-engine/      # pure time-scale, camera, gestures, layout, viewport
+      components/        # index, timeline, inspector, overlays
+    integration/         # local setup, exact review, diagnostics
+    perception/          # personal preferences/preview, observation receipt
+    binding/             # session target/locator, authorized context view
+  composition/           # approved surface contributions (not host API)
+packages/dsh-plugin/src/client/
+  entry.ts               # native registration + owner disposer
+  gateway-transport.ts   # actual host adapter, no authority
+  surfaces/              # actual supported slots/routes/session view adapters
+```
+
+文件名可逆示例；首次只实现获准工作台与必要接入/配置/交互接缝；后续按范围增模块。不在每个 feature 复制 client store、设计 tokens、业务计算或后台 subscription。
+
+### 2. 前端状态、数据订阅与可信交互的实际结构
+
+明确四类状态：①后台权威事实/业务规则/当前资格（DD01–08，禁止前端自算完成、风险、授权、偏好有效性）；②客户端当前获准视图的只读副本（每查询/主体/目的地/范围与 basis 的有界 store，非全局业务 DB）；③本地观察参数（scope、时间镜头、筛选、选择、返回栈、Inspector 展开/滚动、安全恢复参数）；④组件临时状态（hover、gesture、frame、animation、form draft、measurement）。只有明确查看 receipt、用户确认规则、绑定或安装等动作经可信命令改变对应 owner；观察状态与事实隔离。共享设计语言不要求共享所有状态。禁止 localStorage/会话历史持久化未获准业务 payload、证据/身份/秘密；稳定 ref 自身也需保留授权，重开重新解析。
+
+**实际只读视图入口**（复用 DD04/06 及 C08 的已有私有授权 DTO/Result，以下为客户端适配示意非新协议/ABI）：
+
+```ts
+interface ViewStore<T> {
+  getSnapshot(): Readonly<ClientViewState<T>>;
+  subscribe(listener: () => void): () => void;
+}
+interface ViewClient {
+  open<T>(request: ViewRequest<T>, signal: AbortSignal): Promise<Result<ViewHandle<T>>>;
+  // actual transport is injected; caller and scope are resolved on trusted server
+}
+interface ViewHandle<T> {
+  store: ViewStore<T>;
+  dispose(): void;
+}
+type ClientViewState<T> =
+  | {kind:"loading"}
+  | {kind:"ready"; view:T; basis:ViewBasis; quality:ViewQuality}
+  | {kind:"stale"; view:T; basis:ViewBasis; quality:ViewQuality}
+  | {kind:"unavailable"; reason:SafeReason};
+```
+
+ViewRequest/ViewBasis/ViewQuality 是 DD04/06 现行已授权 view 的客户端映射；不另造 Canonical Schema。open 采用 snapshot+subscription 无 lost wake 的 DD04 合法契约；若实际宿主不能证明可靠 push，使用失效通知+重取一致授权 Snapshot，或获准有界轮询；不假装支持完整 delta。查询 key 至少包含实际授权会话/主体代次、workspace/scope、查询 fingerprint、purpose/destination、兼容/语义版本；基准 epoch/revision 等由可信服务提供，缓存命中不能放宽权限。相同授权条件的活跃消费者可引用计数复用同一 view subscription；跨 session/purpose/model/user 不默认合并。以 useSyncExternalStore 的稳定 snapshot reference + selector 或分区子 store，只有受影响的已授权 row/inspector/awareness slice 通知；跨行关联或同事务结构更新须原子发布同一 view，不逐条露出中间状态；客户端不得依据全局 journal 自行推导正式业务或聚合资格。subscribe 仅表示渲染监听，不等同 PER seen receipt。初次 baseline/重连无历史动效；仅可信 occurrence/eligibility 触发实时原位变化，客户端视觉聚合不改变事实和事件 ID。
+
+```mermaid
+sequenceDiagram
+ participant U as Surface / view store
+ participant G as Host adapter
+ participant C as Context / Perception
+ participant R as Reactive / committed view
+ U->>G: Open typed scope view
+ G->>C: Resolve caller / destination / scope
+ C->>R: Register dependency + consistent baseline
+ R-->>C: Authorized view at basis B
+ C-->>U: Snapshot B + subscription
+ R-->>C: Committed changed authorized view
+ C-->>U: Delta B to B1 or invalidation
+ U->>U: Validate basis; atomic store publish; affected selectors
+ alt gap / late generation / overflow
+ U->>U: Stop stale live updates
+ U->>G: Fresh authorized baseline
+ else known revoke / invalid permission
+ C-->>U: Invalidate authorized view
+ U->>U: Clear affected view, index, selection, in-flight render
+ end
+```
+
+客户端每次 open 使用独立 local request generation 与 AbortController；旧查询、旧 scope、旧连接返回即使 revision 更高也不能替换当前视图；可信 epoch/guard/fence 与前端 token 分开，token 不是授权。validate schema/key/basis；乱序、缺口、重复冲突时保守 invalidate/resnapshot，duplicate exact 不重新播放动效。断线不得将数据缺失当删除；仅在仍有可证当前许可及允许时效策略时显示明确 stale，否则清空/unknown；已知撤权立即清除所有受控派生视图/索引/浮层/定位、取消交付，不能承诺召回已送达浏览器或外部历史。订阅回收、重连、跨界面重复消费遵 DD04/07，卸载释放监听/rAF/timer/worker/请求及本地临时状态，不停止独立后台 runtime。不能以连接丢失作为继续授权缓存的依据。前端安全不能替代后台发送前的可信 guard。
+
+**真实业务调用例（FR 合成 R-101）：** 需求改期 12-18→12-20 经 C08 commit→DD03 受影响依赖→DD06 计算当前下一节点、事件资格、角色相关性→DD04 可信授权 view revision 更新→client-view 原子替换受影响 row/locator/event slice→Atlas 保持选中/镜头、在真实改期发生时间呈现信号、详情另定位新计划日期。500 行情况下不因事件重建所有 DOM；同一 event 在根/阶段/会话呈现仍一个 occurrence；用户明确查看经 PER command 返回 receipt 后更新 seen 而非直接消除风险。无授权或知识 guard 时不显示错误旧状态；正常状态提交、视图改变与动画帧独立。任何任务或部署完成不从 UI 推导企业需求完成。冻结 Atlas 4.5.6 的固定索引、独立时间缩放/跨层手势、抽屉、原位信号、人员/文档/聚合与 P2 不变；默认关闭/动画被系统 reduced motion 或明确设置禁用时按原允许行为，不因测试默认值错误丢失正常动效。
+
+### 3. 本轮验收设计与下轮边界
+
+沿现有 FR-01/08/09/10/13、P2 D/T/N/A/I/P/Q、PER-006/CTX、C08，无新 release gate。独立测试：①相同事务跨行更新不暴露半状态；②A scope 请求延迟、用户已切 B，A 返回不覆盖；③同一 event 两 surface 共享稳定业务身份，打开不自动 seen，明确查看 receipt 后同一合法观察状态更新；④撤权/guard/断连/慢消费、旧 epoch 与增量 gap、重取 baseline，未验证 stale 禁止；⑤500 行、深层、稳定镜头/选择与仅受影响渲染，真实动效/手势、内存、长任务和卸载回归遵 P2；⑥专业 module 不 import Atlas 私有代码即可消费 Context/Perception，卸载不影响独立后台/其他模块；⑦无 native slot/可信 UI-only 路径时允许获准独立开发 harness 或安全 locator/本地专业入口降级，不把开发 harness 当宿主验收。纯函数/状态测试可用现有 Node test；组件/真实浏览器依实际宿主选 Vitest/Playwright 等开源可审计候选，保留原独立 oracle，未新增依赖。未执行代码、真实 DSH/Windows、UI 渲染或 Mermaid、独立 Agent；具体 slot 注册/API、可信确认、传输及实际 React peer 仍需支持版本实证，不能把本文接口当可运行 ABI。
+
+后续 DD-09 在同一章节继续深化：Atlas 具体布局与手势执行/动画生命周期、真实组件组织与数据投影；跨业务空间 locator 和会话原生交互；企业接入/语义核实/个人策略的预览确认、诊断与恢复的实际入口；最后原 P2/FR 与 DD01–09 联合工程交接。当前只是 DD-09 首轮候选，未改 T05/T06 正式状态或工程任务，不重开已结束专项。
