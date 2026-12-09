@@ -7,9 +7,13 @@
 **直接阅读路径：** DD04 Context §17；DD05 Adapter §18；DD06 Perception §19。各章先阅读 §0 的收敛契约，再读接口、状态、算法、反例与验收。
 
 **状态规则：** 本卷是相应详细设计唯一正文；现行已确认约束、审阅候选与待实证能力须区分。原领域权威、J06 的批准状态及 FR/P2/EP 优先。文档重整不构成 Theory Complete、Task Ready 或工程授权；原讨论中的基准、评审过程及历史替代方案以固定版本追溯。
+<a name="dd-04"></a>
+
 ## 17. DD-04 Business Context 业务上下文详细设计（Phase II 审计方向已归档，2026-12-09；联合退出 Open）
 
-基准 bd2cd51d5c44e0a10a850bdfe52d0d0aca979786。承接 §13–16 共享内核及 [BUSINESS-CONTEXT](../../BUSINESS-CONTEXT.md) 已确认 CTX-01–06（Theory Complete）、SEM-005/006A/007A、C08、PER；本节仅为软件实现承接，不重开 T04 或另立消费语义。当前 Connected Perception：工作台、Perception、DSH 及获准专业模块共同消费；未来任务/系统知识通过同一受控能力扩展，不提前实现知识检索/执行/审批。DD-01–03 及技术依赖仍为相应候选；不增加工程授权。
+**现行约束（CTX-01–06 已理论完成；DD04 软件候选联合退出 Open）。** Context 是可重取的授权业务投影。以 [BUSINESS-CONTEXT](../../BUSINESS-CONTEXT.md)、SEM-005/006A/007A、C08、PER 及 DD01–03/J03 为权威。当前供 Workbench、Perception、DSH 与获准专业模块消费；L1–4 逻辑保持原契约，不提前实现完整未来任务/系统知识/检索/执行/审批。§0 为软件接缝收敛，后续详细算法、查询、分页、订阅和异常恢复按此细化；未证明相容 basis 和权限时不交付。
+
+[原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BUSINESS-DOMAINS.md#17-dd-04-business-context-业务上下文详细设计phase-ii-审计方向已归档2026-12-09联合退出-open)。
 
 ### 0. Phase II-B 独立审计收敛（2026-12-09）
 
@@ -242,9 +246,13 @@ packages/dsh-plugin/src/backend/       # native tools, caller/route/delivery gua
 
 独立验收沿 CTX-04 C01–10、CTX-06 X01–05、C08/SEM/PER/FR/P2：授权查询/resolve/双向定位；隐藏属性过滤/排序/计数、隐藏路径、语义版本不匹配、证据与历史保留、closed schema；伪造 binding/caller/cursor、跨页基准变化、cache hit revoke、scope/route/retention 变化、预算关键约束不可静默截断；基线与订阅注册竞态、duplicate/gap/overflow、旧 prepared receipt 不清新 dirty、restart、no model wake、partial source；同事实多消费场景且个人静音不改变 Agent 约束；数据内含 prompt injection 不成为指令。独立 oracle 与现有验收不减少。实际宿主、真实平台、可靠订阅与性能仍待 H1–H5/现有授权实证；本轮仅仓库 schema/契约/现有代码静态审查和设计，没有运行生产代码或测试、未安装依赖、未修改实现/任务。下一步 DD-05 Adapter Runtime（从企业接入、读单元、可信校验、调度到事务及异常恢复），随后 DD-06 Perception；本节已审阅并作为当前工作基线，T04 已确认逻辑不变。
 
+<a name="dd-05"></a>
+
 ## 18. DD-05 Adapter Runtime 软件详细设计（Phase II 审计方向已确认，2026-12-09；联合退出 Open）
 
-基准 b719a679f6aa04b0469f1cec4829eb0625106e29，DD-01–04 已获阶段审阅、作为工作基线。T02 已 Theory Complete；本节是 §13 纵向领域组织下的运行实现承接，不替代 [ADP-001–007](../../ADAPTER-ARCHITECTURE.md)、[ED01](../../adapter/ED-01-SDK-AND-MODULES.md)、[ED05/05A](../../adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md)、[ED06](../../adapter/ED-06-PACKAGE-AND-LIFECYCLE.md)、[ED07](../../adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 或 [C01–08](../../adapter/T02-INTEGRATION-CONTRACT.md)。这些文档的最终确认/统一契约优先于历史 Proposed 字样。本轮只细化运行主链，制品治理与智能演进详细软件结构归 DD-08；不提前建设系统级 Adapter/业务写入/新宿主。目标 TD-02/03/04/05/06/07。无工程授权变更。
+**现行约束（T02 已理论完成；DD05 收敛方向已确认，联合退出 Open）。** Adapter Runtime 承接 [ADP-001–007](../../ADAPTER-ARCHITECTURE.md)、[ED01](../../adapter/ED-01-SDK-AND-MODULES.md)、[ED05/05A](../../adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md)、[ED06](../../adapter/ED-06-PACKAGE-AND-LIFECYCLE.md)、[ED07](../../adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 及 [C01–08](../../adapter/T02-INTEGRATION-CONTRACT.md)，不替代原契约。制品治理与智能演进归 DD08，正式事实及可信提交归共享内核。§0 AR01–08 为本章现行收敛方向；独立 ABI、真实执行隔离及 H/DP 仍待证。当前不提前建设系统 Adapter、写入或其他宿主。
+
+[原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BUSINESS-DOMAINS.md#18-dd-05-adapter-runtime-软件详细设计phase-ii-审计方向已确认2026-12-09联合退出-open)。
 
 ### 0. Phase II-B 独立审计收敛（2026-12-09，方向已获用户确认）
 
@@ -487,9 +495,13 @@ REQ-050：需求平台 capability requirements.read 先读可信完整 unit，�
 
 验收直接引用 T02 [ACCEPTANCE MATRIX](../../adapter/T02-ACCEPTANCE-MATRIX.md)、ED05/06/07、C08、FR/P2/EP，覆盖 operation/credential/redirect 隔离、恶意/失控 executor（真实 OS 实证）、同 unit single-flight+ticket cancellation、限流公平性与重启、分页 token loop/partial/no parent cursor、同源旧版本/重复/冲突、unknown commit outcome、撤权/升级与在途结果、304 scope、缺口与回填、source failure isolation、SDK 兼容及 guard 纠偏。独立测试须覆盖用户不同授权及同一制品的多实例，真实宿主/内网、公共平台、负载与隔离未执行。此轮只做 GitHub 源码/契约静态审查与软件设计，未安装依赖、未运行工程测试、未修改代码或任务、未访问企业来源；不是 Task Ready。DD-05 Proposed，下一步 DD-06 Perception Engine，详细承接 PER-001–007、角色时序、episode/receipt、个人策略与 Atlas 观察投影。
 
+<a name="dd-06"></a>
+
 ## 19. DD-06 Perception Engine 软件详细设计（Phase II 审计候选已归档，2026-12-09；联合退出 Open）
 
-基准 ea1d181d959a01c386aae636d4f1a02e461132ab，承接 §14–17 已审阅共享内核与 Context、§18 Adapter Runtime 候选。领域唯一权威为 [PER-001–007](../../PERCEPTION-ARCHITECTURE.md)（T03 Theory Complete，实读 blob 2b9649bddb9685901e4d8cb0c3e6abfdef71f72c）、SEM-005/007A、C08、CTX-04、Atlas 4.5.6/P2；本节只承接其软件实现，不重新定义感知语义、不重开 T03。当前 Connected Perception，未来 V1 任务/系统/执行通过授权领域 evaluator 扩展；不建通用告警中心、行为推荐训练、跨用户通知、自动企业写入。目标 TD-02/03/04/05/06/07。继续讨论不代表 DD-05/06 最终批准或新工程授权。
+**现行约束（PER-001–007 已理论完成；DD06 软件候选联合退出 Open）。** 领域权威为 [PER-001–007](../../PERCEPTION-ARCHITECTURE.md)、SEM-005/007A、C08、CTX-04、Atlas/P2，运行和授权接缝按 DD01–05/J03。个人范围、策略、信号、影响、观察、注意力及交付资格是独立于来源事实的确定性计算；§0 PE-A01–08 为软件收敛候选。未来任务、系统、执行通过获准 evaluator 扩展，不建通用告警中心、隐式行为训练、跨用户通知或自动企业写入。
+
+[原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BUSINESS-DOMAINS.md#19-dd-06-perception-engine-软件详细设计phase-ii-审计候选已归档2026-12-09联合退出-open)。
 
 ### 0. Phase II-B 独立审计收敛（2026-12-09，候选归档，联合退出 Open）
 

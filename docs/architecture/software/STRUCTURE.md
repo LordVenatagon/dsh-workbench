@@ -1007,6 +1007,8 @@ sequenceDiagram
 **联合审查阶段小结（review candidate，不是 Theory Complete）**：§6.5.1–3 已覆盖主要正向变化链、纠偏/撤权/升级链和通用可信消费边界；统一口径是 owner 窄接口、scope/fence、actual dependency basis、typed receipt、safe quality、三类入口及可降级订阅。既有文档如 DD01 TrustedTransactionPort 行为列表与 §6.2.1 领域窄 port、DD09 的 ViewClient 与此处 subscription envelope 是同一行为的不同层级，不是竞争 API；优先实现满足合同的最小适用切片，不为每个示意 interface 创建类。未发现必须重开冻结 rc.2 或引入新核心域的证据。待用户确认这三轮收敛；允许在设计层继续下一阶段“工程迁移路径与建设顺序”，不等于软件设计最终确认、Task Ready 或扩大工程授权。TD03/04/05/06 有新增逻辑证据，真实 host/gate/DB/compatibility/independent tests、任务依赖与完整交接、最终资产收敛和 TD01–08 审查仍开放。下一阶段按实际 main tree/Issue/PR、已有 SIM03/04 oracle 与授权逐一核对；规划纵向可执行切片、兼容迁移/失败回退、公共平台最小真实接入与原任务复用，避免重做已验收成果或改写盲测，区分当前 Connected Perception 和第一大版本后续能力。
 
 
+<a name="dd-10"></a>
+
 ##### 6.5.4 Phase III J03 统一接口落点与联合审查（2026-12-09；Proposed / Review-ready 候选）
 
 基准 `e28d6be613d26c892eb87b810f86c7fff7e804e4`，复核 GOV-002/003、原 C08 §2–5、DD01–09、PER004/005、CTX04、T05 身份授权和现有 XCON01–30 §6.5.1–3。J02 A–G 尚待明确确认；此处只收敛跨域行为和私有接口，不改变领域已批准语义、rc.2 schema、在途 #10 SDK/独立 oracle、FR/P2/EP 或工程授权。J03 不是第三份公有协议或新任务。TD03/04/05/06/07；以下接口名称为既有接口的工程落点，不要求复制所有示意类型或新建 class。

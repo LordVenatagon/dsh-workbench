@@ -7,11 +7,13 @@
 **直接阅读路径：** DD07 §20：装配 → 身份和归因 → Locator/消费 → 活动与恢复 → 文件/验收。
 
 **状态规则：** 本卷是相应详细设计唯一正文；现行已确认约束、审阅候选与待实证能力须区分。原领域权威、J06 的批准状态及 FR/P2/EP 优先。文档重整不构成 Theory Complete、Task Ready 或工程授权；原讨论中的基准、评审过程及历史替代方案以固定版本追溯。
+<a name="dd-07"></a>
+
 ## 20. DD-07 Agent Binding & Host Bridge 软件详细设计（Phase II 审计候选已归档，2026-12-09；待确认，联合退出 Open）
 
-基准 0e5270be5a14b554aa22c38c5ccc545a5b05ee59。承接 §13 纵向领域组织、DD-01–04 已审阅工作基线及 DD-05/06 候选；以 [CTX-01A/B/C、CTX-02/03、CTX-04、CTX-05、CTX-06](../../BUSINESS-CONTEXT.md)（T04 Theory Complete，实读 blob 432123b10d9a4a4a66db32a8334904bd6dacee0f）、C08、PER、FR-08/09/10/11/13 为权威。不重开 T04、不替代原契约、不增加 rc.2。当前 Connected Perception 只做 DSH native binding/locator/minimal context/activity/evidence；未来 V1 任务工作台与系统资产/协作执行复用接缝，其他 Agent/宿主支持第二大版本。非目标：第二聊天 UI、通用 MCP/ACP host framework、业务编排、写入、审批、接管宿主历史或全量日志采集。TD-02/03/04/05/06/07 软件承接；继续讨论不代表 DD-05/06 整体冻结或新工程授权。
+**现行约束（T04 已理论完成；HB-A/B/C/D 软件候选待联合确认）。** 以 [CTX-01A/B/C、CTX-02/03、CTX-04、CTX-05、CTX-06](../../BUSINESS-CONTEXT.md)、C08、PER、FR-08/09/10/11/13 与 J03 为权威。当前只做 DSH native binding/locator/minimal context/activity/evidence；后续第一大版本任务工作台、系统资产和协作执行复用接缝，其他 Agent/宿主支持第二大版本。非目标：第二聊天 UI、第二历史库、通用 MCP/ACP host framework、Agent Harness、任务编排/队列控制、企业写入、审批或全量日志采集。真实宿主与实际交付仍 H1/H2；不冻结示意接口。
 
-**Phase II 独立审计候选**：基准 `3e3edd0768653d3531ffb50bf3462e739596f002`；HB-A/B/C/D 合并至现有职责，不重开 T04 Theory Complete。保留 DSH-native、Binding/WorkScope/Attribution、原生双向定位、可信活动与证据回流；不造 Agent Harness、第二聊天 UI/历史库、任务编排/队列控制、通用外部协议或强制自动关联。以下细化仍待用户明确批准；与已批准 CTX/C08/FR/P2/EP 不一致时以现行权威为准。“继续”仅解释为审计与候选归档，不是工程实施授权。
+[原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BINDING.md#20-dd-07-agent-binding--host-bridge-软件详细设计phase-ii-审计候选已归档2026-12-09待确认联合退出-open)。
 
 ### 1. 职责与宿主装配
 

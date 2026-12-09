@@ -7,10 +7,13 @@
 **直接阅读路径：** DD09 §22：现行体验原则 §0 → 状态与订阅 → Atlas Engine §4 → 开放空间 §5 → 可信交互 §6 → 装配与交付 §7。
 
 **状态规则：** 本卷是相应详细设计唯一正文；现行已确认约束、审阅候选与待实证能力须区分。原领域权威、J06 的批准状态及 FR/P2/EP 优先。文档重整不构成 Theory Complete、Task Ready 或工程授权；原讨论中的基准、评审过程及历史替代方案以固定版本追溯。
+<a name="dd-09"></a>
+
 ## 22. DD-09 Experience & Workbench Integration 软件详细设计（Proposed，2026-12-09）
 
-用户要求回归主线继续，基准 873e72d5cee48c0c8886e36a8020effbcf2836a3；读取 GOV-001/002/003、§4/9/12/13/17/21、原 [Atlas 设计语言](../../../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) blob 9e3a8c1325155f2f00771f0ef210b656c7cf3038 与 [P2](../../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) blob 9974817fc922441aaa4ade9b7dec65e9b0e8a017、FR 及实际 main tree/package.json。原审计基准只有 SIM03/04；当前 main 已有 packages/presentation 与 dsh-plugin 的 pre-M1 结构探针，尚无正式 React/Atlas 实现或真实 DSH 注册，不能将原型或探针当已工程化前端。此轮深化前端总体结构与数据交接，TD-01/02/03/04/05/06/07 部分证据；不修改冻结交互、领域语义、rc.2、FR/P2/EP 或授权。需求工作台为首切片；后续任务工作台、系统专属业务空间、完整 L2–4、Action UI 只验证结构接缝，不提前建设。
+**现行约束（DD09 软件候选，联合退出 Open）。** [产品路线](../../PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09) 是体验替代原则权威，[原 Atlas 设计语言](../../../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) 与 [P2](../../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) 保留完整业务意图和独立验收，现行 [FR](../../FIRST-RELEASE-GATES.md) 要求逐项等价或更强；不得能力缩减。§0 为现行 R1–6 收敛候选，优先于后文早期固定渲染参数、手势阈值与实现默认。main 已有 presentation/dsh-plugin 结构探针，不是正式 React/Atlas 或真实 DSH 注册。当前需求观察工作台；后续任务工作台、系统专属空间、完整 L2–4、Action UI 仅留结构接缝。
 
+[原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/WORKBENCH.md#22-dd-09-experience--workbench-integration-软件详细设计proposed2026-12-09)。
 
 ### 0. Phase II DD-09 独立审计接手（2026-12-09；Review-ready / 联合退出 Open）
 

@@ -7,9 +7,13 @@
 **直接阅读路径：** DD08 §21：权威与接入 → Skill/离线模型记录 → 反馈/事务 → 修订/恢复 → 样例/验收与收敛约束。
 
 **状态规则：** 本卷是相应详细设计唯一正文；现行已确认约束、审阅候选与待实证能力须区分。原领域权威、J06 的批准状态及 FR/P2/EP 优先。文档重整不构成 Theory Complete、Task Ready 或工程授权；原讨论中的基准、评审过程及历史替代方案以固定版本追溯。
+<a name="dd-08"></a>
+
 ## 21. DD-08 Integration & Evolution 软件详细设计（Proposed，2026-12-09）
 
-基准 2bec324a83117c2c9403a659559d0ff68f5785bc；承接 §13 纵向模块化、DD-01–04 工作基线、DD-05/06/07 候选。实读 [T05 A04–09 及 §5 工程设计](../../INTEGRATION-LIFECYCLE.md)、[T06 E01–04](../../INTELLIGENT-EVOLUTION.md)、[ED06](../../adapter/ED-06-PACKAGE-AND-LIFECYCLE.md)、[ED07](../../adapter/ED-07-FEEDBACK-AND-EVOLUTION.md)、[C08 §5](../../adapter/T02-INTEGRATION-CONTRACT.md)、DD-06 §2.1。T05/T06 逻辑方向已审阅而正式 T-DoD Open；本轮解决这些契约在统一软件结构中的承接，不重开 T02，不冻结 DD-05/06/07，不新增协议、工程权限、任务、发布门槛。TD-02/03/04/05/06/07/08 部分软件设计证据，仍待审查。
+**现行约束（T05/T06 逻辑已确认；DD08 软件候选、正式 T-DoD Open）。** 承接 [T05 A04–09 与 §5](../../INTEGRATION-LIFECYCLE.md)、[T06 E01–04](../../INTELLIGENT-EVOLUTION.md)、[ED06](../../adapter/ED-06-PACKAGE-AND-LIFECYCLE.md)、[ED07](../../adapter/ED-07-FEEDBACK-AND-EVOLUTION.md)、[C08](../../adapter/T02-INTEGRATION-CONTRACT.md)、DD06 §2.1 与 J03。当前只实现已确认范围的企业资产/知识/个人反馈接缝；不重开 T02、不批准新接口或扩大工程权限。Integration 与 Evolution 分所有权，精确制品批准、修订、实际纠偏与成员独立状态不合并。
+
+[原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/INTEGRATION-EVOLUTION.md#21-dd-08-integration--evolution-软件详细设计proposed2026-12-09)。
 
 ### 1. 责任平面和代码归属
 

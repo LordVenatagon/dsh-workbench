@@ -11,6 +11,8 @@
 
 原 §13.6.6–7（DD-11/12）集中于此，章节编号与原标题锚点保留。它们是工程组织、迁移与验收设计的唯一详细落点，不是任务创建或实施授权。当前用户明确暂不生成任务。J04 B.1 保留实际 M0/M1 接手和 #10/PR #21 根配置冲突保护；J05 保留统一验收、独立 Oracle 及证据要求。J01、早期交接审查与独立审计启动说明是可追溯过程记录，最终状态以 J06 为准。
 
+<a name="dd-11"></a>
+
 ### 6.6 DD-11 工程迁移路径与建设顺序（Accepted direction: architecture skeleton first / implementation Proposed，2026-12-09）
 
 基准 [95b0e9f](https://github.com/LordVenatagon/dsh-worknerve/commit/95b0e9fc8026e441bb4bbfd1f98694b1d5afb1d7)，承接 §6.5 三轮候选联合契约及 §6.2.1 已确认方向；用户继续推进，不等于批准 DD10/11 或自动授权任务。复读 GOV-001/002/003/§8.7 84936e2、AGENTS 3651778、TRANSITION 182eef8（正式结构不受旧模拟布局约束）、PRODUCT-ROADMAP 32c8bd1（Connected Perception 与第一大版本范围区分、EP）、FR 690c240、main tree/package/tsconfig、全部现有 Issue 和开放 PR、五个 TS 源码及 SIM03/04 test/CI。引用原权威任务和验收，不另造版本门槛或重复任务。此处规划当前优先交付切片，不提前建设任务工作台、系统 Adapter、企业写入、专业 Fork、其他宿主、多企业并行或模型决策；第一大版本后续能力仍按路线确认。
@@ -198,6 +200,8 @@ flowchart TD
 
 迁移设计候选的可交接证据：明确 source/target/复用/淘汰边界，M0–4 的进入与失败出口，实际 Issue 依赖和并行冲突，H1–5 与 XCON-01–30、原 SIM/FR/P2/EP 之间的验收衔接。骨架先行方向已确认；尚待确认具体骨架验收参数、共享基础任务归属及独立实施授权；工程环境实际版本、SDK ABI、WAL/OS/DSH 信任与真实性能、CI 迁移和 schema 物理 DDL 需实证，若改变重大结构走 ADR；不能将当前候选标 Theory Complete/Task Ready。真实代码/test/CI/host/企业均未运行，不创建新 Issue、不更改状态、不分派、不安装、不重写已有资产。下一阶段 DD-12 统一测试、验收及工程交接：收敛已有独立 oracle、30 项 XCON 与 H1–5/FR/P2/EP 的映射、真实可执行证据与失败判据、任务独立接手入口，避免重复矩阵或以全部理论通过替代实际工程；之后按 GOV-002 TD01–08 复核、收敛现行/历史文档并经用户确认。
 
+
+<a name="dd-12"></a>
 
 ### 6.7 DD-12 统一测试、验收及工程交接（Review candidate，2026-12-09）
 

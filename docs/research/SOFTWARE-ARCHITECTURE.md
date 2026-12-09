@@ -88,7 +88,7 @@ main 已物理落位 contracts/worknerve/presentation/dsh-plugin 四个私有包
 - 以 R-101 改期 18→20→22 为公开贯穿业务。两次来源已证变化独立保留，迟到旧 basis、旧 seen/Agent receipt 不清新义务；断线/缺 delta 重新取合法基线，不能伪造实时。组合视图仅在相容 basis 下送达，否则 current facts + pending/unknown 或整份仍获准的旧一致视图。已知撤权不使用旧数据。
 - 宿主实际不可逆交付必须与相关失效共同排序；提前检查后跨 IPC 排队不是证明，H1/H2/H3 未证即阻断对应敏感路径。知识纠偏 D1→D2 必须核实影响、精确批准、合法 correction CAS、独立证明与 guard release，安装不等于修复；不覆盖较新事实或推进源水位。
 
-上述是共享行为的阅读导引；精确输入输出、事务顺序、有限 AND/OR 门槛、错误/恢复与 XCON01–30 的唯一详细正文为 [J03 / DD10](../architecture/software/STRUCTURE.md#654-phase-iii-j03-统一接口落点与联合审查2026-12-09proposed--review-ready-候选)，原 C08/PER/CTX 继续有效。
+上述是共享行为的阅读导引；精确输入输出、事务顺序、有限 AND/OR 门槛、错误/恢复与 XCON01–30 的唯一详细正文为 [J03 / DD10](../architecture/software/STRUCTURE.md#dd-10)，原 C08/PER/CTX 继续有效。
 
 ## 领域与共享内核详细设计
 
@@ -96,16 +96,16 @@ main 已物理落位 contracts/worknerve/presentation/dsh-plugin 四个私有包
 
 | 模块 | 详细设计入口 | 主要工程职责 |
 | --- | --- | --- |
-| Data / Transaction | [DD-01 · §14](../architecture/software/KERNELS.md#14-dd-01-数据内核与持久化详细设计phase-ii-审计方向已确认2026-12-09未达-theory-complete) | 事实、身份、关系、原子提交、持久化与恢复 |
-| Authorization | [DD-02 · §15](../architecture/software/KERNELS.md#15-dd-02-authorization-kernel-与授权数据投影详细设计reviewed--working-baseline2026-12-08) | 可信授权、读/交付边界、撤权 |
-| Reactive | [DD-03 · §16](../architecture/software/KERNELS.md#16-dd-03-reactive-kernel-响应式业务内核详细设计reviewed--working-baseline2026-12-08) | 持久变化、依赖、失效、增量求值 |
-| Context | [DD-04 · §17](../architecture/software/BUSINESS-DOMAINS.md#17-dd-04-business-context-业务上下文详细设计phase-ii-审计方向已归档2026-12-09联合退出-open) | 合法业务投影、查询、分页、订阅 |
-| Adapter | [DD-05 · §18](../architecture/software/BUSINESS-DOMAINS.md#18-dd-05-adapter-runtime-软件详细设计phase-ii-审计方向已确认2026-12-09联合退出-open) | 采集、映射、执行、检查点及覆盖 |
-| Perception | [DD-06 · §19](../architecture/software/BUSINESS-DOMAINS.md#19-dd-06-perception-engine-软件详细设计phase-ii-审计候选已归档2026-12-09联合退出-open) | 个人策略、影响、观察、交付资格 |
-| Binding / Host | [DD-07 · §20](../architecture/software/BINDING.md#20-dd-07-agent-binding--host-bridge-软件详细设计phase-ii-审计候选已归档2026-12-09待确认联合退出-open) | 原生身份、关联、会话定位及活动 |
-| Integration / Evolution | [DD-08 · §21](../architecture/software/INTEGRATION-EVOLUTION.md#21-dd-08-integration--evolution-软件详细设计proposed2026-12-09) | 企业资产、制品、知识反馈、Skill、模型观察 |
-| Presentation / Atlas | [DD-09 · §22](../architecture/software/WORKBENCH.md#22-dd-09-experience--workbench-integration-软件详细设计proposed2026-12-09) | 观察引擎、交互、前端状态、宿主融合 |
-| 跨模块契约 | [DD-10/J03 · §13.6.5](../architecture/software/STRUCTURE.md#654-phase-iii-j03-统一接口落点与联合审查2026-12-09proposed--review-ready-候选) | 共享接口、跨域执行、权限与一致性 |
+| Data / Transaction | [DD-01 · §14](../architecture/software/KERNELS.md#dd-01) | 事实、身份、关系、原子提交、持久化与恢复 |
+| Authorization | [DD-02 · §15](../architecture/software/KERNELS.md#dd-02) | 可信授权、读/交付边界、撤权 |
+| Reactive | [DD-03 · §16](../architecture/software/KERNELS.md#dd-03) | 持久变化、依赖、失效、增量求值 |
+| Context | [DD-04 · §17](../architecture/software/BUSINESS-DOMAINS.md#dd-04) | 合法业务投影、查询、分页、订阅 |
+| Adapter | [DD-05 · §18](../architecture/software/BUSINESS-DOMAINS.md#dd-05) | 采集、映射、执行、检查点及覆盖 |
+| Perception | [DD-06 · §19](../architecture/software/BUSINESS-DOMAINS.md#dd-06) | 个人策略、影响、观察、交付资格 |
+| Binding / Host | [DD-07 · §20](../architecture/software/BINDING.md#dd-07) | 原生身份、关联、会话定位及活动 |
+| Integration / Evolution | [DD-08 · §21](../architecture/software/INTEGRATION-EVOLUTION.md#dd-08) | 企业资产、制品、知识反馈、Skill、模型观察 |
+| Presentation / Atlas | [DD-09 · §22](../architecture/software/WORKBENCH.md#dd-09) | 观察引擎、交互、前端状态、宿主融合 |
+| 跨模块契约 | [DD-10/J03 · §13.6.5](../architecture/software/STRUCTURE.md#dd-10 | 共享接口、跨域执行、权限与一致性 |
 
 ### 5. 决策状态与剩余联合确认
 

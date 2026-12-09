@@ -7,13 +7,13 @@
 **直接阅读路径：** DD01 数据 §14（字段/键/表/关系/提交/生命周期/DP）；DD02 授权 §15（证明/Scope/投影/撤权/交付）；DD03 响应式 §16（依赖/基准/队列/到期/恢复）。
 
 **状态规则：** 本卷是相应详细设计唯一正文；现行已确认约束、审阅候选与待实证能力须区分。原领域权威、J06 的批准状态及 FR/P2/EP 优先。文档重整不构成 Theory Complete、Task Ready 或工程授权；原讨论中的基准、评审过程及历史替代方案以固定版本追溯。
+<a name="dd-01"></a>
+
 ## 14. DD-01 数据内核与持久化详细设计（Phase II 审计方向已确认，2026-12-09；未达 Theory Complete）
 
-**DD-01–04 阶段审阅结论（2026-12-08）：** 用户明确表示“没有问题 上面以及前面的01-03的这些暂时没有看出问题”。据此记录四项详细设计已审阅、当前无异议，作为 DD-05 及后续联合设计的工作基线（Reviewed / working baseline），不再重复开启已审阅的架构讨论，除非出现跨域冲突、反例或工程证据。此状态保留用户“暂时”的限定，不等于最终冻结或 GOV-002 Theory Complete；不把 SQLite/驱动、Effect、TanStack DB、运行拓扑、最终 DDL/ABI/预算等待实证事项自动批准，也不将尚未执行的测试记为通过。现行产品范围、rc.2/C08、PER/CTX/T05/ED、Atlas、FR/P2/EP 与任务授权均不变。下一步 DD-05 Adapter Runtime；DD-10 联合审查再逐项复核 TD-01–08、接口一致性与工程交接条件。
+**现行约束（审阅基线，审计收敛方向已确认；联合退出 Open）。** Data/Transaction 维护可信事实、稳定身份、关系、证据与正式 occurrence；薄事务协调不成为另一事实库。以 SEM-002/003/005、C05/C08、PER-003/005、CTX-04、T05、ED06/07、FR/P2/EP 与 [唯一 rc.2 Schema](../../../reference/S1-RC02-05/schemas/protocol.json) 为权威。现有私有 schema 不修改 EntityRef/SourceRef/Relation/Evidence/Assertion/Resolution/Event/FactQuality/Snapshot/Delta 的公共语义。§6 为 DK-A01–06/DK-B01–07 对 §1–5 的细化，有差异优先按已确认方向与 J03；SQLite/node:sqlite 目标已确认，独立可信业务进程优先验证，具体 DDL、codec、拓扑和迁移仍依 DP/H。当前 Connected Perception；系统知识/任务/执行不提前建表。DD01–04 之前的工作基线审阅不等于最终冻结或完整 T-DoD；任务及授权以实际 Issue/J06 为准。
 
-基准 75ea24ac6bb24f68ae026c0a76ebd9d9cfb379b8。用户确认 §13 纵向领域模块化后进入核心软件详细设计。承接 §6 数据内核研究，不另立 Canonical 或 C08 权威。以 SEM-002/003/005、[C05/C08](../../adapter/T02-INTEGRATION-CONTRACT.md)、PER-003/005、CTX-04、T05、ED06/07、FR/P2/EP 和 [rc.2 原始 schema](../../../reference/S1-RC02-05/schemas/protocol.json)（本轮实读 blob 943f53f97df6ddc1e965c9e77eeba790d4eeab0b）为基线；rc.2 已定义 EntityRef/SourceRef/Relation/Evidence/Assertion/Resolution/Event/FactQuality/Snapshot/Delta，不以私有表改变其语义。范围当前 Connected Perception，验证后续 V1 系统知识/任务/执行的接缝而不提前建表。目标 TD-02/03/04/05/06/07 的数据部分，非整体 Theory Complete 或新工程授权。
-
-**2026-12-09 Phase II 独立审计（用户确认收敛方向）**：基准 `7783cbf483c44883219b50fb665f285f524cdc96`；DK-A01–06、DK-B01–07 及持久化/恢复方向合并入本节原所有者资产，§6 为对 §1–5 的细化及有差异时的现行约束。目标范围仍 Connected Perception；后续第一大版本能力仅保留接缝。优先 SQLite + node:sqlite、DSH 管理独立可信业务进程、薄事务协调、确定性权威解析；具体驱动、宿主拓扑及兼容迁移待 §6.5 DP-01–04 实证。未授权新工程、未批准公开 ABI 切换、未改变 rc.2/Atlas/FR/P2/EP。任务池以现行 Issue #5/#10/#8/#16/#23 为准，#11–14 Deferred，#17–20/#24–26 not_planned（非完成），不复活旧任务。未决重大契约及 T-DoD 见 §6.5。
+[原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/KERNELS.md#14-dd-01-数据内核与持久化详细设计phase-ii-审计方向已确认2026-12-09未达-theory-complete)。
 
 ### 1. 数据库选择与部署
 
@@ -169,7 +169,7 @@ Independent expected tests: (1) inject crash before/after COMMIT/after response 
 
 ### 6. DD-01.2 字段、关系、索引及数据生命周期（2026-12-09 Phase II 收敛设计）
 
-基准 1d2d098817bab28f19b95cd8ee1701ee273048f0，用户继续详细设计，不视为最终批准 SQLite/driver。沿本节 §2–5、SEM-005、C08、PER-005、CTX-04；以下为私有 schema 的工程化字段与命令约束，不增 rc.2 字段。现行 [sim03 adapter](../../../src/sim03/adapter.ts) L71/L96–104、[sim03 runtime](../../../src/sim03/runtime.ts) L53/L87–117/L151–172、[sim04 rules](../../../src/sim04/rules.ts) L128–170 已采用 JSON tuple key、SQLite scoped checkpoint、revision、BEGIN IMMEDIATE；正式 C08 codec 与 scope 仍需完整兼容审计。现有代码不移动。
+基准 1d2d098817bab28f19b95cd8ee1701ee273048f0，用户继续详细设计，不视为最终批准 SQLite/driver。沿本节 §2–5、SEM-005、C08、PER-005、CTX-04；以下为私有 schema 的工程化字段与命令约束，不增 rc.2 字段。现行 [sim03 adapter](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/src/sim03/adapter.ts) L71/L96–104、[sim03 runtime](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/src/sim03/runtime.ts) L53/L87–117/L151–172、[sim04 rules](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/src/sim04/rules.ts) L128–170 已采用 JSON tuple key、SQLite scoped checkpoint、revision、BEGIN IMMEDIATE；正式 C08 codec 与 scope 仍需完整兼容审计。现有代码不移动。
 
 **六个数据区及唯一所有权**：Canonical（Data，source_identity/entity_material/assertion/evidence/relation/identity_binding/resolution/event）；Control（Authorization/Integration，partition/fence/guard/instance）；Acquisition（Adapter checkpoint/coverage，Transaction receipt/journal）；Projection（Context，authorized_view_state/entity_view/authorized_relation_view/delta）；Perception（personal state/receipt/progress/due）；Domain records（Binding/Integration/Evolution，未来系统知识/计划/执行不提前建表）。同一物理库并非公共可写表。Transaction 仅协调命令、各领域拥有数据语义。Resolution 归 Data 可信权威计算，Context 只投影，不独立重新选权威。
 
@@ -426,11 +426,13 @@ WAL：限制读事务/分页/模型前释放快照，监测 WAL bytes/pages、ch
 | TD-08 | 本节为唯一 DD-01 设计入口及交接索引，已固化候选与未决证据；最终独立接手核查、依赖/任务重组与用户退出确认仍 Open |
 
 
+<a name="dd-02"></a>
+
 ## 15. DD-02 Authorization Kernel 与授权数据投影详细设计（Reviewed / working baseline，2026-12-08）
 
-基准 31adef467d60c60d43e3bdeae51ce76164032a4b，承接 §8 源码研究、§13 已确认领域纵向组织、§14 数据/事务设计；权威为 [T05 A04/A05](../../INTEGRATION-LIFECYCLE.md)、[C08](../../adapter/T02-INTEGRATION-CONTRACT.md)、[CTX-04](../../BUSINESS-CONTEXT.md)、SEM-005/007A、PER-002/005、ED06/07。T05 文首已确认逻辑状态优先于历史段末 Proposed；不重新批准历史版本。目标 TD-02/03/04/05/06/07 数据与授权软件承接。当前 Connected Perception；未来 system resource/action 使用共同语义但不建通用 IAM/DSL、中心 PDP 服务、通用委托或写权限。用户继续讨论不等于最终选型、T-DoD 退出或工程授权。
+**现行约束（工作基线；AK-A01–07/B01–08/C01–09/D01–08 软件细化待联合确认）。** 薄授权内核只有 Identity/Proof、Grant/Policy、Scope、Fence coordination 四类逻辑职责，与 Data/Transaction 共用可信线性化机制。权威为 [T05 A04/A05](../../INTEGRATION-LIFECYCLE.md)、[C08](../../adapter/T02-INTEGRATION-CONTRACT.md)、[CTX-04](../../BUSINESS-CONTEXT.md)、SEM-005/007A、PER-002/005、ED06/07；J03 约束共同控制和交付。源许可、资产信任、采集、消费和实际交付分别判定。当前不建通用 IAM、ACL 镜像、中心 PDP、通用委托、写权限或审批引擎；Cedar/OPA/OpenFGA 不作默认。未证 host sink 阻断敏感交付。
 
-**Phase II-A 审计候选（2026-12-09，待用户明确批准）**：基准 `d1485c5784ba72d9ad6979dfc4bb39fa9ac2248d`。AK-A01–07/B01–08/C01–09/D01–08 的合并方案见本节各职责对应细化；不替代已批准 T05/C08/CTX-04/PER、rc.2、Atlas、FR/P2/EP。用户连续“继续”仅按审计推进处理；候选归档不是批准、Theory Complete、Engineering Ready 或任务授权。现有 working baseline 保留；存在差异以现行权威为准，批准后再收敛状态。薄授权内核仅 Identity/Proof、Grant/Policy、Scope、Fence coordination 四类逻辑职责，不引入通用 IAM、ACL 镜像、Cedar/OPA/OpenFGA、审批引擎或全局模型代理。
+[原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/KERNELS.md#15-dd-02-authorization-kernel-与授权数据投影详细设计reviewed--working-baseline2026-12-08)。
 
 ### 1. 权威及执行边界
 
@@ -649,11 +651,13 @@ packages/dsh-plugin/src/backend/
 
 
 
+<a name="dd-03"></a>
+
 ## 16. DD-03 Reactive Kernel 响应式业务内核详细设计（Reviewed / working baseline，2026-12-08）
 
-基准 94d7c9b2ee74ee6a43ebaddc787e8fefb02279b1，承接 §7 源码研究、§12 修订技术栈、§13 已确认纵向领域组织、§14–15 数据/授权详细设计；以 C05/C08、PER-003/004/005、CTX-04 为领域权威。目标 TD-02/03/04/05/06/07。当前 Connected Perception；为第一大版本后续系统知识、计划/执行留 evaluator 接缝，不建设通用工作流、分布式流平台或任意循环计算图。用户继续推进不代表锁定 Effect/TanStack/SQLite 或批准工程任务。
+**现行约束（工作基线；RK-A01–07/B01–09/C01–09/RK-01–14 软件细化待联合确认）。** 以 C05/C08、PER-003/004/005、CTX-04、J03 为权威。持久 Journal + 显式影响范围 + 对象级局部纯重算为首选候选；安全回退为获准 scope 重算，属性/谓词级优化依证据。运行机制以 §12 现行 Effect stable core 优先验证、原生 Node/TS 对照为准；TanStack DB 仅合法可重建投影的有界优化候选。Shared Runtime 拥有生命周期/并发/clock，Reactive 拥有变化协调和重算义务，不吞 occurrence。当前不建动态 DAG、通用工作流/流平台或双运行框架，未来任务/系统/执行只留 evaluator 接缝。
 
-**Phase II-A 审计候选（2026-12-09，待用户明确批准）**：基准 `d1485c5784ba72d9ad6979dfc4bb39fa9ac2248d`；RK-A01–07/B01–09/C01–09/RK-01–14 合并细化如下，保持 §14/C08/PER/CTX 权威及原 FR/P2/EP。首选持久 Journal + 显式领域影响范围 + 对象级局部重算，授权 scope 重算为安全回退，属性/谓词级优化按实证；不建设动态计算图或通用流框架。原生 Node/TS 为执行比较基线，Effect 按实际异步资源管理 A/B 验证选型，不锁定具体依赖；TanStack DB 只作为已授权集合增量优化候选。业务行为与可靠性不依赖运行库。共享 Runtime 拥有通用生命周期/并发/clock，Reactive 拥有业务变化协调和重评机制；不同时维护两个竞争运行框架。候选归档不等于重大决策批准或新增工程任务。
+[原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/KERNELS.md#16-dd-03-reactive-kernel-响应式业务内核详细设计reviewed--working-baseline2026-12-08)。
 
 ### 1. 运行职责、通道及技术边界
 
