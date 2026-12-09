@@ -2277,10 +2277,11 @@ WAL：限制读事务/分页/模型前释放快照，监测 WAL bytes/pages、ch
 
 #### 6.5 Phase II 审计证据、工程探针与 T-DoD
 
-**证据边界（2026-12-09）**：早期对话的 13/14/12 项总数及微秒/容量性能数据未具备完整可复核执行记录，不纳入正式实证。此次固化前重新在临时 SQLite 3.46.1/Python 3.13.5 分别执行以下独立局部断言，结果均符合预期；仅验证机制表达，不是生产实现、真实宿主或正式 WAL 修复版本验收：
-- STRICT assertion(p,slot,id,value JSON) + head/membership 复合 FK：拒绝跨 p/错误 slot head；A 支持 v2、B 支持 v1，删 A membership 后 head join 无合法匹配，历史三行保留；Python 紧凑 JSON 11 个不同 tuple（嵌套/扁平、null/字符串 null、空串、分隔符、Unicode 组合形式）无碰撞。未完成 JS/Python 全 ABI。
-- 临时文件 WAL、synchronous=FULL；独立 Python 子进程 BEGIN IMMEDIATE 后写 fact/receipt/journal 并更新 basis，os._exit(13) 于 COMMIT 前后三表计数分别全 0/全 1、basis 分别 0/1；第二连接持有读能力，另写在主连接 BEGIN IMMEDIATE 期间返回 SQLITE_BUSY。不是 OS 排他安全/整机断电证明。
-- 禁用自动 checkpoint，旧 control(epoch=old,window=1,seen=0) checkpoint 后更新为 new/2/1；活跃主库单文件副本读旧值，Backup API 读新值，旧备份 integrity_check=ok 仍为 old/1/0。迁移 DDL+user_version rollback 恢复无表/0，commit 为表存在/1；读事务固定快照后写入，PASSIVE checkpoint 4 页仅完成 3 页，释放后 TRUNCATE=(0,0,0)、WAL 文件长度 0。未验证实际磁盘写满、故障存储/断电、生产驱动与抗回滚。历史仓库 §6.5 旧三项探针保留于 Git 基准版本，不与此次结果合并计数。
+**证据边界（2026-12-09，执行记录纠正）**：早期对话的 13/14/12 项总数及微秒/容量性能数据，以及上一归档中无法独立核对的额外断言，不计入实际证据。本轮实际使用 Python 3.13.5 / SQLite 3.46.1 临时内存/文件库重新执行，以下为工具输出核实的局部结果；非完整生产 DDL、真实宿主或正式 WAL 修复版本验收：
+- STRICT assertion(p,slot,id,value JSON) + head/membership 复合 FK：拒绝跨 p/错误 slot head；A 支持 v2、B 支持 v1，删除 A membership 后 head join 无合法匹配，历史三行保留。
+- 临时文件 WAL、synchronous=FULL；独立 Python 子进程 BEGIN IMMEDIATE 后写 fact/receipt/journal，os._exit(13) 于 COMMIT 前后三表计数分别全 0/全 1；主连接持有 BEGIN IMMEDIATE 时另一连接写事务返回 SQLITE_BUSY。不是 OS 排他安全/整机断电证明。
+- 关闭自动 checkpoint，旧 control(epoch=old,window=1,seen=0) checkpoint 后更新为 new/2/1；活跃主库单文件副本读旧值，Backup API 读新值，旧备份 integrity_check=ok 仍为 old/1/0。迁移 DDL+user_version rollback 恢复无表/0。
+- 尚未在本次执行中验证 JS/Python codec 完整交叉回归、basis 原子更新、迁移成功路径、长读 WAL 回收、磁盘满/IO 故障、生产驱动与抗回滚。探针脚本为临时命令，未提交完整可重复验收资产；DP-01–04 仍开放。
 - 现有 Windows 实证：[ADR 0001](../adr/0001-sim03-production-stack.md) Node24.16.0/SQLite3.53.0/pnpm12.18.0 仅 SIM03 切片；生产实际 sqlite_version、适用修复与版本维护、BigInt、离线分发、真实 DSH 路径需 DP-03。Syncthing 迁移 PR 和现有 SIM03/历史 exchange.py/resolution.py 为源码证据，非 WorkNerve 正式验收。
 
 | 探针（非新 Issue） | 前置 / 独立预期与失败判据 | 责任接缝 / 状态 |
