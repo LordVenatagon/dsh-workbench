@@ -2874,9 +2874,46 @@ packages/dsh-plugin/src/backend/       # native tools, caller/route/delivery gua
 
 独立验收沿 CTX-04 C01–10、CTX-06 X01–05、C08/SEM/PER/FR/P2：授权查询/resolve/双向定位；隐藏属性过滤/排序/计数、隐藏路径、语义版本不匹配、证据与历史保留、closed schema；伪造 binding/caller/cursor、跨页基准变化、cache hit revoke、scope/route/retention 变化、预算关键约束不可静默截断；基线与订阅注册竞态、duplicate/gap/overflow、旧 prepared receipt 不清新 dirty、restart、no model wake、partial source；同事实多消费场景且个人静音不改变 Agent 约束；数据内含 prompt injection 不成为指令。独立 oracle 与现有验收不减少。实际宿主、真实平台、可靠订阅与性能仍待 H1–H5/现有授权实证；本轮仅仓库 schema/契约/现有代码静态审查和设计，没有运行生产代码或测试、未安装依赖、未修改实现/任务。下一步 DD-05 Adapter Runtime（从企业接入、读单元、可信校验、调度到事务及异常恢复），随后 DD-06 Perception；本节已审阅并作为当前工作基线，T04 已确认逻辑不变。
 
-## 18. DD-05 Adapter Runtime 软件详细设计（Proposed，2026-12-08）
+## 18. DD-05 Adapter Runtime 软件详细设计（Phase II 审计方向已确认，2026-12-09；联合退出 Open）
 
 基准 b719a679f6aa04b0469f1cec4829eb0625106e29，DD-01–04 已获阶段审阅、作为工作基线。T02 已 Theory Complete；本节是 §13 纵向领域组织下的运行实现承接，不替代 [ADP-001–007](../ADAPTER-ARCHITECTURE.md)、[ED01](../adapter/ED-01-SDK-AND-MODULES.md)、[ED05/05A](../adapter/ED-05-RUNTIME-AND-SYNCHRONIZATION.md)、[ED06](../adapter/ED-06-PACKAGE-AND-LIFECYCLE.md)、[ED07](../adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 或 [C01–08](../adapter/T02-INTEGRATION-CONTRACT.md)。这些文档的最终确认/统一契约优先于历史 Proposed 字样。本轮只细化运行主链，制品治理与智能演进详细软件结构归 DD-08；不提前建设系统级 Adapter/业务写入/新宿主。目标 TD-02/03/04/05/06/07。无工程授权变更。
+
+### 0. Phase II-B 独立审计收敛（2026-12-09，方向已获用户确认）
+
+审计起点 `7783cbf483c44883219b50fb665f285f524cdc96`；本次基于最新 main 复核 DD01/02 并行收敛。以下是本节目标架构的现行细化，保留 C01–08、ED01–07、rc.2、Atlas、FR/P2/EP 及独立验收，不替代其权威。现有 SIM 仅为实证和回归资产，不约束目标代码结构；不要求迁移或重写已验收切片。方向确认不等于 Theory Complete、Task Ready 或新工程授权。
+
+- AR01–03：统一 TypeScript SDK，固定可信组件优先，复杂企业规则用 TS；不建设第二 DSL/规则引擎。SDK 通用组件、公共平台原生知识、企业专属语义三层资产复用；企业可直接使用 SDK，公共资产不吸收私有语义。配置只能选择批准的固定组件及校验参数，不能加载任意代码、URL 或表达式。复用 ED01 AdapterDefinition、ED02 Profile、ED03B Rule Metadata，不新增竞争契约。
+- AR04–05：知识建设归 DD08，确定性执行归 DD05，正式事实归共享内核。优先 DSH 管理独立可信业务进程；R1 固定可信组件+数据配置；R2 精确制品经审查并明确接受信任风险的 TS 扩展，独立执行器仅保证经验证的资源/故障边界；R3 未可信代码仅在真实 OS 隔离验证后开放，否则 blocked，不自动降级。AppContainer 是 Windows 优先探针候选，非选型冻结；Node Permission/worker/普通进程不等于恶意代码沙箱。WASM 仅在必要时复审。凭据由可信 Broker 注入 ReadPort，IPC 绑定真实调用者、制品、实例、generation/epoch，不能信任调用者自报身份。
+- AR06：保留 ED05 单一采集调度、固定优先级、公平性、预算及 single-flight；外部推送仅为获准读取提示，非正式事件。Perception freshness intent 表达期望策略，等价重复幂等合并，不因每次重算触发立即读取；普通队列可从已提交 checkpoint、receipt、有效配置及持久退避/恢复义务重建（具体持久边界待 DD10 核对），不补跑休眠期间所有周期。完整/部分/lookup/delta 及撤权规则仍以 ED05/C08 为准。
+- AR07–08：Adapter 输出候选事实、关系、证据及规则输入；共享内核拥有正式身份、权威解析、事务、receipt、journal、授权栅栏与变化传播。跨来源计算仅用获准 InputViews/依赖，不允许 Adapter 任意查库或相互调用。统一产品骨架和纵向验证优先，目录及 package 粒度由整体架构决定。
+
+```mermaid
+flowchart TD
+ I[Inspector / Semantic Workspace] --> B[Builder]
+ B --> V[Independent Validator / approval]
+ V --> A[Versioned Profile / Rules / Executable / Evidence]
+ A --> R[Registry / activation]
+ R --> S[Acquisition Policy / Scheduler / Budget]
+ S --> U[Read Unit Runner / Staging]
+ U --> E[Executor R1 or R2 or verified R3]
+ E <-->|approved operation| P[Trusted ReadPort]
+ C[Authorization / Credential Broker] --> P
+ P --> X[External source]
+ E --> U
+ U --> Q[Candidate Validation]
+ Q --> K[Shared Data / Transaction Kernel]
+ K --> J[Committed Journal / Reactive]
+ J --> CT[Business Context]
+ J --> PE[Perception]
+ PE -. idempotent freshness intent .-> S
+ U -. sanitized feedback .-> I
+```
+
+Inspector 复用 ED02 InspectionRequest/Action/Result/Controller、证据与状态机、INS01–12。DD08 承接受控 Browser Bridge（DSH 原生优先探针，CDP 受信桥候选，脱敏 HAR/人工证据安全降级）、证据缺口驱动观察、技术/业务/运行授权独立确认；不向模型开放全量 CDP、凭据或任意标签页。未知语义/覆盖保持未知，未核实能力不得批准。完整状态机以 ED02 为准。
+
+反向比较：Airbyte CDK 固定组件与自定义扩展（声明式并非天然安全）、Backstage entity provider full/delta、Home Assistant update coordinator、Joplin Synchronizer；借鉴职责与行为，不引入其框架或宣称许可证/依赖已审计。验收沿用 ED02 INS、ED03B TECH、ED04 GEN、ED05 RT、ED06 PKG 及 T02 matrix：固定组件与 TS 等价、任意配置代码拒绝、跨主体/秘密/网络隔离、末页失败不推进水位、丢失提交响应查 receipt、撤权四处栅栏、重复 freshness 不自激、规则修正不伪造 live。REQ-050 示例及 §6 继续有效。
+
+本轮 TD01/04/05/06 设计审查通过；TD02/03/07/08 保留 Open：DD10 核对跨来源规则所有者、共享事务/授权/IPC/Reactive 契约；宿主探针验证 DSH 进程/凭据/浏览器及 Windows 隔离；DD08 核对生命周期与知识反馈；联合交接复核完整性。未执行真实宿主、企业、性能或安全测试。#10 独立盲测继续原门禁，#5 单独授权，#11–14/#29 Deferred 不自动恢复。下一步 DD08 设计审计，DD05 方向已确认但联合退出仍 Open。
 
 ### 1. 运行拓扑、模块与信任
 
