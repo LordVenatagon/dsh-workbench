@@ -3098,40 +3098,46 @@ flowchart TD
 
 日期：2026-12-09。用户明确要求建立后续新增 Skill 的规则；本节为长期产品 Skill 治理规则，具体新增方案仍按 GOV-001/002、任务范围与权限批准执行。基准 ff7aecaf44141072ea9f7462a895307790c54081。适用 WorkNerve 内置及企业/后续系统专用产品 Skill；研发 Agent 自身的 Skill 遵 [Agent Engineering Guide §4/6/7](../AGENT-ENGINEERING.md)，不混用两者权限、资产和数据。既有三个入口只是当前最小充分候选，不设永久数量上限，不预授权未来任务工作台或其他宿主能力。
 
-**基本原则：以能力缺口驱动新增，以独立职责划分边界，以工程实证决定保留。** 先复用宿主原生能力、已有 Skill 和已批准 SDK/Tools、共享专业 references；知识/数据用其原权威资产，确定性操作用既有工具或代码，只有需要 Agent 运用专业知识进行判断、组织和执行的独立能力才适合 Skill。禁止用新增 Skill 替代可信授权、确定性运行时、验证、审批或持久状态；不默认引入第三方框架或新模型。
+**基本原则：以能力缺口驱动演进，以整体职责结构选择方案，以工程实证决定保留。最小充分不等于最小改动，优先复用不等于维持现状。** 将宿主原生能力、已有 Skill、已批准 SDK/Tools 和共享专业 references 作为可复用候选，而非必须保持的结构；知识/数据用其原权威资产，确定性操作用既有工具或代码，只有需要 Agent 运用专业知识进行判断、组织和执行的独立能力才适合 Skill。禁止用新增 Skill 替代可信授权、确定性运行时、验证、审批或持久状态；不默认引入第三方框架或新模型。
+
+**结构性复审（用户明确补充，2026-12-09，新增独立入口或重大职责变更的必经步骤）：** 在决定复用、局部扩展或新增之前，以当前已确认范围内全部相关用户任务、实际能力和新的需求重新审视整体 Skill 体系，不能只以最小 diff、现有目录、已投入成本或当前三个入口为默认约束。反向检验：若今天从零设计、已知现有及新增需求与当前模型/宿主能力，是否仍选择这一职责结构？至少检查业务目标覆盖、职责内聚/耦合、知识与唯一权威、触发冲突、依赖方向/重复加载、工具和可信控制边界、跨会话交接、上下文/验证/维护成本，以及原技术假设是否仍成立。轻量审查覆盖体系全貌，深入分析限制在受影响领域与必要共享边界；普通文字/资源修正按风险比例处理，不强制重开所有专项。
+
+结构比较不得只给“扩展旧 Skill vs 新增一个”。至少比较现状延伸与有实质差异的合理结构方案；适用时包含重新划分职责、拆分/合并/替换入口、抽取共享资源或将能力移交原生工具/确定性应用，允许提出整体重组方案。比较业务完成率/可靠性、知识重复与加载、调用协作、测试可独立性、安全及兼容、当前迁移代价与长期维护/演进成本；不按 Skill 数量或改动行数评分。若原结构仍最佳，保留并记录理由；若结构调整长期更优，则推荐该结构并说明阶段迁移、兼容与回归，不因现有投入排除。重大设计变化按 GOV-002/ADR 和相应用户授权审查，保留未受影响已批准契约、实际制品及运行语义；不把重新审视等同于无边界重写或扩大工程范围。新增独立 Skill 前不要求先试错所有局部补丁；可凭明确结构反例提出调整候选，正式采纳仍依独立验证。局部最小变更原则只适用于选定合理目标结构之后的实施策略。
 
 新增候选条件：至少具备一种可说明的独立性或实际缺口（独立可发起的业务目标、明显独立专业知识、不同输入/过程/输出、跨多个场景的重复专业判断、现有 Skill 质量/稳定性不足、职责膨胀导致上下文成本或误触发），并同时满足全部必要条件：
 - 位于已确认产品/任务范围，目标、调用者、触发/非触发场景、输入/输出、完成/停止条件及维护 owner 明确。
-- 说明真实场景/工程反馈/可复现合成反例，现有原生能力、Skill、references、SDK/tool 或应用逻辑不能以更小成本充分解决；不为每个字段、接口、工具、企业或聊天轮次机械建 Skill。新规划领域可凭明确已确认需求及独立任务设计建立候选，不要求必须等线上事故，但正式采纳仍需验证。
+- 说明真实场景/工程反馈/可复现合成反例，结构性复审及方案对照表明新增/重组优于单纯复用原生能力、Skill、references、SDK/tool 或应用逻辑（综合生命周期成本，而非单次修改成本）；不为每个字段、接口、工具、企业或聊天轮次机械建 Skill。新规划领域可凭明确已确认需求及独立任务设计建立候选，不要求必须等线上事故，但正式采纳仍需验证。
 - 与相邻 Skill 职责明确、共享事实引用唯一权威、依赖可固定；没有循环强制加载、重复状态机、隐式权限扩大或默认全上下文注入。
 - 有独立正负触发、任务完成、反例、权限及恢复测试设计；与最佳可行既有方案作同条件基线对照，实际验证足以支持新增的净收益。安全硬门不得以平均指标抵消。不能用自评、热度、Skill 数量或单次演示作为采纳依据。
 - 具备版本/来源、宿主及 SDK 兼容、资源/数据/工具权限、维护者、升级/禁用/合并/退役路径。第三方来源须免费开源、源码可审计、依赖许可及安全经审查；不自动安装、远程执行或外发数据。
 
 ```mermaid
 flowchart TD
- N[New capability gap] --> R{Native capability sufficient?}
- R -->|yes| H[Reuse host]
- R -->|no| S{Existing Skill can cover?}
- S -->|yes| U[Extend existing Skill]
- S -->|no| K{Only knowledge or deterministic operation?}
- K -->|yes| D[Existing references / SDK / tool / application]
- K -->|no| I{Independent responsibility and evidence?}
- I -->|no| W[Defer or improve existing design]
- I -->|yes| P[Proposed Skill with scope / owner / contracts / eval]
- P --> A{Authorized experiment and baseline comparison}
+ N[New capability gap or structural evidence] --> R[Review current and new tasks / whole relevant Skill structure]
+ R --> Z[Zero-base design check / alternatives / lifecycle cost]
+ Z --> C{Best sufficient target structure?}
+ C -->|native or deterministic capability| H[Reuse host / SDK / tool / reference]
+ C -->|existing boundary remains sound| U[Extend existing Skill]
+ C -->|independent responsibility| P[Propose new Skill]
+ C -->|boundaries no longer sound| S[Propose split / merge / replace / restructure]
+ C -->|insufficient evidence| W[Defer with evidence gap]
+ H --> A[Authorized validation against baseline]
+ U --> A
+ P --> A
+ S --> A
  A -->|fails or no net benefit| W
- A -->|evidence sufficient| V[Review / approve within task scope]
- V --> M[Versioned registration / maintenance]
- M --> E{Overlap / regression / native replacement?}
- E -->|yes| T[Improve / merge / disable / retire with migration]
+ A -->|evidence sufficient| V[Review / approve target structure and migration]
+ V --> M[Versioned implementation / registration / maintenance]
+ M --> E{Overlap / regression / native replacement / new task?}
+ E -->|yes| R
  E -->|no| M
 ```
 
-**最小提案及实施验收（不新建通用 Registry、独立审批平台或重复任务）：** 在对应既有 Issue/PR/ADR 或权威设计记录 name/owner、目标及真实样例、当前缺口、复用对照、调用边界与依赖、输入/输出、数据和权限、版本、测试计划、基线结果、维护/退役路径、决定及证据链接。采用 §2.2 标准 SKILL.md、按需资源、DSH native provider 及 trusted tools；实际版本绑定、名称冲突/路径逃逸、缺工具/权限及失败恢复沿原契约。状态：proposed → authorized experiment → review-ready → accepted/active 或 deferred/rejected；维护期可 deprecated/retired。状态只是设计/工程记录，不新增运行协议。实验与正式发布遵原任务授权和审批；既有授权任务内局部可逆的指令/资源优化、修复、测试由 Codex 自主完成，不要求每个局部修改单独审批。新增独立产品入口、改变职责/共享契约、数据访问、权限、安全或版本范围需架构审查及用户确认；企业独立 Skill 在已批准企业扩展边界由有权维护者批准，不自动提升为 WorkNerve 核心或继承宿主权限。没有独立实验授权或无法取得证据时保持 proposed。
+**最小提案及实施验收（不新建通用 Registry、独立审批平台或重复任务）：** 在对应既有 Issue/PR/ADR 或权威设计记录 name/owner、目标及真实样例、当前缺口、结构性复审结论、现状与备选目标结构对照（含选择理由、影响和迁移/回归计划）、调用边界与依赖、输入/输出、数据和权限、版本、测试计划、基线结果、维护/退役路径、决定及证据链接。采用 §2.2 标准 SKILL.md、按需资源、DSH native provider 及 trusted tools；实际版本绑定、名称冲突/路径逃逸、缺工具/权限及失败恢复沿原契约。状态：proposed → authorized experiment → review-ready → accepted/active 或 deferred/rejected；维护期可 deprecated/retired。状态只是设计/工程记录，不新增运行协议。实验与正式发布遵原任务授权和审批；既有授权任务内局部可逆的指令/资源优化、修复、测试由 Codex 自主完成，不要求每个局部修改单独审批。新增独立产品入口、改变职责/共享契约、数据访问、权限、安全或版本范围需架构审查及用户确认；企业独立 Skill 在已批准企业扩展边界由有权维护者批准，不自动提升为 WorkNerve 核心或继承宿主权限。没有独立实验授权或无法取得证据时保持 proposed。
 
 **持续维护：** 以现有任务验收、实际故障、版本变更、误触发和上下文/人工干预成本作为复评触发，不引入自动模型巡检、定时监控或固定周期任务。可量化时比较业务断言、真实完成率、误/漏触发、必要人工确认、时间/token、维护成本及安全；不设无依据统一百分比。功能重叠优先合并共享知识或入口；宿主原生替代、失去价值或持续负收益时退役；发现安全缺陷按已有权限策略立即阻断受影响能力。退役前检查使用者、依赖、会话恢复和版本兼容，提供替代路径，保留 Git 历史及审批/制品证据；不影响已批准确定性 Adapter 的正常同步，不因 Skill 指引版本变更自动重发 Adapter。禁止 Skill 自行新增、批准、启用、升级、扩大工具权限或将候选知识变为正式事实；Agent 可提出改进并生成受控候选。
 
-**判例：** 独立 Semantic Skill 当前暂缓：语义知识由 SEM/ED03 及共享 references 承载，审查、生成、修订均需使用，单纯跨任务共享资料不是新入口理由；若实证显示存在独立可发起的复杂企业语义核实任务，或在多入口中反复出现可归因的失败，且独立 Skill 对照改善，再按 SKL-001 提案。分页解析→SDK/Connector helper；新增企业流程含义→Descriptor/RuleBundle；构建/审批→可信工具和 owner；平台审查步骤缺失→优先修订 Inspector。未来系统知识、任务规划或执行类 Skill 仅在对应领域和版本获准、已有方案不足及独立验收支持时新增，不预设空目录。当前不新增第四个 Skill，不新增工程任务/发布门槛、不修改 T05/T06 退出状态；本节定义治理规则，未执行任何新增 Skill 的评估或实现。
+**判例：** 独立 Semantic Skill 当前暂缓：语义知识由 SEM/ED03 及共享 references 承载，审查、生成、修订均需使用，单纯跨任务共享资料不是新入口理由；若实证显示存在独立可发起的复杂企业语义核实任务，或在多入口中反复出现可归因的失败，且独立 Skill 对照改善，再按 SKL-001 提案。分页解析→SDK/Connector helper；新增企业流程含义→Descriptor/RuleBundle；构建/审批→可信工具和 owner；平台审查步骤缺失→若原职责仍内聚则修订 Inspector；若实际证据表明审查、语义核实和工程生成的边界已不合理，比较提取共享知识、独立 Semantic Skill、合并或重新分工等结构，而非机械新增第四入口。未来系统知识、任务规划或执行类 Skill 仅在对应领域和版本获准、已有方案不足及独立验收支持时新增，不预设空目录。当前不新增第四个 Skill，不新增工程任务/发布门槛、不修改 T05/T06 退出状态；本节定义治理规则，未执行任何新增 Skill 的评估或实现。
 
 ### 3. 企业知识和个人策略的交互及反馈分流
 
