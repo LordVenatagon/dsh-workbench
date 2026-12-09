@@ -47,7 +47,7 @@ const addFormats = formatsModule.default;
 const ajv = new Ajv2020({ strictTypes: false, strictRequired: false });
 addFormats(ajv);
 const schema = JSON.parse(readFileSync(
-  new URL('../../reference/S1-RC02-05/schemas/protocol.json', import.meta.url), 'utf8',
+  new URL('../../../../../reference/S1-RC02-05/schemas/protocol.json', import.meta.url), 'utf8',
 ));
 const validSnapshot = ajv.compile<Snapshot>(schema);
 

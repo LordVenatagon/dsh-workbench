@@ -1,0 +1,12 @@
+{
+  "name": "@worknerve/presentation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./structure": "./src/index.ts"
+  },
+  "dependencies": {
+    "@worknerve/contracts": "workspace:*"
+  }
+}

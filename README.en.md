@@ -180,12 +180,15 @@ cd dsh-worknerve
 
 **View the frozen design asset:** Open the standalone [Atlas HTML prototype](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html) in a browser. No enterprise credentials are needed. Do not modify the frozen original; GitHub file preview is not equivalent to running HTML.
 
-**Run the existing engineering slices (SIM03/04):** The root `package.json` requires Node ^24.16.0 and pnpm 12.18.0. This is the environment of the accepted historical slices, not the future M1 toolchain. Use an organization-approved mirror and run from the repository root:
+**Layout branch / pre-M1:** Four private workspace packages and the six domains/four kernels are physically present. SDK/executor/platform projects remain gated. The shared lock is intentionally not regenerated on this branch; reproduce the exact historical slice from [the previous checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023) until the authorized M1 integrator resolves it. The layout smoke is not a product or M1 acceptance.
+
+**Run the relocated engineering slices (SIM03/04), after approved lock regeneration:** The root `package.json` requires Node ^24.16.0 and pnpm 12.18.0. This is the environment of the accepted historical slices, not the future M1 toolchain. Use an organization-approved mirror and run from the repository root:
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm typecheck
-pnpm test
+pnpm test:legacy
+pnpm test:structure
 ```
 
 These commands do not cover sealed #10 validation, real enterprise access or formal product acceptance.
@@ -224,7 +227,9 @@ Each environment provides distinct evidence. GitHub supplies the development fac
 | [reference/P2.1/](reference/P2.1/) | Domain logic, prototype comparison and R01 candidate |
 | [reference/S1-RC02-05/](reference/S1-RC02-05/) | Protocol candidate, field dictionary, migration and conformance |
 | [reference/S2-SIM02/](reference/S2-SIM02/) | Dynamic simulation, SDK/Runtime and SQLite reference |
-| [src/](src/) · [tests/](tests/) | Accepted SIM03/04 slices, public fixtures and regressions |
+| [packages/](packages/) | Concrete target source layout (pre-M1, not production-ready) |
+| [tests/](tests/) | New structure and assembly tests |
+| [verification/legacy/sim03-04/](verification/legacy/sim03-04/) | Relocated accepted historical slices and independent expectations |
 | [scripts/](scripts/) · [.github/](.github/) | Development bootstrap, Pages and existing automation |
 | [docs/](docs/) | Single documentation map, software designs, domain contracts and acceptance |
 | [evidence/](evidence/) · [archives/](archives/) | Historical evidence and original handoff packages; not current code |

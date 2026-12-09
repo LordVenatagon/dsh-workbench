@@ -4,9 +4,9 @@
 
 ## 实现
 
-- [公共 HTTP 读取](../../src/sim03/connector.ts) 复用受控 GET、请求与响应上限、快照分页、一致性对账及增量审计，为 SIM-04 注入显式原始行解码器。每页验证快照、位置和获准 view，manifest 同时核实来源、契约及认证账号。
-- [运行时](../../src/sim03/runtime.ts) 复用 SQLite 原子提交、授权栅栏、checkpoint CAS、重启复验、rc.2 验证和旧 SIM-03 API。[SIM-04 封装](../../src/sim04/runtime.ts) 使用明确配置的账号、来源、view 和个人关注，等价刷新合并，单一调用者取消后仍服务其余调用者。每个来源独立提交，分页错误保留该来源最近可信结果和水位。来源查询只请求获准 view，令牌绑定该 view；范围或账号变更用新读取基线。
-- [结构化 TS 规则](../../src/sim04/rules.ts) 只注册仓库内受审的两个合成业务规则。Orchid 将 `Resolved` 映射为待验收，Cedar 将它映射为已完成。保留原始状态与证据，未知状态没有确定完成结论，已完成转为已知未完成时产生可回溯的 reopen 事件。同名员工按来源账号 ID 识别。必要关系须有唯一可见目标和来源确认，歧义、缺失或未经确认的关联不进入投影。
+- [公共 HTTP 读取](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/src/sim03/connector.ts) 复用受控 GET、请求与响应上限、快照分页、一致性对账及增量审计，为 SIM-04 注入显式原始行解码器。每页验证快照、位置和获准 view，manifest 同时核实来源、契约及认证账号。
+- [运行时](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/src/sim03/runtime.ts) 复用 SQLite 原子提交、授权栅栏、checkpoint CAS、重启复验、rc.2 验证和旧 SIM-03 API。[SIM-04 封装](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/src/sim04/runtime.ts) 使用明确配置的账号、来源、view 和个人关注，等价刷新合并，单一调用者取消后仍服务其余调用者。每个来源独立提交，分页错误保留该来源最近可信结果和水位。来源查询只请求获准 view，令牌绑定该 view；范围或账号变更用新读取基线。
+- [结构化 TS 规则](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/src/sim04/rules.ts) 只注册仓库内受审的两个合成业务规则。Orchid 将 `Resolved` 映射为待验收，Cedar 将它映射为已完成。保留原始状态与证据，未知状态没有确定完成结论，已完成转为已知未完成时产生可回溯的 reopen 事件。同名员工按来源账号 ID 识别。必要关系须有唯一可见目标和来源确认，歧义、缺失或未经确认的关联不进入投影。
 - `query(scope)` 提供获准采集结果，`perception(scope)` 从中构造责任、参与、关注及必要关联的默认感知范围。关注不扩权。仅按授权给出能力与覆盖，查询输出省略私有水位。
 
 ## 局部实现决策
@@ -23,7 +23,7 @@
 
 ## 可复现验证
 
-Windows，Node v24.16.0，pnpm 12.18.0。合成平台监听随机本地回环端口，直接运行 HTTP、SQLite 和 rc.2 数据路径。业务预期独立写在 [oracle.json](../../tests/sim04/oracle.json)，通过 [验收用例](../../tests/sim04/runtime.test.ts) 对照。独立发布审查仍由后续评审执行。
+Windows，Node v24.16.0，pnpm 12.18.0。合成平台监听随机本地回环端口，直接运行 HTTP、SQLite 和 rc.2 数据路径。业务预期独立写在 [oracle.json](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/tests/sim04/oracle.json)，通过 [验收用例](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a00f1a1974cf487de151bd20bf9b2c45d79023/tests/sim04/runtime.test.ts) 对照。独立发布审查仍由后续评审执行。
 
 | 命令 | 实际结果 |
 | --- | --- |
@@ -64,3 +64,5 @@ node --disable-warning=ExperimentalWarning tests/sim04/export-snapshots.ts | pyt
 | RT | RT-01 合并与取消，RT-03/05 错页及留存缺口，RT-08/09 真实源版本冲突、持久化回归与事务回滚，RT-10 已知撤权及拒绝/恢复时投影版本，RT-11 复用 HTTP 错误回归、RT-13 未知状态及 SIM-03 漂移回归；完整来源独立 checkpoint，部分范围不提升到全局完整 | RT-02 长时公平与配额、RT-04 无一致性普通页的正向例外、RT-06 条件请求、RT-07 多 scope 聚合及 tombstone、RT-11 限流型 403 分类、RT-12 睡眠/断网、RT-13 不同契约版本及 RT-14 Delta 订阅通路未跑。数据交付采用授权 Snapshot |
 
 评审重点包括：view 的来源权威和账号契约能否支撑后续 Adapter，权限已变化时旧投影是否始终失效，关联抑制与覆盖的语义是否清楚。真实企业 ACL、宿主、物理崩溃、盲测及发布验收待对应任务和授权环境。保留 Issue #9 供独立审查和用户验收。
+
+> 历史命令与链接对应验收时的根路径；现行结构分支迁出入口见 [legacy verification](../../verification/legacy/sim03-04/README.md)。不以迁移后布局改写原验收事实。

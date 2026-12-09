@@ -12,9 +12,9 @@ pnpm typecheck
 pnpm test
 ```
 
-- [运行时](../src/sim03/runtime.ts) 提供 `sync(scope)` 和 `query(scope)`。集成测试使用两个受信任的 Consumer Scope、临时 SQLite、含真实 HTTP 的断言与可控故障。
-- [模拟服务](../tests/sim03/simulator.ts) 独立生成源侧原始行和审计。
-- [手写业务预期](../tests/sim03/oracle.json) 根据 SIM02 生命周期独立陈述每个检查点。它不调用 Adapter 或标准数据生成逻辑。
+- [运行时](../verification/legacy/sim03-04/src/sim03/runtime.ts) 提供 `sync(scope)` 和 `query(scope)`。集成测试使用两个受信任的 Consumer Scope、临时 SQLite、含真实 HTTP 的断言与可控故障。
+- [模拟服务](../verification/legacy/sim03-04/tests/sim03/simulator.ts) 独立生成源侧原始行和审计。
+- [手写业务预期](../verification/legacy/sim03-04/tests/sim03/oracle.json) 根据 SIM02 生命周期独立陈述每个检查点。它不调用 Adapter 或标准数据生成逻辑。
 - [验收证据](reports/WB-TASK-002.md) 记录命令、实测及发布矩阵覆盖。
 
 ## 模拟源契约

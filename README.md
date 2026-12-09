@@ -180,12 +180,15 @@ cd dsh-worknerve
 
 **查看冻结设计资产：** 用浏览器打开独立的 [Atlas HTML 原型](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html)。无需企业凭据，不修改冻结原件；GitHub 文件预览不等于浏览器运行。
 
-**运行现有工程切片（SIM03/04）：** 根 `package.json` 要求 Node ^24.16.0、pnpm 12.18.0，这是已验收历史切片的环境，不是未来 M1 工具链。在组织允许的依赖镜像下，从仓库根目录运行：
+**结构分支 / pre-M1：** 四个私有 workspace 包、六域四内核已实际落位；SDK/执行器/平台工程受原门槛保护。本分支不手改共享 lock；获准 M1 整合前，在[固定历史 checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023)复现旧切片。结构 smoke 不是产品或 M1 验收。
+
+**获准重建锁文件后运行迁出的工程切片（SIM03/04）：** 根 `package.json` 要求 Node ^24.16.0、pnpm 12.18.0，这是已验收历史切片的环境，不是未来 M1 工具链。在组织允许的依赖镜像下，从仓库根目录运行：
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm typecheck
-pnpm test
+pnpm test:legacy
+pnpm test:structure
 ```
 
 不包含 #10 封存验收、真实企业接入或正式产品验收。
@@ -224,7 +227,9 @@ cd ../..
 | [reference/P2.1/](reference/P2.1/) | 领域逻辑、原型对照及 R01 修复候选 |
 | [reference/S1-RC02-05/](reference/S1-RC02-05/) | 协议候选、字段字典、迁移与合规验证 |
 | [reference/S2-SIM02/](reference/S2-SIM02/) | 动态模拟平台、SDK/Runtime 与 SQLite 参考 |
-| [src/](src/) · [tests/](tests/) | 已验收 SIM03/04 切片、公开 fixture 与回归 |
+| [packages/](packages/) | 已具象化的目标源码结构（pre-M1，非生产就绪） |
+| [tests/](tests/) | 新结构与装配测试 |
+| [verification/legacy/sim03-04/](verification/legacy/sim03-04/) | 迁出正式源码的已验收历史切片和独立预期 |
 | [scripts/](scripts/) · [.github/](.github/) | 研发自举、Pages 与已有自动化 |
 | [docs/](docs/) | 统一导航、软件设计、领域契约及验收 |
 | [evidence/](evidence/) · [archives/](archives/) | 历史证据及原始交接包，非现行代码 |

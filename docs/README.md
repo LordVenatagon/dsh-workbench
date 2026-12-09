@@ -51,7 +51,8 @@
 
 | 路径 | 资产归属与使用方式 |
 | --- | --- |
-| `src/`, `tests/` | 已验收 SIM03/04 合成工程与公开回归；正式骨架另按 J04 获准实施 |
+| `packages/`, `tests/` | 目标源码结构及新结构/装配检查（pre-M1，不是工程验收） |
+| `verification/legacy/sim03-04/` | 已验收 SIM03/04 的迁出源码、公开 fixture、独立预期及回归；旧精确 checkout 固定保留 |
 | `docs/architecture/software/` | 软件详细设计分卷，唯一状态与入口为 [J06](research/SOFTWARE-ARCHITECTURE.md#j06) |
 | `docs/architecture/`, `docs/adapter/` | 原共享图、专项图及契约，不按会话复制 |
 | `docs/research/` | 研究、取舍和历史证据；旧 SOFTWARE-ARCHITECTURE 路径保留为兼容入口 |
@@ -67,3 +68,5 @@
 **整理后核查（基准 [a90d39c](https://github.com/LordVenatagon/dsh-worknerve/commit/a90d39c63e55064b4c7546230c9d1b18543eea22)）。** 单一拆卷提交新增 8 个职责文件、修改 9 个既有文档，未删除文件；入口由 912,630 bytes 降至 75,143 bytes，117 个 Mermaid 块及 162 个代码 fence 原内容保留，209 个原 Markdown 标题定位已映射，静态检查改动文档的 567 个相对链接及 280 个可检目标锚点。真实旧锚点跳转、全历史图源与实际 Mermaid 渲染仍未证实。固定 Atlas 两份规范和 HTML、S1/SIM02 rc.2 schema 五个 UTF-8 文本重新计算 SHA-256，均匹配各自原清单；两份 schema 同为 `711dc82b546c6670696f68164b25fd9487cb3cef07bf2bcdac9769a428c93ea2`。其余 PNG/ZIP 未重新计算（连接器不能取二进制），已验证全部冻结/参考/历史 blob 在拆卷前后未变。当前 8 条历史分支 HEAD 均为 main 祖先，其中 `engineering/sim03-http`、`codex/sim04` 仍为既有 CI 触发分支；当时未删除分支；本轮现行清理边界见下方，PR21/27 不改。main protected=false，rulesets 为空，当前无 Release；不擅自更改治理设置。全树文件名检查未发现常见凭据/密钥/本地 DB 名称，16 个代表性工程/脚本/配置文件的 GitHub/AWS/OpenAI token 与私钥格式检查无匹配；非完整秘密扫描、历史或 ZIP 内容审计。新增窄范围 .gitignore 本地缓存、环境文件、SQLite sidecar 与系统杂项保护，保留明确脱敏模板及现有公开证据；临时 Git 仓库 git check-ignore 9 个应忽略和 10 个应保留反例均符合预期。未执行真实仓库 tests/CI 或部署；直接 Git 网络访问在当前容器 DNS 失败，维护走授权 GitHub 连接器。上述是仓库卫生证据，不代表 J06/F1–F5、TD、H/DP 或 #10 退出。
 
 **清理边界（2026-12-09，基准 [3ee14c7](https://github.com/LordVenatagon/dsh-worknerve/commit/3ee14c7b6cd5d6dbb3abf971d0ab7e904cf1a289)）。** 用户同意清理已失效资产。原根 `SHA256SUMS.txt` 162 条旧校验项保留于固定历史 commit `69a699ee`，其 blob 与删除前完全一致；核查 83 个现行文档、配置、源码和测试文本，未发现对该根清单的运行依赖，Pages 使用冻结 Atlas 自己的清单。PR21/27 的变更文件列表均不包含根清单（PR27 涉及导航，合流时保留此边界）。移除当前根文件不重写 Git 历史，不删除初始交接、Atlas、S1 或 SIM02 独立清单、ZIP、oracle 或测试证据。六条已合并且未发现现行 CI 依赖的历史分支可清理：`codex/pages-atlas-4.5.6`、`codex/worknerve-brand-migration`、`codex/worknerve-pages`、`fix/pages-full-motion-demo`、`governance/self-hosting-bootstrap`、`import/engineering-transition-1.0`；其 HEAD 已核实为 main 祖先，删除前仍须核对远端 HEAD 未改变。当前连接器无删除远程 ref 操作，容器 Git 无法解析 github.com，未实际删除分支。两条旧 CI 分支 `engineering/sim03-http`、`codex/sim04` 暂留；不触碰在途 PR21/27 或其独立验收域。
+
+**结构具象化（pre-M1，2026-12-09；基准 `e8a00f1a1974cf487de151bd20bf9b2c45d79023`）。** 用户要求实际工程目录与历史验证分离。实际工作树见 [packages](../packages/)、[新 tests](../tests/) 和 [旧验证入口](../verification/legacy/sim03-04/README.md)，不另建竞争规范。四个私有 workspace 包已配置；六域、四内核及可信装配、运行与诊断入口实际存在，业务请求全部 unavailable。SDK/executor/public-adapters 仅为有明确保护理由的物理边界，无 manifest 或可运行实现。根 lock 保留原字节；新 workspace 安装、Windows/实际目标版本、Nx/Syncpack、完整 M0/M1/真实构建与独立验证仍未证；此分支不直接合流。共享 package.json/tsconfig 与 #21 的冲突、旧路径的依赖以及必要的重验由获准 integrator 确定。没有新任务、人员分配或权限提升。

@@ -141,6 +141,8 @@ src/sim03/ src/sim04/    # legacy reference until replacement proof and approval
 
 本轮只读取权威设计、公开 tree/Issue/PR 文件清单与工具文档，未安装、构建、运行 CI、改源码/任务或访问 #10 封存域。未获用户批准 F1–F5 或 M0/M1 实施，不宣称 Task Ready。下一动作是 J06 集中确认及适用 TD 缺口复核；若获独立 M0/M1 授权，则据本节及 B 表创建/复用一个共享骨架任务入口，先再次查重及确认 base/分支/写入边界，不提前创建 M2+ 任务。
 
+**B.2 结构预落位（pre-M1，仅结构分支，2026-12-09）。** 用户要求具象化正式代码目录及归档验证。基准 `e8a00f1a1974cf487de151bd20bf9b2c45d79023`；物理 packages/、tests/ 与 verification/legacy/sim03-04/ 已建立。四个 private workspace 包，六域四 kernel owner 声明、唯一 developer composition、backend/client 分入口及结构 smoke；不冻结公共契约、不实现任何业务查询、授权、真实 host、持久化或执行器。旧源码/测试移动，单一 schema 路径调整，oracle 保持原字节，原精确 checkout 保留。pnpm workspace 候选与 root scripts/tsconfig 变更在隔离分支，根 lock 不手拼，M0/M1 安装/构建/真实验收及 PR21 合流仍开放。独立验收者须确认 #10 是否需重验；不将该次结构批准扩大到 F1–F5 或完整 M1。
+
 **C. 三条主要工作轨（2–3 名贡献者 + Agent；工作包而非当前 Issue）**
 
 | 工作轨 | 主责任/唯一共享边界 | 可并行首批产物 | 合流要求 |
@@ -224,7 +226,7 @@ flowchart TD
 | 层次 | 可执行验证方法 | 既有资产/限制 |
 | --- | --- | --- |
 | L1 | workspace 锁定安装、类型检查、实际入口构建、正反 import/exports、backend/client 产物与合成启停 | §13.6.3/M1；当前只有 root 单包及 typecheck/test；正式骨架脚本尚不存在 |
-| L2 | 固定 clock/seed、原始输入和预期的纯算法测试；实际临时 SQLite、HTTP server/fixture、并发 barrier 与故障注入 | [SIM03](../../../tests/sim03)、[SIM04](../../../tests/sim04)、[S1](../../../reference/S1-RC02-05)、[SIM02](../../../reference/S2-SIM02)；现有通过历史不证明目标实现 |
+| L2 | 固定 clock/seed、原始输入和预期的纯算法测试；实际临时 SQLite、HTTP server/fixture、并发 barrier 与故障注入 | [SIM03](../../../verification/legacy/sim03-04/tests/sim03)、[SIM04](../../../verification/legacy/sim03-04/tests/sim04)、[S1](../../../reference/S1-RC02-05)、[SIM02](../../../reference/S2-SIM02)；现有通过历史不证明目标实现 |
 | L3 | 真实 owner port/DTO/schema、授权 fence、receipt、依赖 basis 与版本相容；跨模块共同 fixture 不用 mock 代替目标实现 | §13.6.5 XCON-01–30；ED/C08/PER/CTX 原契约 |
 | L4 | 合成原始平台输入贯穿目标结构，比较独立 oracle 与合法投影、变化事件、UI/Agent 消费；旧新实现差分仅作辅助 | [FR 组合 R-101](../../FIRST-RELEASE-GATES.md)、§22.7、M2/M3；不同进程/owner 均真实运行才可称对应整合通过 |
 | L5 | 真实获准 DSH/Windows、浏览器、SQLite/文件系统、授权公开平台、安全隔离、资源采样及恢复 | §12 H1–5、EP、冻结 P2；模拟和官方说明不是实际部署证据 |

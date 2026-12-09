@@ -7,7 +7,13 @@
     "erasableSyntaxOnly": true,
     "noEmit": true,
     "strict": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src/**/*.ts", "tests/sim03/**/*.ts", "tests/sim04/**/*.ts"]
+  "include": [
+    "verification/legacy/sim03-04/src/**/*.ts",
+    "verification/legacy/sim03-04/tests/sim03/**/*.ts",
+    "verification/legacy/sim03-04/tests/sim04/**/*.ts"
+  ]
 }

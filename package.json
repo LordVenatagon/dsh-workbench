@@ -8,8 +8,11 @@
     "node": "^24.16.0"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "node --disable-warning=ExperimentalWarning --test tests/sim03/*.test.ts tests/sim04/*.test.ts"
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.structure.json",
+    "test": "pnpm run test:legacy && pnpm run test:structure",
+    "test:legacy": "node --disable-warning=ExperimentalWarning --test verification/legacy/sim03-04/tests/sim03/*.test.ts verification/legacy/sim03-04/tests/sim04/*.test.ts",
+    "typecheck:structure": "tsc -p tsconfig.structure.json",
+    "test:structure": "node --experimental-strip-types --test tests/architecture/*.test.mjs tests/integration/*.test.mjs"
   },
   "dependencies": {
     "ajv": "8.18.0",

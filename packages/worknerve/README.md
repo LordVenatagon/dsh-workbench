@@ -1,0 +1,3 @@
+# WorkNerve trusted core
+
+Six domains and four kernels follow [STRUCTURE §13](../../docs/architecture/software/STRUCTURE.md) and [J04](../../docs/architecture/software/ENGINEERING.md). Each owner module carries its actual design reference and is assembled by one developer structure probe. These declarations are not domain interfaces or implementations. Data/Transaction share one eventual trusted commit owner; no SQLite, Effect, DSH, arbitrary service locator or business rule is implemented here. The probe only reports layout/lifecycle and returns unavailable for business requests. Domain/application/ports subdivisions will be added when they have actual responsibilities.

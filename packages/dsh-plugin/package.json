@@ -1,0 +1,15 @@
+{
+  "name": "@worknerve/dsh-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./backend": "./src/backend/index.ts",
+    "./client": "./src/client/index.ts"
+  },
+  "dependencies": {
+    "@worknerve/contracts": "workspace:*",
+    "@worknerve/core": "workspace:*",
+    "@worknerve/presentation": "workspace:*"
+  }
+}
