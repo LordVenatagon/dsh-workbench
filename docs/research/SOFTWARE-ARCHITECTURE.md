@@ -3334,9 +3334,9 @@ flowchart TD
 
 **判例：** 独立 Semantic Skill 当前暂缓：语义知识由 SEM/ED03 及共享 references 承载，审查、生成、修订均需使用，单纯跨任务共享资料不是新入口理由；若实证显示存在独立可发起的复杂企业语义核实任务，或在多入口中反复出现可归因的失败，且独立 Skill 对照改善，再按 SKL-001 提案。分页解析→SDK/Connector helper；新增企业流程含义→Descriptor/RuleBundle；构建/审批→可信工具和 owner；平台审查步骤缺失→若原职责仍内聚则修订 Inspector；若实际证据表明审查、语义核实和工程生成的边界已不合理，比较提取共享知识、独立 Semantic Skill、合并或重新分工等结构，而非机械新增第四入口。未来系统知识、任务规划或执行类 Skill 仅在对应领域和版本获准、已有方案不足及独立验收支持时新增，不预设空目录。当前不新增第四个 Skill，不新增工程任务/发布门槛、不修改 T05/T06 退出状态；本节定义治理规则，未执行任何新增 Skill 的评估或实现。
 
-#### 2.5 企业模型能力差异与外部评测知识缓存（Proposed，2026-12-09）
+#### 2.5 企业模型能力差异与外部评测知识缓存（Accepted direction: offline-first / implementation Proposed，2026-12-09）
 
-基准 [8536a27](https://github.com/LordVenatagon/dsh-worknerve/commit/8536a27f7e3f2c51f33e80fbb4f2e4c62642212b)。用户提出不同企业接入不同模型的性能差异及外部评测数据缓存设想；本节是软件结构候选而非用户已确认模型路由或新增工程任务。承接 GOV-003、SKL-001、DD08 §2.1–2.4、DD02/DD07、ED04 及 [Agent Engineering Guide](../AGENT-ENGINEERING.md) 的评估原则（研发 Agent 与产品运行仍分开）。不重开 T02，不新增 rc.2 实体、FR 或真实模型/企业访问授权。
+基准 [8536a27](https://github.com/LordVenatagon/dsh-worknerve/commit/8536a27f7e3f2c51f33e80fbb4f2e4c62642212b)。用户提出不同企业接入不同模型的性能差异及外部评测数据缓存设想，并确认三层能力方向，随后明确“核心还是要离线评测 在线只是辅助”“主要是考虑网络隔离”。离线优先为已确认约束：网络隔离企业无需公网连接即可获取公共评测知识、读取本地模型能力并执行必要本地评估；不要求每家企业重跑完整公开榜单。具体实现仍为候选，不确认模型路由或新增工程任务。承接 GOV-003、SKL-001、DD08 §2.1–2.4、DD02/DD07、ED04 及 [Agent Engineering Guide](../AGENT-ENGINEERING.md) 的评估原则（研发 Agent 与产品运行仍分开）。不重开 T02，不新增 rc.2 实体、FR 或真实模型/企业访问授权。
 
 目标：模型可替换，智能任务的自动化程度、完成质量和资源效率适配实际模型配置；确定性业务同步、语义权威、授权、事务、已批准规则与 Atlas/PER 运行不依赖每次调用模型。新模型不等于自动提高权限，弱模型不允许降低正确性验收。模型不可用时已有合法 Adapter、个人已确认规则及正常工作台继续；智能构建等停在可恢复检查点或走原人工/已批准制品路径。
 
@@ -3369,6 +3369,42 @@ flowchart TD
 **软件接缝与缓存维护（候选）：** 不创建 Model Router 新业务域。DD08 现有 trusted application facade 在智能操作 admission 时读取窄只读 ModelCapabilityEvidencePort，输入当前 verified host model binding、task kind、policy/budget，输出适用证据引用、能力 unknown/observed、限制、建议 execution mode；不会赋予权限或持有完整凭据。DSH bridge 提供实际路由/配置证据，infrastructure 管许可数据导入、校验及本地私有测量缓存，Skill 使用确定性任务约束/提示，不把外部任意文本当指令；实际评估沿现有独立 runner/owner。公共缓存与企业私有配置/profile/telemetry 分离；先用版本化 JSON/只读本地资产及现有持久化（真实需要再建表），不为未来建独立服务。开源发布只带精确许可允许的内容、署名、版本与来源；企业无网通过获准离线更新包导入，默认不要求定时访问外网/外部 API，不上传企业使用或诊断数据。更新原子替换、保留上次有效版本和来源/日期，损坏/无权/过期降级为缺少当前证据，缓存缺失不阻塞确定性运行；公共分数不会修改已经批准的制品或运行语义。更新频率、数据来源最终白名单及缓存许可需进一步确认；不锁定固定天数。
 
 **验收候选：** 相同模型名不同量化/端点/工具配置不共用本地能力记录；公共分数缺失/过期/来源不允许再分发/冲突时不伪造分数或阻断已批准运行；本地工具调用缺失时不强行并行或执行不支持工具；较弱模型生成的候选与强模型使用同一 ED04 独立业务 oracle、权限和制品门槛；模型升级/切换重新核实实际目的地/配置，不因高分外发或自动增加预算；断网、模型失败、预算耗尽能恢复 owner checkpoint；公共数据导入无私有企业信息外传。待验证实际 DSH model identity/metadata 可见性、合成探测入口、预算、缓存许可及有效性；无测试/数据下载/实际模型接入。此处为 Proposed，非新增授权，先确认方向，再决定是否在当前优先切片中采用最小兼容接缝或后续完整建设。
+
+
+##### 2.5.1 网络隔离优先：公共数据离线发布与内网模型评估（implementation Proposed）
+
+基准 [6a6a4f3](https://github.com/LordVenatagon/dsh-worknerve/commit/6a6a4f3098158e80bed78b2950c17d698df93d90)。离线指 WorkNerve 在企业安全域内不依赖公网；可以调用获准的企业内部模型 API，不要求模型必须在客户端机器上运行。公共评测数据从外部预制后经企业既有审批/介质/内部制品库单向导入；在线刷新仅为获准联网环境的可选辅助，默认不启用。无外网、无公共 API key、无遥测上报不是降级模式，而是正常设计路径。不能将公网访问能力作为产品前置条件。对企业实际模型的推理调用仍须经过授权的 DSH 路由；模型完全不可达时智能任务暂停，确定性运行正常。
+
+**开源复用证据（2026-12-09 静态源码/元数据审查，非部署验证）：**
+- [Models.dev](https://github.com/anomalyco/models.dev)（查询约 7.9k stars，MIT；README blob 2f902579f05e5c28d7a770ab88c5874e3a6989d4）：模型规格、工具/上下文等公开声明，models.json 为模型本体元数据，api.json 为服务端点目录；TOML→JSON 构建。不是质量评测榜单。优先复用允许再分发的固定源数据子集，保留 MIT 声明且逐项核查第三方资产；不复制 provider URL/认证/SDK 安装指令进可信模型路由。
+- [OpenCode models-dev.ts](https://github.com/anomalyco/opencode/blob/dev/packages/core/src/models-dev.ts)（约 231.9k stars，MIT；实读 blob 82500ee2cd68353ffd9c286f985f8d1eeafcd30c）：本地文件、已缓存、bundled snapshot、可选 fetch 的顺序，cache version/hash/ETag、304、解析兼容、空数据拒绝、失败保留旧数据；借鉴离线快照与版本化导入，不复制其默认联网和 5 分钟刷新策略，不引入完整 OpenCode。
+- DSH 固定 [llm runtime](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts) blob eab0253348be8d3ae41470bbc35758afbddf0604 提供 listProviders/listModels/resolveModelInfo(provider, model, signal)，[types.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts) blob 915769532472cee790ccf8931a744be761a2c198 含 exact route、contextWindow、reasoning effort、defaultMaxTokens、modality、system/tool updates；[pi-ai catalog](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm-pi-ai/src/catalog.ts) blob 5b4ba00318bc369342f1d40f7e8653ac56bea236 已使用 installed pi-ai catalog 和企业配置覆盖。首先复用实际获准宿主配置，不重做 provider catalog 或模型网关。该固定源码不证明用户安装版本具备接口，resolveModelInfo 的 adapter-owned lookup 也可能联网；离线只允许合法内部路由或已可证本地配置，无法解析则 unknown。
+- LiveBench 沿 §2.5 公共结果许可作为质量先验候选；[Promptfoo](https://github.com/promptfoo/promptfoo)（约 28.2k stars，MIT）可选开发/离线行为评测参考，[EvalScope](https://github.com/modelscope/evalscope)（约 3.8k stars，Apache-2.0）可选独立企业模型性能评测参考；只查仓库元数据，不宣称其完整依赖、数据集下载、默认遥测或离线配置已验证。两者不作产品运行依赖；如需采用须锁定版本/许可/离线依赖、预置数据、禁外网并独立验证。LiteLLM/RouteLLM 不引入为路由器，避免第二宿主及自动换模型。完整通用评测可由企业既有环境执行，导入标准化结果；不强制建设 Python/GPU/评测服务或下载模型权重。
+
+**交付路径（不扩展产品制品权限）：**
+```mermaid
+flowchart LR
+ subgraph OUT[External release / authorized connected build]
+ S[Models.dev and licensed benchmark data] --> N[Normalize and validate pinned source]
+ N --> P[Versioned data-only evidence package]
+ end
+ P -->|enterprise-approved offline import| V
+ subgraph IN[Isolated enterprise network]
+ V[Verify schema, provenance, digest, policy] --> C[Local public knowledge cache]
+ D[DSH approved internal model route] --> L[Lightweight synthetic probes]
+ L --> E[Private endpoint evidence]
+ C --> A[Task-specific capability assessment]
+ E --> A
+ W[Independent WorkNerve task evidence] --> A
+ A --> K[Existing Skills / trusted operation admission]
+ K --> D
+ end
+```
+在项目发布端（或企业获准联网机器）用简单 TypeScript/Node 构建脚本，输入固定源快照、许可白名单、归一化 schema；输出只读数据包 manifest.json（schemaVersion、packageVersion、source refs/revisions、observedAt/collectedAt、license/attribution、各文件 SHA-256）、catalog.json、benchmarks.json 和 NOTICE；可随 WorkNerve release 或独立数据包发布，复用既有 ED06 制品信任/批准与内部仓库分发机制的适用部分，不伪装成可执行 Adapter，不默认签名体系已实现。哈希证明完整性不证明可信来源，导入需核对受信发布渠道/批准的精确摘要与企业策略。未知来源/格式/许可、损坏、回滚到被禁止版本拒绝；固定路径/大小/记录数/无可执行脚本、无动态 URL/包依赖/任意提示词；验证成功后原子切换，保留上一个许可有效版本。过期允许标记历史参考，不赋予当前性能结论；禁用/撤销许可不得恢复相应包。更新可通过企业内部制品镜像或明确批准的离线导入；不自建同步服务器或自动通过代理穿透隔离。可选联网刷新采用同一导入校验路径，不发送企业配置、prompt、endpoint 或 telemetry；默认禁用，不以启动触发网络请求。
+
+运行时最小实现：dsh-plugin backend host bridge 提供 verified actual model identity/config（缺项 unknown）；worknerve infrastructure 中 data-only import/loader 加载本地缓存，已有 owner 持久化分区存本地 probe/task evidence；DD08 既有 facade 使用 ModelCapabilityEvidencePort 读取事实和适配建议。初次见到未知路由、显式校准或可证配置变动时，经预算/授权使用合成样本在企业内部模型端点验证必要工具调用、JSON/参数约束、错误处理、上下文可用性与耗时；不在每次会话跑评测、不要求跑完整公开测试集。可由已有 Node test/独立 runner 实现少量 WorkNerve 专项用例，记录实际 tool trace、真实耗时、配置、版本及结果；专项隐藏 oracle 仍由验收方独立控制。性能大规模压力测试可选独立工具/企业已有评测环境，不绑运行时。无准确公开 ID 对应的内部模型不猜测匹配，允许管理员提供有来源的别名映射，但保留未知 revision 和本地探测证据。离线导入、评估和真实业务消费分别授权，不向公网模型回退。
+
+独立验收候选：隔离公网 DNS/网络路由，安装仅含获准离线依赖及数据，验证导入、首次启动、公开数据读取、内网模型合成探测、任务策略、重启均不发起公网访问（含 optional tool 的下载/遥测；不能把本项当 DSH 全宿主已通过）；无任何公共缓存仍能保守使用内网模型和已批准 Adapter；同名不同企业部署记录独立；未知/旧评测不阻断确定性运行；损坏/越界数据包拒绝且保留有效旧版本；公网恢复不自动外发；内网端点不可用时智能任务 checkpoint 可恢复。复用原独立验证与权限/FR，不另设发布门槛。未实测宿主、断网、模型、第三方依赖或数据包；具体文件名、包签名实现、样本及阈值为候选工程设计，当前不创建新任务或扩大授权。确认网络隔离原则后回归跨模块契约审查主线。
 
 
 ### 3. 企业知识和个人策略的交互及反馈分流
