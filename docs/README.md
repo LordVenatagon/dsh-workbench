@@ -9,6 +9,7 @@
 | 产品定位与长期目标 | [PRODUCT-VISION](PRODUCT-VISION.md) |
 | 产品版本、范围及工程演进 | [PRODUCT-ROADMAP](PRODUCT-ROADMAP.md) |
 | 总体架构基准 | [Architecture Baseline 1.0](../baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)；现行领域修订见下表 |
+| 统一软件架构及 DD01–12 待独立审核入口 | [SOFTWARE-ARCHITECTURE §13](research/SOFTWARE-ARCHITECTURE.md#13-软件结构联合收敛accepted-direction--detailed-design-open2026-12-08)；[DD12 §13.6.7](research/SOFTWARE-ARCHITECTURE.md#67-dd-12-统一测试验收及工程交接review-candidate2026-12-09)（候选研究与交接索引，不等于正式冻结或工程授权） |
 | 决策、理论工作流、T-DoD、资产治理 | [DEVELOPMENT-GOVERNANCE](DEVELOPMENT-GOVERNANCE.md) |
 | 第一代发布门槛 | [FIRST-RELEASE-GATES](FIRST-RELEASE-GATES.md) |
 | 共享架构图（可维护原源） | [中文](architecture/README.md) / [English](architecture/README.en.md) |
