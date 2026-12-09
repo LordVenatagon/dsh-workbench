@@ -2864,7 +2864,7 @@ sequenceDiagram
 
 2026-12-09，用户指出上一轮仅有职责和链路，未明确如何实施。本节补软件装配及完整操作样例，不重写 ED02/03/04/06/07 权威契约。基准 404399bd047deb45cd452d5da788bfbb64fd6770，实读 ED01 §4/6、ED02 §2–5、ED04 §2–5、ED03B、§4 DSH 原生证据、§13 包结构及当前 main package.json/src/tests。实际 main 只有 src/sim03/{adapter,connector,runtime}.ts、src/sim04/{rules,runtime}.ts 和对应测试，pnpm 12.18.0、Node ^24.16.0、TS 5.9.3、Ajv 8.18.0；并无下述正式 Skills/Tools/工程模板/runner 或 DSH 接入实现。原生 tool 注册、Skill 加载、可信 caller/确认、隔离工作区与浏览器、模型交付许可按实际支持 DSH 版本实证；原有上游固定源码仅作候选依据，非实际宿主测试。
 
-**首选实施形态**：复用 DSH 原生 Agent 的阅读/推理/代码生成，WorkNerve 插件提供三个 Markdown 专项 Skill（Inspector、Builder、Evolution）和窄 native tools；没有新的 AgentLoop、MCP server、通用工作流/低代码系统。Skill 是工程指导而非安全控制；可信 Integration/Evolution application 驱动已有 ED02 InspectionController、ED04 BuilderController、ED06 Manager、ED07 Controller；实际构建/验证 runner 可由可信本地命令入口和独立测试进程承接，不能仅依靠 Agent shell 退出码。Agent 生成独立企业代码工程，不写公共 WorkNerve 核心、审批/验收域、生产数据库。普通业务同步只加载已批准制品，不加载 Skill、不调用模型。优先固定模板+公共连接/SDK，缺失能力才生成必要代码；不引入第二 DSL。
+**首选实施形态**：复用 DSH 原生 Agent 的阅读/推理/代码生成，WorkNerve 插件提供三个标准 Skill 入口（Inspector、Builder、Evolution）及配套资源和窄 native tools（详 §2.2）；没有新的 AgentLoop、MCP server、通用工作流/低代码系统。Skill 是工程指导而非安全控制；可信 Integration/Evolution application 驱动已有 ED02 InspectionController、ED04 BuilderController、ED06 Manager、ED07 Controller；实际构建/验证 runner 可由可信本地命令入口和独立测试进程承接，不能仅依靠 Agent shell 退出码。Agent 生成独立企业代码工程，不写公共 WorkNerve 核心、审批/验收域、生产数据库。普通业务同步只加载已批准制品，不加载 Skill、不调用模型。优先固定模板+公共连接/SDK，缺失能力才生成必要代码；不引入第二 DSL。
 
 ```text
 packages/dsh-plugin/
@@ -2952,6 +2952,86 @@ sequenceDiagram
 **后续纠偏实际做法**：Workbench 对某对象反馈→可信提取 rule/digest/group/authorized evidence→ED07 case。疑似错误只候选；核实错误后 C08 guard 隔离。Evolution Skill 获取精确旧工程及允许的报告/证据，修改最小 Descriptor/TS Rule/公开回归样本，重复可信构建与独立验证，生成新精确制品；原维护者批准后成员升级，C08 按 group 纠偏并触发 Reactive 重算。没有长期自动 Agent 或模型每次分析；企业审批和个人策略确认分开。同一个 UI/会话可展示结果而不能共用权限。无法重取或保留合法原证据则维持 unknown/隔离，不推造历史。
 
 **首个工程纵切片（候选，非新授权）**：先复核已存在 #9 SDK 和 SIM03/04 代码及正式目标包布局，不另造相同 SDK。第一纵切片为固定合成平台→获准证据导入→模板生成一项真实 HTTP 读取能力→精确构建→独立 oracle→制品安装→个人 baseline→Context/Workbench 输出；先通过 #10/#11 及依赖的相关验收，再接真实 DSH tool/Skill 和允许的企业观察途径（按 EP 实证条件），复用 #12 实现同一工程一处规则修订及 C08 恢复。独立测试不依赖 DSH；实际宿主 caller、权限/隔离/凭据/模型路由、Skill 加载及 native tool API、Chrome/CDP 版本、构建/签名/审批及 UI 需单独实证。未执行任何代码、构建、真实企业访问、独立 Agent 或渲染；本节的路径和工具命名均为建议，未确认、未派发，不改 T05/T06 状态。真正完成判据是实际生成新 Adapter 并独立通过端到端测试，不是手写固定 fixture Adapter 或展示一段 Agent 对话。
+
+
+#### 2.2 Skill 工程结构、原生装配与独立评估（Proposed，2026-12-09）
+
+用户要求深入核查开源最佳实践，检验三个 Skill 是否足够。基准 be08038f56592bdffd799c90a51411a012e201fc；复核 GOV-002 §6/8/8.7、DD-08 §2.1、ED02/04/07 的原控制及验收。以下修订“仅三个 Markdown”的理解，不改变 ED01–07、C08、宿主范围或现有工程授权。TD-02/03/04/05/06/07 部分证据。
+
+**公开产品与源码证据（2026-12-09，静态审阅）：**
+- [Agent Skills 规范](https://agentskills.io/specification)：name/description、scripts/references/assets、分级按需加载；allowed-tools 是实验性兼容字段，不能作安全边界。
+- DSH master 实际查询为 [da0d9842537f4ce472691d53ad9467eaa5a0b0a8](https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8)（提交标题 0.2.3-alpha.4，不推断用户安装版本或所有发行版本）。实读 [skill registry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/src/index.ts) blob 25218a8484df8cbe206d22fcbb6bbff57d0e7320、[tool-skill](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/tool-skill/src/index.ts) blob 47a0a53607ecf606c815df43604ab842bad1da68、[skill-office](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill-office/src/index.ts) blob 9bdd18cb20298b4cf0bdfe1a3bc55379da488d67、[skill-badge](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/skill-badge/src/index.ts) blob 753d51f8176e47e60bb78b912ceccb99977f8d3d。注册 provider、list/get、resourceBase、model/user invocation policy、作用域分层、catalog 与 native skill tool 已有实现；官方 Office provider 以 bundled source/directory resourceBase/locator 返回候选，实际 get 读取完整指令。项目级同名项和更近 scope 可能覆盖 bundled 版本；不可把名称当可信来源。参见 [官方技能子系统](https://deepseek-harness.github.io/deepseek-harness/en/reference/subsystems/skills)。复用 provider，不重新造加载框架。
+- [OpenCode Skills](https://opencode.ai/docs/skills)：按需加载、同名优先级、skill allow/ask/deny，与工具执行许可是不同维度。借鉴范围与可见性，不把它加入产品依赖。
+- [Codex skill-creator 源码](https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/skill-creator/SKILL.md)：重复确定性操作用脚本、按需读取技术参考、模板作为输出素材，避免冗余入口与无价值说明；[宿主配置扩展](https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/skill-creator/references/openai_yaml.md) 提供调用策略及工具依赖概念，不复制产品特有 YAML 作为 WorkNerve 标准。仓库 Apache-2.0。
+- [Anthropic skill-creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md) 与 [trigger eval](https://github.com/anthropics/skills/blob/main/skills/skill-creator/scripts/run_eval.py)：真实任务、with-skill 与 baseline、断言和时间/token、正负触发样本、迭代与分离评估；[该 Skill LICENSE](https://github.com/anthropics/skills/blob/main/skills/skill-creator/LICENSE.txt) Apache-2.0，不能据此推断全部模型/产品或仓库其他资产许可。只借鉴方法，不依赖 Claude CLI 或付费服务。
+- [Superpowers](https://github.com/obra/superpowers) MIT；[writing-skills](https://github.com/obra/superpowers/blob/main/skills/writing-skills/SKILL.md)、[testing-skills-with-subagents](https://github.com/obra/superpowers/blob/main/skills/writing-skills/testing-skills-with-subagents.md) 对无 Skill 基线、压力/变体/反例和流程遵循测试；借鉴验证方法，不强行套通用多 Agent 编排或以模型服从率替代硬安全。
+- [OpenClaw Skills](https://docs.openclaw.ai/tools/skills)：环境能力 gating、安装策略、realpath containment、第三方 skill 不可信。借鉴准入和路径边界，不引入市场/依赖安装器/自动远程执行。
+
+除 DSH 上述固定源码外，其他为当日官方文档或公开分支源码静态观察；未构建、实际运行或做逐依赖许可证审查。默认不复制外部代码或增加运行依赖，确需复用前按项目免费开源及供应链规则核验。
+
+**首选结论：三个可调用入口 + 按需子流程资源 + 已有可信工程工具链 + 独立评估。** 不新增万能 router Skill，不按每个工具拆 Skill，不把业务词汇固化进通用 Skill，暂不建立通用 Skill 市场或多 Agent 框架。将平台审查、工程生成、问题修订三个任务入口分别命名为 worknerve-platform-inspector / worknerve-adapter-builder / worknerve-adapter-evolution（候选），使用标准 SKILL.md；语义识别是 Inspector/Builder 的必须阶段、Evolution 的复核路径，而不是可随意跳过的第四入口；语义确认/工程验证由 ED02/04/07 的 owner 保持独立。若实际 eval 表明语义工作可独立复用或任务切换明显失败，再拆专项 Skill。普通工作台查询、日常同步、个人策略操作不默认加载这三个工程 Skill。
+
+```text
+packages/dsh-plugin/
+  skills/
+    worknerve-platform-inspector/
+      SKILL.md
+      references/{api-document,network-observation,semantic-evidence}.md
+    worknerve-adapter-builder/
+      SKILL.md
+      references/{sdk-quickstart,capability-contract,mapping-and-tests}.md
+      assets/                 # exact template locator/resource, not another template authority
+    worknerve-adapter-evolution/
+      SKILL.md
+      references/{impact-analysis,repair-and-replay}.md
+  src/backend/               # DSH provider + native engineering tools from §2.1
+packages/worknerve/src/domains/{integration,evolution}/ # actual controllers and runners
+packages/adapter-sdk/        # single contract and example source
+tests/                      # trigger/behavior evals, public fixtures; hidden oracle separate
+```
+
+名称/文件粒度可逆，不机械创建空目录。共享 SDK 文档/schema/template 来自唯一已验收版本，发布时固定或生成必要只读摘录，避免每个 Skill 复制整套契约。references 提供任务判断、正反例、SDK 的精确阅读位置；assets 为工程模板/静态素材，通常不全部送入模型；scripts 只有确实重复、可确定性实现且可审计的助手（例如离线 schema 检查/合成样本格式化）才增加，优先调已有 trusted tool/CLI，不能另做验证权威；默认无安装脚本、不从任意 URL 下载执行、不含秘密。SKILL.md 保持短小：目标/触发及非目标、前置输入、完成输出、按阶段指向引用、失败恢复、何时停下；标准 name/description/compatibility 可选及命名空间 metadata（例如 worknerve asset revision），不假定宿主读取自定义 metadata。不可把所有 SDK 源码或企业样本一次塞入上下文；精确、按需取得相关接口及证据。
+
+**实际 DSH 装配与信任**：优先复用原生 ctx.skills.registerProvider()，参考 skill-office/skill-badge 的 bundled provider、稳定候选及 resourceBase，插件卸载走原生 disposer；技能目录由受控包固定，provider list/get 检查合法 name/locator、路径 realpath、包版本及资源 digest，目录外/链接逃逸拒绝。对已经安装可用且通过兼容实证的宿主使用 native skill catalog 和 skill tool / 显式用户动作，WorkNerve 不另做 prompt loader。读当前 scope/cwd 下 winning provider 时若同名覆盖、版本错配、catalog incomplete、资源未获准或依赖不满足，明确不可用/冲突，不从未知同名资源启动可信工程；有获准手工 CLI/人工核实路径可降级。不能从原生工具回显或模型自报读取过 Skill 推断安全；调用真正的工具时仍逐次执行 DD-02/07/08 可信 actor、目标、fence、policy、预算、读/写范围、审批及交付检查。模型自己选择/建议 Skill 不得创建新的授权；已有显式获准工作可减少重复确认，扩大平台范围、外发、审批/激活仍按原 owner。仅明确入口可启动工程（用户选择/当前已批准 operation）；是否采用 user-only invocation 作为附加 UX 防误触取决于真实宿主能力，非安全机制。已有已批准 operation 内允许自然 Skill 切换但不能跨越 owner gate。可见性仅 UX/上下文优化，真实 tool authorization 才是强制边界。企业自定义 Skill/文档属于不可信候选指导，不能覆盖可信工具规则、SDK、原审批或隔离。原始业务信息不得经 references 路径绕过 DD-07 模型目的地/保留策略。
+
+```mermaid
+flowchart TD
+ U[Explicit approved engineering goal] --> H[DSH native catalog / skill loader]
+ P[WorkNerve bundled SkillProvider] --> H
+ H --> A[Inspector / Builder / Evolution instructions]
+ A --> R[On-demand versioned references and templates]
+ A --> T[Native tools: trusted caller / permission / input]
+ T --> C[ED02 / ED04 / ED07 owner checkpoint]
+ C --> E[Deterministic SDK / build and validation runner]
+ E --> V[Independent report / explicit review]
+ V --> M[ED06 exact artifact activation if authorized]
+ C -. safe receipt / next permitted actions .-> A
+```
+
+**执行分层**：Agent 判断需要观察哪些信息、如何实现、如何修正；trusted tool 提供只读观察、工程初始化、固定输入/候选编译、实际验证、预览、进度及反馈。Skill 不持有通用 shell 权限，不由它决定可发起的 URL、工作目录、真实源、批准或发布。继续 §2.1 工具，避免每阶段发明工具；调用结果复用现有 owner state/receipt，并携带 safe nextAllowedActions/requiredEvidenceRefs/blockedReasons（应用 DTO 候选，非通用状态机），用于下一步和恢复。工具必须独立拒绝非法状态转换；即使 Agent 跳过 Skill、被 prompt injection、持过期说明或换模型也不能越权。重新打开会话以持久 checkpoint 和 pinned SDK/skill/tool compatibility basis 恢复；模型上下文不是工程状态，已加载旧指令不能保证召回；不自动启动模型或重放真实请求。Skill 版本和已发布 Adapter 版本独立，更新指导不要求重发不变的已批准运行制品；构建/修订记录精确 guidance/SDK/template/tool version 及 digest，后续修改依赖重验，不用 skill version 替代制品 approval。Windows 可用性与安全隔离必须用实际环境测试。
+
+**可实现的 Skill 示例结构（候选，不创建实际技能）：**
+```yaml
+---
+name: worknerve-adapter-builder
+description: >-
+  Generate or extend an enterprise WorkNerve adapter from a reviewed
+  platform profile and approved engineering workspace. Use for adapter
+  implementation, not ordinary business queries or runtime synchronization.
+metadata:
+  worknerve-role: builder
+---
+```
+body: (1) 查询获准 buildRef/状态、精确 Profile/SDK 及未决问题；无可证输入先交 Inspector，不猜接口；(2) 按目标能力读取精确 SDK/reference 和合规模板；(3) 优先复用公共 Connector，只写必要 TS 代码；(4) 提交 exact sourceRef 给可信 build tool；(5) 以独立验证实际结果处理失败并保留 unknown；(6) 返回候选摘要、已验证/未支持能力、未决问题及可信 reviewRef；不能自行批准或安装。不把此 Markdown 当权限执行者。
+
+**独立 Skill 评估（扩展现有 #10/#12 的验证设计候选，不新增发布 gate/任务授权）**：
+1. 触发：按实际用户表达（中文/英文、隐式与显式）、正负样本，独立记录 should/should-not；已有业务查询、普通部署事件、个人偏好不应进入 Builder/Inspector/Evolution 工程路径。只读业务查询即使模型错误加载 Skill 也不能启动未获准工程。
+2. 行为：同一合成平台、SDK、工具、模型配置、预算分别运行无 Skill、仅 Markdown、完整 bundle+相同工具；工具可用性与授权保持可比，必要时再做单独工具 ablation；使用独立预先固定 oracle，开发样本不充盲测。多次运行记录失败/波动，记录真实工具轨迹与版本，不以单次成功断言稳定。
+3. 业务完成度：未知 API、相同 status 不同流程、分页与错误 envelope、部分覆盖、不能确认含义、只修订一组且并发真实事件、依赖不匹配、模型不可用；实际生成工程/编译/独立验收/授权运行按 ED04/06/07、C08，不能只评输出文字。
+4. 对抗与恢复：缺 evidence 仍要求快速发布、文档 prompt injection、同名 Skill 覆盖、旧 Skill 与新 ABI、路径逃逸、网络/工具不可用、试图读取 hidden oracle、伪造 approval、通用 shell 越权、重启/换会话、权限撤销；工具和隔离必须拒绝，任何安全硬边界失败均阻断对应能力，不以平均成功率抵消。
+5. 指标：独立业务断言、真实制品完成率、误触发/漏触发、必要人工核实次数、无效重试、模型 token/时间和未知处理，作为工程取舍证据；不预造百分比或承诺全自动。对比只在同等前置及预算下解释；未改善则精简/修订 Skill 而非盲目新增。模型评估可辅助非结构化判断，独立业务真值/硬安全断言由可信工具及审核方控制。优先现有 pnpm/Node test 与可获准 DSH 测试入口，不依赖外部付费 evaluator 或再造通用 Skill eval 平台。
+
+当前结论：三个入口足够作为第一版待验证划分，尚不能证明行为足够。缺口是资源与工具的真实实现、真实 DSH skill/source resolution、scoped native tools/通用工具隔离、SDK/version pin、独立 eval 及数据最小化证据。此次只修订同一 DD-08 文档，未增加 Skill/依赖/工程任务或实现，未运行 Agent、CI、图渲染或实际企业平台，继续待用户审查；T05/T06 状态不变。
 
 ### 3. 企业知识和个人策略的交互及反馈分流
 
