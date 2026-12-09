@@ -1921,6 +1921,73 @@ M0 复现旧基准；M1 骨架只要求 §6.6.2 定义的可执行结构、拒�
 
 开放实证明确 owner 和退出：H1/H2 由 Host Bridge/Presentation/Authorization 对应 #24–26 证实实际宿主版本、可信身份与 UI-only/history 路径，失败阻断不合法交付；H3 由 Data/Transaction/Reactive 共享骨架及 #13/14 相关任务验证 SQLite/Windows/WAL、事务线性化、故障恢复与资源，失败触发拓扑复审；H4 由 Adapter/Integration #10/11 证实 exact ABI/制品隔离，未证不得执行；H5 由 Presentation/Perception #17–19 与 #14 验证 P2/并发真实性能；公开平台 #5/EP01–02 与企业 FR12 需独立获准；#10 盲测由独立域完成。具体 DDL/局部实现由工程在明确约束中收敛，若实证可能改变共享权威/契约/权限，受影响任务不得 Ready，记录判定门槛与替代方案。以上不将历史 T02–04 的正式退出状态撤销；T01/T05/T06 正式状态仍按原入口及 GOV-002。
 
+##### 6.7.5.1 Phase II-B 联合审计交接（J01–05，2026-12-09；Review-ready / 联合退出 Open）
+
+基准 `7827bc15589c6288d2aac83dcb4c17dd1a7b1209`；独立审计起点 `7783cbf483c44883219b50fb665f285f524cdc96`。用户继续推进至 J05，本次归档完整审计结果供总体审计复核，不代替重大决策确认、正式 Theory Complete、Task Ready 或工程验收。四领域保留现有所有权和纵向领域模块化方向；当前范围 Connected Perception，不将第一大版本后续任务工作台/系统级 Adapter/动态工作流/执行排除出长期路线，不提前实现。其他宿主及多企业产品观察后置 V2，安全隔离负例仍保留。rc.2 当前候选基准及 C08、Atlas、FR/P2/EP 不变。
+
+**唯一阅读路径**：§18.0 AR01–08（DD05）；§21 IE-A01–07（DD08）；§17.0 BC-A01–07（DD04）；§19.0 PE-A01–08（DD06）。复用原详细设计及所有者 T01/SEM、T02/ED/C08、T03/PER、T04/CTX、T05/T06；§13.6.5 XCON01–30 负责跨契约，§13.6.6 M0–4 负责建设，§13.6.7 负责独立验证与退出。J01–04 结论如下是联合接缝与缺口索引，而非第二套契约。
+
+| 联合审查 | 结论及权威落点 |
+| --- | --- |
+| J01 所有权 | 源系统是真实业务权威；Integration 拥有版本化知识、制品及实例治理，Runtime 拥有读单元/覆盖/水位，Data 拥有正式身份/解析/事实/occurrence 与提交，Authorization/Control 按 C08 可信栅栏，Context 拥有获准读取，Perception 拥有个人策略/派生/观察/交付，Binding 拥有任务范围及归因。共库原子事务不改变 owner。KnowledgeGuard 只一份，由现有可信 Control 协调、DD08 提供核实/影响/纠偏证据；最终物理归属与线性化在 DD10/02/08 核对。 |
+| J02 工程契约 | C08 的 ReadUnitKey 包含 instance 或已证等价实例，ED05 旧示意不得造成水位共享；Proposal→ValidatedReadUnit 为可信验证边界，不是两套提交 API。DD01/03 的 material/resolution basis（含负谓词）与 dirty generation 同时校验；授权合格的同 attempt/digest receipt 查询在新写 CAS 之前；未知 outcome 不假成功。Context/Perception 组合须证明相关基准相容，否则首选当前事实+派生待更新；旧完整基线仅仍获准且未被 guard 时可标 stale。各类 receipt 分义，hint accepted 不清完整事实义务，seen 不解除风险。 |
+| J03 业务闭环 | ED02-A 公开 REQ-031 审查样例及 R-101/REQ-050 纵向公开 fixture；企业一次建设、成员独立授权与启用，partial 仅批准独立能力，首次基线不伪实时；需求改期、DEP-7 重试/恢复、角色时间影响、固定 Agent scope、反馈纠偏贯穿原 oracle。#10 实际失败说明编译/HTTP 不等于业务正确，不降低独立验证。 |
+| J04 工程依赖 | 复用 DD11 已确认骨架先行；先 M0 保护基准、M1 可执行骨架，再 M2 真实合成 HTTP/原子提交/授权读取及 M3 纵向扩展，M4 真实接入。A 共享内核与装配、B Runtime/Integration、C Context/PER（协调 Host/Presentation）为 2–3 人组织候选，可兼任；共享 schema/SDK/lock/exports/迁移/装配统一协调，局部领域自主。实际 Issue/PR、权限及独立验收是合流前置，不分配人、不创建任务。 |
+
+```mermaid
+flowchart TD
+ S[Enterprise source] --> R[DD05 approved acquisition and mapping]
+ I[DD08 approved profile / rules / artifact] --> R
+ A[DD02 trusted caller / fence / C08 guard] --> R
+ R --> T[DD01 validated atomic commit]
+ T --> J[DD03 durable journal and dependency invalidation]
+ T --> C[DD04 authorized read core]
+ C --> P[DD06 deterministic evaluation]
+ J --> P
+ P --> O[Committed derived observation / intent]
+ C --> F[Consumer composition]
+ O --> F
+ A --> F
+ F --> W[Atlas / permitted DSH consumption]
+ P -.idempotent freshness intent.-> R
+ P -.verified knowledge gap candidate.-> I
+ C -.verified knowledge gap candidate.-> I
+ I --> G[Trusted guard / activation / correction]
+ G --> T
+```
+
+图是数据/控制/反馈协作，不是 import DAG。Context core 不调用 PER 实现；消费装配只读已提交派生投影，不在查询中递归求值。DD08 定义已批准门槛，DD04 读取获准证据，DD06 计算影响；不另立 DSL。有限 AND/OR、适用性、未知处理、时间/目标/版本证据见 §19.0；须在 DD10 核定由现有 Descriptor/RuleBundle 承接的精确有限结构及版本兼容、隐藏依赖无泄漏反例，禁止工程方各自定义。来源事实、提交 journal、个人观察三个记录族独立，不引入 event sourcing 或第二队列。已核实知识错误先阻断受影响旧执行/读取/交付，D2 安装不等修复；当前基准纠偏不覆盖后来真实业务变化，guard release 及 case closure 需对应范围的实际独立证据。正常业务零常规模型调用，反馈不自激、不扩大授权。
+
+**总体审计必须收敛的事项（非新协议/门槛）**：
+
+| 类型 | 具体事项 / owner | 出口及失败边界 |
+| --- | --- | --- |
+| Design Gap | 企业门槛定义与求值的精确私有契约，DD08/06/04 | 批准语义引用、适用目标、有限必要/替代条件、版本/时间/证据、未知/隐藏处理；现有 TS SDK 复用，原 PER004/XCON 反例；未核实门槛不作确定性阻塞 |
+| Design Gap | 统一可信入口/事务参与者、ReadUnitKey、VerifiedInputBasis、journal/due/progress、派生组合与回执，DD01–06/10 | 选择唯一 owner/ABI、共享 DAG 与可执行正常/负例；不复制契约或以 TS brand 代替信任；旧提交/空查询/迟到 receipt 不越权或丢义务 |
+| Architecture Risk / Probe | C08 Guard/Authorization/Transaction 同线性化与可靠恢复；DSH 管理的可信进程及 R1/R2/R3 执行边界，DD01/02/05/08 | H3/H4 验证 Windows/SQLite/IPC/凭据/隔离；无证 R3 blocked，R2 仅精确审核且显式信任，不声称普通子进程/worker/Node Permission 为恶意代码沙箱；若信任要求不满足返回 GOV003 拓扑复审 |
+| Architecture Risk / Probe | DSH native caller/turn/step、实际目的地/retention/handoff/receipt，DD02/04/07/09 | H1/H2，D1 显式获准工具优先，D2/D3 仅实证安全后启用；无证敏感路径 blocked，合法本地视图仍可用，不接管宿主历史或唤醒 Agent |
+| Probe Required | #10 精确制品及 SDK ABI，DD05/08；跨平台真实关系、运行/性能/恢复，DD01–09 | ED04/FR05 独立验收；H3–5、RT16、FR11、原 P2、EP01–08；没有独立证据不可视为通过，不需为局部 DDL/数据结构/函数命名重开理论 |
+| Decision required | SW/骨架具体实施范围、共享集成、重大安全/兼容取舍与任务授权，用户/总体审计 | DD10–12 联审、明确批准、独立接手演练、原权威资产一致性/图源与引用检查；不等于所有运行探针先通过，实证可能推翻重大结构时保持对应范围 Open |
+
+#10 公开证据复核：Runner 封存启动门禁 [7476503418](https://github.com/LordVenatagon/dsh-worknerve/issues/10#issuecomment-7476503418)；A 首版 2026-12-08 正式 [7509335989](https://github.com/LordVenatagon/dsh-worknerve/issues/10#issuecomment-7509335989) 因重开事件缺合法需求/审计记录绑定而失败（14 次授权 HTTP，0 Snapshot，work.read Fail、schedule.read Blocked）；[7509337539](https://github.com/LordVenatagon/dsh-worknerve/issues/10#issuecomment-7509337539) 修订 A 与 B 已交付，无后续通过回执。PR21 draft head 8ed5a04f1d173034c02c8f3a303f432e0eaeee62。只引用公开证据，不接触隐藏 oracle/改变 SDK freeze 或批准。J03 为桌面推演，非新实测。
+
+**Phase II-B T-DoD 交接判定**（不是全部 SW 或原理论专项的正式退出）：
+
+| TD | 判定 | 证据/缺口 |
+| --- | --- | --- |
+| 01 | Pass 静态 | 产品路线、四 DD 范围与非目标、第一大版本分层 |
+| 02 | Open | 领域职责和业务闭环已审；与 Phase II-A、DD07/09、SW 运行拓扑/guard/依赖待最终联合确认 |
+| 03 | Open | 复用 ED/C08/PER/CTX 和 XCON；有限门槛、统一私有 ABI、可信入口/基准/外发接缝待收敛 |
+| 04 | Pass 静态 | ED/CTX/PER 状态机、原子组、时序、错误、恢复及 J02/J03 反例；不等运行验证 |
+| 05 | Pass 静态 | 原 R-101/REQ-050、ED02-A、源研究及公开 #10 失败；不替代源码/真实场景实证 |
+| 06 | Pass 验收设计 | 原 ED/INS/GEN/RT/PKG、90 PER、63 CTX、30 XCON、FR/P2/EP/H1–5 独立预期；没有新测试通过声明 |
+| 07 | Open | 收敛方向与明确处理路径已归档，重大候选、工程安全与最终架构待用户批准 |
+| 08 | Open | 已有仓库单一入口、固定版本/任务追溯；总体一致性、完整图渲染/链接核查及独立接手演练未完成 |
+
+T02/T03/T04 原 Theory Complete 不变；T05/T06 Accepted logic、正式退出仍 Open，T01 依原治理状态。四个 DD 均保留联合 Open。Phase II-B 审计分析及候选交接结束，可供总体审计接手，不宣称 GOV-002 正式完成。无新增专项或自动唤醒其他会话。下一步由总体审计在最新 main 合并 Phase II-A/II-B/DD07/09 证据，收敛 DD10 接缝，DD11/12 验收和任务治理，提交用户明确确认，再按既有授权开展安全可行切片。
+
+**任务池现行状态说明（2026-12-09）**：复查全部 Issue，#3/4/9 closed/completed，#10 In Progress，#11–14/#28/#29 Deferred，#17–20/#24–26 closed/not_planned（取消旧任务划分，不是完成；不得复活），#2/#8/#16/#23 开放需求，#5 真实源只读另行授权。PR21 draft、PR27 开放。本文 §13.6.6–7 及各 DD 中旧任务编号/依赖表仅保留能力/历史验收追溯，以现行 Issue 为任务权威，不得按旧表开工。统一骨架候选归 #2，关联 #8/#16/#23，需总体审计后查重及独立授权。未新增 Issue、改状态、分配人员、修改代码/协议/发布门槛；未执行真实运行、CI、图渲染、独立 Agent 或安全/负载试验。主要入口及现行候选记录已核对，未做全部历史链接和图的逐项验证。
+
 ##### 6.7.6 下一会话：独立架构与工程就绪审计
 
 按用户要求，DD12 之后不继续编号扩展，固定含本节的 Git commit 作为待审输入；审计先锁定 SHA 和授权范围，读取 GOV-001/002/003、产品目标、现有代码、真实 Issue/PR 及专项索引；不依赖原会话结论。先从业务目标独立推导合理总体架构，对照免费开源可审计的实际项目源码、固定 commit/官方资料与机制/失败案例；不以热度、同名模块或原设计沉没成本决定方案。再按 DD01→DD12 逐项详细审查职责、技术与代码落点、接口/数据/算法/时序、依赖/安全/异常、复用、测试预期、工程自主范围；每个 DD 模拟从实际任务到实现、联调、故障和验收，给出具体缺口及引用。至少用一条纵向 R-101 和一条撤权/纠偏反例做跨模块推演。发现结构性问题按 GOV-003 比较延伸、拆合、替换、复用的可行方案，用户确认前不改已接受契约；不重开无重大反例的已退出领域。
