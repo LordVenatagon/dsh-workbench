@@ -929,7 +929,55 @@ flowchart TD
 
 基准 021de6292907fbd3c5b013607684c1bb32360ff3；遵 §11 快速收敛方式、GOV-002 §8.3/8.7、已确认 DSH-native/TS-first/Rust 按需，以及 SEM/C08/PER/CTX/T05/T06。数据库产品、驱动和物理 schema 不在本轮锁定（§6 关系型事务、类型化关系网络、原子事实与水位/receipt 语义仍为首选结构候选）；不为每个库单独开专项。以下是经核心反向审查修订的首选组合、决策级别、验证与替代条件；替代原生 TS 全部承担异步运行机制的初始候选（历史版本 c00ae9ca5dbc41ebeef69b73b8fd88d0b94ecda6），不是已安装依赖、正式工程授权或实测结论。当前重点 Connected Perception；同一第一大版本后续系统知识/任务/Workflow/Action 保留接缝，不提前建设。
 
-### 综合选型矩阵
+
+### 现行技术基线收敛
+
+**Phase III J06 技术决策补齐（2026-12-09，推荐基线 / Proposed，待用户确认）**：用户指出原技术选型仍不确定。复核 `93a0b4939551ca71a0845cb318741cb2fd7500d8` 的 §12、J02 A–G、DD01、DD09、J04/J05、J06 及 GOV003。以下作为本轮唯一推荐技术基线候选；在正式批准前不覆盖已确认 C08/rc.2、已确认方向和原工程授权。原 §12 Effect-first、进程内首选、DOM 固定首选等属于历史研究证据，不再与本轮推荐平行用于工程决策。不是一份已安装的依赖清单，不授权代码、任务、真实宿主或企业接入。
+
+**A. 统一工程默认值：** 先选择确定的技术与具体调用方式；不要求每个局部依赖另做重大 ADR。版本分三类：现有锁定参考、推荐待目标环境核实、由真实宿主共享的版本；不得把上游源码声明或本机不同运行环境当生产通过。
+
+| 技术 / 位置 | 唯一推荐默认 | 版本/替换规则 |
+| --- | --- | --- |
+| Language / 全工程 | TypeScript strict, ESM；SQL、JSON Schema | 现有 TS 5.9.3 先保留；实际 host SDK 类型或编译产物需要时整体验证 TS6，禁止各模块独立选 TS 主版本 |
+| Node / backend | Node 24 兼容线；若宿主使用下述固定参考，24.22.3 为首个统一版本验证候选 | 现有 24.16.0 为历史工程基准；目标实际 DSH、Node 发布产物、安全修复及内网供应链验证后锁精确版本，非默认跟随最新版或冻结已知风险 |
+| workspace | pnpm workspace + frozen lockfile，package exports，tsc project references 或等价实际 TS build graph | 现有 pnpm 12.18.0；与 DSH 自身源码构建工具版本无需相同；不默认 Nx/Turbo |
+| backend build | tsc ESM JS + 声明文件，明确 entrypoints | DSH 插件 client 单独按实际 loader 契约打包；tsdown 是固定上游参考候选，不假定内部 preset 可导出；Vite 仅独立 UI harness |
+| composition | 显式构造注入、一个 composition root；Cordis 仅宿主注册/生命周期 | 不引入第二 DI/全局服务 locator；不向领域/SDK 泄漏 ctx |
+| async/runtime | Promise / AbortSignal、显式 lifecycle、受限并发/定时/重试；优先 Node 自带机制 | Effect 不作为默认依赖；若 H3 同场景证明原生编排成本过高且 Effect 可显著改善，按 J02-E 复审，不手写通用 Effect clone |
+| database | SQLite + `node:sqlite` DatabaseSync、可信单进程/单 writer、prepared SQL、版本化 SQL migration、明确事务 | node:sqlite 优先，better-sqlite3 仅驱动 API/性能/兼容不达时验证（原生二进制/供应链代价）；不引入 ORM；实际 SQLite source ID/修复和 WAL 通过 H3/DP03 后才准生产 |
+| DB contract | owner-specific typed repository/command, explicit BEGIN/COMMIT/rollback, constraint + CAS, integer bigint read | SQL/handle 不跨可信基础设施；协议/IPC 的整数按已确认 codec 编码，不将 JS BigInt 任意写入 JSON；不构造第二事实库 |
+| protocol | 唯一 rc.2 JSON Schema + TS DTO，Ajv 8.18.0 / ajv-formats 3.0.1 参考 | schema 与 #10 exact ABI 不变；DP01 验证集合键、兼容与消费者；不使用新 schema 库取代权威 |
+| reactive | durable journal + explicit dependency/dirty/due, scoped bounded scheduling/CAS | 不用 TanStack DB/RxJS 替代可靠业务语义；可选纯集合算法按 H3/H5 证据 |
+| auth | deterministic TS policy、proof/scope/fence/guard 同可信 owner | 不建通用 IAM/OPA/OpenFGA/Cedar；真实 source/host 权限各自验证 |
+| host/process | DSH native facade + DSH supervisor 管理独立可信 Node 进程；`child_process.fork` 继承 IPC 优先 | H1/H2/DP02，固定实际 execPath/版本，父子环境最小化、协议版本/nonce/incarnation/requestId、校验、限额、背压、取消/断连/receipt 重取；不开放 TCP 服务，不把 IPC 当 ACL 或安全沙箱 |
+| client | React host-compatible singleton；external store getSnapshot/subscribe + useSyncExternalStore、局部 hooks；CSS tokens | 真实 React/renderer/loader 由 H1 锁定；不另建全局 Redux/Zustand；不直接导入 core/db |
+| Atlas geometry | 独立纯 TS world/camera/time/layout/hit-test/gesture，D3 模块按需 | 不预装整个 D3；TanStack Virtual 用于适合的 DOM 列表，独立可见场景裁剪复用同一观察语义；不得按 DOM 挂载数评价 GPU 渲染 |
+| Atlas graphics | DOM/CSS 负责语义/控件/文本/焦点；DOM/SVG 与 PixiJS 场景实现作为 H5 两个对照，Canvas2D 对照项 | 同一 fixture/geometry/动作及真实宿主；先通过业务/可访问/体验硬条件，比较帧/长任务、延迟、资源、实现与维护；均满足且无足以抵消语义/集成成本的改善则 DOM/SVG；PixiJS 有明显可复现体验/容量收益且等价覆盖才选；生产只选一套主场景实现，不预建通用 renderer 框架 |
+| animation | CSS/WAAPI + requestAnimationFrame 按图形后端；必要组件库局部按需 | 不把动效库锁成整个产品前置；统一观察身份、时钟与生命周期、reduced motion 语义，不先默认 Motion |
+| tests | Node Test / existing Python oracle，Vitest 仅 React/适合新增组件，Playwright 真实浏览器 | 固定可审核版本需 H1/H5/供应链；不迁移既有独立 oracle，不触碰 #10 封存 |
+| diagnostics / CI | structured logger + DSH adapter; GitHub Actions 既有固定入口迁移 | 禁日志泄密；原 CI 仅历史分支，目标 PR 正负 gate 由 M1 验证 |
+| executor | 受控子进程承接经审核可信 R2 固定制品、broker 与明确授权；R3 禁止执行直到有真实隔离 | H4/ED06；Node --permission、worker、vm、普通 fork 均不能冒充恶意代码安全沙箱；无管理员环境不可假定容器/虚拟机存在 |
+| future-only | Worker/Rust/WASM、WebGPU、Three.js、Effect/TanStack DB、独立工作流/权限/缓存/消息平台 | 仅有具体能力缺口或实际资源收益按 GOV003 评估，默认不装、不占当前主链 |
+
+**B. 实际新证据（本轮，不是目标环境验收）**：
+- [Node v24.16.0 SQLite 源](https://github.com/nodejs/node/blob/v24.16.0/deps/sqlite/sqlite3.h) 实读 blob 5d7f82b，SQLITE_VERSION 3.53.0；[Node v24.22.3](https://github.com/nodejs/node/blob/v24.22.3/deps/sqlite/sqlite3.h) blob 30d431b，3.54.1。源版本包含 WAL-reset 修复后的版本线，不等目标二进制证明。SQLite [WAL 官方说明](https://sqlite.org/wal.html) 记载修复始于 3.51.3，指定回移 3.44.6/3.50.7；生产实际 source ID/patch 与安全更新需核验。官方 [Node 24 SQLite API](https://nodejs.org/download/release/latest-v24.x/docs/api/sqlite.html) 明确同步数据库、timeout/BigInt 等接口；[child_process](https://nodejs.org/download/release/latest-v24.x/docs/api/child_process.html) 说明 fork 继承 IPC 与默认 execPath；[权限模型](https://nodejs.org/api/permissions.html) 不能作为恶意代码保证；[PixiJS 渲染文档](https://pixijs.com/8.x/guides/components/renderers) 说明 Canvas/WebGL/WebGPU 后端，不能推断目标性能。
+- 实读 [DSH 固定参考 package.json](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/package.json)（246b7c6）：Node ^24.22.3 或 >=26.13.1，pnpm 11.28.5，TS ^6.0.3，tsdown ^0.22.2，Vite 8.2.2，Vitest ^4.1.11；同 commit ui-renderer 981ac6d、ui-chat b484a9e：React ^19.3.1 为 dev dependency、Cordis peer，ui-chat TanStack React Virtual 3.14.10。实际宿主不必等于此参考；不能推断第三方插件直接 import React 的公开 ABI。WorkNerve 根 package 当前 Node ^24.16.0/TS5.9.3/pnpm12.18.0/Ajv8.18.0，未安装或升级任何依赖。
+- 本轮 Linux x86_64 本地临时目录执行 Node v22.16.0 内置 node:sqlite（实际 SQLite 3.49.1，ExperimentalWarning），DELETE journal、synchronous FULL、3 张独立 fact/receipt/journal 表，fork 继承 IPC。子进程在 BEGIN IMMEDIATE + fact INSERT 后 process.exit(41)，新子进程读取 [0,0,0]；第二个子进程完成三表 INSERT/COMMIT 后未回 IPC 响应即 process.exit(42)，重启读 [1,1,1]；prepared statement setReadBigInts(true) 读取 9007199254740993n 与写入精确一致。3 项通过的是一次性合成机制冒烟，不是正式事务协议或独立 oracle；process.exit 并非强制 kill/断电；未测试 WAL/权限/并发、目标 DSH/Windows、真实性能或恢复回执重试完整逻辑。临时文件已清理、无仓库工程改动；未归档完整脚本/日志，不作为正式可复验验收报告。该环境 SQLite 不符合当前 WAL 修复基线，不能作为生产验证环境。
+
+**C. 合并原 H/DP 探针为一次有限技术基线验证（工作包候选，不增加专项/验收门槛）**
+
+| 实验 | 最小可执行产物、首选 | 退出与失败分支 |
+| --- | --- | --- |
+| Host Lab (H1/H2) | 真实目标版本最小 DSH plugin backend/client、React singleton、slot、合法 caller 与 native route/retention | 记录实际版本/loader/可用公开 API、卸载及真实交付证据；不证则仅合法 UI/显式工具或对应路径 blocked，必要 FR 不可跳过 |
+| Runtime Lab (H2/H3/DP02) | fork + inherited IPC/typed DTO、单业务 owner、disconnect/restart、撤权 gate、并行 DSH 生成 | 首选通过则采用；无法信任/稳定执行则比较受 ACL 约束的 named pipe 或满足同一授权/资源的进程内拓扑；不建设两套核心。Effect 仅在原生编排真实复杂度不能合理控制时对照 |
+| Storage Lab (H3/DP01/03/04) | 实际 node:sqlite on Node24 Windows、sqlite_version/source_id、短事务、BigInt/codec、WAL/backup、迁移、崩溃/IO/locked/fence/receipt 与现实负载 | 验证官方修复版本、实际独立 oracle/资源预算后锁 driver；若仅 driver 不合格，比较已审 better-sqlite3；否则安全阻断，不自动退化为不可靠事务/放宽授权 |
+| Executor Lab (H4/ED06) | R2 审核制品/最小 broker 真实执行，R3 隔离边界与无管理员实际能力、离线 tgz/ABI | 不把 process/permission 当 sandbox；R3 无证明一律 blocked；#10 继续原独立域，ABI 不在 lab 改 |
+| Render Lab (H5/DP04) | React 共享观察 engine，DOM/SVG vs PixiJS 主场景同一操作/授权 fixture，Canvas2D 对照 | 原 P2 37 项等价/增强、正常动效/减少动画、真实物理输入、500/498 与深层数据、DSH 并发/长时运行；记录原始结果、用上表择一主 renderer，失败先修结构，不删能力 |
+
+M0 基线保护后，先获独立授权完成影响正式选型的验证再锁生产依赖；允许不受未决选择影响的 M1 合成 workspace/contract/纯域/测试基础并行，不能将 H2/H4 的完整实际验收人为设成所有合成代码前置。正式路径受各自证据 gate；不满足则 Adopted/Rejected/Blocked 及影响明确，禁止维持两套生产实现或以测试不足强行采用。每项记录精确环境/版本/命令/独立预期/实际与失败/证据/退出结论；目标 DSH 与用户内网/Windows 环境尚未取得，未实际运行这 5 个 Lab、未锁新依赖版本或审核所有许可证。仍待用户明确批准本轮技术原则及必要验证授权，不自动确认 J06 F1–F5、TD 或工程任务。
+
+
+### 综合选型矩阵（历史研究候选，供对照，不是本轮推荐基线）
 
 | 领域 | 首选 | 决策级别及边界 |
 | --- | --- | --- |
@@ -959,7 +1007,7 @@ flowchart TD
 - §4/5 Cordis fiber/reflect 生命周期与 Effect Scope/Layer（[Scope](https://github.com/Effect-TS/effect/blob/fc8c54436e6cc7ceb7dfa7ff44de81100c2953c5/packages/effect/src/Scope.ts) reverse finalization、typed effects）都可用；本轮修订为纯 TS 域 + Effect 内部运行时优先验证。Cordis scope 只管理宿主装配生命周期不代表企业授权；由一个明确所有者桥接 runtime 的创建/关闭，不在两个容器重复注册领域服务。详见下文核心复核；不造自定义 Effect 框架。
 - §7 TanStack DB [scheduler](https://github.com/TanStack/db/blob/eac952d18b4f6954c272a0544d9cc3c845ffdaa7/packages/db/src/scheduler.ts) context/job coalescing + dependency flush，无法单独承接有持久身份的业务事件、C08 原子 receipt 或撤权栅栏。核心只实现所需的业务计算调度与 durable replay，纯 join/aggregate 与局部订阅可复用成熟库；不要将此选择解释为重写 RxJS/TanStack DB 或消息中间件。§8 授权、§9 D3/virtual 源码仍有效。
 
-### 组合结构与最小实际调用
+### 组合结构与最小实际调用（历史 Effect-first 示意）
 
 ```mermaid
 flowchart TD
@@ -992,7 +1040,7 @@ flowchart TD
 
 这些是现有 FR/P2/EP 相关证据路径，非新增发布门槛、任务或工程授权；沿现有 Issue 复用，不为每个库创建任务。全部候选依赖须免费开源、源码可审计、锁定版本、核实实际许可证与供应链；本轮未进行全依赖许可证审计、安装、性能或真实宿主测试。建议用户确认修订后的总体组合（Cordis 宿主装配、纯 TS 领域、Effect 内部运行时优先实证、自有业务响应语义、React 原生前端、授权/schema 与开放边界）；具体依赖由有界实证决定，其余可逆库由实施 Agent 在已确认约束内落地。数据库保留单独决策；依赖 DAG、运行拓扑及 package/file 结构依据下列边界设计，不再逐库专项。仍为 Proposed，不能宣称 T-DoD/工程 Ready。
 
-### 核心选型反向审查：复用运行机制，不自研通用框架（2026-12-08，修订 Proposed）
+### 核心选型反向审查：复用运行机制，不自研通用框架（2026-12-08，历史 Effect-first 研究候选）
 
 用户要求特别重新审视核心。§12 初始候选低估了多源常驻同步、动态实例、取消、定时重评、背压和卸载/重启对异步资源管理的成本。减少依赖不是唯一目标；首选改为 DSH Cordis + Effect 运行时 + 纯 TS 领域 + 窄业务响应层，未确认/未锁定依赖。数据库独立决策，TypeScript/Rust/DSH 已确认方向不变。
 
