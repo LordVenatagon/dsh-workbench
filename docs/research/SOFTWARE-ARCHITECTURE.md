@@ -1436,6 +1436,22 @@ sequenceDiagram
 据此结论：不推翻已确认 B，也不按现有模拟目录迁就目标架构；保留真实可复用机制和证据，正式结构按独立责任重组。当前未实施迁移、未运行 repo tests、未验证构建/DSH/DB 或独立 Agent，未渲染图。剩余下一轮：对 DD01–09 的命令/读端口/事件/基准/错误与实际所有者逐项检查，决定是否存在必须用户确认的重大共享契约冲突，然后按真实工程依赖和现有 Issue（#8/#10–14/#16–20/#23–26 等）明确迁移次序及验收。此处不创建新任务、不授予工程权限、不标 Theory Complete。
 
 
+#### 6.5 跨模块接口与数据契约一致性审查（启动 / Proposed，2026-12-09）
+
+接续 §6.2.1 已确认 A/B/C、DD08 §2.5 V1 只记录（不增加运行控制依赖）。本轮进入联合审查第二阶段，不宣称审查结束。实读 GOV-002/003 blob 84936e2、C08/T02-INTEGRATION-CONTRACT.md、SEM blob da615a6、CTX blob 432123b、PER blob 2b9649b、INTEGRATION-LIFECYCLE blob 839b4be、DD01–09 接口及结构。冻结 rc.2、Atlas/P2/EP 与现行 C01–08；T05/T06 状态及当前优先交付/工程授权不变。先统一四类边界的语义/owner，再逐条走真实业务链并验证。合同权威顺序沿 T02 §1–2；下表是内部调用约束候选，不复制/替换公共 schema。
+
+| 边界 | 权威 / 输入输出 | 必须拒绝的混淆 |
+| --- | --- | --- |
+| Adapter acquisition → Data/Transaction | ED01/05 ValidatedReadUnit + C08/CommitBasis；原子事实/证据/coverage/checkpoint/receipt/journal | 采集成功不等提交成功；未获准/过期 epoch/generation/guard、错误连续性拒绝 |
+| Auth → Context/Perception/Binding/Delivery | DD02 私有 VerifiedCaller/VerifiedReadScope、assertCurrent/DeliveryGate；外部仅 DTO，重新验证 | scope 不是可序列化 token 或 TS brand；unknown deny；已合法历史不等当前交付许可 |
+| Data journal → Reactive → Context/Perception | C08/PER occurrence、VerifiedInvalidation、EvaluationBasis 依赖向量、DD03 CAS | journal 唤醒非业务事件，内部 revision 非授权视图 revision；不能只比较一个数字 |
+| Context + Perception → Capability/UI/Agent | DD04 ContextReadPort/§6.2.1 PerceptionInputPort、DD06 PerceptionPort；compatible basis，当前授权送达 | Context 不 import Perception，信号非事实，markSeen/dismiss 非业务状态变化 |
+| Binding → native DSH | CTX-01C/02 verified session/turn/scope/actual model/destination；delivery receipt | 模型默认配置/自报非执行身份，绑定非权限；已送达历史不可保证召回 |
+| Evolution → Integration/Adapter/Data | ED07 case/attempt 与 owner typed operations；ED06 exact artifact approval/activation，C08 guard/correction receipt | 候选非批准，安装非纠偏完成，Evolution 无直接写 owner 表能力 |
+| Model evidence archive | DD08 §2.5 authorized passive observations + read-only local view | 不得用于 admission/Prompt/route/预算/Reactive 业务计算，不是可信业务事实或独立验收替代 |
+
+首个审查重点：**统一身份/基准/错误词汇，不统一所有私有类型为万能 DTO**。区分稳定身份（SEM/rc.2 EntityRef/SourceRef）、授权隔离键（C08 partition）、版本栅栏（epoch/generation/guard）、事实/视图 revision（各自作用域）、输入依赖向量（DD03）、operation/attempt/receipt（owner）、业务 occurrence（PER）。DD01 CommitBasis 与 DD03 EvaluationBasis 是不同合法用途，不要求整数对齐，必须能证明实际依赖兼容。跨进程的输入为不可信 DTO；scope/receipt proof 由 owner 重建。复用 T02 Result/Failure 公共失败语义及安全裁剪（forbidden/unauthenticated、stale-fence、conflict、transient/unknown outcome、invalid-data、unsupported 等），私有错误可映射，不能把 unauthorized/unknown/partial 转为 []/false/成功。下一步按 R-101 改期→commit→journal→授权读取→感知→Atlas/Agent 逐项核对实际字段、时序、失败与重启，并重点检查跨 owner 读取的 basis 和 cursor/receipt 分离；之后审查纠偏/撤权并发和命令/订阅的统一边界。未完成全面接口核查/测试、迁移与任务授权，T-DoD 不标通过。
+
 ## 14. DD-01 数据内核与持久化详细设计（Reviewed / working baseline，2026-12-08）
 
 **DD-01–04 阶段审阅结论（2026-12-08）：** 用户明确表示“没有问题 上面以及前面的01-03的这些暂时没有看出问题”。据此记录四项详细设计已审阅、当前无异议，作为 DD-05 及后续联合设计的工作基线（Reviewed / working baseline），不再重复开启已审阅的架构讨论，除非出现跨域冲突、反例或工程证据。此状态保留用户“暂时”的限定，不等于最终冻结或 GOV-002 Theory Complete；不把 SQLite/驱动、Effect、TanStack DB、运行拓扑、最终 DDL/ABI/预算等待实证事项自动批准，也不将尚未执行的测试记为通过。现行产品范围、rc.2/C08、PER/CTX/T05/ED、Atlas、FR/P2/EP 与任务授权均不变。下一步 DD-05 Adapter Runtime；DD-10 联合审查再逐项复核 TD-01–08、接口一致性与工程交接条件。
@@ -3334,11 +3350,11 @@ flowchart TD
 
 **判例：** 独立 Semantic Skill 当前暂缓：语义知识由 SEM/ED03 及共享 references 承载，审查、生成、修订均需使用，单纯跨任务共享资料不是新入口理由；若实证显示存在独立可发起的复杂企业语义核实任务，或在多入口中反复出现可归因的失败，且独立 Skill 对照改善，再按 SKL-001 提案。分页解析→SDK/Connector helper；新增企业流程含义→Descriptor/RuleBundle；构建/审批→可信工具和 owner；平台审查步骤缺失→若原职责仍内聚则修订 Inspector；若实际证据表明审查、语义核实和工程生成的边界已不合理，比较提取共享知识、独立 Semantic Skill、合并或重新分工等结构，而非机械新增第四入口。未来系统知识、任务规划或执行类 Skill 仅在对应领域和版本获准、已有方案不足及独立验收支持时新增，不预设空目录。当前不新增第四个 Skill，不新增工程任务/发布门槛、不修改 T05/T06 退出状态；本节定义治理规则，未执行任何新增 Skill 的评估或实现。
 
-#### 2.5 企业模型能力差异与外部评测知识缓存（Accepted direction: offline-first / record-only V1 Proposed，2026-12-09）
+#### 2.5 企业模型能力差异与外部评测知识缓存（Accepted direction: offline-first / record-only V1 Accepted direction / detailed design Open，2026-12-09）
 
 基准 [8536a27](https://github.com/LordVenatagon/dsh-worknerve/commit/8536a27f7e3f2c51f33e80fbb4f2e4c62642212b)。用户提出不同企业接入不同模型的性能差异及外部评测数据缓存设想，并确认三层能力方向，随后明确“核心还是要离线评测 在线只是辅助”“主要是考虑网络隔离”。离线优先为已确认约束：网络隔离企业无需公网连接即可获取公共评测知识、读取本地模型能力并执行必要本地评估；不要求每家企业重跑完整公开榜单。具体实现仍为候选，不确认模型路由或新增工程任务。承接 GOV-003、SKL-001、DD08 §2.1–2.4、DD02/DD07、ED04 及 [Agent Engineering Guide](../AGENT-ENGINEERING.md) 的评估原则（研发 Agent 与产品运行仍分开）。不重开 T02，不新增 rc.2 实体、FR 或真实模型/企业访问授权。
 
-**当前 V1 范围复审（Proposed，2026-12-09；优先于本节历史实现候选）：** 用户提出“做一个不做决策只做记录……后续的版本依据实际情况来确定”。推荐 V1 采用被动 Model Capability Profiler（公共画像离线包 + 本地差异核验 + 实际执行证据记录），不建设画像驱动执行、匹配器、策略建议/影子决策、自动路由或自适应任务拆分。此前讨论的 TaskCapabilityMatcher/assessment/execution mode、画像适配对照及完整 Q1/Q2 是后续版本待重新论证的历史设计候选，不属于 V1 工程交接要求，也不得预建空接口/开关。现有 DSH 原生模型配置与协议约束、DD02 权限、ED04 独立验收仍照常执行，不能由画像取代。具体记录设计见本节末尾“仅记录的 V1 实现”。用户提出此方向，待确认具体范围；不扩大工程授权。
+**当前 V1 范围复审（Accepted direction，2026-12-09；优先于本节历史实现候选）：** 用户提出“做一个不做决策只做记录……后续的版本依据实际情况来确定”。推荐 V1 采用被动 Model Capability Profiler（公共画像离线包 + 本地差异核验 + 实际执行证据记录），不建设画像驱动执行、匹配器、策略建议/影子决策、自动路由或自适应任务拆分。此前讨论的 TaskCapabilityMatcher/assessment/execution mode、画像适配对照及完整 Q1/Q2 是后续版本待重新论证的历史设计候选，不属于 V1 工程交接要求，也不得预建空接口/开关。现有 DSH 原生模型配置与协议约束、DD02 权限、ED04 独立验收仍照常执行，不能由画像取代。具体记录设计见本节末尾“仅记录的 V1 实现”。用户随后明确“没有问题，但是这个观察策略详细设计一下后就可以进入下一个阶段了”，确认 V1 仅记录和离线数据包方向；下述采集参数仍为候选，不扩大工程授权。
 
 目标：模型可替换，智能任务的自动化程度、完成质量和资源效率适配实际模型配置；确定性业务同步、语义权威、授权、事务、已批准规则与 Atlas/PER 运行不依赖每次调用模型。新模型不等于自动提高权限，弱模型不允许降低正确性验收。模型不可用时已有合法 Adapter、个人已确认规则及正常工作台继续；智能构建等停在可恢复检查点或走原人工/已批准制品路径。
 
@@ -3585,7 +3601,7 @@ flowchart TD
 
 落地取舍：先做数据包+identity matching+已有工具兼容性核验，画像可查看/建议但不强制执行；仅当一项具体策略（如确认不支持并行时使用顺序工具、经留出证明适当上下文分块有效）相对于固定原生基线有稳定净收益才独立启用，记录 policyVersion、适用配置/任务/证据、回退路径，配置变更/退化时失效；手动关闭或回到原生不影响已批准 Adapter。负收益/不确定则保持可选只读画像、删除无价值规则，不继续堆复杂框架。完整 Q1 专项 profiler、Q2、IRT、动态路由、额外 runner 都按收益实证后决定，不设强制评测频率、不要求企业启动前完成。当前只是候选修订，已确认离线优先/能力画像目标不变；没有导入任何公开数据、未测真实 DSH/企业模型、无实际净收益数据，不能宣称该能力整体正收益。用户确认取舍后回归跨模块契约审查，不新增工程授权。
 
-**仅记录的 V1 实现（Proposed，2026-12-09）**：基准 [d2e87f1](https://github.com/LordVenatagon/dsh-worknerve/commit/d2e87f198fd43221b3718d8a29ba8ab41cac5fa2)。按 GOV-003 比较完全不采集、记录后立即适配、影子决策、被动证据记录。推荐最后一项：低成本积累后续实证，而非预先判定模型优劣；记录也有资源/隐私/维护成本，须有界并可独立关闭。公共画像、核验和实际表现分别保存，不合成综合评分，不为将来预建 matcher 或规则引擎。V1 无额外模型调用用于常态记录/评分/总结；显式获准轻量合成核验例外，不要求首次启动评测，不触发自动 Q1/Q2、重复真实任务或 A/B 用户实验。
+**仅记录的 V1 实现（Accepted direction / detailed parameters Proposed，2026-12-09）**：基准 [d2e87f1](https://github.com/LordVenatagon/dsh-worknerve/commit/d2e87f198fd43221b3718d8a29ba8ab41cac5fa2)。按 GOV-003 比较完全不采集、记录后立即适配、影子决策、被动证据记录。推荐最后一项：低成本积累后续实证，而非预先判定模型优劣；记录也有资源/隐私/维护成本，须有界并可独立关闭。公共画像、核验和实际表现分别保存，不合成综合评分，不为将来预建 matcher 或规则引擎。V1 无额外模型调用用于常态记录/评分/总结；显式获准轻量合成核验例外，不要求首次启动评测，不触发自动 Q1/Q2、重复真实任务或 A/B 用户实验。
 
 ```mermaid
 flowchart LR
@@ -3617,6 +3633,64 @@ flowchart LR
 候选私有接口：`ModelEvidenceArchive.read(query: VerifiedEvidenceQuery): Promise<Result<ModelEvidenceView>>`；受控进口 `importPublicPack(approvedPackRef)`、已有 `LocalEvaluationPort` 仅用于用户批准的核验；内部 `recordObservation(observation: TrustedModelObservation)` 由可信事件收集器调用，非用户/模型工具可任意写入。不实现 `assess` / `TaskCapabilityAssessment`。纯事实投影不推导执行策略。基于现有 SQLite/可信事务维护 immutable public snapshot、local binding/evaluation run、observation 及按需查询聚合，不新增服务/数据库、复杂队列、仪表盘或全量遥测管道；不机械新增独立表，可复用已有 owner receipts/索引与已批准持久化。真实运行记录由可信 bridge/owner 读取可用 metadata、明确对应实际 model call/attempt；同一任务换模型分段记录或标 mixed，不归因单个模型；若宿主无法提供可信路由或结果，保留 unknown，不根据默认模型或输出文字填值。事件去重 key=enterprise + owner/attempt/event identity（有界生命周期）；同键冲突记诊断而非覆盖。仅授权事件/范围、记录大小/频率/配额/保留期限控制，默认本地、不向公网或项目仓库汇总；允许管理员关闭可选采集/按批准策略清理，记录完整性说明包含采集关闭、丢弃、未知字段、覆盖样本数和时间范围。写入通过现有可信 owner 持久化并与正常任务提交解耦，使用有界缓冲或可重读既有 receipt（真实可用时）；压力/IO 失败丢可选记录并显示不完整/诊断，不延迟业务完成或模型调用，不保证记录不丢。避免重新发模型请求填缺口。安全/独立验收必要记录不允许随此开关关闭。读取也受 DD02/企业数据隔离授权。
 
 后续版本审查：这些观测只支持描述性统计、故障分布和研究假设，不能证明画像导致成功或失败（模型配置、任务难度、使用者、权限、工具及选择偏差混杂）。只有存在可重现、频繁、有价值的具体问题，且有足够适用数据时，才另行提出策略 ADR，按上方收益复审进行受控留出 A/B、成本与正确性检查；也可永久不增加决策层。不默认授权跨企业数据汇总/外传，不承诺固定版本上线。首版验收增加非干预性回归：同配置、同任务、相同原生输入/工具集合/预算/权限、固定模拟模型及事件轨迹，记录开关/不同画像包/无包/画像损坏或写入故障不改变执行请求、合法工具路径、批准/失败结果；确认观察附加开销在实证批准预算内，默认无额外推理或公网请求；授权核验只作用于隔离合成环境；重复事件不重复统计，缺失/取消/混合模型归因正确，私有隔离与禁敏感字段。无真实宿主/性能/离线导入/测试证据，仍为候选详细设计，非工程 Ready；保持 FR、T02、已批准 Adapter、既有任务授权不变。确认后回归主线。
+
+**V1 被动观察策略的工程细化（2026-12-09，Proposed parameters）**：基准 [acdefd7](https://github.com/LordVenatagon/dsh-worknerve/commit/acdefd7d94774507bdde45879728521be1abde2f)。观察与决策分离已确认；此处是首版具体承接，不承诺用户安装版本或性能实证。范围仅有可信 WorkNerve operation/attempt attribution 的 Inspector、Builder、Evolution、语义/个人策略候选，以及明确授权关联的相关 turn；普通 DSH 聊天、其他插件、无合法归因会话、确定性 Adapter sync 不作为模型任务样本。不能仅凭 session 已绑定某需求就采集其全部对话。沿 CTX-01C/02 的真实执行锚点及当前授权，跨 turn 的归因由 owner 控制，不由模型自报；仅对收集获准的本地数据进行观察，无默认外传、无历史全量回扫。
+
+公开/实际源码依据：固定 DSH da0d9842537f4ce472691d53ad9467eaa5a0b0a8 [SessionEventMap](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts) blob 07afd79c6f1b6b2fae6e8e59489cfedbc06fc3a7：request/header/config、request/context（仅变化时）、assistant/message（usage 可选）、assistant/attempt（失败/取消/重试等未产生 surface message 的 settled stream）、tool/call、tool/result、turn/end；[session/event](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/index.ts) blob 11f43ce8c517995571790d91b79462dd08f17d4b 是 emit，session/flush 是 awaited 并非观察入口；[session-telemetry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session-telemetry.md) blob 4b99fc8ff9b3d0ce9ff6b47e6c27de8c443f97dd 明确非阻塞 enqueue、best-effort、fork/restore 去重，且默认 capture body 为完整会话、redact 默认无规则、backend 每 context 仅一个。因此**不替换/接入默认遥测导出后端，不复制全量 session event/body，不用 llm/stream waterfall 拦截调用**；仅借鉴 non-blocking、scope 与 dedupe，优先原生事件白名单读取必要字段。[TokenUsage](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts) blob 915769532472cee790ccf8931a744be761a2c198 的 input 是 uncached，cache read/write 分开，total 可缺；[AssistantStreamRecord](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assistant-stream.ts) blob 0723593d70439cd03f4969d18bc434569ef52bd7 含 text/reasoning/args 与计时。V1 不保存、不逐 token 扫描这些正文；没有现成可信 timing/usage 则留 unknown。以上静态证据不证明旧 DSH 版本可用；接入不支持时仅记录 owner receipt、明确覆盖不足，不另造拦截/全局遥测。
+
+| 观察切点 | 输入权威 | 最小输出 |
+| --- | --- | --- |
+| owner operation start / attempt | ED02/04/07 / CTX 可信归因及本地采集许可 | operationRef、attemptRef、taskKind、已知客观范围/复杂度（例如明确 capability 数）、开始时间、tool/Skill/SDK/host 版本 |
+| request/header / request/context 与已证真实调用关联 | DSH 实际 prepared route / session metadata | 仅允许 provider/model/effort 等安全字段、本地 opaque route/config ref；变化事件不计作调用；无法证明实际 dispatch 使用的 route 则 unknown |
+| assistant/message / assistant/attempt | 每个真实 settlement（同一 attempt 不从多个 feed 重算） | 调用结果/中断、已知 usage；失败 retry 计入尝试，不把 step/turn 数当调用数；无法见到 provider 内部 retry 则计数覆盖 partial |
+| tool/call / tool/result | DSH 实际 tool callId 与结果；WorkNerve 可信工具结果 | 请求/结算/错误/未完成数量、获准工具类别；不存原名称自由文本、arguments/results/meta/error reason；错误 code 只用本地固定映射 |
+| turn/end | 实际宿主结束原因 | turn ended/failed/cancelled，不等业务完成 |
+| owner outcome / independent validator receipt | ED04 或对应合法 owner 的提交结果 | 完成/失败/取消/待核实/独立通过等分别记录；合法人工修订/确认事件按可见事实计数，未知非零/非已完成 |
+
+状态：operation/attempt 在 authorized-start 后记录 observed-running；完成事实由 owner receipt 给出 completed/failed/cancelled/blocked 或 unknown/interrupted。独立验证以 exact artifact/report 或 owner receipt 相关联，不以 turn success 推断 pass；迟到验证只补对应 attempt，不能改其他任务。单 operation 含多个 attempt 分开；同一 attempt 路由变化按可证 segment 汇总，无法分配时 mixed/unknown，不把最终结果或耗时全归末次模型。收集开始晚、丢记录、重启、采集关停及未获准都可能产生 partial，禁止倒推完整。只统计本次生命周期获准的新 own event，不重计 fork seed/restore prefix。身份 dedup：tenant/permission partition + opaque local session ref + formatVersion + event.seq；owner receipt 按 owner namespace/attempt/receipt id，严格 typed key，不以时间/正文哈希去重；相同 key+归一化内容无操作，不同内容标 conflict/partial；确切的关联边映射保留在获准分区，既有收据需要删除时不保留可反查受限信息。
+
+```mermaid
+sequenceDiagram
+ participant O as WorkNerve owner
+ participant H as DSH native
+ participant C as Scoped passive collector
+ participant S as Local evidence writer
+ participant V as Independent validator
+ O->>H: normal authorized task
+ O-->>C: verified operation and attempt attribution
+ H-->>C: allowlisted settlement metadata
+ C->>C: verify observation scope and enqueue bounded DTO
+ C-->>S: asynchronous batch, dedupe and persist
+ H-->>O: ordinary execution outcome
+ O->>V: existing validation path
+ V-->>O: exact outcome receipt
+ O-->>C: permitted outcome metadata
+ C-->>S: append / link evidence
+ Note over C,S: optional failure/drop does not alter normal execution
+```
+
+私有数据契约（复用 DD01/02 trusted scope/Result/formatVersion，非 rc.2）：
+```ts
+interface TaskObservationSummary {
+  formatVersion: number;
+  operationRef: string; attemptRef: string; taskKind: string;
+  basisRefs: readonly string[]; // one, mixed or unknown
+  startAt?: number; settledAt?: number;
+  outcome: 'running'|'completed'|'failed'|'cancelled'|'blocked'|'unknown';
+  validation: 'passed'|'failed'|'pending'|'not-applicable'|'unknown';
+  coverage: 'complete'|'partial'|'unknown';
+  modelAttemptsObserved: number;
+  toolRequestsObserved: number; toolSettlementsObserved: number;
+  tokenUsage?: ObservedTokenTotals;
+  manualInterventionsObserved?: number;
+  evidenceRefs: readonly string[];
+}
+```
+Counters 为 observed lower bounds，coverage 针对特定来源/生命周期，而非证明所有 provider retries 可见；另记录每指标 valid count/unknown count、unit/version/source、缺失/丢弃原因。Token 采用 DSH 原始口径：uncached input/cacheRead/cacheWrite/output 分开累加；仅确认同一 source 的 total 口径一致才合计，reasoning 可能包含于 output，不能重复相加，未返回 usage 的 attempt 不填 0。时间以同生命周期 monotonic 测量 duration，UTC timestamp 用于时间范围；端到端 task duration 包含等待/人为核实，不能当模型生成耗时；并行工具的耗时不直接相加当 wall time；无现成可证首 token/生成计时则不算 TTFT/TPOT。失败分类只记录 observed model/protocol/host/tool/permission/validation/network/unknown 层，非自动根因断言。统计按 taskKind/实际 basis/版本/时间与客观任务范围分组；业务通过率分母显示已独立判定样本数，另报所有已开始、取消、阻断、pending、unknown 和 dropped，避免选择偏差。无样本不给百分比，无可比组不排名。真实观察不做推断或因果结论。
+
+存储与资源候选初值（不是承诺/门槛）：公共许可包压缩目标 ≤5 MB，独立更新，保留当前及一个仍获准前版；解压输入需单独硬上限与 path/record/bytes 校验（初始 25 MB，合理需求重新审查，禁 zip 路径逃逸/嵌套执行文件）；公开数据历史以发布版本追溯，不带全文回答/大题库。私有 observation 只保存归一化小 DTO 与 task summary，复用现有 owner receipt 可查询的部分；初始 queue 2048 items 且 ≤4 MiB、单条 ≤2 KiB，双重有界，热路径只做 O(1) 白名单拷贝/计数/入队，禁止 DB/IO/全量 clone/stream scan/await/LLM。若不满足安全/容量，直接丢可选观测，独立有界 drop counters/区间，不能回压业务。初始批量 ≤128 items 或 ≤1s 触发，由原 trusted persistence writer 的低优先级短事务写入，实际锁占用/等待需测，忙/故障有界重试或丢弃；不另启 SQLite 竞争 writer，不挂业务事务或 session/flush。初始私有记录保留 90 天/100 MiB 逻辑配额（含索引估算；DB/WAL/物理文件实际占用单独监测），满足先到的限制，按获准策略批量淘汰最旧观测/必要派生统计；不保留已撤销许可的内容、不改变原 owner 业务数据/审计保留。示例 100 task/day × 1 KiB summary + 1000 normalized event/day × 0.5 KiB ≈ 600 KiB/day、90 天约 53 MiB（不含索引/DB 开销）；实际次数与字段大小不确定，先实现有界再调参。聚合查询按需，不永久保存逐 token 记录、不全库扫描阻塞 UI。默认仅已明确启用 WorkNerve 私有观察授权范围，管理员/用户可按政策关闭；关闭/撤权立即停 admission，已排队按当前记录权限重验，取消不合法记录并依原保留政策处理已有数据。开启不追溯历史；故障恢复不重放模型调用。不开自动校准、上传/同步企业私有画像、后台报告或策略触发。可选采集的成功/丢失不进入 canonical fact journal/Reactive/Perception 业务事件链，不以模型故障制造业务风险；原强制审计、权限与独立验收独立保留。
+
+独立验收候选：O1 普通聊天/未授权/关联但未归因不采集；O2 mock 固定原生请求和实际工具/owner 轨迹，开启/关闭/空包/坏包/写入故障输出相等；O3 request/context 变化、两次 assistant 尝试、工具重试、独立验证失败、跨模型、重复 seq、fork/restore、晚到 receipt，按预置样本得到正确计数/状态；O4 缺 usage 不填零，cache/reasoning 不重复累加，分母明示；O5 队列满、DB busy、crash、撤权、保留淘汰，业务不等待且观察报告显示缺口；O6 无公网、无额外推理，扫描持久化/内存队列/日志无秘密、prompt、工具参数/结果、企业内容；O7 真实相同 DSH/模型/固定合成任务对照观察 on/off，测 CPU/RSS/DB/WAL/主线程长任务/端到端延迟，候选目标热路径 p95 ≤0.5ms（不含原宿主自身工作）、正常业务耗时回归 ≤2% 或不超预先批准可测预算，测量噪声或不满足时先降采集/批量或关闭，不以虚构百分比宣称通过。数字、真实模型可观测字段、版本及隔离未验证，待工程实证；当前范围已确认，详细参数候选，不新增工程任务或 FR。
 
 独立验收候选：隔离公网 DNS/网络路由，安装仅含获准离线依赖及数据，验证导入、首次启动、公开数据读取、内网模型合成探测、任务策略、重启均不发起公网访问（含 optional tool 的下载/遥测；不能把本项当 DSH 全宿主已通过）；无任何公共缓存仍能保守使用内网模型和已批准 Adapter；同名不同企业部署记录独立；未知/旧评测不阻断确定性运行；损坏/越界数据包拒绝且保留有效旧版本；公网恢复不自动外发；内网端点不可用时智能任务 checkpoint 可恢复。复用原独立验证与权限/FR，不另设发布门槛。未实测宿主、断网、模型、第三方依赖或数据包；具体文件名、包签名实现、样本及阈值为候选工程设计，当前不创建新任务或扩大授权。确认网络隔离原则后回归跨模块契约审查主线。
 
