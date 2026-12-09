@@ -3033,6 +3033,66 @@ body: (1) 查询获准 buildRef/状态、精确 Profile/SDK 及未决问题；�
 
 当前结论：三个入口足够作为第一版待验证划分，尚不能证明行为足够。缺口是资源与工具的真实实现、真实 DSH skill/source resolution、scoped native tools/通用工具隔离、SDK/version pin、独立 eval 及数据最小化证据。此次只修订同一 DD-08 文档，未增加 Skill/依赖/工程任务或实现，未运行 Agent、CI、图渲染或实际企业平台，继续待用户审查；T05/T06 状态不变。
 
+
+#### 2.3 Skill 专业认知、任务步骤和完成条件（Proposed，2026-12-09）
+
+基准 683aeafeee2ea00cc2ef6af8f7c0c6b7a61f0b80。接续 §2.1/2.2，实读 SEM-002–006、ED02、ED03 §3/6/8、ED04 §5、ED07 §4–5。解决 Skill 内部知识和任务方法，不重新定义协议、Descriptor、RuleBundle、ImpactPlan 或 ValidationReport。TD-02/03/04/05/06/07 部分候选证据。官方公开机制当日查阅：[Airbyte Connector Builder](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/overview)、[pagination](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/pagination)、[record processing](https://docs.airbyte.com/platform/connector-development/connector-builder-ui/record-processing) 展示按 stream 分离读取、分页、结构测试；[GitHub Projects API](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects) 有项目 field ID 与单选 option ID；[Jira Issue API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/) 分别表达项目、类型、状态、transition、changelog；[GitLab Deployments API](https://docs.gitlab.com/api/deployments/) 表达环境、提交 SHA 与部署状态。技术数据可结构化验证，但业务含义和权限不能由接口名称或结构自动证明。不引入上述产品为必需依赖，未访问真实企业环境或执行平台测试。
+
+**共享专业知识资源不是第二套事实源。** 三个 Skill 共用从 pinned SEM/ED/SDK 产生的短任务索引和按需引用：对象/稳定身份；关系方向、同一性与关联；状态维度/阶段/实例；计划、实际、历史与时钟；权威、证据、未知、授权；读取能力、分页、覆盖与错误；扩展兼容与消费投影。每份共享指引明确权威来源、输入字段、适用范围、正反例、对应验收。企业专用术语和规则放 ED02 Profile、ED03 Descriptor/RuleBundle、企业项目获准证据与版本记录；不把企业业务值、动态角色或当前事实放入通用 Skill，不新建向量库、知识图谱或长期模型记忆。对真实知识变化，正常事实按 Runtime，规则认知按 ED07，个人意图按 PER。共享资源采用 §2.2 唯一版本来源和只读受控定位。
+
+**Inspector：业务目标反向认知，不做无边界 API 穷举。** 先把用户目标拆成实际消费所需能力及最小数据要求；参考 DD-06/PER 和 ED01 capability contract，不能因为页面或 API 有字段就纳入。下面是合成需求工作台切片的工作矩阵（为应用只读汇总/审查清单候选，字段依据既有 Profile claims/questions、Descriptor、CapabilityCandidate，不新增持久权威）：
+
+| 消费目标 | 最小需要的可证语义 | 候选证据 | 缺失时的行为 |
+| --- | --- | --- | --- |
+| 进行中需求 | 稳定需求身份、正式状态及终态判断、当前合法范围 | 列表/详情、状态字典及适用流程、源权限证据 | 不猜完成；未知或明确部分覆盖 |
+| 我的责任 | 可信当前账号、稳定人员 ID、明确责任关系 | 当前身份操作、源职责字段/说明 | 不以名字匹配、不将 owner 默认为开发者；允许个人明确关注 |
+| 排期 | 计划/实际/预测含义、里程碑、时区/日历 | 需求详情、计划字段定义、实际历史证据 | 只表达已确认的时间类型，不填原计划或实际 |
+| 真实变化 | 稳定前后来源观测/审计事件、覆盖连续性 | 可信版本/事件/分页语义 | 首次 baseline 不造事件；不可靠增量则可证范围轮询/降级 |
+| 部署影响 | 精确部署实例、环境、制品版本、关联与时效 | 部署平台 API/记录及关系证据 | 独立部署能力待接；不由需求状态推断部署成功 |
+
+审查执行步骤：①从目标选择本切片 capability 及依赖；②复用已验证公共/企业 Profile，检查实际版本及适用性；③先取合法结构/身份/授权证据，再关联实际页面/记录；④把同名字段/值列出可区分的业务解释，用现有 claims/questions 表达证据、适用范围、反例、未知；⑤只选能影响能力判断的下一项获准观察；⑥对剩余关键歧义合并人工核实；⑦按能力交接候选 Profile、语义定义及独立验证计划。选择下一项观察的优先规则：安全/授权前置 > 身份/读取契约 > 直接阻塞目标语义 > 能排除多个相互冲突解释的最小合法证据 > 可选增强。无证据许可、已无安全观察途径、预算耗尽、连续无新增有效证据时停止并交付缺口；不以 API 数或模型置信度作为完成阈值。每项行动沿 ED02 actionId、receipt、scope、budget，复用检查点。无全量爬取/后台 Agent。选择逻辑由模型和确定性检查配合，硬前置由 Controller 执行，不新造通用推理算法。
+
+语义判断指引：同值不同流程、同字段不同时间语义、同名人员跨身份域、页面状态与正式权威不同、部署成功与正式需求完成不同、无数据与无权/未知不同。证据按 claim 的适用范围匹配，不机械设全局证据分值；文档、样本、用户核实各证明不同内容，冲突保留。业务人员核实含义不等于批准真实读取或代码；未获准定义不通过模型外发。人工提问采用：具体来源观察 + 两种以上实质解释（或明确未知）+ 影响能力 + 最小可核实动作；能从当前已批准证据确定的无需再问，不以降低确认次数牺牲真值。多来源独立能力分开批准，不为目标全量一次性接入全部系统。
+
+```mermaid
+flowchart TD
+ G[Requested business consumption] --> C[Required capability and semantic checklist]
+ C --> R[Reuse approved assets and verify applicability]
+ R --> E[Scoped observation / evidence]
+ E --> H[Claims / alternatives / questions]
+ H --> D{Blocking uncertainty?}
+ D -->|Distinguishable with permitted evidence| E
+ D -->|Requires domain decision| U[Grouped human questions]
+ U --> H
+ D -->|No safe evidence or budget| P[Partial / blocked with limitations]
+ D -->|Sufficient candidate evidence| B[Profile / Descriptor / independent verification plan]
+ P --> B
+ B --> V[Builder and ED04 verification]
+```
+图中 P 只允许交接已有独立安全候选，blocked 无安全子集时不进入实际构建/运行。Inspector CandidateReady 不是 approved 或真实能力通过；ED02 原状态机为权威。
+
+**Builder：契约驱动的工程生成，而非自由写完整项目。** 输入固定 BuildRequest、Profile、证据、目标 capability、SDK/template、复用资产及问题。先做 capability dependency closure，形成一张目标→operationKey→connector→rule/semanticRef→标准输出→独立验收引用的可追溯矩阵（复用 CandidateManifest 和 RuleMetadata、开发测试记录）。示例：requirements.list→获准分页读取→flow/status 状态规则→work.requirement phase/completion；identity.me + requirements.list→负责人关系；planDate→经核实的 schedule.milestone currentPlan；缺历史能力→不造 Event。只生成缺失 Connector/TS 规则；优先静态映射表和已验收公共 helper，确需复杂纯函数才写 TS。实体、关系、证据、事务和授权仍由 ED01/03B/C08 可信 Runtime 协调。生成器不得通过修改 SDK/Schema、忽略验证或生产数据写入让测试通过。遇现有 Core 无合法表达按 SEM-006/ED03 走扩展候选及审核，不能伪造标准映射。
+
+工作循环：固定输入/模板→输出计划及声明→逐能力实现→受控构建、自测→提交精确候选→独立四层验证 V1–V4 + 安全门→按失败层定位修订。V1 失败修读取/认证契约，V2 修标准结构或引用，V3 回到语义证据/规则，V4 修授权消费/兼容；共享内核缺陷走既有治理而非企业 Adapter 绕过。结构/编译失败可以自主修正；缺关键语义证据回 Inspector/业务人员；不支持能力标明限制；独立安全硬门失败阻断。无全局平均分，不用循环试探 hidden oracle；重复失败或预算耗尽暂停。候选完成=精确制品、依赖、已知限制、开发验证证据及独立报告均可追溯，依赖闭合且待审批；批准/启用仍 ED04/06，不由 Skill 宣布。
+
+**Evolution：基于 lineage 与最小可证差异修复，不用整个企业重生成。** 输入 ED07 FeedbackCase、固定旧制品/SDK、可证 observation、rule/semantic/group lineage、获准 ImpactPlan。先判断数据已正常变化、源正式事实错误、读取契约变化、语义漂移或旧规则错误、个人策略与消费问题；非知识问题走各 owner。依赖定位按静态 input/output/group/semanticRef 与当前合法 lineage；证据不足时保守扩大到受影响已批准 capability，不能扩大权限。对已核实知识错误沿 C08 隔离；Agent 不直接改 guard。先定义独立修复预期：同输入旧/新规则，正确的旧范围保持，错误范围修复，未知保持未知，禁止伪业务事件；再生成最小工程 diff、受影响依赖、候选版本及回归。接口漂移和语义错误不能混修无关业务；身份/权威/兼容/许可重大变更交 ADR/重新授权。ED04 独立验证、ED06 精确升级、C08 纠偏及恢复 receipt 都通过后 ED07 才能关闭；新版本构建成功/某成员升级不等于修复。有效时间未知时只修当前可证事实，历史不猜。原证据缺失则合法重读，仍缺证据保持 unknown。
+
+**三 Skill 交接及持久恢复（复用 §2.1/ED02/04/07 owner）**：
+
+| 阶段 | 必须输出的可信引用 | 下一步准入 |
+| --- | --- | --- |
+| Inspector | inspection checkpoint、候选 Profile/claims/questions、获准证据及能力缺口 | 仅可证且可独立构建的能力 |
+| Builder | build/attempt、固定 source/artifact digest、CandidateManifest、独立 ValidationReport | 精确候选+通过必需项的依赖闭合能力；审批独立 |
+| Evolution | FeedbackCase、ImpactPlan、KnowledgeRevision、精确 diff/候选、独立回放报告、实际纠偏 receipt | 对应 guard/epoch/generation/base revision 当前且实际恢复证据 |
+
+模型自然语言结论不是状态。工具返回 nextAllowedActions/blockedReasons 等只读汇总（§2.2），新会话按可信引用重新核验 permission、版本和工作区；不复制长对话、不自动唤醒模型。统一业务术语可按版本自动生成 SDK quick reference；不能复制未知的企业知识到模型 prompt 或公共仓库。
+
+**公开合成贯穿例（复用 ED03-A/E04，不是盲测）：** 用户目标先查看本人参与进行中需求及计划、部署稍后接入。两个流程 L/X 的 status=30 业务含义分别为开发阶段完成/待代码审核，未知流程不能解释；planDate 经过核实只是当前提测计划；ownerId 在同源已核实为正式负责人，不等于开发者。Inspector 只将需求/责任/计划可证候选交接，部署缺口显示待接；Builder 只生成这些 capability，首次 baseline 无事件。独立 oracle 测试 L/X/未知、跨账号、分页缺口、计划非实际、部署未连接；实际读取获准才运行。后续源新增流程 Y 同 status=30 表示待测试验证，若旧规则错误地覆盖 Y，Evolution 先核实、隔离 Y 受影响组，保留 L/X 经证正确，局部修改 Descriptor 和 Rule，独立回放；如果实际计划同期 12-18→12-20，须按同一可证语义有独立源前后证据，产生恰一次业务改期，知识修正不造事件。失权/无原证据时保持隔离/unknown。
+
+**独立 Skill 评估增量**：沿 §2.2 与 INS/MAP/GEN/EVO/C08，不新编号或发布门。固定相同工具权限、SDK、模型配置和预算，比较无 Skill/仅入口/完整资源。额外观察：无关 API 探索次数、可证语义覆盖、阻塞问题是否必要、用户核实是否合并且不漏关键事实、规则与能力追溯是否完整、缺能力是否安全部分交付、修订 diff 是否越界、真实独立验收与最终纠偏是否达到预期。公开样例供开发，隐藏跨平台变体由独立验收方保管；不以单次 demo 或模型评分取代硬断言。未运行这些实验，不承诺指标改善。
+
+结论：先保留三个标准入口及共用按需专业资源，暂不增加独立 Semantic Skill、专用多 Agent 编排、RAG、通用知识库或自动流程引擎。此划分仍待实际独立评估；若跨任务的语义处理独立复用与失败证据支持，再提出拆分。此次是软件设计候选，不修改已确认领域规范、工程代码、授权或 T05/T06 状态。真实 DSH、企业及独立评估仍开放。下一步优先完成 DD-08 静态收敛检查（输入→工具→输出→验收→恢复），避免继续无限扩展 Skill，随后 DD-09。
+
 ### 3. 企业知识和个人策略的交互及反馈分流
 
 ```mermaid
