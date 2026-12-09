@@ -1,6 +1,6 @@
 # WorkNerve — 软件详细设计（现行阅读版）
 
-**设计状态：Review-ready / 2026-12-09。** 这是正式软件的唯一总体入口和 J06 退出记录。已确认方向继续有效，F1–F5 剩余联合决策未批准，完整 M1 和适用 T-DoD 未完成；不从本文推断任何任务授权。原领域权威和现行验收不变。
+**设计状态：Accepted baseline / 2026-12-10；理论退出仍 Open。** 用户明确整体接受 F1–F5，以本 J06 和 DD-01～12 为正式工程设计基线（批准所依据的 main：`b2f11870e54c0eb91c27f57963d0d3be81fb80b4`）。批准范围仅为 §5 所列设计原则及有界实证出口，不冻结具体依赖/ABI、未证宿主能力或渲染器，不授权 M0/M1、真实接入或发布。原领域权威、验收和 #10 独立边界不变。后续重大修订遵 GOV-003。
 
 [项目文档导航](../../README.md) · [产品路线](../../PRODUCT-ROADMAP.md) · [完整历史讨论、审计和图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/research/SOFTWARE-ARCHITECTURE.md#j06)
 
@@ -109,13 +109,13 @@ main 已物理落位 contracts/worknerve/presentation/dsh-plugin 四个私有包
 | 工程迁移与建设 | [DD-11 / J04](ENGINEERING.md#dd-11) | 骨架、工程依赖、并行与合流 |
 | 测试与交接 | [DD-12 / J05](ENGINEERING.md#dd-12) | 独立预期、测试门槛、失败判据与交付证据 |
 
-### 5. 决策状态与剩余联合确认
+### 5. 正式基线决策（F1–F5 Accepted）
 
-已确认的方向不重复批准。以下 F1–F5 表为剩余联合审阅范围；未确认的候选不自动生效，不把具体版本、接口签名、安装、任务、发布或未实证能力包含在确认中。
+已确认的方向不重复批准。2026-12-10 用户明确整体接受下表 F1–F5，作为正式软件工程设计基线。表中候选、备选及验证条件按原含义保留，不把具体版本、接口签名、安装、任务、发布或未实证能力包含在确认中。
 
-| 组 | 建议确认的最终原则 / 对应现有决策 | 未被本组批准的内容 |
+| 组 | 已批准的最终原则 / 对应现有决策 | 未被本组批准的内容 |
 | --- | --- | --- |
-| F1 结构与技术机制 | J02 A–G；六域模块化单体、Data + 薄 Transaction、薄 Authorization、可靠 Reactive、静态 facade/装配；§12 已确认现代版本策略、TS-first、Node26 LTS 首选 / Node24 兼容备选、SQLite / node:sqlite、集中依赖治理与 M1 轻量 Nx；Effect 4.2.x 为目标方向，稳定核心优先的内部编排与窄 typed repository 仍待联合确认，原生机制为对照备选、Effect SQL 仅证显著净收益时采用（§14.6.3）；§16.3 初始有界 journal prefix 与纯 TS 重算、§22.7.2.1 原生 IPC/授权 ViewClient 为技术候选；DSH 管理独立可信进程优先验证（进程内可证备选） | 驱动及 Node 的实际版本/API/安全与可靠性、IPC/真实宿主、最终部署、库和依赖准入仍 H1–5/DP；不重新比较已确认的默认驱动方向 |
+| F1 结构与技术机制 | J02 A–G；六域模块化单体、Data + 薄 Transaction、薄 Authorization、可靠 Reactive、静态 facade/装配；§12 已确认现代版本策略、TS-first、Node26 LTS 首选 / Node24 兼容备选、SQLite / node:sqlite、集中依赖治理与 M1 轻量 Nx；Effect 4.2.x 为目标方向，稳定核心优先的内部编排与窄 typed repository 已确认优先验证方向，原生机制为对照备选、Effect SQL 仅证显著净收益时采用（§14.6.3）；§16.3 初始有界 journal prefix 与纯 TS 重算、§22.7.2.1 原生 IPC/授权 ViewClient 为技术候选；DSH 管理独立可信进程优先验证（进程内可证备选） | 驱动及 Node 的实际版本/API/安全与可靠性、IPC/真实宿主、最终部署、库和依赖准入仍 H1–5/DP；不重新比较已确认的默认驱动方向 |
 | F2 统一契约与安全 | J03 §6.5.4、DD01–05 的共享接口：唯一可信 Control/guard，窄 owner ports、read-unit 原子提交、完整 material/predicate basis、dirty/journal/receipt 分离、当前授权、相容 joint view、固定命令与订阅、有限必要 AND/替代 OR 私有门槛结构 | 不改 rc.2/既有 SDK ABI；DP01 实际 codec/迁移及 H2/H3 真实边界仍须证明，未证 Delta/敏感交付不得 Ready |
 | F3 业务与产品实现 | DD04–09 各原审计表 BC/PE/HB/IE/DD09：Context 是授权投影，D1 合法显式工具先行，D2/D3 仅在证明后；确定性感知与精确个人观察、正常零模型调用；原生身份/归因、实际 sink 当前准入与有界授权 view（§22.7.2.1）；企业知识精确批准、安装≠修复；Atlas 核心骨架及等价增强，DOM/SVG/Motion、PixiJS 对等 Render Lab，Canvas2D 对照 | 不批准具体 renderer、未证宿主通道、R3 执行、自动企业写入、未来域或大模型画像决策 |
 | F4 工程组织 | J04 M0–4 与 K/B/X、统一骨架及最早 R-101 纵向合流、共享 integrator、#10 独立，至少三个真实公共平台（GitHub #5 先行，后续候选经实证批准） | 不创建/启动任务，不分人、不授权代码/真实网络/部署，不复活取消任务 |
@@ -125,7 +125,7 @@ main 已物理落位 contracts/worknerve/presentation/dsh-plugin 四个私有包
 
 | 分类 | 内容 / owner | 退出与失败路径 |
 | --- | --- | --- |
-| Design decision | F1–F5 用户明确批准 | 统一原章节状态；未确认的重大结构不自动实施 |
+| Design decision（已关闭） | F1–F5 用户于 2026-12-10 明确批准 | 现行设计基线生效；具体候选仍按原实证出口；重大变更按 GOV-003 |
 | Design Gap / compatible implementation | DP01 实际 rc.2/C08 codec、所有集合/消费者、ABI 及迁移；K/B | 9 集合、引用闭合、序列/epoch、旧 codec/兼容 ADR 与新授权基线；未证 Delta/共享 ABI blocked，允许安全 snapshot 及合成骨架 |
 | Architecture Risk | H1/H2/DP02 实际 DSH caller/route/retention/IPC 与撤权-交付排序；X/K | 真宿主 gate、单 owner、失效及恢复证据，失败禁对应交付并按 GOV003 复审拓扑 |
 | Probe / Architecture Risk | H3/DP03 SQLite/Windows、WAL/实际驱动、持久 fence/receipt、迁移与恢复；K/B | 真实事务故障/恢复与 single writer，失败阻断生产写入/更换驱动或拓扑 |
@@ -141,15 +141,15 @@ H/DP 只阻断受影响的真实能力，不应阻断已获授权且不依赖它
 | TD | J06 审阅状态 | 证据及剩余动作 |
 | --- | --- | --- |
 | TD-01 | Pass（静态范围审查） | 产品路线、当前/后续/非目标明确，无范围扩大 |
-| TD-02 | Open（待确认） | J02 F1–3、原六域/DAG/运行图与 J03 所有权；明确确认收敛方案 |
-| TD-03 | Open（待确认/局部阻塞） | C08、DD01–10、XCON30、J03 私有有限门槛；F2/3 批准，DP01/H2/H4 影响真实 ABI/交付的路径保留 blocked |
+| TD-02 | Pass（静态设计与决策） | J02 F1–3、原六域/DAG/运行图与 J03 所有权；F1–F3 已确认，实际依赖门禁仍待 M1 |
+| TD-03 | Open（局部设计/兼容缺口） | C08、DD01–10、XCON30、J03 私有有限门槛；F2/F3 已批准，DP01 兼容设计及 H2/H4 影响真实 ABI/交付的路径保留 blocked |
 | TD-04 | Pass（静态行为设计） | DD01–10 时序/状态机、XCON、R-101 及撤权/纠偏反例；实际 H/DP 风险仍开放，不是工程 Pass |
 | TD-05 | Pass（静态样例与对照） | R-101/REQ-050、异构/权限/ABA/纠偏、§1–12/Phase II/J02 固定上游对照，未声称运行上游 |
-| TD-06 | Open（待确认） | L1–6、XCON30、FR13/EP8/H5、原 P2 37逐项及独立 oracle 已有设计；F5 重大替代判据确认，实际试验按工程授权 |
-| TD-07 | Open | F1–5 尚未批准、H/DP 分类和失败出口已列，未将设计风险交工程盲猜 |
-| TD-08 | Open | 本索引/图/任务/边界/验收已提供；独立 Agent、完整图渲染/fragment 与历史归档核验未完成，用户确认后仍须记录实际独立接手或诚实的静态限定 |
+| TD-06 | Pass（静态验收设计） | L1–6、XCON30、FR13/EP8/H5、原 P2 37逐项及独立 oracle 已有设计；F5 已批准，实际试验按工程授权，不代表测试通过 |
+| TD-07 | Open（剩余兼容设计复核） | F1–F5 已批准、H/DP 分类和失败出口已列；DP01 是否存在重大未决契约需独立复核，不将设计风险交工程盲猜 |
+| TD-08 | Open | 本索引/图/任务/边界/验收已提供；独立 Agent、完整图渲染/fragment 与历史归档核验未完成，本次已确认设计基线，仍须记录实际独立接手或诚实的静态限定 |
 
-**Final Repository & Engineering Readiness 静态核查（2026-12-09）**：起点 `c73547aceadbed59e019b9c476e2af447e558a54`，迁移与开源基础提交 `526daed2931f9508cec350126287d71aa93a6fb3` / `add26e7d32ec58f4f8f1d3e0e9e6305d192206ac`。J06 已迁至正式架构目录；八个软件设计卷的 98 个 Mermaid 图源逐块原样对照，DD01–12 显式 ID 均在，原路径保留 205 个兼容锚点。对 add26e7 的 17 个导航/设计/贡献/安全 Markdown 文件静态核验 513 个本地目标、其中 233 个可在同一批解析标题/显式锚点的 fragment，无缺失；另 16 个 Adapter/契约/交接历史与现行 Markdown 文件的 249 个相对目标无缺失。此前 14 个领域/路线相关文件的相对目标检查亦无缺失。上述是限定正则、Git tree、GitHub 风格标题近似解析的静态证据，不等于浏览器跳转、所有相对/外部链接、Mermaid 渲染或独立 Agent 验收；历史图全覆盖尚需核实。F1–F5 保持待用户联合确认，TD02/03/06/07/08 保持 Open。M0/M1 与正式开工边界见 [J04 B](ENGINEERING.md)；本轮没有安装依赖、运行构建或实测目标宿主。
+**历史证据：Final Repository & Engineering Readiness 静态核查（2026-12-09；当时状态，现行决策与 TD 状态以上表为准）**：起点 `c73547aceadbed59e019b9c476e2af447e558a54`，迁移与开源基础提交 `526daed2931f9508cec350126287d71aa93a6fb3` / `add26e7d32ec58f4f8f1d3e0e9e6305d192206ac`。J06 已迁至正式架构目录；八个软件设计卷的 98 个 Mermaid 图源逐块原样对照，DD01–12 显式 ID 均在，原路径保留 205 个兼容锚点。对 add26e7 的 17 个导航/设计/贡献/安全 Markdown 文件静态核验 513 个本地目标、其中 233 个可在同一批解析标题/显式锚点的 fragment，无缺失；另 16 个 Adapter/契约/交接历史与现行 Markdown 文件的 249 个相对目标无缺失。此前 14 个领域/路线相关文件的相对目标检查亦无缺失。上述是限定正则、Git tree、GitHub 风格标题近似解析的静态证据，不等于浏览器跳转、所有相对/外部链接、Mermaid 渲染或独立 Agent 验收；历史图全覆盖尚需核实。F1–F5 保持待用户联合确认，TD02/03/06/07/08 保持 Open。M0/M1 与正式开工边界见 [J04 B](ENGINEERING.md)；本轮没有安装依赖、运行构建或实测目标宿主。
 
 **独立接手视角静态演练（Final Readiness，基准 `396d1a750f79b0deba961c080fe9da138710de68`）**：以只读仓库交接者角色重新核查 GOV001/002/003、AGENTS、J06、七个 DD 卷的 owner、J04/J05 及 #1/#2/#5/#8/#10/#16/#23/#28/#29。结论不是外部独立 Agent 实测，未执行目标工程。
 
@@ -164,7 +164,7 @@ H/DP 只阻断受影响的真实能力，不应阻断已获授权且不依赖它
 
 历史图源追加核对：与 806401e 的七个软件设计卷对照，六卷图源全部一致；STRUCTURE 的 21 图中有 4 个在更早整理中转至固定历史版本。其中旧推进流程、早期 Effect-first 总组合图和进程内原首选拓扑保留于原定位（不重新升格为现行），仍适用的内部 Effect 编排候选图原样恢复至 STRUCTURE §12；现行八卷共 99 个 Mermaid 图源。J06 原总体图另保持原样。抽取八卷各一图尝试本地 Chromium 渲染，访问本地测试页被环境策略拒绝（ERR_BLOCKED_BY_ADMINISTRATOR），没有实际 Mermaid 渲染结果；不绕过环境限制，不声称渲染通过。所有历史会话图的全覆盖仍不能由当前证据证明。上述静态交接补充不批准 F1–F5、不关闭 TD02/03/06/07/08，也不授权开工。下一步集中用户确认及独立交接/剩余渲染，按 GOV002 退出。
 
-**最终联合静态复核（2026-12-10，基准 `0a3b0c87f533c2207da062f7e09ac0cae1141f5f`）。** 建议按 §5 原 F1–F5 一次性批准其设计原则与有界实证出口，不锁库/ABI、不扩展当前范围、不授予 M0/M1 开工；未取得明确批准前原状态不变。再次以接手者视角对照实际 workspace、19 个产品 TS 文件及 30 条静态 import 边，未见未解析、环或直接 client→core import（限定静态扫描，不是构建、bundle 或安全证明）。实际 composition 仅结构 owner 清单、probe lifecycle 与 unavailable；公开 integration smoke 仅结构/启停，不是合成授权业务；架构负例仅调用规则函数，尚未把违规源码送入真实检查器，且解析器未完整覆盖 side-effect import/alias/barrel/dynamic 等路径。M1 依 J04 B.1 已规定的真实正反例补齐，不新增验收门槛。本地环境 Node22.16.0、无 pnpm，公开 git ls-remote 因 DNS 失败，未完成干净 checkout、目标版本安装或独立工程执行；无独立 Agent 调用能力，仍未完成实际独立接手/渲染，不用同一 Agent 静态复审替代 TD08。TD01/04/05 保持静态 Pass；TD02/03/06/07/08 保持 Open，DP01 的兼容设计及真实 H/DP 路径按 §6 处理。T01/T05/T06 原 owner 的正式退出不因本次联合复核自动关闭。仓库治理与权属仍见 [统一导航 §5](../../README.md#5-仓库资产与证据维护) 和 [CONTRIBUTING](../../../CONTRIBUTING.md)。
+**历史证据：批准前最终联合静态复核（2026-12-10，基准 `0a3b0c87f533c2207da062f7e09ac0cae1141f5f`）。** 建议按 §5 原 F1–F5 一次性批准其设计原则与有界实证出口，不锁库/ABI、不扩展当前范围、不授予 M0/M1 开工；未取得明确批准前原状态不变。再次以接手者视角对照实际 workspace、19 个产品 TS 文件及 30 条静态 import 边，未见未解析、环或直接 client→core import（限定静态扫描，不是构建、bundle 或安全证明）。实际 composition 仅结构 owner 清单、probe lifecycle 与 unavailable；公开 integration smoke 仅结构/启停，不是合成授权业务；架构负例仅调用规则函数，尚未把违规源码送入真实检查器，且解析器未完整覆盖 side-effect import/alias/barrel/dynamic 等路径。M1 依 J04 B.1 已规定的真实正反例补齐，不新增验收门槛。本地环境 Node22.16.0、无 pnpm，公开 git ls-remote 因 DNS 失败，未完成干净 checkout、目标版本安装或独立工程执行；无独立 Agent 调用能力，仍未完成实际独立接手/渲染，不用同一 Agent 静态复审替代 TD08。TD01/04/05 保持静态 Pass；TD02/03/06/07/08 保持 Open，DP01 的兼容设计及真实 H/DP 路径按 §6 处理。T01/T05/T06 原 owner 的正式退出不因本次联合复核自动关闭。仓库治理与权属仍见 [统一导航 §5](../../README.md#5-仓库资产与证据维护) 和 [CONTRIBUTING](../../../CONTRIBUTING.md)。
 
 T02–04 原 Theory Complete 不变；T01/T05/T06 逻辑已确认、正式退出仍由各原所有者关闭。P01–P03、独立接手方案与此前审计细节见[固定历史 J06](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/research/SOFTWARE-ARCHITECTURE.md#j06)。未实际运行独立 Agent、完整 Mermaid 渲染、全部历史图覆盖或目标环境验收；文档整理不改变上述判定。工程实施、任务状态以 [AGENTS](../../../AGENTS.md)、[GOV](../../DEVELOPMENT-GOVERNANCE.md) 与 [Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) 的实际授权为准。
 

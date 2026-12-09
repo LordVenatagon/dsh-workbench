@@ -75,7 +75,7 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 
 ## 4. 已确认的工程约束
 
-贡献及安全报告见 [CONTRIBUTING](CONTRIBUTING.md) 与 [SECURITY](SECURITY.md)；项目许可证待确认，不能从公开仓库推断再许可权利。ADR/RFC 统一使用 `docs/adr/`。
+贡献及安全报告见 [CONTRIBUTING](CONTRIBUTING.md) 与 [SECURITY](SECURITY.md)；Apache-2.0 方向已确认，历史资产授权核查通过后才写入 LICENSE；不能从公开仓库推断再许可权利。ADR/RFC 统一使用 `docs/adr/`。
 
 接手先读 [统一文档导航](docs/README.md)、[产品路线](docs/PRODUCT-ROADMAP.md)、治理、FR 与 [现行软件详细设计 / J06](docs/architecture/software/README.md#j06)，再依获准任务使用 [DD-01～12 直接阅读索引](docs/architecture/software/README.md#领域与共享内核详细设计) 阅读对应软件设计卷、领域 owner 与 [J04/J05](docs/architecture/software/ENGINEERING.md)；仅在需要溯源、验证或复用时阅读历史讨论和冻结参考资产。`docs/CODEX-TASK-01.md` 只在复用 #4 时作为历史规格读取；不默认将全部历史研究装入上下文。源资产只读。`reference/` 是参考实现，不是生产模块。`archives/` 是历史归档，不要将旧版本混合导入。模拟测试只使用合成数据。
 
@@ -90,4 +90,4 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 - 优先免费开源可审计依赖，兼顾 Windows、pnpm、内网 npm。现行方向为 TypeScript-first、Node26 LTS 首选、Node24 实证兼容备选、SQLite/node:sqlite、pnpm workspace + catalog 与 M1 轻量 Nx；Python 保留为独立参考验证。具体版本、Effect 等候选与依赖准入遵 [STRUCTURE §12](docs/architecture/software/STRUCTURE.md) 和 H1–5 实证，不从方向推导安装授权。依据实际仓库和依赖能力写 ADR。
 - 每次改动提交可复现测试、实际命令和结果、已知缺口；不得用测试数量冒充全面验收，不降低断言迁就实现。不自动发布、不推送、不修改真实系统，除非明确授权。若工作区已有代码，先审计并保留用户变更。
 
-**main 工程结构（pre-M1）**：用户明确要求正式目录进入主线，旧验证不决定正式工程。产品源码仅 `packages/`，正式新增测试 `tests/`；`verification/legacy/sim03-04/` 只作独立验证及复用参考，排除于根 workspace/typecheck/test，原精确 checkout `e8a00f1a1974cf487de151bd20bf9b2c45d79023`。根包使用 WorkNerve 私有名称，目标 Node26、pnpm12.27.0 和 catalog 中 TypeScript7.0.2 为安装核验候选，当前无已验证新 lock；旧锁与旧 CI 保存在固定历史版本及原分支。不得生成竞争 SDK、修改 #10 封存域、直接合并 #21 或用新测试替代其独立验收。此次主线目录/配置整理获用户方向授权，不是批准完整 M1、F1–F5、实际业务实现或发布。正式 M1 必须实测锁定安装、Nx/Syncpack、真实源码依赖门禁、合成业务路径及适用旧验证差分；旧工具链仅按需在历史 checkout 运行。
+**main 工程结构（pre-M1）**：用户明确要求正式目录进入主线，旧验证不决定正式工程。产品源码仅 `packages/`，正式新增测试 `tests/`；`verification/legacy/sim03-04/` 只作独立验证及复用参考，排除于根 workspace/typecheck/test，原精确 checkout `e8a00f1a1974cf487de151bd20bf9b2c45d79023`。根包使用 WorkNerve 私有名称，目标 Node26、pnpm12.27.0 和 catalog 中 TypeScript7.0.2 为安装核验候选，当前无已验证新 lock；旧锁与旧 CI 保存在固定历史版本及原分支。不得生成竞争 SDK、修改 #10 封存域、直接合并 #21 或用新测试替代其独立验收。主线目录/配置整理获用户方向授权；F1–F5 已于 2026-12-10 独立批准，正式设计以 J06/DD-01～12 为准，但完整 M1、实际业务实现或发布均未因此获授权。正式 M1 必须实测锁定安装、Nx/Syncpack、真实源码依赖门禁、合成业务路径及适用旧验证差分；旧工具链仅按需在历史 checkout 运行。

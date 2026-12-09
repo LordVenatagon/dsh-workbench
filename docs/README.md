@@ -4,7 +4,7 @@
 
 ## 1. 全局规范
 
-**当前：pre-M1，详细设计 Review-ready。** 正式产品源码已落位但不等于完整 M1；F1–F5、适用 T-DoD 和真实环境验收以 J06/J04 为准。
+**当前：pre-M1，正式软件设计基线 Accepted。** F1–F5 已批准；正式产品源码已落位但不等于完整 M1，剩余 T-DoD 和真实环境验收以 J06/J04 为准。
 
 **新人及工程 Agent 阅读顺序：** 产品愿景/路线 → 现行软件详细设计 → 任务涉及的 DD 和原领域契约 → J04/J05 实施与验收 → AGENTS 与实际获准 Issue。没有必要读取全部研究、历史轮次或原模拟实现。
 
@@ -13,7 +13,7 @@
 | 产品定位与长期目标 | [PRODUCT-VISION](PRODUCT-VISION.md) |
 | 产品版本、范围及工程演进 | [PRODUCT-ROADMAP](PRODUCT-ROADMAP.md) |
 | 总体架构基准 | [Architecture Baseline 1.0](../baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)；现行领域修订见下表 |
-| **正式软件详细设计** | [现行阅读版 / J06](architecture/software/README.md#j06)（总体架构、跨域行为、模块入口、技术决策、开放风险与 T-DoD）；[DD-01～12 直接阅读索引](architecture/software/README.md#领域与共享内核详细设计)；各卷各自为唯一正文。Review-ready，非工程授权。 |
+| **正式软件详细设计** | [现行阅读版 / J06](architecture/software/README.md#j06)（总体架构、跨域行为、模块入口、技术决策、开放风险与 T-DoD）；[DD-01～12 直接阅读索引](architecture/software/README.md#领域与共享内核详细设计)；各卷各自为唯一正文。Accepted baseline，非工程授权。 |
 | 决策、理论工作流、T-DoD、资产治理 | [DEVELOPMENT-GOVERNANCE](DEVELOPMENT-GOVERNANCE.md) |
 | 第一代发布门槛 | [FIRST-RELEASE-GATES](FIRST-RELEASE-GATES.md) |
 | 共享架构图（可维护原源） | [中文](architecture/README.md) / [English](architecture/README.en.md) |
@@ -83,7 +83,7 @@
 
 保护 main、`codex/sim05`（6 个独有提交，PR21/#10）和 `governance/multi-contributor-foundation`（16 个独有提交，PR27），不删除、不重置、不合并。历史复现通过固定 SHA，不依赖保留分支。
 
-**归档保留判定。** 八个 ZIP（5,118,824 bytes）逐一读取中央目录，共 173 条目录项，并与最初导入 `4791e4b9f9fb41379c9c772144ef841d9395079c` 的 Git blob SHA 比对，8/8 一致。P2.0 与早期 S1 RC01/S2 SIM01 等包含独立历史资产；P2.1 ZIP 与展开的 reference 存在版本差异（如 README/verify_r01 大小）。根 evidence/p21.tap、s1.txt、sim02.txt 与 reference 各自对应报告 3/3 字节标识与文本均不同（LF 规范化后仍不同），不能当作重复副本删除。先前发现的 16 组相同 blob 属于自包含验证副本、原件或对照图片。保留原始归档、独立复现及验证身份，不接入主线默认构建。中央目录可读且 Git 对象原样，不等于已逐条解压、CRC/清单验签或重跑历史测试；实际复现仍按各固定版本。三个仅 README 的 Adapter 目录具有明确准入职责，不是空包，不创建竞争 SDK。仓库管理设置及私密报告尚未变更，许可证仍待确认；贡献/安全文档不代表正式发布。
+**归档保留判定。** 八个 ZIP（5,118,824 bytes）逐一读取中央目录，共 173 条目录项，并与最初导入 `4791e4b9f9fb41379c9c772144ef841d9395079c` 的 Git blob SHA 比对，8/8 一致。P2.0 与早期 S1 RC01/S2 SIM01 等包含独立历史资产；P2.1 ZIP 与展开的 reference 存在版本差异（如 README/verify_r01 大小）。根 evidence/p21.tap、s1.txt、sim02.txt 与 reference 各自对应报告 3/3 字节标识与文本均不同（LF 规范化后仍不同），不能当作重复副本删除。先前发现的 16 组相同 blob 属于自包含验证副本、原件或对照图片。保留原始归档、独立复现及验证身份，不接入主线默认构建。中央目录可读且 Git 对象原样，不等于已逐条解压、CRC/清单验签或重跑历史测试；实际复现仍按各固定版本。三个仅 README 的 Adapter 目录具有明确准入职责，不是空包，不创建竞争 SDK。仓库管理设置及私密报告尚未变更，Apache-2.0 方向现已确认，历史资产权属核查未完成；贡献/安全文档不代表正式发布。
 
 **最终复核（2026-12-10，基准 `0a3b0c87f533c2207da062f7e09ac0cae1141f5f`）。** 九个候选 ref 的 HEAD 与上表一致，逐项 compare 均为 behind / ahead=0；原 SIM03/04 固定 checkout `e8a00f1a1974cf487de151bd20bf9b2c45d79023` 同样为 main 祖先，根 manifest、lock、TS 配置及原 workflow 均存在。八个 ZIP 与原导入 Git blob 再次 8/8 一致；保留原件、独立 oracle、证据及当前 Pages 依赖，不再为形式清理删除有效资产。远程 ref 删除仍未执行，须仓库管理员以表中 SHA、实际 PR/分支状态复核后删除，不 force-push 或重写历史。目标仅保留 main 与 PR21/27 的在途分支。
 
@@ -93,6 +93,6 @@
 
 ## 6. 历史与研究
 
-完整设计讨论、之前的审计、旧图和工程整理证据按 Git 固定版本追溯，不在现行导航累积过程日志。整理前完整仓库见 [806401e](https://github.com/LordVenatagon/dsh-worknerve/tree/806401e6f3f2e77822ce752bfed970e695c59962)；[原导航与核验记录](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/README.md)、[原 J06 全部审计与讨论](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/research/SOFTWARE-ARCHITECTURE.md#j06) 保留。各现行设计卷均链接自己的完整原文；不得以简化阅读版代替原独立预期或降低验收。当前尚无完整独立接手与 Mermaid 实际渲染证据，F1–F5、适用 T-DoD 和 M1 未因文档整理关闭。
+完整设计讨论、之前的审计、旧图和工程整理证据按 Git 固定版本追溯，不在现行导航累积过程日志。整理前完整仓库见 [806401e](https://github.com/LordVenatagon/dsh-worknerve/tree/806401e6f3f2e77822ce752bfed970e695c59962)；[原导航与核验记录](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/README.md)、[原 J06 全部审计与讨论](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/research/SOFTWARE-ARCHITECTURE.md#j06) 保留。各现行设计卷均链接自己的完整原文；不得以简化阅读版代替原独立预期或降低验收。当前尚无完整独立接手与 Mermaid 实际渲染证据，F1–F5 已于 2026-12-10 独立批准，剩余 T-DoD 和 M1 未因文档整理关闭。
 
 **维护规则：** 现行正文只描述有效目标、约束、详细行为、接口、失败恢复、验收及明确未决事项；历史候选、来源研究与过程记录进入固定 Git 版本或现有研究/报告区。不得为每轮增建平行规范；新增或修改设计须直接维护实际 owner 并保留原 ID，遵 [GOV-002 §8.7](DEVELOPMENT-GOVERNANCE.md#87-理论资产组织与增量维护)。

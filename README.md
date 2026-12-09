@@ -12,7 +12,7 @@ Connect. Understand. Perceive. Collaborate.
 
 </div>
 
-> **当前阶段：正式工程建设前准备（pre-M1）。** 目标源码结构已进入 main，统一软件详细设计处于 Review-ready；完整 M1、F1–F5 联合确认和适用 T-DoD 尚未关闭。当前没有可安装的正式产品、已验证的真实 DSH 集成或企业生产接入。进度与门槛以 [J06](docs/architecture/software/README.md#j06)、[J04/J05](docs/architecture/software/ENGINEERING.md) 和实际授权 Issue 为准。
+> **当前阶段：正式工程建设前准备（pre-M1）。** 目标源码结构已进入 main，J06 / DD-01～12 正式设计基线已获 F1–F5 联合批准；完整 M1 和剩余 T-DoD 尚未关闭。当前没有可安装的正式产品、已验证的真实 DSH 集成或企业生产接入。进度与门槛以 [J06](docs/architecture/software/README.md#j06)、[J04/J05](docs/architecture/software/ENGINEERING.md) 和实际授权 Issue 为准。
 
 ## WorkNerve 是什么
 
@@ -72,8 +72,8 @@ Atlas 用于探索业务观察意图，不是最终产品截图。演示使用�
 
 | 事项 | 状态 |
 | --- | --- |
-| 产品方向及主要软件结构 | 已确认方向，详细设计 Review-ready |
-| DD-01～12 | 已有现行分卷和直接索引；F1–F5、适用 T-DoD 仍开放 |
+| 产品方向及主要软件结构 | 正式设计基线 Accepted |
+| DD-01～12 | 已有现行分卷和直接索引；F1–F5 已批准，剩余 T-DoD 开放 |
 | 正式源码目录 | main 已落位；四个私有 workspace 包、六域四内核 |
 | M1 | 未完成；有限结构探针不等于完整可执行骨架 |
 | 正式依赖、构建与 CI | 目标版本待实测，新 lock、Nx/Syncpack、完整构建和依赖门禁待验证 |
@@ -144,10 +144,10 @@ ChatGPT 与 Codex 分别承担设计/审计和获准工程/实证工作，用户
 
 [协议候选](reference/S1-RC02-05/) · [历史 SIM03/04](verification/legacy/sim03-04/README.md) · [固定复现 checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023) · [原完整介绍与参考回归步骤](https://github.com/LordVenatagon/dsh-worknerve/blob/1a7702656b3b3419ecaa377347fb95896bd50783/README.md) · [市场与技术研究](docs/research/market/README.md)
 
-[贡献指南](CONTRIBUTING.md) · [安全报告](SECURITY.md)（许可证待确认，非正式开源发布）
+[贡献指南](CONTRIBUTING.md) · [安全报告](SECURITY.md)（Apache-2.0 方向已确认，授权核查未完成）
 
 ## 安全与许可
 
-仓库尚未选择开源许可证，不宣称已有正式开源发行。不得提交企业私有数据、内部接口、凭据、企业专属 Skill 或私有适配制品。企业适配工程独立维护，个人权限独立；访问真实企业平台、执行写入、对外传输数据及发布均须独立授权。
+已确定 Apache-2.0 方向；历史资产授权核查通过后正式写入 LICENSE。现阶段不宣称已有正式开源发行，具体范围和核查以 [贡献指南](CONTRIBUTING.md) 为准。不得提交企业私有数据、内部接口、凭据、企业专属 Skill 或私有适配制品。企业适配工程独立维护，个人权限独立；访问真实企业平台、执行写入、对外传输数据及发布均须独立授权。
 
 [开发治理](docs/DEVELOPMENT-GOVERNANCE.md) · [项目自举](docs/SELF-HOSTING.md) · [历史资产完整性](docs/README.md#5-仓库资产与证据维护)

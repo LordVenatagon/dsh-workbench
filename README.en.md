@@ -12,7 +12,7 @@ Connect. Understand. Perceive. Collaborate.
 
 </div>
 
-> **Current stage: pre-engineering readiness (pre-M1).** The target source layout is on main and the unified software design is Review-ready. Full M1, joint F1–F5 decisions and applicable T-DoD closure remain open. No installable production release, verified real DSH integration or enterprise production integration exists. See [J06](docs/architecture/software/README.md#j06), [J04/J05](docs/architecture/software/ENGINEERING.md) and authorized issues for gates and progress.
+> **Current stage: pre-engineering readiness (pre-M1).** The target source layout is on main and the J06 / DD-01–12 formal design baseline has been approved through F1–F5. Full M1 and remaining T-DoD closure remain open. No installable production release, verified real DSH integration or enterprise production integration exists. See [J06](docs/architecture/software/README.md#j06), [J04/J05](docs/architecture/software/ENGINEERING.md) and authorized issues for gates and progress.
 
 ## What WorkNerve is
 
@@ -72,8 +72,8 @@ Atlas explores the intended business observation experience; it is not a final p
 
 | Item | Status |
 | --- | --- |
-| Product direction and major software structure | Direction accepted; detailed design Review-ready |
-| DD-01–12 | Current volumes and direct index available; F1–F5 and applicable T-DoD remain open |
+| Product direction and major software structure | Formal design baseline Accepted |
+| DD-01–12 | Current volumes and direct index available; F1–F5 approved, remaining T-DoD open |
 | Product source layout | Present on main: four private workspace packages, six domains, four kernels |
 | M1 | Incomplete; limited structure probes are not the full executable skeleton |
 | Dependencies, build and CI | Target versions, new lockfile, Nx/Syncpack, full build and dependency enforcement await verification |
@@ -144,10 +144,10 @@ Atlas, SIM03/04, reference implementations and original oracles retain independe
 
 [Candidate protocol](reference/S1-RC02-05/) · [Historical SIM03/04](verification/legacy/sim03-04/README.md) · [Pinned reproduction checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023) · [Prior full introduction and reference regression instructions](https://github.com/LordVenatagon/dsh-worknerve/blob/1a7702656b3b3419ecaa377347fb95896bd50783/README.en.md) · [Market and technology research](docs/research/market/README.md)
 
-[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) (license pending; no formal open-source release)
+[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) (Apache-2.0 direction accepted; rights audit pending)
 
 ## Security and licensing
 
-The repository has not selected an open-source license; no formal open-source release is claimed. Do not commit enterprise private data, internal endpoints, credentials, enterprise-specific skills or private adaptation artifacts. Enterprise adaptation projects are independently maintained and individual access remains independent. Real enterprise access, writes, external data transfer and publication require separate authorization.
+Apache-2.0 is the selected license direction; LICENSE will be added only after the historical asset rights audit passes. No formal open-source release is claimed. Scope and verification are owned by [CONTRIBUTING](CONTRIBUTING.md). Do not commit enterprise private data, internal endpoints, credentials, enterprise-specific skills or private adaptation artifacts. Enterprise adaptation projects are independently maintained and individual access remains independent. Real enterprise access, writes, external data transfer and publication require separate authorization.
 
 [Development governance](docs/DEVELOPMENT-GOVERNANCE.md) · [Project self-hosting](docs/SELF-HOSTING.md) · [Historical asset integrity](docs/README.md#5-仓库资产与证据维护)
