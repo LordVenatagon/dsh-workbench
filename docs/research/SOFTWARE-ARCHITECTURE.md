@@ -1626,6 +1626,125 @@ sequenceDiagram
 
 实际执行 10 个 JS 抽象转移用例，手写预期全部吻合：未核实反馈、激活未修复、修正后解禁、修正前源变化、修正后解禁前源变化、撤权、已知错误回滚、合法回滚保留事实、另一成员独立、新 guard 拒绝旧验证。该模型只验证逻辑示例，不是仓库工程、实际 SQLite/文件系统崩溃、真正并发、ACL/IPC/DSH、安全性、独立 oracle 或正式 XCON 通过。未执行 repo tests、未改代码/任务，未渲染图。真实依赖索引精度、文件 staging 持久性、事务线性化、host gate、离线信任策略待原 #11/#12/#13/#14 等获准实证。该轮 Proposed；下一轮集中 owner command/preview/confirmation、订阅/分页/receipt 的边界收敛，按共同契约审查结果决定是否可进入工程迁移顺序，而非提前宣称联合审查或 T-DoD 结束。
 
+##### 6.5.3 第三轮：可信应用入口、命令、查询、分页、订阅及凭据收敛（Proposed，2026-12-09）
+
+基准 [b9a46cf](https://github.com/LordVenatagon/dsh-worknerve/commit/b9a46cf8f0c70d21c82aeea63b598ec3271d33ee)。复读 GOV-002/003/§8.7 84936e2、C08 27519f0 §2–5、CTX 432123b、PER 2b9649b、DD01/02/04、DD08 §4/7、DD09.4/5、§6.5.1–2。用户继续推进，不等于正式确认候选。结构零基复审：UI/Agent 各自直接调用 owner/DB（易形成不同语义和授权旁路）、万能 command bus/CQRS/event sourcing（复杂度和通用动态入口超出需要）、可信应用 facade + 固定类型化 owner ports（首选，复用现有 schema/Result、统一 admission/错误/恢复但保留所有权）。不是新的域、公开协议、网关进程、全局工作流或全局事务；不修改 rc.2/FR/P2/EP，未授权实现或创建任务。
+
+成熟机制对照（2026-12-09 官方文档复核）：[Kubernetes API Concepts](https://kubernetes.io/docs/reference/using-api/api-concepts/) 的一致 list/continue、watch resourceVersion 及历史不可用 410 后重新 list/watch；只借鉴固定基准和显式失效，不照搬 etcd、全局 resourceVersion、HTTP 410 或其默认 TTL。其一致快照不是 WorkNerve 的授权证明或正式业务 occurrence。[Stripe idempotent requests](https://docs.stripe.com/api/idempotent_requests) 区分相同 idempotency key 重试与参数冲突，说明 key 淘汰后可能重新执行且 v1/v2 行为不同；只借鉴 key+digest/receipt，禁止在当前撤权后重放旧敏感结果或默认依靠超时后同 key 安全，不采用其支付流程/固定 TTL。[SQLite WAL](https://www.sqlite.org/wal.html#concurrency) 的读事务固定 snapshot，长读事务可阻塞 checkpoint；首版优先短读事务+有界基准重验/失效，不为翻页一直占用 SQLite read txn 或无依据承诺可读任意历史 snapshot。实际 sqlite runtime/version/WAL（包括官方 WAL-reset bug 修复适用性）纳入迁移实证，不能从 Node 版本猜 bundled SQLite。
+
+**共同入口与 owner**：
+```mermaid
+flowchart TD
+ U[Atlas / local management] --> F[Trusted typed facade]
+ H[DSH approved scoped tools] --> F
+ X[Professional surface when authorized] --> F
+ F --> A[Trusted caller / schema / authorization / purpose]
+ A --> Q[Query and resolve]
+ A --> C[Typed owner command]
+ A --> S[Authorized subscription]
+ Q --> CT[Context and Perception reads]
+ C --> B[Binding / Integration / Evolution / Perception owner]
+ S --> V[Authorized view projection / current fence]
+ CT --> V
+ B --> T[Shared trusted transaction / receipt or owner operationRef]
+ T -. relevant invalidation .-> V
+ V --> D[Verified destination delivery]
+```
+Query/subscribe 不修改正式业务事实（内部合法缓存、依赖登记/诊断、订阅资源等不属于业务命令）；Command 只表达已获准具体意图，实际状态由 owner；Receipt 证明特定已发生阶段，非另一种业务权威。客户端/Agent/专业 UI 都不能持私有 scope、SQL、动态 handler、任意工具执行、审批凭证、owner mutation；入口仅注册固定 operation schemas、明确 consumer role/operation/purpose/required checks/owner/result projection。工具入口与 UI 入口可调用同一 owner，但允许能力集与目的地不同，不能自动互相开放；后台 Adapter/Reactive 不通过伪造用户 command 获权。没有公共 enterprise write/action 的当前授权；仅现有 local observation/association/confirmation/lifecycle 允许项。原 CTX native 逻辑工具与 rc.2 AgentContextRequest 维持不变，内部 DTO 单独 formatVersion，closed schema/unknown version 安全拒绝，禁止将裁剪的 entity/partial page 冒充合法完整 rc.2 Snapshot。新增具体业务操作需经现有授权和 GOV-003 结构复审，不预注册未来系统资源/任务执行空接口。
+
+**A. 命令及可信确认（沿 DD09.4/ED02/04/06/07/PER/CTX）**：
+客户端提交具体 typed DTO：例如 bindSession(targetRef, sessionRef, expectedBindingVersion, requestId)、markSeen(observationRef, shownEvidenceVersion, requestId)、confirmProfilePreview(previewRef, expectedVersion, requestId)、applyUpgrade(planRef, expectedVersion, requestId)。命名仅示意，原领域字段及权限适用；普通关注/排除与合法绑定操作不强制通用 preview，涉及精确批准/长期规则/外发/升级等依各 owner 确认边界。不能信任 body.actor/confirmed/approval/epoch/guard，可信 host gateway 解析真实 caller、实际显示及明确动作，确认绑定精确 candidate/bytes/report/plan digest、subject/partition/operation/purpose/destination、expected version、当前适用 policy/fence/expiry；内容变化或过期返回 safe refresh-required（映射 C08 conflict/approval/stale-fence），不得悄悄刷新后执行旧点击。问答/聊天自然语言/DSH approval intent 非通用审批；复用 §22.6.2 已审原生 user-questions 实际源码限制，不能通过 timed/late answer 自动恢复 Agent 或副作用。无法证明宿主确认边界的写路径 blocked，允许可信本地面板替代，不要求重复人工确认。
+
+共同私有命令处理约定（不是一个允许任意 command 的 public invoke）：
+```ts
+// Schema and handler are static per operation; input/receipt types owned by domain.
+type CommandOutcome<R, O> =
+  | { kind: 'committed'; receipt: R }
+  | { kind: 'accepted'; operation: O };
+interface ConfirmProfilePreviewInput {
+  previewRef: string;
+  expectedVersion: string;
+  requestId: string;
+}
+// Dedicated trusted handler; caller created from verified transport, not request JSON.
+interface ProfileConfirmationHandler {
+  confirm(caller: VerifiedCaller, input: ConfirmProfilePreviewInput):
+    Promise<Result<CommandOutcome<ProfileReceipt, ProfileOperationRef>>>;
+}
+```
+同步短事务 commit receipt 与长操作 accepted operationRef 严格分开（后者也须已证 durable admission/owner checkpoint，非完成）；长操作通过现有 owner status/cancel/resume、独立尝试/receipt，不能把 facade 的 accepted 当成功或自动重放。idempotency identity=(verified command authorization namespace/actor binding, owner, operationKind, requestId)，请求摘要由固定 canonical DTO（精确 target/expected version/confirmed intent/candidate digest 等语义字段）生成；不含 transport nonce 或重试时间；客户端请求 ID 不作为权限或业务 identity。稳定原请求重试时，①重新验证 caller 及当前读取/操作许可（receipt 访问的当前权限），② owner 查同 key+digest 的持久 outcome，已完成则返回当前安全投影，进行中则返回同一 operationRef/busy；不同 digest=conflict；③仅新命令再校验当下 preview/expected basis、确认尚合法未用，atomic commit state/receipt/consumption/invalidation 或 durable admission。精确预览已消费/旧 expectedVersion 不应阻止合法的已提交同 digest 查 receipt（不重新执行）；首次提交须新鲜确认。并发不同 requestId 使用同一次单用 approval/confirmation 必须由 owner 同事务 CAS 防重复，允许多用的持续授权不是一次性确认，按原政策。真正不同的新意图使用新 requestId 和当前确认；不以客户端取消推断事务回滚，不允许超时自动换 ID 重试。取消只作用于 owner 可取消阶段，已提交事实不撤销；外部副作用未知仅凭真实 downstream receipt/idempotency proof 安全恢复，otherwise recovery/unknown，不宣称 exactly-once。receipt retention 对应恢复义务、有效请求期和批准策略，不能因清理旧 receipt 把旧请求当新命令：超出可验证重试窗口必须重新获取状态/意图确认（可信 admission token/window 或等价 owner 版本条件）；长期未决义务在终态/有界处理前不淘汰，不声称无限期幂等。已知撤权后即使 receipt 存在也不返回敏感旧结果。
+
+```mermaid
+sequenceDiagram
+ participant U as UI or permitted caller
+ participant F as Trusted handler
+ participant O as Domain owner
+ participant T as Shared transaction
+ U->>F: typed intent / requestId / exact expected ref
+ F->>F: verify caller and current permission
+ F->>O: approved typed command
+ O->>T: lookup idempotency identity and digest
+ alt already committed and currently authorized
+ T-->>U: current safe receipt projection
+ else new request
+ O->>O: verify exact confirmation and current basis
+ O->>T: CAS / commit or durable operation admission
+ T-->>U: committed receipt or operationRef
+ else mismatched / stale / denied
+ O-->>U: safe conflict / refresh / unavailable
+ end
+ Note over U,T: lost response -> lookup same identity, never blind repeat
+```
+
+**B. 查询与分页**：复用 §17 ContextReadPort query/resolve/traverse/evidence/capabilities 和 §6.5.1 joint assembly；允许白名单 selector/field/filter/order/relation/depth、预算，固定 tie-breaker=canonical stable key。先在授权子图内筛选/排序/计数、遍历及引用闭合，后返回获准最小字段及 quality/asOf/coverage/limitations；隐藏属性、路径、存在性、统计不得成为 oracle。unknown/partial/unsupported 与 empty-complete 区分，不能用没有权限的数据判定业务完成。首版具体方案优先 bounded keyset + 依赖/授权基准重验：初页短一致读 txn 获取固定获准 query basis，输出 opaque continuation。可信服务保存或鉴别 cursor state（scope/actor/partition、query fingerprint/selector/sort/field、purpose/destination、semantic/policy/fence、basis、lastSortKey、remaining budget、expiry/incarnation），每页当前 authorize/verify 并与实际相关 membership、order/field dependencies 检查，仍可证明相容才在短事务读后页；若无法证明相容/保留安全固定基线则 cursor-invalid 并重新开始；不能依赖 keyset 本身证明一致 snapshot。允许预算内已获准不可变小投影快照，但须当前授权重验，寿命有界，过期释放、撤权清除；默认不维护无限历史。cursor 是不透明导航引用、非 bearer access token；不接受客户端自报剩余预算或位置，预算绑定整个 query session/可信 owner，重放 cursor 不得重复取得额外预算（同页幂等返回当前获准最小结果或按可信重放额度；原查询链不可扩容）；并发同 cursor 串行/CAS，不允许分叉超预算。新 query 仍受全局每主体/来源资源配额，不让重新开始绕过资源限制。查询 AbortSignal/组件卸载取消不必要的工作/旧回调；若服务端不支持，丢结果且不承诺中止，仍有界；所有最终交付重验。分页可跨无关 commit，不能跨相关变化静默拼接。首版不强求复杂 MVCC history。
+
+合成示例：获准进行中需求按提测日期、EntityRef 排序，固定基准 Q12，第一页 R101/R102，后页待 R103。R103 改期进入第一页位置，若直接 OFFSET 或从旧 lastSortKey 继续会遗漏；重验 membership/order basis 失败，重新获取当前基线，不悄悄拼接 Q13。另一无关来源变化且可证不影响筛选/排序/依赖可继续；R103 被撤权则旧 cursor 不可复用，即使排序未变。预算/时效不足返回明确限制，绝不能称已完整读取。
+
+**C. 授权订阅与重连**：采用 DD04/09 已有 snapshot+subscribe barrier，逐实际 transport capability 分级（不是三套领域 API）：首版能证明安全、有界通知时优先 invalidation + fresh authorized snapshot；已证完整合法 Delta 连续性、atomic apply、receipt/恢复时可用 Delta 优化；无可用 push 时合法有界 polling 并明确 freshness/coverage，不虚称实时。数据订阅不等业务事件可靠通知；PER event eligibility/obligation 仍由后台持久 owner 独立处理，重取基线不制造实时事件。建立：trusted scope+query → register wake/dependency → consistent baseline and durable head → recheck head/fence（捕获注册窗口提交）→ deliver baseline → drain compatible change or reset；先 baseline 后裸 subscribe 不允许。每帧携带当前 authorized stream/view basis 与本地 subscription incarnation（私有 transport envelope，不加 rc.2 字段）；只在同 stream namespace/workspace/epoch、匹配 baseRevision、revision 单调递增而非必须+1、schema/keys/reference closure/commitId digest 合法时原子 apply；重复已证 frame 不重应用，不同 digest/旧 stream/gap/overflow/reset 重新获准 snapshot。不要把 filtered raw journal seq 的跳号当作缺口或将内部序号暴露。进程/订阅重建使用新 generation；旧请求回调、晚到 frame/ack 不覆盖新视图。慢消费者队列有界，失效合并并显式重取，后台正式 occurrence 及可靠义务不能因 UI 溢出被吞。transport 断开/lease/权限未知时清除相应受管视图；仍可证且允许保留整份 prior coherent view 才显示 stale/asOf，已知 revoke/guard 不允许 stale；客户端不可保证删除已复制的内容。无证明可靠跨进程 gate 时不提供相应敏感 push。关闭 surface 释放自身订阅，独立后台消费与持久进度仍运行（宿主允许）；Agent 不复用 UI 全量 stream，CTX Change Index 只在实际合法步骤/显式 query 交付，no automatic wake。
+
+```mermaid
+sequenceDiagram
+ participant V as Authorized view client
+ participant C as Context facade
+ participant J as Trusted committed journal
+ V->>C: open scoped query
+ C->>J: register wake then read consistent cut
+ J-->>C: baseline V12 and internal head
+ C->>J: recheck dependencies / head and fence
+ C-->>V: authorized baseline V12 / stream generation
+ J-->>C: relevant committed change
+ alt verified continuous delta
+ C-->>V: delta base V12 -> V15
+ V->>V: atomic apply
+ else gap / overflow / unavailable
+ C-->>V: safe reset or invalidate
+ V->>C: reopen fresh authorized view
+ else revoked or permission unknown
+ C-->>V: block and clear managed view
+ end
+ Note over V,C: apply/ack is not user seen
+```
+
+**D. Result、receipt、错误与恢复统一**：沿 C08 §3 已有 FailureCode（unauthenticated/forbidden/rate-limited/transient/cursor-invalid/contract-drift/inconsistent-page/invalid-data/cancelled/unsupported/budget-exceeded/conflict/stale-fence/store-error/integrity/untrusted/approval/compatibility/dependency/migration/busy/recovery），不是新的 wire enum。公开/模型返回 safe projection：resource unavailable 不区分隐藏不存在/拒绝，diagnosticRef 也需授权，不能返内部 exception、SQL、秘密/规则细节；quality=unknown/partial/pending 是已授权事实的质量，不是 Failure 被吞；协议失败按 Result 显式处理。transient/rate-limited 仅在操作本身可安全重试且预算许可时按 backoff，conflict/stale-fence/cursor-invalid 重新取当前 basis；approval 需要新的确切许可，unsupported/compatibility 不盲重试；integrity/untrusted/store-error/recovery 按原 owner 安全恢复，未知 commit 查 receipt 而非当 rollback。cancelled 不证明任何已发生副作用被取消。Receipt 分类固定：command committed/durable admission、read-unit commit/checkpoint、correction/activation/guard release、Perception processed/seen/delivery、Agent actual host acceptance、UI transport ack 等由各 owner 定义，不能跨类替代。客户端 render success 非业务成功、tool result 非独立验证、UI ack 非 seen；关闭或已读不清业务风险。所有敏感 handoff 同 §15 gate；已交付宿主历史不承诺召回。模型能力旁路仅被动记录，不参与这些命令/query/预算/decision。
+
+**联合验收扩展 XCON-21–30**（原 FR/P2/EP、CTX/PER/ED/PKG/EVO 的跨边界补充，非新发布门槛或独立任务）：
+| ID | 输入/步骤 | 预期及失败判据 |
+| --- | --- | --- |
+| XCON-21 | UI/Agent 伪造 caller/confirmed/owner/format/任意 handler | 固定 schema、实际 caller、独立允许集；拒绝旁路 |
+| XCON-22 | 确认预览后变更 digest/version/route/permission | 未提交新命令拒绝/refresh；不复用旧确认 |
+| XCON-23 | commit/accepted 后响应丢失，同 key+digest、异 digest、并发第二 requestId | 当前授权安全原 receipt/同 operation，异 digest conflict，单用确认不重复执行；过期未证重试不盲执行 |
+| XCON-24 | 取消/timeout、长操作 accepted 后实际失败、外部交付未知 | 独立状态与 owner receipts；不宣称 completed/rollback，未知恢复有证据 |
+| XCON-25 | 查询按隐藏字段排序、hidden bridge、未授权/不存在、partial | 不泄漏实体/数量/存在性，区分获准空集与 unknown |
+| XCON-26 | 分页间相关插入/改期、独立来源变化、cursor 篡改/并发/预算增大 | 仅可证相容继续；失效重取；总预算不可复制扩大 |
+| XCON-27 | register 与 baseline 中间新提交，wake 丢失 | 重新检查 durable cut/head，无 silent lost wake |
+| XCON-28 | 重复/错 base/gap/旧 stream/slow subscriber/无 push | 原子 apply 或安全 reset/poll，旧回调拒绝，不伪实时或吞正式 occurrence |
+| XCON-29 | cache/cursor/frame/receipt 及准备结果与撤权并发、重授权 | 每次当前权限、已知撤权后无新交付，旧句柄不复活 |
+| XCON-30 | UI ack/seen、Agent acceptance、校验 receipt、正常源更新同时发生 | 不互代、不清除新 dirty/风险、不自动模型唤醒；joint view basis 相容 |
+
+本轮 JS 手写抽象规则 11 个断言（同请求丢响应重试/异内容、旧预览、未验证确认、合法 page、换 query、旧基准、预算放大、delta base/gap、旧订阅、撤权后 receipt/cursor）均吻合手写预期。仅检验逻辑片段，不是实际源码、安全并发、DSH transport、SQLite、性能或独立验收结果；未运行仓库 tests 或 Mermaid 渲染、未创建工程文件/任务/依赖。
+
+**联合审查阶段小结（review candidate，不是 Theory Complete）**：§6.5.1–3 已覆盖主要正向变化链、纠偏/撤权/升级链和通用可信消费边界；统一口径是 owner 窄接口、scope/fence、actual dependency basis、typed receipt、safe quality、三类入口及可降级订阅。既有文档如 DD01 TrustedTransactionPort 行为列表与 §6.2.1 领域窄 port、DD09 的 ViewClient 与此处 subscription envelope 是同一行为的不同层级，不是竞争 API；优先实现满足合同的最小适用切片，不为每个示意 interface 创建类。未发现必须重开冻结 rc.2 或引入新核心域的证据。待用户确认这三轮收敛；允许在设计层继续下一阶段“工程迁移路径与建设顺序”，不等于软件设计最终确认、Task Ready 或扩大工程授权。TD03/04/05/06 有新增逻辑证据，真实 host/gate/DB/compatibility/independent tests、任务依赖与完整交接、最终资产收敛和 TD01–08 审查仍开放。下一阶段按实际 main tree/Issue/PR、已有 SIM03/04 oracle 与授权逐一核对；规划纵向可执行切片、兼容迁移/失败回退、公共平台最小真实接入与原任务复用，避免重做已验收成果或改写盲测，区分当前 Connected Perception 和第一大版本后续能力。
+
 ## 14. DD-01 数据内核与持久化详细设计（Reviewed / working baseline，2026-12-08）
 
 **DD-01–04 阶段审阅结论（2026-12-08）：** 用户明确表示“没有问题 上面以及前面的01-03的这些暂时没有看出问题”。据此记录四项详细设计已审阅、当前无异议，作为 DD-05 及后续联合设计的工作基线（Reviewed / working baseline），不再重复开启已审阅的架构讨论，除非出现跨域冲突、反例或工程证据。此状态保留用户“暂时”的限定，不等于最终冻结或 GOV-002 Theory Complete；不把 SQLite/驱动、Effect、TanStack DB、运行拓扑、最终 DDL/ABI/预算等待实证事项自动批准，也不将尚未执行的测试记为通过。现行产品范围、rc.2/C08、PER/CTX/T05/ED、Atlas、FR/P2/EP 与任务授权均不变。下一步 DD-05 Adapter Runtime；DD-10 联合审查再逐项复核 TD-01–08、接口一致性与工程交接条件。
