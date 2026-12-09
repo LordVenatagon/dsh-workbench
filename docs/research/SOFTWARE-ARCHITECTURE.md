@@ -105,7 +105,9 @@ main 已物理落位 contracts/worknerve/presentation/dsh-plugin 四个私有包
 | Binding / Host | [DD-07 · §20](../architecture/software/BINDING.md#dd-07) | 原生身份、关联、会话定位及活动 |
 | Integration / Evolution | [DD-08 · §21](../architecture/software/INTEGRATION-EVOLUTION.md#dd-08) | 企业资产、制品、知识反馈、Skill、模型观察 |
 | Presentation / Atlas | [DD-09 · §22](../architecture/software/WORKBENCH.md#dd-09) | 观察引擎、交互、前端状态、宿主融合 |
-| 跨模块契约 | [DD-10/J03 · §13.6.5](../architecture/software/STRUCTURE.md#dd-10 | 共享接口、跨域执行、权限与一致性 |
+| 跨模块契约 | [DD-10/J03 · §13.6.5](../architecture/software/STRUCTURE.md#dd-10) | 共享接口、跨域执行、权限与一致性 |
+| 工程迁移与建设 | [DD-11 / J04](../architecture/software/ENGINEERING.md#dd-11) | 骨架、工程依赖、并行与合流 |
+| 测试与交接 | [DD-12 / J05](../architecture/software/ENGINEERING.md#dd-12) | 独立预期、测试门槛、失败判据与交付证据 |
 
 ### 5. 决策状态与剩余联合确认
 
