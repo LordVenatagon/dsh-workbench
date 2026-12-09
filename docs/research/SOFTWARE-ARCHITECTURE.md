@@ -2859,6 +2859,100 @@ sequenceDiagram
 
 四类状态独立：资产渠道连接/可见性、制品安装与信任、个人来源认证与许可、实例运行健康及覆盖。安装不授权业务，目录刷新不激活代码，资产渠道断网不等同业务撤权，已知制品失信则阻断相应运行，源账号变化不能复用另一人的 checkpoint。启动先复核信任/身份/未完成 journal/guard，再恢复实例，合法独立实例可继续。成员 leaveSpace 先阻断对应 connection/instance 的消费，持久清理 journal 及引用，不删其他成员数据、不重用旧权限；重新加入需新核实。普通成员使用已验证资产不需要逐次 Agent 审查。
 
+
+#### 2.1 实际软件实现路径：原生 Agent + 专项工程工具 + 可执行工程（Proposed）
+
+2026-12-09，用户指出上一轮仅有职责和链路，未明确如何实施。本节补软件装配及完整操作样例，不重写 ED02/03/04/06/07 权威契约。基准 404399bd047deb45cd452d5da788bfbb64fd6770，实读 ED01 §4/6、ED02 §2–5、ED04 §2–5、ED03B、§4 DSH 原生证据、§13 包结构及当前 main package.json/src/tests。实际 main 只有 src/sim03/{adapter,connector,runtime}.ts、src/sim04/{rules,runtime}.ts 和对应测试，pnpm 12.18.0、Node ^24.16.0、TS 5.9.3、Ajv 8.18.0；并无下述正式 Skills/Tools/工程模板/runner 或 DSH 接入实现。原生 tool 注册、Skill 加载、可信 caller/确认、隔离工作区与浏览器、模型交付许可按实际支持 DSH 版本实证；原有上游固定源码仅作候选依据，非实际宿主测试。
+
+**首选实施形态**：复用 DSH 原生 Agent 的阅读/推理/代码生成，WorkNerve 插件提供三个 Markdown 专项 Skill（Inspector、Builder、Evolution）和窄 native tools；没有新的 AgentLoop、MCP server、通用工作流/低代码系统。Skill 是工程指导而非安全控制；可信 Integration/Evolution application 驱动已有 ED02 InspectionController、ED04 BuilderController、ED06 Manager、ED07 Controller；实际构建/验证 runner 可由可信本地命令入口和独立测试进程承接，不能仅依靠 Agent shell 退出码。Agent 生成独立企业代码工程，不写公共 WorkNerve 核心、审批/验收域、生产数据库。普通业务同步只加载已批准制品，不加载 Skill、不调用模型。优先固定模板+公共连接/SDK，缺失能力才生成必要代码；不引入第二 DSL。
+
+```text
+packages/dsh-plugin/
+  skills/{platform-inspector,adapter-builder,adapter-evolution}/SKILL.md
+  src/backend/engineering-tools.ts           # register and resolve trusted caller
+packages/worknerve/src/domains/integration/
+  application/{inspect,build,review,install,connect}.ts
+  ports/{observation,workspace,build-runner,validator}.ts
+packages/worknerve/src/domains/evolution/application/ # ED07 repair coordination
+packages/worknerve/src/infrastructure/      # trusted journal, bounded runner, observation adapters
+packages/adapter-sdk/                        # ED01 / ED03B production SDK (existing §13 boundary)
+```
+
+文件名示意，模板/Skill 可随可信工具发布，不提前建空目录或锁定实际宿主 manifest/slot；生产 SDK 的包名遵 §13，若实际命名不同以实现协调为准。工程创建工具以 ED01 §6 资产布局为模板，依赖版本由已验收 SDK/lock 固定；明确选择获准工作目录，不扫描其他仓库。工程目录不含隐藏 oracle、秘密和生产数据库；独立验证器与 fixture 由可信验收方控制。候选构建先 schema/lock/dependency/static review，再在经验证隔离且无企业凭据的环境中运行编译/自测/独立验证；仅隔离进程或 TS 类型不足以证明安全。缺隔离/真实身份/可信确认则禁止相应自动化，允许手工脱敏导入、人工核实与获准独立工程验证，不能假装通过。
+
+**工程操作与实际工具接缝**（以下 tool 名及 payload 为候选内部 DSH 注册接口，不是既有可执行命令或新 rc.2 wire）：
+
+| 工具候选 | Agent 提供的输入 | 可信执行及输出 |
+| --- | --- | --- |
+| worknerve_inspect_start | approvedTargetRef, requestedCapabilities | ED02 start：解析可信 permission/actor、批准来源、预算；返回 inspectionId/allowed actions |
+| worknerve_inspect_observe | inspectionId, actionId, selectedInputRef | ED02 execute：绑定已批准 tab/文档/HAR；仅本地受控观察，返回脱敏证据/限制；不返回秘密 |
+| worknerve_inspect_finish | inspectionId, candidateProfileRef | ED02 finish：校验精确引用、候选范围、未知和阻塞；返回 Profile/evidence/可交接能力 |
+| worknerve_build_start | profileRef, requestedCapabilities, approvedWorkspaceRef | ED04 start：固定 SDK/证据/复用资产、模板、独立工作区；返回 buildId/attemptId |
+| worknerve_build_candidate | buildId, exactSourceRef | 可信 build runner 执行固定受审脚本，产生实际日志、制品摘要、CandidateManifest；Agent 不自报 success |
+| worknerve_validate_candidate | buildId, candidateRef | 独立 validator 检查实际待发布字节、协议/HTTP/语义/Context/隔离；返回独立报告及安全诊断 |
+| worknerve_prepare_review | candidateRef, reportRef | 获准本地预览状态/流程含义、证据、能力/限制、依赖、精确摘要；待可信用户/维护者明确确认 |
+| worknerve_engineering_status | operationRef | 授权查询相应 ED02/04/06/07 checkpoint、诊断、可继续步骤；不触发新模型/真实请求 |
+| worknerve_feedback_propose | authorizedEvidenceRef, suspectedCategory, explanation | ED07 提交候选或返回 PER-002 等正确分流，不能自行修改/审批 |
+
+审批、安装、真实来源认证、启用、企业发布和外发均由可信明确操作及原 owner 执行，不把 Agent 工具参数中的 approved:true 或自然语言当许可。每个 tool 都由可信宿主取得 caller、当前权限和路由/保留限制，Agent 不能通过字符串选择其他主体、原始 URL、任意网络/命令或任意路径；调用允许范围和结果投影由控制器检查。会话里的模型不能获得 CDP 全局 endpoint、token、原始 HAR 或未经许可真实业务样本。具体宿主能否限制通用 shell/browser 工具权限须实证，不能仅限制 WorkNerve tool 就宣称整个 Agent 沙箱安全；无法限制时使用隔离工程工作区/手工导入等合法降级。
+
+**真正执行一次企业需求平台接入（完全合成，非真实企业）**。用户选择目标“显示本人获准进行中的需求、排期和测试部署”，不是“自动扫描公司所有系统”。初期只实现需求读取能力，后续独立接入部署，覆盖明确缺失。
+
+1. 用户创建或选择企业工程，批准指定平台及只读范围；Agent 先查是否已有适用公共/企业资产，有则先复用。无文档时，本地 Controller 绑定已选浏览器 tab，用户正常执行需求列表、详情和翻页；被动记录已获准页面与网络相关证据。Chrome CDP/HAR 只作观察入口；实际运行优先企业允许且验证过的直接 HTTP；否则已证明安全、可持续的浏览器读路径，均不可用则自动能力 blocked。
+2. 假设观察到 POST /api/requirements/query 返回 items/total（此路径及字段纯示例），页面显示记录 REQ-101、flow X、status 30、planEnd 2026-12-18，另一流程 L 同 status 30 显示开发完成。Controller 关联 UI 与请求，筛选并生成合成/获准结构样本；不因 POST 断言写、不因 GET 断言只读，明确验证 readSafety、业务允许、分页终止、身份和范围后才可登记 operationKey=requirements.list。证据不足则不能编入实际可执行列表。
+3. Inspector 生成 profiles/requirements.json（操作、参数/响应 schema、分页、认证模式、限制），semantics/requirements.json 的候选定义；集中询问：X 的 30 是待审核还是开发完成？planEnd 是需求计划还是实际完成时间？由获准业务人员对证据核实，未知不填默认值。模型只能提出解释，业务证据及核实决定适用条件。个人认证材料只交 Broker。
+4. Builder 根据固定 SDK 模板生成 adapter-definition.ts、connectors/requirements.ts、mappings/stage.ts、fixtures/、tests/、manifest、package/lock。Connector 调用 ED01 ReadPort.read(operationKey, approvedParams, signal)，解析页面/错误并返回 ReadPage；Mapper 通过 ED03B TS SDK 把 flow/status/planEnd 等获准输入变成标准候选。Runtime 负责 EntityRef/authority/evidence/Resolution/事件/提交，生成器不直接写 SQLite。下例只演示纯语义选择，非 rc.2 字段或可直接编译的 SDK ABI：
+
+```ts
+function meaning(flow: string, status: number):
+  "development-completed" | "waiting-code-review" | "unknown" {
+  if (status === 30 && flow === "L") return "development-completed";
+  if (status === 30 && flow === "X") return "waiting-code-review";
+  return "unknown";
+}
+```
+
+具体语义值由 ED03 Descriptor 决定，真实实现使用 Decision、evidenceRefs、inputRefs/outputRefs、groupKey、适用范围与未知/缺失策略。planEnd 只生成经核实的计划 TimeFact，不能凭未来日期或 stage 值生成实际完成证据。
+
+5. Agent 通过获准工程编辑能力修改文件；可信 runner 对精确源码/锁/SDK 进行编译/开发测试和打包，固定产物摘要。独立测试方另行提供预期：L/30 完成、X/30 待审核、未知流未知；跨账号/分页/业务错误 envelope/限流/撤权/恶意制品均有真实 harness 断言；不能以 Agent 编写的自测替代独立业务 oracle。实际构建命令以生成工程 package scripts 与受审锁定工具为准；候选 template 可提供 build/test/package 脚本，尚无现成 worknerve CLI。未验证的部署能力不进入 allowlist。
+6. 本地预览按能力展示已识别字段/语义、样本输入→预期输出、覆盖不足、核实项、独立报告、精确待批准 digest；获准维护者批准确切制品与能力，之后 ED06 安装、个人认证、启用及真实获准 baseline。未安装/未授权时预览不使用生产 Runtime。用户无需手工写 Connector 或 TypeScript；若无获准维护者，保持候选，仅允许原契约下的合法验证，不自动发布。
+7. Runtime 后续按 DD-05 以同一获准 operationKey/实际账号读取，C08 提交，DD-03/04/06 计算并展示；与 DSH 会话是否仍打开无关（实际后台生命周期需验证）。其他成员只安装已批准精确制品、配置自己的账号/范围；无共享私有业务缓存。新增部署平台重复最小能力接入或复用已批准公共 Adapter，不需要重新生成整个需求 Adapter。
+
+```mermaid
+sequenceDiagram
+ actor U as User / maintainer
+ participant A as DSH native Agent + Skills
+ participant C as Trusted engineering tools
+ participant P as Approved local observation
+ participant W as Enterprise workspace
+ participant V as Independent runner / reviewer
+ participant R as ED06 / Runtime
+ U->>A: Connect requirement platform
+ A->>C: Start inspection with approved target
+ U->>P: Normal list / detail / page actions
+ C->>P: Scoped observation
+ P-->>C: Local evidence
+ C-->>A: Authorized sanitized evidence
+ A->>C: Candidate profile and questions
+ U->>C: Verify semantic claims
+ A->>C: Initialize build from exact SDK/profile
+ A->>W: Write Connector / TS Mapper / tests
+ C->>W: Build fixed candidate
+ W-->>C: Artifact digest and dev evidence
+ C->>V: Validate exact artifact (independent oracle)
+ V-->>C: Verified report or limited failure diagnostics
+ C-->>U: Exact review / capability preview
+ U->>C: Trusted approval (if authorized)
+ C->>R: Install / separately authenticate / enable
+ R-->>U: Authorized baseline and coverage
+```
+
+**进度与中断**：不另外建立通用 workflow 状态机。ED02 InspectionResult/ED04 BuildStatus/ED06 lifecycle journal/ED07 case 各自为权威；复用 DD-01 owner persistence/command receipt，增加必要的工程会话关联索引（principal/workspace、sessionKey if proven、operationRef、ownerKind、checkpointRef、artifactRef；无会话内容/秘密）。每项动作保存合法输入 digest/attemptId/结果及 safe receipt；重启从 owner checkpoint 重新核验许可/精确输入，不能自动重新调用模型、重放读请求、执行构建或批准。暂停期间不阻塞已有合法 Runtime。用户在原 DSH 会话或受控本地入口查看当前进度、恢复/取消，实际会话导航及后台生命周期遵 DD-07。取消关闭新操作，迟到结果拒绝；未知外部效果查 receipt，不盲重跑。Skill 的自然语言进度不作为工作状态。
+
+**后续纠偏实际做法**：Workbench 对某对象反馈→可信提取 rule/digest/group/authorized evidence→ED07 case。疑似错误只候选；核实错误后 C08 guard 隔离。Evolution Skill 获取精确旧工程及允许的报告/证据，修改最小 Descriptor/TS Rule/公开回归样本，重复可信构建与独立验证，生成新精确制品；原维护者批准后成员升级，C08 按 group 纠偏并触发 Reactive 重算。没有长期自动 Agent 或模型每次分析；企业审批和个人策略确认分开。同一个 UI/会话可展示结果而不能共用权限。无法重取或保留合法原证据则维持 unknown/隔离，不推造历史。
+
+**首个工程纵切片（候选，非新授权）**：先复核已存在 #9 SDK 和 SIM03/04 代码及正式目标包布局，不另造相同 SDK。第一纵切片为固定合成平台→获准证据导入→模板生成一项真实 HTTP 读取能力→精确构建→独立 oracle→制品安装→个人 baseline→Context/Workbench 输出；先通过 #10/#11 及依赖的相关验收，再接真实 DSH tool/Skill 和允许的企业观察途径（按 EP 实证条件），复用 #12 实现同一工程一处规则修订及 C08 恢复。独立测试不依赖 DSH；实际宿主 caller、权限/隔离/凭据/模型路由、Skill 加载及 native tool API、Chrome/CDP 版本、构建/签名/审批及 UI 需单独实证。未执行任何代码、构建、真实企业访问、独立 Agent 或渲染；本节的路径和工具命名均为建议，未确认、未派发，不改 T05/T06 状态。真正完成判据是实际生成新 Adapter 并独立通过端到端测试，不是手写固定 fixture Adapter 或展示一段 Agent 对话。
+
 ### 3. 企业知识和个人策略的交互及反馈分流
 
 ```mermaid
