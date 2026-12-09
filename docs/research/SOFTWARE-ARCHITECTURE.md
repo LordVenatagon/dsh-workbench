@@ -2766,3 +2766,163 @@ packages/worknerve/src/infrastructure/persistence/ # binding and observation rep
 合成 REQ-050 及整改任务 T-7：用户从需求工作台显式关联 DSH 会话 S1 到 T-7 并设当前主目标，另一会话 S2 同样可绑定 T-7；S1 另有 T-8 辅助/未来目标。Turn A 启动后捕获 T-7 scope；用户切未来 T-8；迟到工具操作 K1 仍归 A/T-7，下一 Turn B 才读 T-8。用户在原任务详情查看真实 Agent 执行完成及 K1；CI K2 通过但 SHA 不同，K1 验证仍 unknown、企业任务未完成。若 12-18→20 真实改期影响 A，ContextChangeIndex 只标 dirty，在合法下一步骤重取最小范围，不主动唤醒。A 权限撤销时阻断未交付结果及旧活动视图，不停止/重写宿主；S2 独立依实际许可。Workstation UI 跳原生会话及反向定位，打开不执行。fork 不继承有效绑定或旧 occurrence。此为设计样例而非实测。
 
 复用 CTX-06 已有验收与 #23–26 工程候选（任务实际状态以 Issue，未重新核验或修改）；B14–18 导航、CTX-01C 绑定/归因、CTX-02/03 durable prefix/filtered coverage/fork/child/Todo、CTX-04 actual destination/dirty/revoke、CTX-05 exact version/证据及组合 X01–05、FR/P2。重点独立反例：同名跨 workspace session、同时绑定重试、确认后权限收紧、A→B 切换迟到结果、缺 turn start、fork inherited log、crash provisional tail/seq conflict、snapshot-follow race、slow observer、native blocked vs user pending、后台 job admission、K1/K2 mismatch、旧 payload 已准备未交付、导航 A/B 竞态及开历史无执行副作用。H1/H2 实证用获准真实 DSH 两测试会话及 native child，固定独立预期并记录版本、能力、anchor、durability、route/retention、权限、失败/未支持；不得访问未授权历史或企业真实数据。具体 ABI、组件/slot、可靠宿主 capability、收敛 SQL DDL 与性能尚未实证；本轮静态审查与详细设计，无实际代码/CI/宿主测试、未改工程任务或授权。DD-07 Proposed，下一步 DD-08 Integration & Evolution（T05/T06 资产治理、反馈分流及局部知识纠偏）。
+
+
+## 21. DD-08 Integration & Evolution 软件详细设计（Proposed，2026-12-09）
+
+基准 2bec324a83117c2c9403a659559d0ff68f5785bc；承接 §13 纵向模块化、DD-01–04 工作基线、DD-05/06/07 候选。实读 [T05 A04–09 及 §5 工程设计](../INTEGRATION-LIFECYCLE.md)、[T06 E01–04](../INTELLIGENT-EVOLUTION.md)、[ED06](../adapter/ED-06-PACKAGE-AND-LIFECYCLE.md)、[ED07](../adapter/ED-07-FEEDBACK-AND-EVOLUTION.md)、[C08 §5](../adapter/T02-INTEGRATION-CONTRACT.md)、DD-06 §2.1。T05/T06 逻辑方向已审阅而正式 T-DoD Open；本轮解决这些契约在统一软件结构中的承接，不重开 T02，不冻结 DD-05/06/07，不新增协议、工程权限、任务、发布门槛。TD-02/03/04/05/06/07/08 部分软件设计证据，仍待审查。
+
+### 1. 责任平面和代码归属
+
+```mermaid
+flowchart TD
+ subgraph E[Enterprise maintainer: independent adapter project]
+ K[Platform profile / semantic descriptor / mapping rules]
+ B[Inspector / Builder / Evolution skill]
+ V[Independent validation / authorized approval]
+ P[Immutable reviewed artifact / release record]
+ B --> K --> V --> P
+ end
+ subgraph W[Member local WorkNerve: trusted runtime]
+ I[Integration use cases / Catalog / ED06 Manager]
+ A[Authorization / credential broker]
+ R[ED05 Adapter Runtime]
+ D[Data Kernel / C08 commit]
+ X[Reactive Kernel / authorized Context]
+ F[ED07 Feedback / impact routing]
+ G[KnowledgeGuard / precise correction]
+ U[Perception / Atlas / DSH Binding]
+ I --> A --> R --> D --> X --> U
+ U --> F
+ R --> F
+ F --> G
+ G --> I
+ G --> D
+ G --> X
+ end
+ P --> I
+ F -. approved minimal export .-> B
+```
+
+图为运行协作关系，不是 import DAG。企业制品知识由 ED02/03/04/06/07 管理，源事实由 C08 管理，个人 Profile 由 PER-002 管理，Scope 由 Binding 管理；不存在第二知识权威或通用记忆系统。企业业务知识是 Platform Profile、Semantic Descriptor、Mapping Rules、approved applicability/authority 的精确组合，Semantic Registry 仅索引已经批准的资产；真实角色/责任/流程实例为当前授权事实，不固化在企业共享制品中。系统级 Adapter 及系统工程资产后续 V1 任务工作台承接，第二宿主后置 V2。企业维护工程示意 platforms/、semantics/、connectors/、mappings/、fixtures/、tests/、manifest；实际格式遵 ED06，不把此示意作为新制品契约。公共运行内核不 import 私有企业工程，不为每名员工复制规则或运行 Builder。
+
+```text
+packages/worknerve/src/domains/
+  integration/
+    domain/                 # asset space, exact release/installation/instance lifecycle
+    application/            # catalog, inspect/install, connect, enable, upgrade, leave
+    ports/                  # trusted catalog channel, credential ref, artifact staging
+  adapter/                  # DD-05 execution, shared semantic registry
+  evolution/
+    domain/                 # ED07 cases, classification, correction plan
+    application/            # triage, impact preview, prepare export, verification
+    ports/                  # approved evidence, validation, release and guard commands
+  perception/               # DD-06 / PER-002 only personal profile authority
+  binding/                  # DD-07 only binding / actual host activity
+packages/worknerve/src/kernels/   # existing §13 Data / Authorization / Reactive boundaries
+packages/worknerve/src/infrastructure/
+  asset-channels/           # trusted Git/registry/offline implementation
+  persistence/              # owner repositories, common transaction
+  credentials/              # trusted host/OS implementation
+packages/dsh-plugin/        # trusted user confirmation, native interaction
+```
+
+路径是职责示意，以 §13 实际包组织为准，非强制新包或空目录。若既有 adapter/control 已承接 Integration，保留同一 owner；Evolution 仅窄用例组织和 ED07 实现，非独立后台模型、审批平台或第二 Feedback 服务。domain 纯 TS，application 注入窄端口，可信 composition 绑定 ED06 Manager、ED07 Controller、现有 Authorization/Broker、KnowledgeGuard 和 C08 owner transaction；不以循环 import 实现图中的反馈。企业扩展只依赖 SDK/Protocol，不访问本地 DB、凭据、审批、模型路由或原始 Context。最小部署仍单可信 owner，实际 DSH isolation 与 credential capability 须实证。
+
+### 2. 首次接入及成员使用路径
+
+优先已有已批准公共/企业制品；未知平台才由获准维护者触发 ED02/04 Inspector/Builder，输出候选、独立 oracle、人工核实、不可变制品。没有可验证语义则 unknown/不支持，不猜测。沿 T05 §5.2 已有 GitLab 私有目录+Generic Packages 参考路径或 ED06 精确 locator/离线包，不强制 GitLab、不默认互联网安装、无中心服务。复用仓库已核实的官方产品对照：GitLab repository files/raw 支持精确 ref，Generic Packages 以 project/package/version/file 定位；GitHub Packages 资产许可可能独立于业务许可；ED06 pnpm deploy 仅候选构建方式，实际封闭依赖和签名/等价信任仍验。此轮复核已归档证据，不声称重新验证现行外部服务版本。
+
+```mermaid
+sequenceDiagram
+ actor U as Member
+ participant I as Integration application
+ participant C as Trusted catalog / staging
+ participant M as ED06 Manager
+ participant A as Authorization / Broker
+ participant R as Runtime
+ participant X as Context / Perception
+ U->>I: Register approved asset locator / refresh
+ I->>C: Current asset permission and pinned revision
+ C-->>I: Authorized exact artifact candidates
+ U->>I: Select exact digest and confirm installation
+ I->>M: Inspect / install verified immutable package
+ M-->>I: Installation ref (not enabled)
+ U->>I: Configure personal source / credential slot
+ I->>A: Verify actual source identity and scope
+ A-->>I: Binding / partition / epoch
+ I->>M: Configure and enable with current trust
+ M->>R: Authorized baseline with new generation
+ R->>X: Commit covered source facts / authorized projection
+ X-->>U: Initial legal view + coverage / limitations
+```
+
+四类状态独立：资产渠道连接/可见性、制品安装与信任、个人来源认证与许可、实例运行健康及覆盖。安装不授权业务，目录刷新不激活代码，资产渠道断网不等同业务撤权，已知制品失信则阻断相应运行，源账号变化不能复用另一人的 checkpoint。启动先复核信任/身份/未完成 journal/guard，再恢复实例，合法独立实例可继续。成员 leaveSpace 先阻断对应 connection/instance 的消费，持久清理 journal 及引用，不删其他成员数据、不重用旧权限；重新加入需新核实。普通成员使用已验证资产不需要逐次 Agent 审查。
+
+### 3. 企业知识和个人策略的交互及反馈分流
+
+```mermaid
+flowchart TD
+ I[User expression / Runtime diagnostic / Agent observation] --> T[Typed feedback classification with evidence]
+ T --> B[Normal source fact change: DD-05/C08]
+ T --> R[Operational error: ED05/06 recovery]
+ T --> S[Possible semantic or capability issue: ED07 case]
+ T --> P[Personal intent: PER-002 proposal / preview]
+ B --> X[Reactive / Context]
+ R --> X
+ S --> E[Authorized evidence verification / impact plan]
+ E --> A[Independent validation / maintainer approval / exact release]
+ A --> G[C08 guard / correction / runtime verification]
+ G --> X
+ P --> U[Exact trusted confirmation / Profile CAS]
+ U --> X
+```
+
+应用分流不是模型输出的权限；可用确定性 diagnostic/category、用户明确操作或受限结构化模型候选；未知/歧义保留待核实，不强制每条信号调用模型。一个表达可拆多候选，不能把个人确认当企业修订批准。真实来源变更走 DD-05/C08，401/403/429/断连走既有恢复与权限核实，疑似状态映射错误/结构漂移走 ED07，个人提醒偏好走 DD-06/PER-002。未核实反馈不隔离；已确定校验失败或获准核实错误才触发 guard。不能从本地用户意见反写源正式事实。个人规则预览沿 DD-06 §2.1 的授权 basis/精确候选 digest/expectedVersion/expiry/可信确认；模型不能编造匹配数量，企业知识修订不重置 Profile。允许直接明确的个人对象操作，不新增统一审批步骤。正常业务发生变化按已确认规则自动计算。
+
+### 4. 接口与本地事务承接
+
+复用 T05 CatalogProvider/CatalogService/IdentityBindingService、ED06 AdapterManager、ED07 FeedbackController、C08 guard/correction 契约，不重新声明公开协议。以下为可信应用用例的调用组织示意（非新公共 ABI）：
+
+| 用例 | 复用 owner/port | 必须保证 |
+| --- | --- | --- |
+| resolveInstall / installSelected | CatalogService.resolve + ED06 inspect/install | 当前资产许可、pinned locator、exact digest、独立信任及安装确认；下载/解包限额；无脚本、无动态依赖 |
+| configure / enable | IdentityBindingService.verify + Manager | 真实账号与 scope、当前 epoch/generation/trust，baseline 不使用异账号水位 |
+| proposeFeedback / triage | ED07 submit/triage | caller/partition/evidence 当前授权、exact request receipt；不更改正式事实、不自动发送 |
+| previewExport / confirmExport | T05 §5.6 | 当前目的地政策、允许字段、digest、caller、expiry 与 fence 绑定；默认获准本地报告或人工提交 |
+| planImpact / submitRevision / verify | ED07 Controller + independent Validator | 精确 group/descriptor/digest、evidence basis、预先定义 oracle、获准维护者批准；不自动发布 |
+| upgrade / correct / verify affected groups | ED06 Manager + C08 Coordinator | generation / guardVersion / epoch / base revision CAS，已知错误不可回滚，恢复只解禁已验证范围 |
+
+私有存储复用 T05 §5.4 asset_space_connection/account_binding/auth_partition/catalog_cache、ED06 installation/adapter_instance/lifecycle_journal、ED07 FeedbackCase/Revision/ImpactPlan/verification receipt、C08 KnowledgeGuard/correction receipt、DD-01 command receipt/lineage/commit journal；仅对新增应用引用或索引作必要物理调整。预览引用及审批/导出 receipt 保留精确 digest、适用版本、主体/目的地、当前 policy/fence、有效期、状态；无授权不显示证据引用存在性或生成可转移文件。网络/模型/下载/验证均在事务外，可信短事务核验 fence、版本、receipt、合法状态转换并提交；同请求同 digest 返回已存安全 receipt，异 digest 拒绝，unknown commit 查 receipt。外部发送未知不能盲重试，手动提交不代表远端已接收。候选/报告仅保留获准必要字段，跨成员汇总不反查个人原始业务数据、偏好、日志或对话。系统不新增遥测、自动历史扫描或对外发送默认权限。
+
+### 5. 精确知识修订、升级及失败恢复
+
+```mermaid
+sequenceDiagram
+ participant F as ED07 feedback / review
+ participant G as C08 guard coordinator
+ participant M as ED06 Manager
+ participant R as Runtime correction
+ participant D as Data transaction
+ participant X as Reactive / Context
+ F->>G: Verified invalid group + exact evidence
+ G->>G: Fence invalidate / quarantine
+ G->>X: Block affected reads / delivery; cancel stale basis
+ F->>M: Independently verified and approved D2
+ M->>R: Activate exact D2 / new generation
+ R->>D: Correct authorized source evidence with CAS
+ D-->>G: Atomic correction receipt + lineage
+ alt same current basis and independent output verified
+ G->>X: Release verified groups / rebuild lawful projection
+ else failed / conflicting / revoked / missing evidence
+ G->>X: Retain unknown / quarantine; reopen case
+ end
+```
+
+guard clear/quarantined/correcting/verified 遵 C08 §5；图不是第二状态机。确认错误先可信线性化阻断旧读/提交/待发送结果，持久化失败继续 fail closed；未确认候选不能成为 guard。升级是制品切换，纠偏是数据解释更新，两者不可互代。新制品启动不等于修复；可信纠偏在隔离下提交并保留 lineage/receipt，验证同一 current basis、合法授权、受影响依赖完整后 CAS 解禁。其他合法组继续，不以实例级 generation 批量否定历史；旧缓存句柄不能直接复用。业务事实新变化与重解释分开，纠偏不推进父采集水位、不覆盖更新来源事实；无法证明安全连续则重取当前授权 snapshot，不补发内部隔离 delta。可用旧版独立正确组须当前受信、兼容、权限通过；不得回滚已知错误或已撤销许可。成员 U 修复不代表 V 修复；离线/未升级不能承诺即时接收知识撤销。共享发布只传播资产/批准记录，不共享数据缓存或个人规则。
+
+### 6. 贯穿实例与独立验收
+
+复用 T06 E04 固定输入/权限/时钟：同企业 L/X/Y/Z 的 status=30 分别为已核实开发阶段完成、待代码审核、待测试验证、未知；D1 错将全部视为完成，用户反馈先候选，核实错误后隔离受影响组，L 仍可验证则继续。D2 独立回放、维护者批准、成员 U 安装并实际纠偏，V 未升级不算修复。U 同时明确只记录系统 A 成功部署、保留失败提醒，经 DD-06 预览确认 P2，仅本人变化。真实日期 12-18→12-20 有独立同语义源前后证据才恰一次 business change；修订不造虚假完成/退回；无证据 unknown。验收复用 T05 J01–08/KF、ED06 PKG-01–14、ED07 EVO-01–14、PER-002/P06、CTX X03/X05、FR/P2/EP；不造新的验收编号。独立 oracle 覆盖跨用户目录/账号/反馈隔离、恶意制品与路径、首次安装无授权、401/429 与语义漂移分流、未确认反馈无隔离、精确预览变化/过期拒绝、确认后撤权、同源值跨流程、真实事件与修订并发、升级/解禁各崩溃窗口、未知发送、D2 失败回滚限制、V 离线、模型不可用正常业务继续。依原 #10/#11/#12/#13/#14 及相关候选的实际授权和依赖；未创建或修改任务。真实宿主身份/秘密库/隔离、真实企业目录版本与信任、独立测试、实际 UI 及性能待验证。
+
+本轮 DD-08 Proposed，仅归档于现有软件架构研究入口。未运行代码、独立 Agent 或 Mermaid 渲染，未改领域契约、工程范围或源代码；未声称 T05/T06 Theory Complete。下一步 DD-09 Experience & Workbench Integration（Atlas 4.5.6 基线、DSH 原生装配、实际查询/订阅/渲染/交互与接入、配置、预览、诊断入口），之后统一软件架构跨领域契约与端到端验收审查；后续任务工作台只验证结构接缝，不提前开发。
