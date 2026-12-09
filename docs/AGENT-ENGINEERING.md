@@ -43,7 +43,7 @@ AGENTS.md 保持必要约束与知识入口，不重复大段规范；长期知�
 - Platform & Adapter Engineering：授权探查、业务语义、契约、兼容及独立验证；当前真实企业访问限制不变。
 - Workbench Lifecycle：需求、任务、会话、会话内子任务与证据的关联及验证，不假设固定层级树。
 
-以上不是立即创建三个 Skills 的授权。研发 Agent 的 Skills 与产品面向企业的 Builder/Evolution Skills 属于不同职责，不得混用授权、资产或数据。
+以上不是立即创建三个 Skills 的授权。研发 Agent 的 Skills 与产品面向企业的 Builder/Evolution Skills 属于不同职责，不得混用授权、资产或数据。 产品 Skill 的新增、拆分、采纳及退役遵循 [DD-08 §2.4 SKL-001](research/SOFTWARE-ARCHITECTURE.md#24-skl-001--产品-skill-新增与演进规范)，本指南不重复定义产品规则。
 
 ## 5. 工程执行与真实反馈
 
