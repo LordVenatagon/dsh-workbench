@@ -13,7 +13,9 @@
 
 源码研究及综合候选统一维护于 [正式软件架构研究](research/SOFTWARE-ARCHITECTURE.md)，研究证据不等于已确认架构。
 
-## 建议目录（须先审计真实仓库）
+## 历史建议目录（须先审计真实仓库）
+
+以下目录为初始迁移候选，保留追溯；正式软件目标结构以 [J06](research/SOFTWARE-ARCHITECTURE.md#j06) 引用的 §13/J04 B.1 为当前审阅入口。M0/M1 尚未授权，既有切片及 #10 独立域继续保护。
 - packages/protocol: Schema、语义注册、兼容、协议测试
 - packages/adapter-sdk: 标准接口、合规测试、企业扩展
 - packages/adapter-runtime: 同步、采集策略、授权、事务、诊断；控制平面、关系解析按需要在现有模块内先实现，边界验证后再决定拆包
@@ -29,7 +31,7 @@
 
 ## Agent 工程能力与迁移
 
-遵循 [Agent Engineering Guide](AGENT-ENGINEERING.md)：先审计已有工程与宿主实际能力，再做最小必要增量；原生浏览器、工作树、子 Agent、审查等能力按可用性选用，不默认安装重复工具。项目自动化测试与 Agent 临时操作是不同职责，原 P2、G、FR 验收不变。长期 Harness 优化应作为独立授权任务，不能阻塞或扩大现有 CODEX-TASK-01；项目研发 Skills 与面向产品的 Builder/Evolution Skills 不混用。真实 GitHub 研发数据可作为后续授权的感知验证场景，不替代独立模拟 oracle 或真实企业发布验收。
+遵循 [Agent Engineering Guide](AGENT-ENGINEERING.md)：先审计已有工程与宿主实际能力，再做最小必要增量；原生浏览器、工作树、子 Agent、审查等能力按可用性选用，不默认安装重复工具。项目自动化测试与 Agent 临时操作是不同职责，原 P2、G、FR 验收不变。长期 Harness 优化应作为独立授权任务，不能阻塞或扩大当前已获准任务（CODEX-TASK-01 为已验收历史规格）；项目研发 Skills 与面向产品的 Builder/Evolution Skills 不混用。真实 GitHub 研发数据可作为后续授权的感知验证场景，不替代独立模拟 oracle 或真实企业发布验收。
 
 ## 回归命令（从各参考目录运行）
 - reference/P2.1: `node --test tests/domain.test.mjs`
