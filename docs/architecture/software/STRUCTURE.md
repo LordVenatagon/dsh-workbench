@@ -245,6 +245,22 @@ M0 基线保护后，先获独立授权完成影响正式选型的验证再锁�
 
 历史资料：原 Effect-first 选型对照及实验建议已由现行技术基线、H1–5 和 DD03 运行机制承接。原完整段落、图源、示例及依据见[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/STRUCTURE.md#核心选型反向审查复用运行机制不自研通用框架2026-12-08历史-effect-first-研究候选)；不作为当前并行实施方案。
 
+**保留仍适用的内部运行机制候选图（Final Readiness 核对，2026-12-09）。** 下图原样取自 806401e：只表达 Effect 内部资源编排、纯规则、持久 journal、受信 basis/CAS 和可选计算复用；Cordis/Host bridge 为生命周期与受信宿主接缝，不表示进程内拓扑优先，也不表示 Effect 已采用。具体拓扑以 J02-G、SQLite 与现行 §12、共享权限/事务以 J03 为准；F1 及 H1/H3/H5 仍须确认或实证。TanStack IVM/Rust 不预装。
+
+```mermaid
+flowchart TD
+ D[DSH Cordis owner] --> B[Host bridge / Promise facade]
+ B --> M[WorkNerve Effect ManagedRuntime candidate]
+ M --> O[Scoped synchronization / subscription / timer]
+ O --> Q[Effect queue / stream / schedule / cancellation]
+ O --> P[Pure TS domain rules and dependency evaluation]
+ P --> J[Trusted transaction / durable change journal]
+ J --> A[Authorized basis / recompute / CAS]
+ A --> S[Authorized Context / Perception delivery]
+ P -.optional pure projection.-> T[TanStack IVM / future Rust]
+ D -.revoke and dispose.-> M
+```
+
 ## 13. 软件结构联合收敛（SW-02/03/04/05，Accepted direction / detailed design Open，2026-12-08）
 
 用户审阅 §13.6 两套详细架构图和调用链后回复“这个没有问题”，确认采用 **方案 B：纵向领域模块化 + 共享核心与运行机制 + 独立契约及开放能力 + DSH 原生装配**。本节以 B 为现行软件组织方向；A 横向 core/runtime 分包候选退出首选，历史完整证据见 [横向 A 与纵向 B 的完整对照、原 A 的文件树和图](https://github.com/LordVenatagon/dsh-worknerve/blob/fd55af15efbd8be408dc892982ecbad429280442/docs/research/SOFTWARE-ARCHITECTURE.md#6-横向分层与纵向领域模块化的对照方案-abproposed)。保留原运行拓扑、纵向调用与安全边界，具体进程/数据库/Effect/TanStack 及版本仍依 §12 H1–H5 和后续设计决定。用户确认不代表 Theory Complete、Task Ready 或新工程授权。

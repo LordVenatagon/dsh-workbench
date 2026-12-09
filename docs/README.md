@@ -67,7 +67,23 @@
 
 **当前工程事实。** main 已建立四个私有 workspace 包、六域四内核与前后端独立源码入口；SDK/执行器/平台目录尚未激活。旧 SIM03/04 已迁出默认构建；原环境通过 [固定 checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023) 复现。目标 Node26、pnpm12.27.0、TypeScript7.0.2 为待实测配置；新 lock 未生成，Nx/Syncpack、完整 M1、真实 DSH、企业及生产验收仍开放。原有限结构 smoke 4/4 的证据与限制见[主线结构迁移记录](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/README.md#5-仓库资产与证据维护)，不是目标版本或独立验收通过。#10/PR21 独立；PR27 未合并。
 
-**历史分支与重复资产治理（Final Readiness，2026-12-09）。** 对初始 `c73547aceadbed59e019b9c476e2af447e558a54` 的 11 个非 main 分支逐项 compare：`codex/sim05` ahead 6、`governance/multi-contributor-foundation` ahead 16，保护 #10/PR21 与 PR27；`codex/pages-atlas-4.5.6`、`codex/sim04`、`codex/worknerve-brand-migration`、`codex/worknerve-pages`、`engineering/repository-structure`、`engineering/sim03-http`、`fix/pages-full-motion-demo`、`governance/self-hosting-bootstrap`、`import/engineering-transition-1.0` 全部 ahead 0（删除前须复核最新 SHA、工作流/复现依赖及无新成果）。本轮连接不支持删除 ref，未删除。16 组重复 Git blob 位于历史验证的自包含副本、原件或对照图片，不能仅以字节相同删除；ZIP 内容及独立复现依赖尚未完整核对，未清理归档。三个仅 README 的 Adapter 目录具有明确准入职责，不是空包，不创建竞争 SDK。仓库管理设置及私密报告尚未变更，许可证仍待确认；贡献/安全文档不代表正式发布。
+**历史分支与重复资产治理（Final Readiness，2026-12-09）。** 对初始 `c73547aceadbed59e019b9c476e2af447e558a54` 的 11 个非 main 分支逐项 compare，以下九个 ahead 0；本轮对 `396d1a750f79b0deba961c080fe9da138710de68` 回读全部分支头一致。当前唯一工作流 Pages 仅监听 main；正式接手与历史 SIM03/04 复现使用固定 commit，旧报告分支名是历史定位，旧 SIM03 workflow 仅在历史 checkout。检查 18 个主要导航、工程、报告、辅助脚本及 workflow 文本，未发现要求这些旧 ref 继续存在的现行执行入口。删除时仍以实际最新 SHA/权限、未合并 PR 与当前工作区复核为准；本轮连接无删除 ref 权限接口，未删除。
+
+| 归档分支候选 | 固定 HEAD（删除前须与实际一致） |
+| --- | --- |
+| `codex/pages-atlas-4.5.6` | [77fa6f4](https://github.com/LordVenatagon/dsh-worknerve/commit/77fa6f4549994160591cc6b8a8e35e0b24f4314c) |
+| `codex/sim04` | [19d9db5](https://github.com/LordVenatagon/dsh-worknerve/commit/19d9db5bccbda4b47815f065ba8f08fe31f66890) |
+| `codex/worknerve-brand-migration` | [0dafedc](https://github.com/LordVenatagon/dsh-worknerve/commit/0dafedcd75e4fc72fad991d16d0ff7419c249816) |
+| `codex/worknerve-pages` | [7169496](https://github.com/LordVenatagon/dsh-worknerve/commit/716949653ce6bdd1fc3130a30c8a2353ed40abbe) |
+| `engineering/repository-structure` | [e8a7912](https://github.com/LordVenatagon/dsh-worknerve/commit/e8a7912b7d6c3b45e261be5c112b07e40ad69eb5) |
+| `engineering/sim03-http` | [40ea9e1](https://github.com/LordVenatagon/dsh-worknerve/commit/40ea9e10671f8540eb92eec36f5c989b6b56e089) |
+| `fix/pages-full-motion-demo` | [7326726](https://github.com/LordVenatagon/dsh-worknerve/commit/732672619dce87cba6becab8b13e96861459a96c) |
+| `governance/self-hosting-bootstrap` | [89a0f0c](https://github.com/LordVenatagon/dsh-worknerve/commit/89a0f0cf8f43552f948808bbc4da02b9857dc150) |
+| `import/engineering-transition-1.0` | [4791e4b](https://github.com/LordVenatagon/dsh-worknerve/commit/4791e4b9f9fb41379c9c772144ef841d9395079c) |
+
+保护 main、`codex/sim05`（6 个独有提交，PR21/#10）和 `governance/multi-contributor-foundation`（16 个独有提交，PR27），不删除、不重置、不合并。历史复现通过固定 SHA，不依赖保留分支。
+
+**归档保留判定。** 八个 ZIP（5,118,824 bytes）逐一读取中央目录，共 173 条目录项，并与最初导入 `4791e4b9f9fb41379c9c772144ef841d9395079c` 的 Git blob SHA 比对，8/8 一致。P2.0 与早期 S1 RC01/S2 SIM01 等包含独立历史资产；P2.1 ZIP 与展开的 reference 存在版本差异（如 README/verify_r01 大小）。根 evidence/p21.tap、s1.txt、sim02.txt 与 reference 各自对应报告 3/3 字节标识与文本均不同（LF 规范化后仍不同），不能当作重复副本删除。先前发现的 16 组相同 blob 属于自包含验证副本、原件或对照图片。保留原始归档、独立复现及验证身份，不接入主线默认构建。中央目录可读且 Git 对象原样，不等于已逐条解压、CRC/清单验签或重跑历史测试；实际复现仍按各固定版本。三个仅 README 的 Adapter 目录具有明确准入职责，不是空包，不创建竞争 SDK。仓库管理设置及私密报告尚未变更，许可证仍待确认；贡献/安全文档不代表正式发布.
 
 **完整性。** 历史校验清单按各自固定版本和字节验证，不把旧清单当当前全仓校验。原根清单已移除，见 [69a699ee](https://github.com/LordVenatagon/dsh-worknerve/blob/69a699ee4058cad4dc7f06c4e9936e6ea65de06c/SHA256SUMS.txt)；原始交接清单见 [4791e4b](https://github.com/LordVenatagon/dsh-worknerve/blob/4791e4b9f9fb41379c9c772144ef841d9395079c/docs/engineering-transition-1.0.SHA256SUMS.txt)。冻结 Atlas、S1、SIM02 各自独立，唯一 canonical Schema 仍为 S1 rc.2。实际发布时生成并验证新发布清单。
 

@@ -151,5 +151,18 @@ H/DP 只阻断受影响的真实能力，不应阻断已获授权且不依赖它
 
 **Final Repository & Engineering Readiness 静态核查（2026-12-09）**：起点 `c73547aceadbed59e019b9c476e2af447e558a54`，迁移与开源基础提交 `526daed2931f9508cec350126287d71aa93a6fb3` / `add26e7d32ec58f4f8f1d3e0e9e6305d192206ac`。J06 已迁至正式架构目录；八个软件设计卷的 98 个 Mermaid 图源逐块原样对照，DD01–12 显式 ID 均在，原路径保留 205 个兼容锚点。对 add26e7 的 17 个导航/设计/贡献/安全 Markdown 文件静态核验 513 个本地目标、其中 233 个可在同一批解析标题/显式锚点的 fragment，无缺失；另 16 个 Adapter/契约/交接历史与现行 Markdown 文件的 249 个相对目标无缺失。此前 14 个领域/路线相关文件的相对目标检查亦无缺失。上述是限定正则、Git tree、GitHub 风格标题近似解析的静态证据，不等于浏览器跳转、所有相对/外部链接、Mermaid 渲染或独立 Agent 验收；历史图全覆盖尚需核实。F1–F5 保持待用户联合确认，TD02/03/06/07/08 保持 Open。M0/M1 与正式开工边界见 [J04 B](ENGINEERING.md)；本轮没有安装依赖、运行构建或实测目标宿主。
 
+**独立接手视角静态演练（Final Readiness，基准 `396d1a750f79b0deba961c080fe9da138710de68`）**：以只读仓库交接者角色重新核查 GOV001/002/003、AGENTS、J06、七个 DD 卷的 owner、J04/J05 及 #1/#2/#5/#8/#10/#16/#23/#28/#29。结论不是外部独立 Agent 实测，未执行目标工程。
+
+| 交接问题 | 可定位答案及判定 |
+| --- | --- |
+| 做什么、不做什么 | J06 §1、产品路线和 AGENTS；当前 Connected Perception，不提前建设任务工作台/其他宿主，不新增业务权限。 |
+| 首个交付从哪里开始 | #2 的共享骨架候选，DD11 J04 B/B.1/B.2，M0 后 M1；M2 才实施实际 R-101 事实提交/感知链；#10 不受本轮改变，#5 真实读取另授权。 |
+| 谁拥有状态、如何组装 | DD10 J02 A–G/J03、DD01–03；单一可信 Control/transaction owner、窄 facade/ports、当前 fence/guard，域不直接访问其他 owner 实现；F1/F2 仍待确认。 |
+| 如何失败、撤权及恢复 | J03/XCON、DD01–09：receipt/journal/due 与实际 delivery gate，scope 不是 ACL、未证 Delta 用合法 Snapshot、安装不等于修复、未知不伪造；H/DP 失败出口仍约束真实路径。 |
+| 如何独立判对错 | J05 L1–6、原 C08/PER/CTX/ED、XCON01–30、FR/EP/P2 独立预期；M1 两主体两需求、unsupported/取消/关闭/重启；F5 尚待确认，测试与目标环境未运行。 |
+| 哪些不得由 Agent 自行决定 | F1–F5、协议 ABI、实际授权/外发、信任隔离、重大体验替代和发布；工程局部可逆选择可按授权实证。 |
+
+历史图源追加核对：与 806401e 的七个软件设计卷对照，六卷图源全部一致；STRUCTURE 的 21 图中有 4 个在更早整理中转至固定历史版本。其中旧推进流程、早期 Effect-first 总组合图和进程内原首选拓扑保留于原定位（不重新升格为现行），仍适用的内部 Effect 编排候选图原样恢复至 STRUCTURE §12；现行八卷共 99 个 Mermaid 图源。J06 原总体图另保持原样。抽取八卷各一图尝试本地 Chromium 渲染，访问本地测试页被环境策略拒绝（ERR_BLOCKED_BY_ADMINISTRATOR），没有实际 Mermaid 渲染结果；不绕过环境限制，不声称渲染通过。所有历史会话图的全覆盖仍不能由当前证据证明。上述静态交接补充不批准 F1–F5、不关闭 TD02/03/06/07/08，也不授权开工。下一步集中用户确认及独立交接/剩余渲染，按 GOV002 退出。
+
 T02–04 原 Theory Complete 不变；T01/T05/T06 逻辑已确认、正式退出仍由各原所有者关闭。P01–P03、独立接手方案与此前审计细节见[固定历史 J06](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/research/SOFTWARE-ARCHITECTURE.md#j06)。未实际运行独立 Agent、完整 Mermaid 渲染、全部历史图覆盖或目标环境验收；文档整理不改变上述判定。工程实施、任务状态以 [AGENTS](../../../AGENTS.md)、[GOV](../../DEVELOPMENT-GOVERNANCE.md) 与 [Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) 的实际授权为准。
 
