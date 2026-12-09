@@ -3857,3 +3857,112 @@ B 未知平台：用户明确目标/平台/获准方式→ED02 start/execute/che
 测试沿原 ED02/04/06/07、T05、PER-002/005、CTX、C08、FR-01/07–13、P2 的对应项：①已批准制品 A 路径不重新调用 Builder；安装/认证/启用/覆盖分开，源失败不回滚独立实例；②L/X/Y 同状态不同语义，unknown 不能通过映射，普通核实不能代替维护者精确批准；报告/digest 改变拒绝旧审批；③批量答题 skip/close/timeout 非同意，原生 late reply 不隐式唤醒 Agent 或重放工程；④preview 5→6 /调整15分钟/未确认/拒绝/过期/并发两 surface/重复提交/断线未知 receipt/撤权/语义升级，确认前无 Profile 变化，确认后确定性运行与新匹配；⑤部分覆盖不伪造全量，UI/model/history/export 各目的地真实隔离；⑥普通对象关注不强制重复审批，查看不清风险，个人反馈与企业语义错误分流；⑦关闭会话后以 owner checkpoint 重新进入、取消与迟到结果、安装失败、修复 guard 和 U/V 独立验收；⑧既有 Atlas 视觉/手势/动效不变，真实 DSH native/local confirmation、焦点/卸载、无模型降级与 Windows 测试。使用固定独立 oracle、真实宿主 trace 和权限负例，不能靠组件截图或 mock 证明可信确认。实际宿主 API、UI-only/credential、独立验证环境、真实企业授权、性能均未实证；若关键隔离失败，按 GOV-003 复审受影响装配而非降低门槛。
 
 本轮完成 DD09.4 静态候选软件交互接缝、具体页面职责、命令/回执及失败恢复设计；不宣称正式 UI 定稿、实际工程完成、T05/T06 退出或新任务授权。未运行代码/浏览器/独立 Agent 或 Mermaid 渲染。下一轮 DD-09.5 前端工程闭环及 DD01–09 贯穿审查：整合已有契约与验收入口、追溯实际工程进度/任务依赖、识别真正阻塞重大设计与可留工程实证项、检查文档引用/状态并经用户确认后收敛，不继续横向扩展专业资源或未来模块。
+
+### 7. DD-09.5 前端工程闭环、装配及 DD01–09 联合执行（Proposed，2026-12-09）
+
+基准 [035cc0b](https://github.com/LordVenatagon/dsh-worknerve/commit/035cc0b3e99ec41f41c4554858372f38442198eb)，已读 GOV-001/002/003、TRANSITION、AGENTS、PRODUCT-ROADMAP、FR、§22/1–6。接续用户要求继续详细设计，DD09.4 保留 Proposed；本轮整合运行生命周期、前后端调用及独立端到端证据，不变更已有领域契约，不提前设计完整任务工作台、系统级 Adapter、专业 Fork 或宿主改造，不扩大授权。设计对应 TD02/03/04/05/06/07/08 的部分证据。
+
+#### 7.1 运行组合与生命周期
+
+按 §13/22 原候选包及源码 DAG，业务内核由可信 backend composition 装配，宿主 client module 装配 presentation，Agent 会话由 DSH 原 owner 管理。下图为运行组合而非源码 import 图；模块不要求同一进程，物理拓扑依 DD01/02/§13 实证。
+
+```mermaid
+flowchart TD
+ subgraph DSH[DSH native host]
+ NAV[Navigation and resource UI]
+ S[Session and Agent owner]
+ CP[Native plugin composition]
+ end
+ subgraph P[Presentation]
+ A[Atlas]
+ B[Session business components]
+ C[Integration and settings]
+ V[ViewClient / Locator / interaction lifecycle]
+ A --> V
+ B --> V
+ C --> V
+ end
+ CP --> A
+ S --> B
+ NAV --> C
+ V <-->|typed view / command / receipt| G[Trusted host gateway]
+ subgraph W[Independent WorkNerve core]
+ CX[Business Context]
+ PE[Perception]
+ BI[Binding]
+ AD[Adapter runtime]
+ IN[Integration and Evolution]
+ AU[Authorization]
+ R[Reactive Kernel]
+ DK[Data Kernel and Transaction / SQLite]
+ CX --> R
+ PE --> R
+ BI --> DK
+ AD --> DK
+ IN --> DK
+ AU --> DK
+ DK --> R
+ end
+ G --> CX
+ G --> PE
+ G --> BI
+ G --> IN
+ G --> AU
+ AD <-->|authorized source access| EXT[Enterprise sources and approved artifacts]
+```
+
+生命周期相互独立：业务运行时（宿主仍运行且许可及控制条件满足时持续）、surface mount（卸载释放自身订阅/资源，不停后台）、Agent session（原生宿主决定生命周期，关闭 UI 不自动执行或恢复 Agent）。未来深度融合专业 UI 不改变业务真源。参考 2026-12-09 官方 [React useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore) 稳定不可变快照和 disposer、[TanStack Query keys](https://tanstack.com/query/latest/docs/framework/react/guides/query-keys) / [cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation) 查询标识及 AbortSignal、[VS Code extension anatomy](https://code.visualstudio.com/api/get-started/extension-anatomy) activate/deactivate/disposables；沿 §22 固定 DSH HostObservable 源码。仅借鉴机制，普通请求缓存/取消不证明实时订阅、数据授权或服务端取消。无新增依赖。
+
+启动依赖序：宿主兼容检查及可信 backend owner lease → 数据库打开/版本/迁移/恢复 → 授权、guard、身份核实与 operation journal → 必要派生索引及 view basis → 服务门面与合法实例独立 admission → 各 surface 查询。Adapter 初次外部同步不作为所有查询开放的 barrier；未获可证覆盖时明确 unknown，不伪造空数据；授权待核实的 partition 不交付，其他合法 partition 可以继续。数据库/迁移不安全、可信 caller 不可证明时相应数据面拒绝，不以旧缓存启动；宿主 slot 不兼容时不注册该 surface，独立已授权 backend 是否继续取决于实际宿主许可。宿主完整退出不承诺后台运行。停止顺序：关闭新 admission、失效受控 delivery，停止调度、取消/记录在途外部操作、排空可完成短事务/保留未知回执、释放订阅及组件注册、关闭 owner/DB；超时恢复通过 DD01/05/08 journal，禁止盲重放外部副作用。所有 worker/owner lease、migration/fence 恢复复用 DD01/02，不新增 lifecycle authority。
+
+候选私有 runtime diagnostics（非公开 API）：runtime=starting/available/blocked/stopping；每 instance/capability 使用原 owner 健康及 coverage；每 view 使用 §22/2 ClientViewState；业务状态仍来自来源。组合 health 为只读诊断，不新增可写全局状态机。进程重启时 view generation 全部失效；恢复的事实不自动生成实时 occurrence。若断线无法证明当前授权即清除；若仍可证且策略许可才显示明确 stale。真实宿主长驻、两个 owner 并发打开同一数据库、故障注入及 shutdown 需要实证。
+
+#### 7.2 前后端联合执行与一致性
+
+```mermaid
+sequenceDiagram
+ participant S as Source
+ participant A as Adapter runtime
+ participant T as Trusted transaction
+ participant R as Reactive kernel
+ participant V as Context and Perception
+ participant C as Scoped ViewClient
+ participant U as Atlas or session UI
+ S-->>A: Authorized source change
+ A->>T: Candidate + basis and C08 fence
+ T->>T: Validate and atomically commit facts/checkpoint/receipt
+ T-->>R: Committed affected keys
+ R->>V: Recompute actual dependencies, publish coherent authorized basis
+ V-->>C: Valid delta or invalidation
+ C->>C: Check generation, scope, base revision and current guard
+ C-->>U: Publish atomic view, affected selectors only
+ alt explicit user action
+ U->>C: Typed command with stable requestId
+ C->>V: Trusted owner dispatch via gateway
+ V-->>C: Committed receipt or current operation reference
+ else gap or current permission unknown
+ C->>C: Invalidate / clear as required
+ C->>V: Fresh authorized snapshot
+ end
+```
+
+所有视图消费复用 DD04/06 与 §22/2：scope key 不只是 entity id，包含可信主体、授权范围、purpose/destination、查询 fingerprint、必要版本；mount generation 与后端 fence 不同。500 行单一改期只更新实际受影响对象及依赖（不能强行限制为一行）；同一次 view 原子发布，selector 优化不得暴露半状态。保留摄像机/选择/滚动合法位置，不重新 mount 全场景，不把 UI render 当业务事件。Atlas、会话均可独立订阅；同一 occurrence 可多处呈现但 seen receipt 唯一且必须显式触发，独立风险不清除。UI command 不直写 DB 或预测正式完成；profile/approval 按 §22/6 exact preview 与 CAS，timeout 先查同 requestId receipt，accepted != completed。Scope 切换取消旧查询和在途渲染，迟到结果即使 revision 大也拒绝。禁止把 React Query cancellation 或前端清理视为服务器授权校验；真实 delivery fence 仍在 DD02/04/07。
+
+#### 7.3 联合纵向验收（不是新 FR）
+
+复用 FIRST-RELEASE-GATES 组合 R-101 oracle 和原 DD/ED/PER/CTX/EP/P2。固定合成场景：U 已批准需求与 GitLab，Jenkins 初始不可用；工作台仍加载获准需求，部署覆盖 unknown；R-101 上线计划12-18→12-20，原计划不改，事件时刻与计划日期分离，500行中仅实际依赖重算，保持镜头，实时资格满足才出现原位动效。打开 R-101 当前 DSH 会话只导航、独立授权上下文；切换工作目标不改变历史归因。Jenkins 恢复后重建 baseline，不补发历史；若之后发生真实失败且满足个人策略，按影响时间提醒。用户明确查看事件只一次 seen，风险仍存在；个人策略调整通过预览/确认生效。已知 ACL 撤销时工作台、会话、模型待交付及在途结果均 fail closed，不能以 stale 显示旧内容；恢复授权重新合法 baseline，不重放提醒。模拟知识规则错误时 guard 局部隔离，核实、独立验证、精确批准新制品、运行纠偏回执之后才宣称对应实例修复；不伪造业务退回/完成。
+
+测试证据建议仍挂原任务：
+- DD01–05：独立原始输入/期望，提交/checkpoint 原子性、重复/乱序/重启、错误语义、权限负例与 view gap；沿 FR01–04/08/09/11，现有 #8/#10–14 等按实际任务范围。
+- DD06/09：固定 oracle 的实时/历史/终态、相关性、seen、独立风险，真实浏览器/Windows 触控板、原 P2 动效/抽屉/缩放/返回及 500 行/资源回归；沿 #17–20、FR13，原阈值不改。首次 baseline 不出现实时提示；重复 mount/unmount 后 listener/worker/timer 数恢复，运行时独立。
+- DD07/09：同名 session 真实稳定 ID、双向定位、UI/model/history 隔离、scope 切换、native confirmation、close/resume 无隐式执行；沿 #24–26、FR10；真实 DSH 支持版本和 Web/Desktop trace 是必要证据，harness 不替代。
+- DD08/09：已批准制品复用、未知平台独立 blind validation、确认对象变更、失败恢复/修正、反馈目的地；沿 #10–14、FR05–07/08/12，#29 独立验收环境建设按其授权；不可访问真实企业或修改生产。
+- 每次运行输出 base/implementation SHA、实际环境和宿主/依赖版本、独立 fixture/oracle 版本、步骤和预期、结果、失败及安全清理证据，引用原 FR/P2/EP。组件截图、通过数量、mock、静态图不能单独证明权限/宿主/可靠性。
+
+#### 7.4 实际代码承接与剩余收敛
+
+当前 main 035cc0b 真实目录 src/sim03、src/sim04、tests/sim03、tests/sim04；package.json Node ^24.16.0 / TypeScript / Ajv、现有 node:test/typecheck，不存在正式 packages/presentation 或 DSH plugin。#21、#27 为 open PR，#29 开放环境任务，#8/#10–14、#16–20、#23–26 等仍有既有开放项；不由 open 状态推断授权或完成度。按 GOV-003 采用目标结构优先，不以模拟目录限制正式结构，也不授权直接重写：先识别已有可复用能力和独立验收；按经确认的目标包、可信 composition 及最小真实纵向路径规划迁移/并存，保留已验收切片和独立 oracle，避免双写权威。工程授权、PR 和实际交付仍以原任务为准，不创建新任务。
+
+剩余重大验证分支：实际 DSH 支持版本/native slot/可信身份/确认/UI-only 与历史隔离；不满足时优先原生安全替代入口，必要时按 GOV-003 提交宿主装配 ADR，不能默许权限降低。SQLite/Node/驱动安全版本、事务与当前 fence 同 owner、资源预算若实证不满足则复审可信运行拓扑；不能默认拆 DB writer 失去撤权时序。SDK 制品隔离/凭据、实际浏览器与独立验证能力不足时对应受影响任务不得 Ready。正式软件包迁移、真实宿主和工程切片的授权/依赖须由 DD01–09 联合交接确认，保留原 FR/P2/EP。未来专业应用和宿主级深度改造仍按 §5.6–5.7 Open，不阻断当前优先切片但不虚报技术设计完成。
+
+本轮仅静态 Proposed DD09.5；未运行代码、真实宿主/浏览器/企业、独立 Agent、Mermaid 渲染，未授予工程任务。下一轮集中 DD01–09 结构/共享契约/迁移顺序/独立验收及 TD01–08 逐项证据审查，确认真正阻塞设计和可留工程实证项；不继续无边界细化或宣告 Theory Complete。
