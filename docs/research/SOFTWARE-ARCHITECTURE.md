@@ -3751,3 +3751,109 @@ flowchart LR
 ```
 
 具体深度融合启动时必须交付源码依赖/能力保留清单、合理替代结构对照、真实 UI/API/权限/存储/进程接口与时序、精确版本构建/升级/迁移、失败回退和独立验收；仅有开源仓库及逻辑图不能标 Task Ready。源码改造失败不得影响独立 WorkNerve 权威数据；未知执行结果查专业 owner receipt 而非盲重试；撤权停止受管数据交付，失败回退不恢复已知错误。实际 DSH profile 替换、React 构建、专业服务、资源模型、会话 UI 详细设计和真实版本兼容均 Open；本轮无实际代码/Fork/依赖/任务或新增 FR。先回归 DD-09.4 当前企业接入、知识及个人策略交互详细设计，随后 DD-09.5 / DD01–09 综合收敛；具体专业应用和宿主级改造在相应范围确认及实际选型后深化，不为未来功能阻断当前 Connected Perception，也不虚报这部分详细技术设计完成。
+
+
+### 6. DD-09.4 业务交互、可信确认与恢复（Proposed，2026-12-09）
+
+基准 95735046ae68c44d31a9ce1f1bcc887b26761057；复核 GOV-001/002/003、§19/2.1、§20、§21/2–7、§22/1–5、PER-002、T05 §5、ED02/04/06/07、FR。承接用户已确认的低打扰、确定性个人策略优先与开放业务空间方向。企业接入/知识/个人策略/反馈的领域状态仍由原 owner 维护；本节给出实际交互入口、typed command、预览、并发与恢复接缝，不新增审批系统、通用 workflow engine、推荐服务或业务写入。Atlas 冻结主观察空间不改变；后续专业资源/会话深度改造仍 Open（§5.6–5.7）。
+
+#### 6.1 用户入口与任务组织
+
+GOV-003 比较：全聊天（难准确对比证据、审批及恢复），全管理后台（打断用户工作、重复 Agent 操作），独立流程平台（重复 owner 状态），会话驱动 + 专业结构化组件 + 持久领域状态。推荐最后一种。入口为候选位置，按实际 DSH slot/现有工作台实现，不锁定新 shell 或产品视觉。
+
+| 入口 | 首要内容 | 明确操作 |
+| --- | --- | --- |
+| Atlas 现有对象详情/获准设置入口 | 事实、证据、来源质量、当前关注理由 | 定位来源、关注/取消/排除、反馈错误；不在时间轴放配置流程 |
+| 原生会话 | 提出目标、获准工程进度、必要知识问题、个人规则预览 | 核实/拒绝/暂缓、调整或确认具体候选、定位接入记录；不因消息文字执行批准 |
+| 接入管理 surface | 目录、已安装制品、个人实例、真实身份/权限、baseline、覆盖及诊断 | 选择精确制品、安装、连接/认证、启停、恢复、版本升级 |
+| 个人感知设置 | 有效规则及版本、已确认范围、提醒策略、覆盖限制 | 手动对象操作、编辑结构化规则、预览、确认、撤销；无模型也可用 |
+| 维护者审查 surface | 待核实 claim、独立报告、候选摘要/精确制品、影响范围与修复证据 | 维护者核实/拒绝/批准、发布/修订；普通成员不获得这些权力 |
+
+接入进度视图由 ED02 inspection checkpoint、ED04 build status/independent report、ED06 installation/instance/lifecycle journal、ED07 case/revision、PER Profile/receipt 的授权投影组成；操作引用+ownerKind 按 §21/7 查询，不建第二条 task/workflow 真源。可显示明确已完成阶段与当前阻塞，不估算 Agent 进度百分比；未知/未开始/不适用区分。会话可关闭，继续与否由已批准 operation 生命周期/宿主常驻能力决定，不承诺后台 Agent 运行。重新进入管理入口查询 owner checkpoint，禁止依赖聊天文字推断成功。不同入口同一 review/preview ref 共享有效状态，草稿本地有界；不要求在会话和专业界面重复确认。独立获准操作可继续，不因某个源或某个可选 claim 阻塞全局。
+
+#### 6.2 可信预览和确认：复用 owner 契约，不将聊天回答当凭证
+
+源码证据：固定 DSH da0d9842537f4ce472691d53ad9467eaa5a0b0a8 [user-questions README](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-questions/README.md) blob e2f02cf977605a26c7c187f16dbac5dcbc88f699、[ui-user-questions README](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-user-questions/README.md) blob a29f3f4cd36e7e0eefbdbe79d104857e356bf9a6：ask/askTimed、answer batch/skip、approval intent、pending/continued/settled、重新连接与 tool call/history，调用方继续拥有授权和持久化。尤其 timed 后答复会 steer reply，closed Session 会 resume root agent；不能直接用此路径作为 WorkNerve 独立持久审批或无副作用后台恢复机制。候选：仅在正在运行的已获准 Agent 内用 native question 作不敏感/获准澄清；owner 可信确认通过经真实验证的本地 UI handler 或 native interaction callback（实际身份、精确候选、当前权限可证明且无意外唤醒/外发）。不使用 askTimed/late-answer 自动恢复工程，不把问答文本、tool result 或 approval intent 当通用授权。若 native 不能保证，使用独立本地专业控件，必要时仅安全引用引导；无法证明可信 caller/confirmation 则阻断相关写用例。无宿主实证。
+
+共有的 UI 机制可复用已有 DD01 command receipt、DD02 trusted caller/confirmation、DD04 ViewBasis、DD06 profile preview、DD08 exact review。下列为私有客户端表示和 handler 映射，非新公有协议/独立审批对象：
+```ts
+type ReviewKind = "inspection-question" | "artifact-review" |
+  "install-plan" | "profile-preview" | "feedback-export" | "upgrade-plan";
+type ReviewPanelState =
+  | { kind:"loading" }
+  | { kind:"ready"; reviewRef:string; basis:ViewBasis; expiresAt?:string;
+      allowedActions:readonly string[] }
+  | { kind:"submitting"; requestId:string }
+  | { kind:"settled"; receiptRef:string }
+  | { kind:"refresh-required"; reason:SafeReason }
+  | { kind:"unavailable"; reason:SafeReason };
+// Illustrative client command; actual handlers dispatch to the owning domain.
+// action/payload validated against the fixed registered per-owner schema.
+interface ReviewCommandInput {
+  reviewRef:string; expectedVersion:string;
+  action:string; requestId:string;
+}
+```
+ReviewPanelState 不是真实 owner 状态，ready 不保证可提交；allowedActions 为当前授权、安全投影的操作提示，不是能力令牌。固定 handler allowlist，不暴露任意 invoke、SQL 或自定义 approval。调用者/身份/权限/确认事件由可信 transport/host 验证，不能从客户端 body 或 Agent 参数取 actor、approval、fence。reviewRef 解析 owner 的 exact candidate/digest、主体/partition/workspace、用途/目的地、基准版本、适用语义、当前 policy/fence、expiry；服务端确认绑定实际明确操作和所展示精确对象，生成 trusted confirmation/receipt，不用浏览器布尔 confirmed。普通明确的关注/排除或其他已授权低风险直接操作走相应 owner handler，不强制全链 preview/modal；变更权限、知识核实、精确制品审批、启用/升级和模型提出的长期规则分别遵原契约。每个 owner 对应自己的 version/CAS 与 receipt；允许同屏展示或按一个明确用户意图提交符合原契约的组合，不将一个批准隐式扩展到其他权限/目的地/制品。批准拒绝或过期保留原有效状态，未获准对象存在性不泄漏。
+
+```mermaid
+sequenceDiagram
+ actor U as User
+ participant P as Authorized presentation
+ participant H as Trusted application handler
+ participant O as Domain owner
+ participant R as Reactive / Context
+ P->>H: Request exact preview or review
+ H->>O: Resolve authorized candidate and basis
+ O-->>P: Scoped view / reviewRef / allowed actions
+ U->>P: Explicit confirm / reject / adjust
+ P->>H: Typed intent + reviewRef + requestId
+ H->>O: Verified caller and trusted intent / expected version
+ alt current authorization and exact candidate
+ O->>O: Short transaction / CAS / receipt
+ O-->>P: Committed receipt or accepted operation
+ O->>R: Relevant invalidation / next lawful view
+ R-->>P: Current owner state
+ else stale, revoked, conflict
+ O-->>P: Safe refresh-required or unavailable
+ end
+```
+
+提交前固定用户刚看到的候选，等待响应时不自动改变其含义；调整生成新候选，旧确认不可用于新候选。若事实变化仅属已确认规则下正常动态匹配，不要求逐对象确认；正在审查的预览若关键基准/影响范围/语义发生有意义变化须新预览，按 DD06 精确 basis/expiry 处理，不隐式放宽。submitting 禁重复点击但不是后端幂等保证；同 requestId 同 digest 重试查原 receipt，异 digest conflict；网络 timeout/未知结果先查询 owner receipt，不新建 request 盲提交；accepted/running ≠ completed。取消仅按真实 owner cancel/disable/defer 语义，关闭面板只是关闭，不自动否决/撤销或删除；未提交草稿可丢弃；已提交事务不能靠关闭 UI 撤回。所有响应以 request generation、当前 caller/scope、basis 验证，旧结果不能覆盖新界面；撤权立即清除受管预览/引用/缓存并阻断在途确认。错误状态区分 refresh-required、unavailable、unsupported、operational failure、unknown outcome；不凭前端缓存恢复旧批准。底层审批/实例状态按原 owner 事务恢复，不新增全局 review state machine。
+
+#### 6.3 企业接入：复用已批准资产与未知平台两条路径
+
+A 已有目录制品：用户选择获准企业资产空间/entry→CatalogService.refresh/resolve→AdapterManager.inspect（精确 artifact/version/digest、信任、能力/依赖、覆盖限制）→显式 install→IdentityBindingService.verify（获准实际 credential slot/源账号，不由模型填写秘密或猜身份）→configure→enable→独立 authorized baseline。安装、身份核实、启用、覆盖/运行健康分别呈现；不把“已安装”显示成“已连接/已同步”。若能证明持久许可且用户明确启用，可按既有 owner 顺序减少重复弹窗，不自动扩大权限。认证通过不保证所有能力可读。凭据仅在可信 Broker/本地安全入口输入，禁止发送到 prompt、聊天记录、review DTO、日志。
+
+B 未知平台：用户明确目标/平台/获准方式→ED02 start/execute/checkpoint→必要语义问题集合→finish/候选 Profile→ED04 start/build/submitCandidate→独立 V1–V4/安全报告→获准维护者 exact approval/release→A。不是每个平台都从零生成 Adapter；已批准可复用能力先使用。若部分能力独立可证，通过原依赖闭合规则交付；未知与不支持清楚标记，不能用总百分比伪装成功。用户个人无维护者批准权时只可等待/获准反馈；不能让其普通个人安装按钮替代企业发布。运行同步由 Adapter Runtime 执行，不依赖 Agent 持续会话。
+
+知识核实组件针对 ED02 InspectionQuestion（id/claimRef/question/evidenceRefs/impact/resolution/reviewRef），展示：真实获准证据与适用流程/版本；待区分的含义、反例、影响的 capability；选择 verified（具体语义值）、rejected、unknown 或暂缓；文字备注是证据候选，不是权限。可将独立问题分组并一次提交明确答案，分别记录核实结论及合法范围，阻塞问题必须处理或排除受影响能力。例 L/X 同 status=30：L 开发完成，X 待代码评审，未获证 Y 不映射。禁止用“30=完成”一次核实覆盖不同 workflow；人核实业务含义不等于独立验证通过。Builder 完成后维护者 review 显示 artifact/SDK/profile/rule 版本、适用能力、独立验证结论、限制及相对已批准版本差异、批准对象 digest；不显示隐藏 oracle/未经授权测试数据。修改字节或依赖必须重新验证/审查。普通成员看到合法安装状态/覆盖，不读取维护者私有审查记录。
+
+#### 6.4 个人感知：结构化预览、直接操作和可逆版本
+
+复用 PER-002 ApprovedSelector/PersonalRule/ProfileProposal、DD06 previewProfile/confirmProfile。手动规则编辑器仅展示可信已批准且当前授权的 selector/trigger（对象、系统、真实角色、直接必要关系、事件条件、有限持续时间、时效/纳入排除/投递偏好）。自然语言只生成候选；前端不执行任意表达式，不自行计算正式匹配数量、事件资格或风险。后端以同一规则求值器与授权 basis 比较 before/after，输出匹配理由、纳入/移出/保留、允许的提醒策略变化、冲突/未知/覆盖；数量仅在对应合法范围完整时精确，部分覆盖标已核实数量与限制，不回显被隐藏项。预览不启动越权采集、不生成通知、不改变当前 Profile；确认 CAS 生效后 Reactive 重算，已确认规则范围内新职责自动纳入，首次发现/范围扩大不批量合成实时事件。
+
+固定 DD06 合成例：8 条合法且覆盖完整的进行中需求，旧匹配5，新匹配6=新增2/移出1/保留4；未连接测试源作为独立覆盖限制，绝不加进8条的精确总数。规则“本人负责系统或有已核实直接交付影响；普通部署成功仅历史；对影响测试的部署失败持续30分钟提醒（已确认条件与门槛影响规则）”。UI 展示理由和示例，用户改15分钟→产生新 proposal/preview→确认 exact 版本。确认后展示已生效 profileVersion/receipt，重算当前 view；不是承诺每个失败一定15分钟提醒，源数据/角色/影响未知时依 PER 限制。对象级明确关注/取消/排除不需 Agent；冲突排除需明确修改；临时查询不长期化。查看/编辑/撤销旧规则使用当前授权与语义，undo 是新版本不是回滚企业事实、权限或 seen history。普通成员指出“状态30映射错误”另走 ED07；不将个人确认与企业修订合为一个按钮。企业知识升级保持语义等价规则；无法证明等价暂停受影响选择器并提示重新预览，其他规则继续。无模型时已确认策略、手动关注和有限结构化编辑可用。
+
+#### 6.5 诊断、反馈、恢复与交互状态归属
+
+| 用户看到的现象 | 可信处理及可用操作 | 不能做 |
+| --- | --- | --- |
+| 认证过期/身份无法核实 | 当前实例停止不合法读取，连接入口重新认证，验证账号/epoch、合法 baseline | 用旧账号游标继续、要求模型接收 token |
+| 403/权限撤销 | fail closed、立即清除受控视图及相关动作；只提示合法范围内的不可用/申请正常授权路径 | 把隐藏对象数量或旧详情返回 |
+| 限流/连接失败 | ED05/06 按既有重试/暂停/退避，显示当前合法健康及下次机会（若可证），手动重试需 owner 许可 | 无限自动重试、假装同步成功 |
+| 局部覆盖未知 | 合法独立能力继续；标出确切可证覆盖限制、原因、补充证据/接入入口 | 将缺失当零、删除或完成 |
+| 疑似业务语义问题 | ED07 submit/triage，当前事实/证据的安全引用、用户描述与影响候选 | 普通反馈直接修改正式状态或自动外发 |
+| 已核实知识错误 | C08 guard 隔离受影响输出；维护者 impact/revision/独立验证/批准/升级/实际 correction receipt | 仅因升级完成宣称恢复，回滚已知错误 |
+| 个人提醒不符合意愿 | PER-002 直接对象操作或结构化策略预览；现行风险仍独立 | 触发企业 Adapter 修订 |
+| 构建或安装中断 | ED04 attempt/ED06 journal 与真实 receipt 恢复，重新核验当前输入/权限/版本 | 自动重放未知副作用、根据聊天总结补写 |
+
+从 Atlas 详情选择“这条信息有误”时，先获准展示当前对象/事实/源证据/规则版本及诊断，用户补充具体错误、影响与可核实依据；在已授权条件创建本地 FeedbackRef。导出/提交给企业维护者是独立 T05 §5.6 previewExport/confirmExport（明确目的地、精确允许字段、当前许可/digest/expiry），默认不自动外发；未授权数据/凭据禁止写入报告或模型。正常源变更、操作故障、语义缺陷、个人偏好分类沿 DD08 §3/ED07，不要求每条反馈经模型；未知保持待核实。case 状态与实际实例恢复分开；U 修复不宣称 V 已修复，关闭必须有对应 ClosureEvidence。诊断只输出可行动 typed reason、影响范围、last verified time（若获准）、合法 next actions；不把内部 stack/raw response 当 UI 或 tool output。
+
+#### 6.6 代码承接与独立验收
+
+按 §13/22 已有路径：presentation/features/integration（catalog/instance/operation status/knowledge review/feedback export panels）、perception（profile editor/preview/reasons/receipt）、binding（业务定位）；公共 experience/client-view 中仅抽取真实共享的授权 query、typed mutation/receipt reconcile、request generation 和错误呈现；composition 复用 §5.2 registered descriptors；dsh-plugin/client/surfaces 原生会话/本地专业入口，backend trusted gateway 映射已声明 command 到 worknerve 各领域 application owner。纯 rule/approval/credential/fence/authority 在后台，不在 React reducer 或 model tool 里。保持一个领域权威，不为所有表单建通用 approval service/表单 DSL 或新的跨域持久工作流。当前仅候选模块名，不创建空目录、依赖或任务。
+
+测试沿原 ED02/04/06/07、T05、PER-002/005、CTX、C08、FR-01/07–13、P2 的对应项：①已批准制品 A 路径不重新调用 Builder；安装/认证/启用/覆盖分开，源失败不回滚独立实例；②L/X/Y 同状态不同语义，unknown 不能通过映射，普通核实不能代替维护者精确批准；报告/digest 改变拒绝旧审批；③批量答题 skip/close/timeout 非同意，原生 late reply 不隐式唤醒 Agent 或重放工程；④preview 5→6 /调整15分钟/未确认/拒绝/过期/并发两 surface/重复提交/断线未知 receipt/撤权/语义升级，确认前无 Profile 变化，确认后确定性运行与新匹配；⑤部分覆盖不伪造全量，UI/model/history/export 各目的地真实隔离；⑥普通对象关注不强制重复审批，查看不清风险，个人反馈与企业语义错误分流；⑦关闭会话后以 owner checkpoint 重新进入、取消与迟到结果、安装失败、修复 guard 和 U/V 独立验收；⑧既有 Atlas 视觉/手势/动效不变，真实 DSH native/local confirmation、焦点/卸载、无模型降级与 Windows 测试。使用固定独立 oracle、真实宿主 trace 和权限负例，不能靠组件截图或 mock 证明可信确认。实际宿主 API、UI-only/credential、独立验证环境、真实企业授权、性能均未实证；若关键隔离失败，按 GOV-003 复审受影响装配而非降低门槛。
+
+本轮完成 DD09.4 静态候选软件交互接缝、具体页面职责、命令/回执及失败恢复设计；不宣称正式 UI 定稿、实际工程完成、T05/T06 退出或新任务授权。未运行代码/浏览器/独立 Agent 或 Mermaid 渲染。下一轮 DD-09.5 前端工程闭环及 DD01–09 贯穿审查：整合已有契约与验收入口、追溯实际工程进度/任务依赖、识别真正阻塞重大设计与可留工程实证项、检查文档引用/状态并经用户确认后收敛，不继续横向扩展专业资源或未来模块。
