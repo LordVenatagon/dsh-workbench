@@ -1,6 +1,6 @@
 # DSH WorkNerve — 产品愿景
 
-状态：2026-12-06 用户确认总体方向；具体后续交互、宿主接口及发行范围仍需验证。本文补充 Architecture Baseline 1.0，不修改冻结资产。
+**现行产品定位：** 用户已确认总体方向。产品范围及第一大版本渐进交付由 [PRODUCT-ROADMAP](PRODUCT-ROADMAP.md) 维护；正式软件设计由 [J06](research/SOFTWARE-ARCHITECTURE.md#j06) 导航，具体接口和实证仍待完成。本文只定义产品目标与边界，不修改冻结资产。
 
 ## 产品定位
 

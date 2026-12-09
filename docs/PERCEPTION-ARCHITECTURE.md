@@ -4,7 +4,7 @@
 
 ## 启动边界与复用基准
 
-以 [GOV-002 §8](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)（含 §8.7）、[文档导航](README.md)、[产品路线](PRODUCT-ROADMAP.md)、[FR](FIRST-RELEASE-GATES.md) 为约束，启动前读取 main [7024db5](https://github.com/LordVenatagon/dsh-worknerve/commit/7024db5a7eda42507de9d036cfe77cf7cd240655)。本页为 T03 唯一入口；现行状态以 PER-007 为准。旧启动与审查过程可通过 [审查基准 51c8578](https://github.com/LordVenatagon/dsh-worknerve/blob/51c8578a274d0983e7049f444301060c239aae4a/docs/PERCEPTION-ARCHITECTURE.md) 追溯。优先更新本页及已有权威资产，必要独立资产须按 §8.7 登记；不按轮次新建文件。
+以 [GOV-002 §8](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)（含 §8.7）、[文档导航](README.md)、[产品路线](PRODUCT-ROADMAP.md)、[FR](FIRST-RELEASE-GATES.md) 为约束，启动前读取 main [7024db5](https://github.com/LordVenatagon/dsh-worknerve/commit/7024db5a7eda42507de9d036cfe77cf7cd240655)。本页为 T03 现行逻辑唯一入口；软件实现见 [DD06](architecture/software/BUSINESS-DOMAINS.md)、[DD03](architecture/software/KERNELS.md) 与 J03。现行状态以 PER-007 为准。旧启动与审查过程可通过 [审查基准 51c8578](https://github.com/LordVenatagon/dsh-worknerve/blob/51c8578a274d0983e7049f444301060c239aae4a/docs/PERCEPTION-ARCHITECTURE.md) 追溯。优先更新本页及已有权威资产，必要独立资产须按 §8.7 登记；不按轮次新建文件。
 
 目标：把可信授权业务事实变成个人可持续观察的状态、真实变化和必要关注事项；在冻结 Atlas 交互与需求最高观察维度内，服务需求、任务和相关活动。第一代覆盖确定性个人范围、业务事件辨识、重要性及影响、排期/风险/阻塞观察、短暂活动与长期关注生命周期、已读/聚合/通知、Atlas 与既有授权 Agent 消费一致性。非目标：全历史重建、智能行为预测、自动业务执行、通用告警中心、团队共享观察、上层业务管理、T04 会话/子任务设计、新中心服务或全新 UI。无新的 FR 门槛、schema 或工程权限；工程候选及依赖见 PER-007。
 
@@ -17,21 +17,11 @@
 | [Business Context](BUSINESS-CONTEXT.md) | 授权消费及反馈；感知输出同样检查授权及失效，不提前定义 T04 |
 | rc.2 / Atlas 4.5.6 / FR | 复用 Event、Delta、TimeFact、State、Resolution、Coverage、FactQuality；保持交互与验收基准，缺口须实证/ADR |
 
-历史启动时工程反馈（2026-12-06，当前状态见 PER-007）：[#4 / PR #7](https://github.com/LordVenatagon/dsh-worknerve/pull/7) 未合并，head [07bbacb](https://github.com/LordVenatagon/dsh-worknerve/commit/07bbacb3f5c660488dada6a01b0b0a35f666b711)。[交付报告](https://github.com/LordVenatagon/dsh-worknerve/blob/07bbacb3f5c660488dada6a01b0b0a35f666b711/docs/reports/WB-TASK-002.md) 报告 17/17 HTTP、12/12 独立投影、526/55/40 参考回归及 [Windows CI](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/47661569682) 成功。静态读取报告、runtime.ts 与 rc.2 schema，未自行复跑。留存缺口矛盾 before 被拒绝，旧水位/事实/事件不变；合法缺口仍为 backfill 且历史不完整。T03.3 必须保留此独立反例，不能将回填当实时提醒。SIM03 只是两源回环 HTTP，未验证可靠订阅、宿主、真实 ACL、生产负载或个人感知。独立复验、用户验收待完成。PR #6 未合并，Project 实际配置未核验，不作为真实感知闭环证据。#4 原授权不变，#9–14 不自动激活，#5 真实来源另行授权。
+原 SIM03 留存缺口矛盾 before 必须拒绝、合法回填不能伪造实时事件的独立反例继续有效；历史启动工程反馈、原报告及建设顺序见[固定完整版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/PERCEPTION-ARCHITECTURE.md)。
 
 ## T03 建设顺序（历史推进索引）
 
-| 轮次 | 关键问题及退出证据 | 主要 TD |
-| --- | --- | --- |
-| T03.1 | 感知分层、五类信息、事实/事件/状态/展示职责及所有权；确认最小闭环和依赖图 | 01/02/07 |
-| T03.2 | 个人身份、直接责任/影响/关注/按需发现、范围变化与权限隔离；规则正反例及接口 | 02/03/04/05 |
-| T03.3 | 事件身份、时间、顺序、差分、回放和纠错；输入/输出、幂等、重连、缺口与独立 oracle | 03/04/05/06 |
-| T03.4 | 重要性、业务影响、风险与状态推导；可解释规则、证据不足、时钟触发、反例 | 03/04/05/06 |
-| T03.5 | 短暂活动及长期关注生命周期、聚合、通知与已读；状态机、持久/恢复、去重及撤权 | 03/04/05/06 |
-| T03.6 | Atlas 时间线/详情/提示与 Agent 授权消费一致性；投影契约、原 P2 验收、降级和无泄漏 | 02/03/04/06 |
-| T03.7 | 异构贯穿场景、独立验收矩阵、复用审查、任务依赖及 T-DoD 最终审查 | 05/06/07/08 |
-
-以上为理论推进顺序而非工程任务拆分；依赖及已获授权的工作以 Issue 为准。各轮记录为历史设计推进证据；现行 TD 判定与工程依赖见 PER-007，以证据及用户确认退出，不以轮数判定。
+[历史推进索引](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/PERCEPTION-ARCHITECTURE.md#t03-建设顺序历史推进索引)，现行正文直接按 PER-001–006 职责阅读，PER-007 为退出与验收。旧轮次不是工程任务划分。
 
 ## PER-001：感知分层与职责（Accepted design）
 

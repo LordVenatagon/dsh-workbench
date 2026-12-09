@@ -4,7 +4,7 @@
 
 ## 1. 阅读入口与权威关系
 
-- 产品范围与全局约束：[产品路线](PRODUCT-ROADMAP.md)、[GOV-002](DEVELOPMENT-GOVERNANCE.md)、[FR](FIRST-RELEASE-GATES.md)、[Architecture Baseline 1.0](../baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)、[rc.2 schema](../reference/S2-SIM02/schemas/protocol.json)。
+- 产品范围与全局约束：[产品路线](PRODUCT-ROADMAP.md)、[GOV-002](DEVELOPMENT-GOVERNANCE.md)、[FR](FIRST-RELEASE-GATES.md)、[Architecture Baseline 1.0](../baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)、[rc.2 schema](../reference/S1-RC02-05/schemas/protocol.json)。
 - 产品与架构评审：[关键设计节点报告](adapter/T02-DESIGN-REVIEW-REPORT.md) → [ADP-001–007](ADAPTER-ARCHITECTURE.md)。报告用于评审，不是独立规范。
 - 工程实施：[统一工程契约 C01–08](adapter/T02-INTEGRATION-CONTRACT.md) → 按任务读取下表对应 ED → [验收矩阵](adapter/T02-ACCEPTANCE-MATRIX.md) → 获准 Issue。
 - 归档/证据：[图表索引](adapter/T02-DIAGRAM-INDEX.md)、[最终交接审查](adapter/T02-HANDOFF-REVIEW.md) §9。原轮次 Proposed/Open 与旧选型仅为历史；已确认统一契约解释 ED 之间的共享行为差异，不取代详细设计，也不得覆盖上位协议、安全和 FR 约束。冲突按 GOV-002/ADR 处理。

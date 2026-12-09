@@ -55,20 +55,7 @@ AGENTS.md 保持必要约束与知识入口，不重复大段规范；长期知�
 
 ## 6. 社区能力：参考、试验与淘汰
 
-下表是当前研究候选与采纳判断，不表示已安装、已审计源码、已证明收益或永久拒绝。后续以当前版本和实际证据更新。
-
-| 来源 | 值得采纳 | 默认处置 |
-| --- | --- | --- |
-| [Superpowers](https://github.com/obra/superpowers) | 系统调试、完成前验证、独立审查 | 采纳纪律，不默认安装全套 |
-| [Compound Engineering](https://github.com/EveryInc/compound-engineering-plugin) | 已验证经验的复用与持续沉淀 | 融入现有项目知识 |
-| [GStack](https://github.com/garrytan/gstack) | 交付凭证和运行 QA | 融入既有 PR/Issue 证据，不引入重复浏览器 |
-| [Matt Pocock Skills](https://github.com/mattpocock/skills) | 领域语言、ADR、依赖拆分 | 按需参考 |
-| [OpenSpec](https://github.com/Fission-AI/OpenSpec) / [Spec Kit](https://github.com/github/spec-kit) | 规范驱动、可验证变更 | 融合现有 GitHub 任务，不引入第二套管理事实源 |
-| [Impeccable](https://github.com/pbakaus/impeccable) | 设计审查、反模式和精修 | 专项候选，须服从 Atlas |
-| [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills) / [Web Quality Skills](https://github.com/addyosmani/web-quality-skills) / [Addy Osmani Agent Skills](https://github.com/addyosmani/agent-skills) | 特定技术栈、性能、可访问性及质量 | 按缺口选取，不整体安装 |
-| [ECC](https://github.com/affaan-m/ECC) / [Beads](https://github.com/gastownhall/beads) | Harness 与任务依赖设计 | 参考，不默认接管配置或任务存储 |
-
-参考 [OpenAI Harness Engineering](https://openai.com/index/harness-engineering/) 的环境、知识与反馈理念。社区热度或模型排行榜不足以证明本项目收益；不将其他模型的评测结果直接当作当前模型的效果。
+具体社区工具对照及历史来源见[固定研究记录](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/AGENT-ENGINEERING.md#6-社区能力参考试验与淘汰)。不把候选清单当当前工具安装要求；采用以真实缺口和可审计净收益为准。
 
 能力治理循环：发现 → 检查实际缺口及重叠 → 审查源码、许可证、安装脚本、传递依赖、Hooks、网络/遥测、数据访问与成本 → 在授权隔离环境对照试验 → 记录决定 → 持续观察 → 原生替代或负收益时淘汰。
 

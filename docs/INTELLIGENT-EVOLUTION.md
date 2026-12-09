@@ -1,6 +1,6 @@
 # T06 — 智能演进：工作台逻辑衔接
 
-状态：Accepted logic / 软件详细设计及正式 T-DoD Open（2026-12-08）。用户在单独审阅 T06 E01–04 最终演进链路后回复“链路是没有问题”，确认当前 Connected Perception 的演进逻辑方向及分流、生效链路；以下 E01–04 作为已确认逻辑承接基线，不视为对具体技术实现、测试结果或正式退出的批准。用户确认 [T05 逻辑阶段性交接](INTEGRATION-LIFECYCLE.md)，提交 [da22cd4](https://github.com/LordVenatagon/dsh-worknerve/commit/da22cd43520ea303115c336ddd0114ac74483d3b)；T05 软件详细设计及正式 T-DoD 仍 Open，不声称已经完成 GOV-002 正式专项退出。基准 [af8f882](https://github.com/LordVenatagon/dsh-worknerve/commit/af8f88254c1bb7ba97e04f761760c2bca55022ce)，已复核 GOV-002 §8.2–8.7、产品路线、T01 SEM-005/006/007A、T02 ED07、T03 PER-002/004/005/006、T04 CTX-05/06、T05 A08/09。范围遵 [产品路线](PRODUCT-ROADMAP.md) 第一大版本渐进交付。此文仅承担跨认知演进的归属、分流和组合逻辑，有独立职责及后续演进边界，原领域规则与测试权威仍在各专项，不复制 ED07 或个人 Profile 契约。此文为 T06 唯一入口，后续增量维护；不增加工程授权、FR/P2/EP、rc.2 或新服务。
+**现行设计：E01–04 Accepted logic；正式 T-DoD Open。** T06 唯一维护跨认知演进的归属、分流、生效与失效、改善验证。企业知识、个人 Profile、事实权威仍归 ED07、PER、SEM/C08、CTX 和 T05；软件实现见 [DD08](architecture/software/INTEGRATION-EVOLUTION.md) 与 J03。正常运行不依赖大模型；V1 画像只记录，不参与决策。当前 Connected Perception，第一大版本后续能力按路线承接。原用户确认、讨论与证据见[固定历史版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/INTELLIGENT-EVOLUTION.md)；不改变原验收、权限或正式退出。
 
 ## 1. 范围与职责（E01 Accepted logic）
 

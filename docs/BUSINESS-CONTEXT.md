@@ -1,6 +1,6 @@
 # DSH WorkNerve — Business Context 消费契约
 
-状态：2026-12-06 用户确认架构补充方向；本文定义逻辑契约及验证要求，不锁定传输协议、宿主 API 或实现签名。Architecture Baseline 1.0 和 Canonical rc.2 仍有效。
+**现行设计：Theory Complete（2026-12-07）。** CTX-01–06 为业务上下文与 DSH 原生关联逻辑权威，软件实现见 [DD04](architecture/software/BUSINESS-DOMAINS.md)、[DD07](architecture/software/BINDING.md) 与 J03。本文不锁定未证宿主 API、传输、签名或公共协议；T04 原退出不等于工程通过。原完整讨论见[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/BUSINESS-CONTEXT.md)。
 
 ## 定位及依赖
 
@@ -45,7 +45,7 @@ SIM-03 仅需最小授权查询切片与即时撤权等现有任务要求；关�
 
 ## T04 — Agent 关联与业务上下文专项
 
-状态：**Theory Complete（2026-12-07）**。用户认可反馈闭环，并确认整理完毕后可进入下一专项；依据 GOV-002 以此作为整体理论退出确认。首代 DSH 原生关联、工作范围、执行观察、双向定位、授权 Context、证据及 T02/T03/T04 反馈闭环为现行设计。最终判定及工程任务见 [CTX-06](#ctx-06最终理论审查成果索引与工程交接final--theory-complete)。本专项仅一个权威入口；共享契约仍由 T01/T02/T03 原所有者维护。实际 DSH 能力、可靠性及企业验证开放，#23–26 保持 Proposed / 未授权实施。原 FR/P2/rc.2 不变，重大工程证据按 ADR 复审，不再扩展本专项。完整收尾前历史见 [5215f19](https://github.com/LordVenatagon/dsh-worknerve/blob/5215f1920b9373e996a47b788e8c4a970247efd3/docs/BUSINESS-CONTEXT.md)。
+状态：**Theory Complete（2026-12-07）**。用户认可反馈闭环，并确认整理完毕后可进入下一专项；依据 GOV-002 以此作为整体理论退出确认。首代 DSH 原生关联、工作范围、执行观察、双向定位、授权 Context、证据及 T02/T03/T04 反馈闭环为现行设计。最终判定及工程任务见 [CTX-06](#ctx-06最终理论审查成果索引与工程交接final--theory-complete)。本专项仅一个权威入口；共享契约仍由 T01/T02/T03 原所有者维护。实际 DSH 能力、可靠性及企业验证开放，#23 保持 Proposed / 未授权实施，#24–26 已取消（not_planned，非完成）。原 FR/P2/rc.2 不变，重大工程证据按 ADR 复审，不再扩展本专项。完整收尾前历史见 [5215f19](https://github.com/LordVenatagon/dsh-worknerve/blob/5215f1920b9373e996a47b788e8c4a970247efd3/docs/BUSINESS-CONTEXT.md)。
 
 ### 复用基准与证据
 
@@ -977,4 +977,4 @@ flowchart TD
 | TD-07 | Pass | §1 最终决策已确认；§4 实证、责任、降级及阻塞路径明确；用户认可整理后进入下一阶段，不新增范围。 |
 | TD-08 | Pass | 权威入口、详细图/契约/验收、#23–26 Proposed Issue 与正文依赖均已登记并回读；状态及索引已收敛，用户同意整理后退出。GitHub Project 原生关系另行登记；静态接手审查，不冒称独立 Agent 实测。 |
 
-资产检查：原基准 17 个 Mermaid 源，§1/§2 加 2 个，现行共 19 个；覆盖架构、绑定身份/导航/执行、状态机、数据流、恢复、事件驱动与证据回流、工程依赖。保留既有图节点和详细关系，仅澄清已确认范围及冲突，不新建平行索引/报告。58 局部 ID + 5 联合 ID 全部独立命名（C01–10 属 T04、非 T02 C01–08）；本页保持专项唯一入口。已核实原相对链接目标与主要共享规范/现有工程文件存在；未逐张渲染 Mermaid 或独立复刻聊天中的动态图，也未运行工程测试、真实 DSH 或企业接入。正式退出：TD-01–08 理论全部 Pass。#23–26 保持 Proposed / 未授权实施；GitHub Project 原生关系未写入，正文依赖完整。原 19 张 Mermaid 与 63 个验收 ID 保留，旧过程状态和重复索引归 Git 历史。未改变 schema、工程代码、FR/P2 或实施授权。未运行真实宿主、企业测试、独立 Agent 接手或实际 Mermaid 渲染验证；适用工程实证按 §4 和各任务执行。T05 理论前置条件解除，团队/企业资产共享、身份与授权专项接续时先复用 INTEGRATION-LIFECYCLE、ED06、SEM-007A 与 C08，避免提前建设团队协作产品或扩大首代范围。
+资产检查：原基准 17 个 Mermaid 源，§1/§2 加 2 个，现行共 19 个；覆盖架构、绑定身份/导航/执行、状态机、数据流、恢复、事件驱动与证据回流、工程依赖。保留既有图节点和详细关系，仅澄清已确认范围及冲突，不新建平行索引/报告。58 局部 ID + 5 联合 ID 全部独立命名（C01–10 属 T04、非 T02 C01–08）；本页保持专项唯一入口。已核实原相对链接目标与主要共享规范/现有工程文件存在；未逐张渲染 Mermaid 或独立复刻聊天中的动态图，也未运行工程测试、真实 DSH 或企业接入。正式退出：TD-01–08 理论全部 Pass。#23 保持 Proposed / 未授权实施，#24–26 已取消（not_planned，非完成）；GitHub Project 原生关系未写入，正文依赖完整。原 19 张 Mermaid 与 63 个验收 ID 保留，旧过程状态和重复索引归 Git 历史。未改变 schema、工程代码、FR/P2 或实施授权。未运行真实宿主、企业测试、独立 Agent 接手或实际 Mermaid 渲染验证；适用工程实证按 §4 和各任务执行。T05 理论前置条件解除，团队/企业资产共享、身份与授权专项接续时先复用 INTEGRATION-LIFECYCLE、ED06、SEM-007A 与 C08，避免提前建设团队协作产品或扩大首代范围。

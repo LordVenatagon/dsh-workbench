@@ -18,7 +18,7 @@ Connect existing enterprise systems. Start with requirements, follow related tas
 
 </div>
 
-> **Status: engineering transition and validation.** The repository contains the Atlas 4.5.6 interaction prototype, Canonical Protocol 1.0.0-rc.2 candidate and runnable simulation references. The scenarios below describe intended capabilities, not released features. Real enterprise integrations, production runtime and DSH host integration remain unverified.
+> **Status: target source layout on main (pre-M1).** The repository contains the Atlas 4.5.6 interaction prototype, Canonical Protocol 1.0.0-rc.2 candidate and runnable simulation references. The scenarios below describe intended capabilities, not released features. Real enterprise integrations, production runtime and DSH host integration remain unverified.
 
 ## Why build it
 
@@ -152,18 +152,9 @@ Generation one prioritizes adaptive adapters, trusted data, business context, re
 
 ## Current progress
 
-| Reference asset | Recorded verification |
-| --- | --- |
-| Atlas 4.5.6 | Frozen visual and interaction baseline; 10 original handoff files passed integrity checks |
-| Canonical Protocol 1.0.0-rc.2 | 60 schema definitions, 31 standard entities, 180 candidate field registrations |
-| Atlas core projection | 516 requirements and 3,096 stage deadlines compared; no differences in tested core results |
-| SIM-02 | Five independent simulated sources, 12 lifecycle checkpoints, SQLite transaction reference |
-| Engineering Transition 1.0 | 526 domain, 55 protocol and 40 simulation tests passed |
+**Pre-M1 on main.** The actual [product source tree](packages/) contains the target four private packages, six domains and four kernels; only a limited structure probe exists. No production release or real DSH/enterprise integration is claimed. Atlas 4.5.6, Canonical rc.2, SIM03/04 and the original independent oracles are preserved as evidence, not the new product foundation. New lockfile, target environment, full M1 and F1–F5/TD closure remain open. Historical validation counts and evidence are at [the fixed record](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/README.en.md#current-progress).
 
-These are historical regression records, not live CI or production acceptance; counts include parameterized and cross-layer tests. The [SIM-03 minimal HTTP end-to-end slice](docs/CODEX-TASK-01.md) and SIM-04 have been accepted within their original scope. #10 retains its independent validation track. Formal engineering preparation is governed by [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06); implementation authorization comes from [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) and explicit user approval. M0/M1 is not yet authorized; original FR/P2/EP acceptance remains required.
-
-[Product and engineering roadmap](docs/PRODUCT-ROADMAP.md) · [First-release gates](docs/FIRST-RELEASE-GATES.md) · [Test evidence](evidence/) · [Protocol open gates](reference/S1-RC02-05/OPEN-GATES.md)
-
+**Start here:** [Product vision](docs/PRODUCT-VISION.md) · [Roadmap](docs/PRODUCT-ROADMAP.md) · [Current software design](docs/research/SOFTWARE-ARCHITECTURE.md#j06) · [Implementation and acceptance](docs/architecture/software/ENGINEERING.md) · [Documentation map](docs/README.md). Real task authorization is in Issues and GOV/AGENTS; theory status is not implementation authorization.
 
 ## Market and product research
 

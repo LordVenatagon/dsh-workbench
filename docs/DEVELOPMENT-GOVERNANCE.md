@@ -115,14 +115,17 @@ UI 与交互设计、工程审计、技术研究为持续横向工作。建议�
 
 ### 8.5 当前落地
 
-T02 于 2026-12-06 正式达到 **Theory Complete**：用户明确认可 ADP-001–007、ED01–07/C01–08、图表归档及已披露限制，并确认正式退出。[统一契约](adapter/T02-INTEGRATION-CONTRACT.md) 为已确认基线；[最终交接审查 §9](adapter/T02-HANDOFF-REVIEW.md)（commit 193eb85219436936235ffad033c5be3d4c0ea4d8）记录 TD01–08 全部理论 Pass、资产版本及实证失败路径。[ADAPTER-ENGINEERING-DESIGN.md](ADAPTER-ENGINEERING-DESIGN.md) 为成果入口。不再扩展 T02 理论，重大工程反馈按 ADR 重开。既有 #8/#9–14 不重复创建、不自动激活；#4/#9 已验收，#10 原独立验收继续，#11–14 暂缓，以实际 Issue 为准。T03 的前置理论暂停解除，下一专项另行启动，不授予工程权限。T01 已确认方向不撤销；后续交接按适用 TD 项审查其既有资产，发现阻塞才补齐，不机械重做。后续专项从启动即以 T-DoD 为锚点。关联：../AGENTS.md、PRODUCT-ROADMAP.md、FIRST-RELEASE-GATES.md。
+| 专项 | 当前理论状态 | 权威退出 / 设计记录 |
+| --- | --- | --- |
+| T01 | 已确认语义和方向；正式退出 Open | [SEM / T01](BUSINESS-SEMANTICS.md) |
+| T02 | Theory Complete（2026-12-06） | [T02 成果入口](ADAPTER-ENGINEERING-DESIGN.md)、[最终 §9](adapter/T02-HANDOFF-REVIEW.md) |
+| T03 | Theory Complete（2026-12-07） | [PER-007](PERCEPTION-ARCHITECTURE.md#per-007最终反向验证与工程交接final--theory-complete) |
+| T04 | Theory Complete（2026-12-07） | [CTX-06](BUSINESS-CONTEXT.md#ctx-06最终理论审查成果索引与工程交接final--theory-complete) |
+| T05 | A01–09 逻辑已确认；正式退出 Open | [T05-05](INTEGRATION-LIFECYCLE.md) |
+| T06 | E01–04 逻辑已确认；正式退出 Open | [T06 §5](INTELLIGENT-EVOLUTION.md) |
+| 软件联合设计 | J06 Review-ready；F1–F5 剩余确认和 TD02/03/06/07/08 Open | [现行软件详细设计](research/SOFTWARE-ARCHITECTURE.md#j06) |
 
-
-T03 于 2026-12-07 正式达到 **Theory Complete**。用户认可理论及路线，并授权细化充分时退出；[PER-001–007 专项入口及最终审查](PERCEPTION-ARCHITECTURE.md) 为完整设计与 TD-01–08 最终判定唯一权威。首代个人策略、可信事件、时序影响、注意力与 Atlas/Agent 消费闭环已收敛；真实工程、宿主、图表实际渲染及独立 Agent 实测限制在 PER-007 披露。#16 需求保持 Proposed，#17–20 已取消（not_planned，非完成），原能力及验收保留；#3/#4/#9 已验收关闭、PR #15 已合并。T04 理论前置条件解除，需独立启动，不授予工程权限。
-
-T04 于 2026-12-07 正式达到 **Theory Complete**：用户认可跨专项反馈闭环并同意文档整理后进入下一阶段。[BUSINESS-CONTEXT](BUSINESS-CONTEXT.md) CTX-01–06 为唯一现行设计与 TD-01–08 最终记录，固定基准 [3ce7cac](https://github.com/LordVenatagon/dsh-worknerve/blob/3ce7cac3f2847b8ad02d60b158773e4326c4cd4e/docs/BUSINESS-CONTEXT.md)。现行 #23 为 Proposed / 未授权实施，#24–26 已取消（not_planned，非完成），实际宿主、企业、可靠性、图表渲染及独立 Agent 实测仍开放，原 FR/P2/rc.2 不变。T05 理论前置解除；复用 INTEGRATION-LIFECYCLE、ED06、SEM-007A、C08，不扩大首代产品范围。此记录不启动工程。
-
-T01、T05、T06 的已确认语义/逻辑不重开；P03（基准 `caba37e`）将其退出证据分别收敛到 [SEM](BUSINESS-SEMANTICS.md)、[T05-05](INTEGRATION-LIFECYCLE.md)、[T06 §5](INTELLIGENT-EVOLUTION.md)，共享软件设计及待批准项引用 [J06](research/SOFTWARE-ARCHITECTURE.md#j06)。正式 Theory Complete 仍须适用缺口关闭、用户明确确认，不从普通继续推定批准；T02/03/04 既有退出结论不变。
+各专项原退出证据、确认记录、限制及未决项以所有者为准；不重开 T02–04，不将后续软件候选自动视为已批准，也不由理论退出推定工程授权。任务状态以 GitHub Issue 为准。此前完整状态沿革见[固定历史版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/DEVELOPMENT-GOVERNANCE.md#85-当前落地)。
 
 ### 8.6 专项闭环成果的完整固化（用户要求，2026-12-06）
 
@@ -144,4 +147,4 @@ T01、T05、T06 的已确认语义/逻辑不重开；P03（基准 `caba37e`）�
 - **跨专项共享不扩张。** 公共协议、身份/关系、授权消费、制品及反馈等已有权威契约由原所有者维护；后续专项明确复用/差异及影响，不建立竞争规范。全局架构图与专题细节图可共存，但复用已有源码和双语资产，不为每个报告重画相同内容。市场研究、工程审计、测试日志和探索候选与已确认理论分层，不能仅因归档而成为实施依据。
 - **收尾合并、持续限增长。** 每轮同步确认内容，定期合并重复导航/状态与过程说明；专项退出时检查文件与引用、现行/历史状态、一致性和证据完整性。已完成专项仅因有证据的重大变更而按 ADR 重开，否则只维护纠错、索引及工程实证链接。禁止为形式上减少文件数而合并无关权威，亦不设以页数/图数/文件数作为质量指标。历史发布/迁移清单保持其原版本含义，不能把当前文档整理称为重验历史包。
 
-本次以 T02 为首个整理样板：保留原详细文件与全部设计资产，仅收敛 [T02 专项入口](ADAPTER-ENGINEERING-DESIGN.md) 中重复历史状态为现行导航，并用固定 Git 版本保留原索引。后续 T03–06 沿用同一维护方式，不重做已完成 T02。
+**现行阅读版维护：** 项目主入口、产品路线、各领域及软件详细设计正文必须优先呈现有效设计、明确的候选与未决项、可执行契约、异常和验收；过程证据保留于固定 Git 版本及原研究/报告，避免累积为当前阅读负担。更新实际 owner，不新增竞争性“最终版”文档；保持旧 ID、必要定位和历史追溯，所有确认有效的图源、接口、样例与独立预期不得缩减。T02 已完成的 ED/C08 等详细契约原路径保留，不重开专项。

@@ -1,8 +1,10 @@
 # T01 — 统一业务语义与数据标准
 
+**现行设计：** SEM-001–007A 的已确认语义和方向继续有效，正式 T-DoD 退出仍 Open。本文唯一维护标准分层、身份、关系、状态、事实权威、扩展及权限语义。实际 rc.2 私有 codec/持久化、授权投影及跨域契约由 [DD01/02](architecture/software/KERNELS.md)、[J03](architecture/software/STRUCTURE.md) 承接，未批准公共协议替换。原讨论见[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/BUSINESS-SEMANTICS.md)。
+
 ## SEM-001：标准分层与语义边界（Accepted，2026-12-06）
 
-用户确认推进 T01.1。沿用 Architecture Baseline 1.0 §5、ADAPTER-ARCHITECTURE 与 BUSINESS-CONTEXT，不新增平行协议。标准由稳定 Core、独立 Domain Pack、企业命名空间扩展组成；三层是协议结构而非 UI 观察层级。关系网络与观察树分离，允许需求、任务、Agent 会话等多对多关联。来源事实、标准解释、系统推断、本地辅助明确分离；标准解释可追溯到来源及规则版本，不获得独立业务权威。技术执行成功不等于需求完成。Canonical rc.2 保持候选状态，不修改 schema 或当前 SIM-03 授权。
+沿用 Architecture Baseline 1.0 §5、ADAPTER-ARCHITECTURE 与 BUSINESS-CONTEXT，不新增平行协议。标准由稳定 Core、独立 Domain Pack、企业命名空间扩展组成；三层是协议结构而非 UI 观察层级。关系网络与观察树分离，允许需求、任务、Agent 会话等多对多关联。来源事实、标准解释、系统推断、本地辅助明确分离；标准解释可追溯到来源及规则版本，不获得独立业务权威。技术执行成功不等于需求完成。Canonical rc.2 保持候选状态，不修改 schema 或当前 SIM-03 授权。
 
 ## SEM-002：对象分类与稳定身份（Accepted，2026-12-06）
 

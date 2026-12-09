@@ -1,6 +1,6 @@
 # DSH WorkNerve — 企业接入及运行生命周期
 
-状态：2026-12-06 确认逻辑流程；具体 UI、宿主权限、制品格式与分发渠道待验证。第一代使用指定授权平台，当前工程仅使用合成数据。
+**现行设计：A01–09 逻辑 Accepted；正式 T-DoD Open。** 单企业成员共享可复用资产，不共享授权或私有业务数据；资产信任、来源身份、个人许可与实际外发分别判定。软件实现见 [DD02](architecture/software/KERNELS.md)、[DD05](architecture/software/BUSINESS-DOMAINS.md)、[DD08](architecture/software/INTEGRATION-EVOLUTION.md) 与 J03。具体 UI、真实宿主、渠道、制品分发及授权仍待验证。原讨论见[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/INTEGRATION-LIFECYCLE.md)。
 
 ## 从零接入到持续使用
 
@@ -48,7 +48,7 @@
 
 状态：逻辑设计已确认、软件详细设计及正式退出仍 Open（2026-12-08）。用户回复“没有问题”，确认前轮请求的 T05 现有逻辑方案与软件详细设计统一后置；A01–09 的现行逻辑均 Accepted（以单企业范围及下文澄清为准），不批准 §5 的具体技术选型或工程实施。T05-05 为静态交接审查与联合验收入口，§5 为已有候选代码落地方案；现行软件详细设计衔接见 T05-05 §4 与 [DD02/05/08、J03](research/SOFTWARE-ARCHITECTURE.md#j06)，不另行深化。未达到 Theory Complete 或 Task Ready。依据 GOV-002 专项顺序，输入基准 [3ce7cac](https://github.com/LordVenatagon/dsh-worknerve/commit/3ce7cac3f2847b8ad02d60b158773e4326c4cd4e)，本节为 T05 单一入口，不建立平行文档。目标：同一企业多人复用 Adapter 资产、独立身份/凭据/权限、个人观察及多人知识反馈的最小闭环；为同一第一大版本后续系统级 Adapter 保留共同安全语义，不提前建设其功能。现行决策与未决项见 T05-05；不把继续讨论当确认。
 
-复用：本页既有接入流程、[T02 ED06](adapter/ED-06-PACKAGE-AND-LIFECYCLE.md) 制品与信任、[ED07](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 反馈、[C08](adapter/T02-INTEGRATION-CONTRACT.md) 授权与纠偏栅栏、[SEM-007A](BUSINESS-SEMANTICS.md) 个人采集和权限、[T03](PERCEPTION-ARCHITECTURE.md) 个人策略、[T04](BUSINESS-CONTEXT.md) 独立会话与授权消费。按 [产品路线](PRODUCT-ROADMAP.md) 第一代允许企业制品多人独立安装/认证，不要求团队共享观察、中心化组织管理、企业写入、团队 Agent 调度或新权限系统；团队共享资产与共享业务数据严格区分，不改变源 ACL。团队范围及后续能力须另行明确确认。先查现有资产及实际代码/Issue，复用已有工程，按 TD-01–08 逐项推进；#23–26 保持 Proposed，#28/#29 为研发基础设施而非产品 T05，不重复建设。当前仅启动与阅读入口，无新增工程任务、协议或发布门槛，实际企业接入另授权。
+复用：本页既有接入流程、[T02 ED06](adapter/ED-06-PACKAGE-AND-LIFECYCLE.md) 制品与信任、[ED07](adapter/ED-07-FEEDBACK-AND-EVOLUTION.md) 反馈、[C08](adapter/T02-INTEGRATION-CONTRACT.md) 授权与纠偏栅栏、[SEM-007A](BUSINESS-SEMANTICS.md) 个人采集和权限、[T03](PERCEPTION-ARCHITECTURE.md) 个人策略、[T04](BUSINESS-CONTEXT.md) 独立会话与授权消费。按 [产品路线](PRODUCT-ROADMAP.md) 第一代允许企业制品多人独立安装/认证，不要求团队共享观察、中心化组织管理、企业写入、团队 Agent 调度或新权限系统；团队共享资产与共享业务数据严格区分，不改变源 ACL。团队范围及后续能力须另行明确确认。先查现有资产及实际代码/Issue，复用已有工程，按 TD-01–08 逐项推进；#23 保持 Proposed；#24–26 已取消（not_planned，非完成），#28/#29 为研发基础设施而非产品 T05，不重复建设。当前仅启动与阅读入口，无新增工程任务、协议或发布门槛，实际企业接入另授权。
 
 ### T05-01 — 资产协作平面与业务范围（Accepted direction，2026-12-07）
 
@@ -505,7 +505,7 @@ J01–08 为组合路径，不取代 30 个 ID/AS/KF 细粒度候选与原 PKG/E
 | t4 U 最小获准报告、V 独立报告；新版经独立批准发布，U 升级验证、V 尚未升级 | 不交换原始需求/会话；U 修正并重评当前感知，V 未验证不能被标记修复；已知旧解释失效按现有 guard，普通新版本不强制全体停止；偏好/已读不被普通更新重置 |
 | t5 U 被转交职责仍有读取权限；随后真实 ACL 撤销 R-101 | 前者按个人规则重评默认范围，仍可获准按需查询或绑定消费；后者立即阻断对应数据/计数/关联/待交付上下文，安全退出焦点，不制造需求删除；V 无关合法授权保持 |
 
-四组 A04–09 逻辑仍待明确确认；已确认的 A06 部分可用与持续使用规则不重开。上述反例明确主线与补充来源是属性权威和覆盖的区别，而非新增产品层级或强制数据来源；补充候选行为须在软件详细设计时转为相应契约/测试，未做独立运行。T05 逻辑审查到此收敛，不再增加议题；正式专项退出仍须 GOV-002 规定的确认及缺口处置，不因继续讨论宣告完成。未增加 FR/P2/EP、修改代码或工程授权。
+A04–09 逻辑已按本节阶段性交接确认；下述技术和验证候选不因逻辑批准而生效。已确认的 A06 部分可用与持续使用规则不重开。上述反例明确主线与补充来源是属性权威和覆盖的区别，而非新增产品层级或强制数据来源；补充候选行为须在软件详细设计时转为相应契约/测试，未做独立运行。T05 逻辑审查到此收敛，不再增加议题；正式专项退出仍须 GOV-002 规定的确认及缺口处置，不因继续讨论宣告完成。未增加 FR/P2/EP、修改代码或工程授权。
 
 #### 3. 工程差异及任务依赖
 
@@ -776,6 +776,6 @@ Application.connectEnterprise(locator) 建立仅资产渠道连接；refresh 不
 - 第一切片：在独立授权后复用 #11 ED06 Manager，先以受控目录 fixture + 精确 locator 实现 Catalog 读取及 A/B 权限，真实 GitLab provider 在已获准真实版本可用时验证；不得把新增目录范围默认纳入 #11 原授权。J01/AS01/02/09；用记录的 HTTP 路径、请求主体、响应/可见项数、下载拒绝、无跨域请求和无旧缓存泄漏验收。
 - 第二切片：在相同可信控制平面接入 identity/authorization 与 ED06 实例管理；用现有 SIM04 作为已验收基础回归（不是重写）。J02/03/04/06、ID/AS 对应细粒度断言；分别用两个 OS/profile 隔离环境与同一 principal 两账号测试，固定账号/项目矩阵，观察提交前后 checkpoint、epoch、generation、取消、SQLite 行/引用及 Context 输出。注入 delayed response 和退出崩溃，预期旧数据/授权不复活，其他实例不变。
 - 第三切片：依 #12 FeedbackController，补最小报告出口与多成员修订组合，J07/08；固定允许字段、目的地政策、预览 digest、X/Y/Z 流程，禁止内容逐项断言，验证 A 成功 B 未升级时未知，不发生伪业务事件。依 #13/#14、T03/T04 独立获准能力完成联合验收。#10 正式独立盲测仍是前置；不创建任务、派发或开工。
-- 实际测试仍使用当前 pnpm/Node test/SQLite/HTTP 栈；新增测试入口在工程授权后配置，现有 pnpm test 只匹配 sim03/sim04，不声称已经包含 T05。现有命令 pnpm typecheck、pnpm test 保留；新增 suite 必须被真实脚本覆盖并交付独立 oracle/fixture、实际命令、SHA、通过/失败/跳过、故障注入前后证据。公开示例不是隐藏盲测。未运行代码、编译或真实企业/宿主测试。物理命名、精确凭据库 API、实际 GitLab 版本、签名等价机制、IPC 和部署隔离仍待验证；如果不能证明可信 caller、来源账号、真实隔离或独立审核，对应能力保持 blocked，不以候选代码替代真实验收。
+- 实际测试仍使用当前 pnpm/Node test/SQLite/HTTP 栈；新增测试入口在工程授权后配置，原固定基准 pnpm test 只匹配 sim03/sim04；当前 main 的结构 smoke 也不包含 T05。现有命令 pnpm typecheck、pnpm test 保留；新增 suite 必须被真实脚本覆盖并交付独立 oracle/fixture、实际命令、SHA、通过/失败/跳过、故障注入前后证据。公开示例不是隐藏盲测。未运行代码、编译或真实企业/宿主测试。物理命名、精确凭据库 API、实际 GitLab 版本、签名等价机制、IPC 和部署隔离仍待验证；如果不能证明可信 caller、来源账号、真实隔离或独立审核，对应能力保持 blocked，不以候选代码替代真实验收。
 
 以上为 T05 详细设计补充的首个完整落地路径，含参考渠道选型、现有代码接缝、接口、存储和行为，尚待用户逐项审查。TD-03/04/08 仍 Open，不以目录/伪代码数量宣布达标；下一步深入评审本地安装及资产分发的实际配置体验、权限/凭据技术路线与测试证据，收敛剩余阻塞，不重新扩展系统级 Adapter 或改 FR/P2/rc.2/Atlas。

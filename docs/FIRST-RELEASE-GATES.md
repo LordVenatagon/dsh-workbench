@@ -1,6 +1,6 @@
 # DSH WorkNerve — 第一代发布验收矩阵
 
-状态：2026-12-06 建立集中追踪入口。第一代 Connected Perception。以下合并 Architecture Baseline 1.0 §8、S1 G1–G9、原 P2 及 SIM 路线；不取消任何原验收，不把长期完整 UI 纳入本轮。所有门槛均未正式验收；参考证据不是生产通过。具体用例和量化阈值随工程及宿主验证完善，经用户确认重大变更。
+**现行发布验收：** Connected Perception；FR01–13、EP 和原 P2/G/S 范围继续有效。实际工程验证执行见 [J05](architecture/software/ENGINEERING.md)，理论确认及 pre-M1 结构不构成任何生产验收。以下合并 Architecture Baseline 1.0 §8、S1 G1–G9、原 P2 及 SIM 路线；不取消任何原验收，不把长期完整 UI 纳入本轮。所有门槛均未正式验收；参考证据不是生产通过。具体用例和量化阈值随工程及宿主验证完善，经用户确认重大变更。
 
 | ID | 门槛 | 可验证退出条件 | 依赖 / 当前证据与状态 |
 | --- | --- | --- | --- |

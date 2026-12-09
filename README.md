@@ -18,7 +18,7 @@ Connect. Understand. Perceive. Collaborate.
 
 </div>
 
-> **当前状态：工程迁移与验证阶段。** 已有 Atlas 4.5.6 交互原型、Canonical Protocol 1.0.0-rc.2 候选协议和可运行模拟参考工程。以下产品场景展示目标能力，不是已上线功能；真实企业接入、生产 Runtime 和 DSH 宿主集成仍待验证。
+> **当前状态：main 已建立目标工程结构（pre-M1）。** 已有 Atlas 4.5.6 交互原型、Canonical Protocol 1.0.0-rc.2 候选协议和可运行模拟参考工程。以下产品场景展示目标能力，不是已上线功能；真实企业接入、生产 Runtime 和 DSH 宿主集成仍待验证。
 
 ## 为什么做
 
@@ -152,18 +152,9 @@ DSH WorkNerve 采用可扩展的 Canonical Protocol：用稳定身份、实体�
 
 ## 当前进展
 
-| 已有参考资产 | 已记录验证 |
-| --- | --- |
-| Atlas 4.5.6 | 冻结视觉交互基线；原始交接 10 个文件完整性校验通过 |
-| Canonical Protocol 1.0.0-rc.2 | 60 个 Schema 定义、31 种标准实体、180 条候选字段注册 |
-| Atlas 核心投影 | 516 项需求及 3,096 项阶段期限对照，所测核心结果无差异 |
-| SIM-02 | 五个独立模拟来源、12 个生命周期检查点、SQLite 事务参考 |
-| Engineering Transition 1.0 | 526 项领域测试 + 55 项协议测试 + 40 项模拟测试通过 |
+**main 已具象化正式工程结构（pre-M1）。** [实际产品源码](packages/) 包含四个私有包、六大业务域和四内核，目前仅有限结构探针，不是业务实现。Atlas 4.5.6、Canonical rc.2、SIM03/04 及原独立 oracle 作为历史证据保留，不是新产品代码基础。新 lock、目标环境、完整 M1、F1–F5 与适用 T-DoD 仍开放。旧验证数量及证据见[固定记录](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/README.md#当前进展)。
 
-上述为历史回归记录，不是实时 CI 状态或生产验收；测试包含参数化及跨层回归。[SIM-03 HTTP 最小端到端切片](docs/CODEX-TASK-01.md) 与 SIM-04 已按原范围验收；#10 保持原独立验收，正式软件建设准备见 [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06)，实际实施授权以 [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) 及用户批准为准。M0/M1 尚未授权；第一代发布仍须原 FR/P2/EP 验收。
-
-[产品及工程路线](docs/PRODUCT-ROADMAP.md) · [第一代发布验收](docs/FIRST-RELEASE-GATES.md) · [测试证据](evidence/) · [协议未完成项](reference/S1-RC02-05/OPEN-GATES.md)
-
+**正式阅读入口：** [产品愿景](docs/PRODUCT-VISION.md) · [产品路线](docs/PRODUCT-ROADMAP.md) · [现行软件详细设计](docs/research/SOFTWARE-ARCHITECTURE.md#j06) · [工程建设与验收](docs/architecture/software/ENGINEERING.md) · [文档导航](docs/README.md)。工程授权以实际 Issue、GOV/AGENTS 和用户批准为准，不由理论状态推导。
 
 ## 市场与产品研究
 
