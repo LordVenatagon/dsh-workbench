@@ -2,7 +2,9 @@
 
 [统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/KERNELS.md)
 
-**现行阅读版 · 2026-12-09。** 本卷负责 Data/Transaction、Authorization 和 Reactive 的详细设计，使用 J03 共享行为和 C08 原权威。Data 管事实、身份、证据、关系与正式 occurrence；Transaction 是同一可信提交机制，Authorization 管当前许可、fence 与 guard，Reactive 管持久变化和重算义务。各 owner 的业务状态不会因共库而转移。SQLite/node:sqlite 已确定方向；具体 DDL、codec、WAL、交付线性化和部署须经 DP/H。DD01 §6 是 §1–5 的细化；DD02/03 的审计细化与 J03 尚待联合确认。
+**现行阅读版 · 2026-12-10。** [J06 §5](README.md#j06) 的 F1–F5 已整体批准；下文原审计日期、Proposed/候选标题及图源保留以兼容原引用和追溯。它们不再表示 F1–F5 待批准，也不将原明确待实证、待详细设计或未来范围升格为已实现/已授权。具体决策边界与退出以 [J06](README.md#j06) 为准。
+
+ 本卷负责 Data/Transaction、Authorization 和 Reactive 的详细设计，使用 J03 共享行为和 C08 原权威。Data 管事实、身份、证据、关系与正式 occurrence；Transaction 是同一可信提交机制，Authorization 管当前许可、fence 与 guard，Reactive 管持久变化和重算义务。各 owner 的业务状态不会因共库而转移。SQLite/node:sqlite 已确定方向；具体 DDL、codec、WAL、交付线性化和部署须经 DP/H。DD01 §6 是 §1–5 的细化；DD02/03 的审计细化与 J03 已纳入 F1/F2 正式基线，具体实现及 DP/H 保留。
 
 **直接阅读路径：** DD01 数据 §14（字段/键/表/关系/提交/生命周期/DP）；DD02 授权 §15（证明/Scope/投影/撤权/交付）；DD03 响应式 §16（依赖/基准/队列/到期/恢复）。
 
@@ -430,7 +432,7 @@ WAL：限制读事务/分页/模型前释放快照，监测 WAL bytes/pages、ch
 
 ## 15. DD-02 Authorization Kernel 与授权数据投影详细设计（Reviewed / working baseline，2026-12-08）
 
-**现行约束（工作基线；AK-A01–07/B01–08/C01–09/D01–08 软件细化待联合确认）。** 薄授权内核只有 Identity/Proof、Grant/Policy、Scope、Fence coordination 四类逻辑职责，与 Data/Transaction 共用可信线性化机制。权威为 [T05 A04/A05](../../INTEGRATION-LIFECYCLE.md)、[C08](../../adapter/T02-INTEGRATION-CONTRACT.md)、[CTX-04](../../BUSINESS-CONTEXT.md)、SEM-005/007A、PER-002/005、ED06/07；J03 约束共同控制和交付。源许可、资产信任、采集、消费和实际交付分别判定。当前不建通用 IAM、ACL 镜像、中心 PDP、通用委托、写权限或审批引擎；Cedar/OPA/OpenFGA 不作默认。未证 host sink 阻断敏感交付。
+**现行约束（工作基线；AK-A01–07/B01–08/C01–09/D01–08 软件细化已纳入 J06 基线）。** 薄授权内核只有 Identity/Proof、Grant/Policy、Scope、Fence coordination 四类逻辑职责，与 Data/Transaction 共用可信线性化机制。权威为 [T05 A04/A05](../../INTEGRATION-LIFECYCLE.md)、[C08](../../adapter/T02-INTEGRATION-CONTRACT.md)、[CTX-04](../../BUSINESS-CONTEXT.md)、SEM-005/007A、PER-002/005、ED06/07；J03 约束共同控制和交付。源许可、资产信任、采集、消费和实际交付分别判定。当前不建通用 IAM、ACL 镜像、中心 PDP、通用委托、写权限或审批引擎；Cedar/OPA/OpenFGA 不作默认。未证 host sink 阻断敏感交付。
 
 [原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/KERNELS.md#15-dd-02-authorization-kernel-与授权数据投影详细设计reviewed--working-baseline2026-12-08)。
 
@@ -655,7 +657,7 @@ packages/dsh-plugin/src/backend/
 
 ## 16. DD-03 Reactive Kernel 响应式业务内核详细设计（Reviewed / working baseline，2026-12-08）
 
-**现行约束（工作基线；RK-A01–07/B01–09/C01–09/RK-01–14 软件细化待联合确认）。** 以 C05/C08、PER-003/004/005、CTX-04、J03 为权威。持久 Journal + 显式影响范围 + 对象级局部纯重算为首选候选；安全回退为获准 scope 重算，属性/谓词级优化依证据。运行机制以 §12 现行 Effect stable core 优先验证、原生 Node/TS 对照为准；TanStack DB 仅合法可重建投影的有界优化候选。Shared Runtime 拥有生命周期/并发/clock，Reactive 拥有变化协调和重算义务，不吞 occurrence。当前不建动态 DAG、通用工作流/流平台或双运行框架，未来任务/系统/执行只留 evaluator 接缝。
+**现行约束（工作基线；RK-A01–07/B01–09/C01–09/RK-01–14 软件细化已纳入 J06 基线）。** 以 C05/C08、PER-003/004/005、CTX-04、J03 为权威。持久 Journal + 显式影响范围 + 对象级局部纯重算为首选候选；安全回退为获准 scope 重算，属性/谓词级优化依证据。运行机制以 §12 现行 Effect stable core 优先验证、原生 Node/TS 对照为准；TanStack DB 仅合法可重建投影的有界优化候选。Shared Runtime 拥有生命周期/并发/clock，Reactive 拥有变化协调和重算义务，不吞 occurrence。当前不建动态 DAG、通用工作流/流平台或双运行框架，未来任务/系统/执行只留 evaluator 接缝。
 
 [原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/KERNELS.md#16-dd-03-reactive-kernel-响应式业务内核详细设计reviewed--working-baseline2026-12-08)。
 

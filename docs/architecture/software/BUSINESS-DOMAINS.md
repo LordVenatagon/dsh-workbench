@@ -2,7 +2,9 @@
 
 [统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BUSINESS-DOMAINS.md)
 
-**现行阅读版 · 2026-12-09。** 本卷负责 Context（获准查询、分页、订阅及一致视图）、Adapter（读单元、调度、覆盖及候选事实）、Perception（个人范围、影响、观察、注意力和交付资格）。Context 不是事实库或记忆库；Adapter 不自行签署可信提交；Perception 不回写正式业务事实，正常求值不调用模型。DD04/06 的软件细化待联合确认，DD05 收敛方向已确认；三项原 T02–04 领域契约仍有效。共享 read-unit、basis、receipt、guard 与 joint view 按 J03。
+**现行阅读版 · 2026-12-10。** [J06 §5](README.md#j06) 的 F1–F5 已整体批准；下文原审计日期、Proposed/候选标题及图源保留以兼容原引用和追溯。它们不再表示 F1–F5 待批准，也不将原明确待实证、待详细设计或未来范围升格为已实现/已授权。具体决策边界与退出以 [J06](README.md#j06) 为准。
+
+ 本卷负责 Context（获准查询、分页、订阅及一致视图）、Adapter（读单元、调度、覆盖及候选事实）、Perception（个人范围、影响、观察、注意力和交付资格）。Context 不是事实库或记忆库；Adapter 不自行签署可信提交；Perception 不回写正式业务事实，正常求值不调用模型。DD04–06 的软件收敛原则已纳入 F2/F3 正式基线；三项原 T02–04 领域契约仍有效。共享 read-unit、basis、receipt、guard 与 joint view 按 J03。
 
 **直接阅读路径：** DD04 Context §17；DD05 Adapter §18；DD06 Perception §19。各章先阅读 §0 的收敛契约，再读接口、状态、算法、反例与验收。
 
@@ -11,7 +13,7 @@
 
 ## 17. DD-04 Business Context 业务上下文详细设计（Phase II 审计方向已归档，2026-12-09；联合退出 Open）
 
-**现行约束（CTX-01–06 已理论完成；DD04 软件候选联合退出 Open）。** Context 是可重取的授权业务投影。以 [BUSINESS-CONTEXT](../../BUSINESS-CONTEXT.md)、SEM-005/006A/007A、C08、PER 及 DD01–03/J03 为权威。当前供 Workbench、Perception、DSH 与获准专业模块消费；L1–4 逻辑保持原契约，不提前实现完整未来任务/系统知识/检索/执行/审批。§0 为软件接缝收敛，后续详细算法、查询、分页、订阅和异常恢复按此细化；未证明相容 basis 和权限时不交付。
+**现行约束（CTX-01–06 已理论完成；DD04 软件基线已批准，联合退出 Open）。** Context 是可重取的授权业务投影。以 [BUSINESS-CONTEXT](../../BUSINESS-CONTEXT.md)、SEM-005/006A/007A、C08、PER 及 DD01–03/J03 为权威。当前供 Workbench、Perception、DSH 与获准专业模块消费；L1–4 逻辑保持原契约，不提前实现完整未来任务/系统知识/检索/执行/审批。§0 为软件接缝收敛，后续详细算法、查询、分页、订阅和异常恢复按此细化；未证明相容 basis 和权限时不交付。
 
 [原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BUSINESS-DOMAINS.md#17-dd-04-business-context-业务上下文详细设计phase-ii-审计方向已归档2026-12-09联合退出-open)。
 
@@ -499,7 +501,7 @@ REQ-050：需求平台 capability requirements.read 先读可信完整 unit，�
 
 ## 19. DD-06 Perception Engine 软件详细设计（Phase II 审计候选已归档，2026-12-09；联合退出 Open）
 
-**现行约束（PER-001–007 已理论完成；DD06 软件候选联合退出 Open）。** 领域权威为 [PER-001–007](../../PERCEPTION-ARCHITECTURE.md)、SEM-005/007A、C08、CTX-04、Atlas/P2，运行和授权接缝按 DD01–05/J03。个人范围、策略、信号、影响、观察、注意力及交付资格是独立于来源事实的确定性计算；§0 PE-A01–08 为软件收敛候选。未来任务、系统、执行通过获准 evaluator 扩展，不建通用告警中心、隐式行为训练、跨用户通知或自动企业写入。
+**现行约束（PER-001–007 已理论完成；DD06 软件基线已批准，联合退出 Open）。** 领域权威为 [PER-001–007](../../PERCEPTION-ARCHITECTURE.md)、SEM-005/007A、C08、CTX-04、Atlas/P2，运行和授权接缝按 DD01–05/J03。个人范围、策略、信号、影响、观察、注意力及交付资格是独立于来源事实的确定性计算；§0 PE-A01–08 为软件收敛候选。未来任务、系统、执行通过获准 evaluator 扩展，不建通用告警中心、隐式行为训练、跨用户通知或自动企业写入。
 
 [原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BUSINESS-DOMAINS.md#19-dd-06-perception-engine-软件详细设计phase-ii-审计候选已归档2026-12-09联合退出-open)。
 

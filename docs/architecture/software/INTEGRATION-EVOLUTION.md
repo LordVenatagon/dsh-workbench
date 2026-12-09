@@ -2,7 +2,9 @@
 
 [统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/INTEGRATION-EVOLUTION.md)
 
-**现行阅读版 · 2026-12-09。** 本卷负责企业资产、精确制品审批和实例生命周期、反馈核实与知识修订、产品 Skill 的原生装配和模型能力记录。Integration 拥有批准与激活，Evolution 拥有核实/纠偏协调；安装不等于修复。T05 A01–09、T06 E01–04 已确认逻辑；软件细化与联合退出仍 Open。模型能力画像 V1 离线优先、仅记录、不参与决定，非主链前置。系统级 Adapter、任务执行属于后续同一大版本，不提前建设。
+**现行阅读版 · 2026-12-10。** [J06 §5](README.md#j06) 的 F1–F5 已整体批准；下文原审计日期、Proposed/候选标题及图源保留以兼容原引用和追溯。它们不再表示 F1–F5 待批准，也不将原明确待实证、待详细设计或未来范围升格为已实现/已授权。具体决策边界与退出以 [J06](README.md#j06) 为准。
+
+ 本卷负责企业资产、精确制品审批和实例生命周期、反馈核实与知识修订、产品 Skill 的原生装配和模型能力记录。Integration 拥有批准与激活，Evolution 拥有核实/纠偏协调；安装不等于修复。T05 A01–09、T06 E01–04 已确认逻辑；DD08 软件收敛原则已纳入 F3 正式基线；联合退出仍 Open。模型能力画像 V1 离线优先、仅记录、不参与决定，非主链前置。系统级 Adapter、任务执行属于后续同一大版本，不提前建设。
 
 **直接阅读路径：** DD08 §21：权威与接入 → Skill/离线模型记录 → 反馈/事务 → 修订/恢复 → 样例/验收与收敛约束。
 
@@ -11,7 +13,7 @@
 
 ## 21. DD-08 Integration & Evolution 软件详细设计（Proposed，2026-12-09）
 
-**现行约束（T05/T06 逻辑已确认；DD08 软件候选、正式 T-DoD Open）。** 承接 [T05 A04–09 与 §5](../../INTEGRATION-LIFECYCLE.md)、[T06 E01–04](../../INTELLIGENT-EVOLUTION.md)、[ED06](../../adapter/ED-06-PACKAGE-AND-LIFECYCLE.md)、[ED07](../../adapter/ED-07-FEEDBACK-AND-EVOLUTION.md)、[C08](../../adapter/T02-INTEGRATION-CONTRACT.md)、DD06 §2.1 与 J03。当前只实现已确认范围的企业资产/知识/个人反馈接缝；不重开 T02、不批准新接口或扩大工程权限。Integration 与 Evolution 分所有权，精确制品批准、修订、实际纠偏与成员独立状态不合并。
+**现行约束（T05/T06 逻辑已确认；DD08 软件基线已批准、正式 T-DoD Open）。** 承接 [T05 A04–09 与 §5](../../INTEGRATION-LIFECYCLE.md)、[T06 E01–04](../../INTELLIGENT-EVOLUTION.md)、[ED06](../../adapter/ED-06-PACKAGE-AND-LIFECYCLE.md)、[ED07](../../adapter/ED-07-FEEDBACK-AND-EVOLUTION.md)、[C08](../../adapter/T02-INTEGRATION-CONTRACT.md)、DD06 §2.1 与 J03。当前只实现已确认范围的企业资产/知识/个人反馈接缝；不重开 T02、不批准新接口或扩大工程权限。Integration 与 Evolution 分所有权，精确制品批准、修订、实际纠偏与成员独立状态不合并。
 
 [原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/INTEGRATION-EVOLUTION.md#21-dd-08-integration--evolution-软件详细设计proposed2026-12-09)。
 

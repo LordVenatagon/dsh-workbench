@@ -2,7 +2,9 @@
 
 [统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BINDING.md)
 
-**现行阅读版 · 2026-12-09。** 本卷负责 DSH 原生 Binding、WorkScope、Attribution、双向 Locator、活动与实际交付证据。绑定不授予源权限，Agent 执行成功不等于需求完成。会话/运行/尝试与业务范围独立；实际 host sink 需要 H1/H2 实证，不能证实即阻断对应敏感交付。CTX-01–06 已理论完成，本卷 HB-A–D 为软件候选，J03 共享 receipt scope 优先。
+**现行阅读版 · 2026-12-10。** [J06 §5](README.md#j06) 的 F1–F5 已整体批准；下文原审计日期、Proposed/候选标题及图源保留以兼容原引用和追溯。它们不再表示 F1–F5 待批准，也不将原明确待实证、待详细设计或未来范围升格为已实现/已授权。具体决策边界与退出以 [J06](README.md#j06) 为准。
+
+ 本卷负责 DSH 原生 Binding、WorkScope、Attribution、双向 Locator、活动与实际交付证据。绑定不授予源权限，Agent 执行成功不等于需求完成。会话/运行/尝试与业务范围独立；实际 host sink 需要 H1/H2 实证，不能证实即阻断对应敏感交付。CTX-01–06 已理论完成，本卷 HB-A–D 收敛原则已纳入 F3 正式基线，J03 共享 receipt scope 优先。
 
 **直接阅读路径：** DD07 §20：装配 → 身份和归因 → Locator/消费 → 活动与恢复 → 文件/验收。
 
@@ -11,7 +13,7 @@
 
 ## 20. DD-07 Agent Binding & Host Bridge 软件详细设计（Phase II 审计候选已归档，2026-12-09；待确认，联合退出 Open）
 
-**现行约束（T04 已理论完成；HB-A/B/C/D 软件候选待联合确认）。** 以 [CTX-01A/B/C、CTX-02/03、CTX-04、CTX-05、CTX-06](../../BUSINESS-CONTEXT.md)、C08、PER、FR-08/09/10/11/13 与 J03 为权威。当前只做 DSH native binding/locator/minimal context/activity/evidence；后续第一大版本任务工作台、系统资产和协作执行复用接缝，其他 Agent/宿主支持第二大版本。非目标：第二聊天 UI、第二历史库、通用 MCP/ACP host framework、Agent Harness、任务编排/队列控制、企业写入、审批或全量日志采集。真实宿主与实际交付仍 H1/H2；不冻结示意接口。
+**现行约束（T04 已理论完成；HB-A/B/C/D 软件收敛原则已批准）。** 以 [CTX-01A/B/C、CTX-02/03、CTX-04、CTX-05、CTX-06](../../BUSINESS-CONTEXT.md)、C08、PER、FR-08/09/10/11/13 与 J03 为权威。当前只做 DSH native binding/locator/minimal context/activity/evidence；后续第一大版本任务工作台、系统资产和协作执行复用接缝，其他 Agent/宿主支持第二大版本。非目标：第二聊天 UI、第二历史库、通用 MCP/ACP host framework、Agent Harness、任务编排/队列控制、企业写入、审批或全量日志采集。真实宿主与实际交付仍 H1/H2；不冻结示意接口。
 
 [原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BINDING.md#20-dd-07-agent-binding--host-bridge-软件详细设计phase-ii-审计候选已归档2026-12-09待确认联合退出-open)。
 

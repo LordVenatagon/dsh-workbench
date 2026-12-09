@@ -2,7 +2,9 @@
 
 [统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/ENGINEERING.md)
 
-**现行阅读版 · 2026-12-09。** 本卷负责 M0–M4、共享工作轨与独立验收，不再围绕 SIM 编号组织正式代码。main 已存在 pre-M1 packages/worknerve、contracts、presentation、dsh-plugin，六域四内核与有限结构 smoke；历史验证位于 verification/legacy，旧工具链仅从固定历史 checkout 复现。M1 必须实际锁定依赖、构建、装配、合成业务与真实依赖门禁；#10 独立分支不受本结构影响。J04/J05 管实际实施契约与验收，不从本文授予工程权限。
+**现行阅读版 · 2026-12-10。** [J06 §5](README.md#j06) 的 F1–F5 已整体批准；下文原审计日期、Proposed/候选标题及图源保留以兼容原引用和追溯。它们不再表示 F1–F5 待批准，也不将原明确待实证、待详细设计或未来范围升格为已实现/已授权。具体决策边界与退出以 [J06](README.md#j06) 为准。
+
+ 本卷负责 M0–M4、共享工作轨与独立验收，不再围绕 SIM 编号组织正式代码。main 已存在 pre-M1 packages/worknerve、contracts、presentation、dsh-plugin，六域四内核与有限结构 smoke；历史验证位于 verification/legacy，旧工具链仅从固定历史 checkout 复现。M1 必须实际锁定依赖、构建、装配、合成业务与真实依赖门禁；#10 独立分支不受本结构影响。J04/J05 的工程与验收原则已通过 F4/F5 批准，管实际实施契约与验收，不从本文授予工程权限。
 
 **直接阅读路径：** DD11 §6.6：M0–M4、J04 A–C/B.1/B.2、合流和迁移；DD12 §6.7：J05、独立预期、证据和失败判据。
 
@@ -117,7 +119,7 @@ src/sim03/ src/sim04/    # legacy reference until replacement proof and approval
 
 **B. 共享骨架交付（一个工程基础包候选，归 #2；不按模块新增 Issue）**
 
-**开工前准备与实际工程的边界（Final Readiness，2026-12-09；交接解释，不新增授权或验收）**：本轮文档/仓库准备只固定现行设计入口、F1–F5 及适用 TD 的决策和实证阻塞、保护 #10/PR21、确认依赖目标及候选、贡献/安全基础和工程范围；许可证、成员治理及需要用户决定的事项按各自路径处理。开工前不要求新 lock、Nx、Syncpack、完整生产构建、真实宿主、持久化或全部业务实现提前完成。M0 在获准后执行基准保护、实际工具链/制品可用性、历史原回归与隔离前提核验，产生可定位记录；M1 交付单一可执行工程骨架、实际 package exports/owner ports、lock/build/CI/真实 import graph、合成授权 query 及拒绝/取消/局部失败/关闭/重启。实际初始版本若不满足兼容/安全必须按既有备选及失败出口处理，不能改变重大契约或宣称真实生产能力可用。现有 `structure.test.mjs` 仅有限静态 regex、手列 exports 与生命周期探针，无法覆盖 side-effect import、re-export、alias、动态加载、bundle 或实际跨包解析全部路径；M1 必须以实际源码解析及正反例门禁取代/增强，不能将其当完整依赖验证。M1 并非完整 M2 R-101 业务实现，R-101 首个纵向切片按后续 J04 合流验证；#10 保持独立，F1–F5 尚未批准前不由工程自行选择重大结构。
+**开工前准备与实际工程的边界（Final Readiness，2026-12-09；交接解释，不新增授权或验收）**：本轮文档/仓库准备只固定现行设计入口、F1–F5 及适用 TD 的决策和实证阻塞、保护 #10/PR21、确认依赖目标及候选、贡献/安全基础和工程范围；许可证、成员治理及需要用户决定的事项按各自路径处理。开工前不要求新 lock、Nx、Syncpack、完整生产构建、真实宿主、持久化或全部业务实现提前完成。M0 在获准后执行基准保护、实际工具链/制品可用性、历史原回归与隔离前提核验，产生可定位记录；M1 交付单一可执行工程骨架、实际 package exports/owner ports、lock/build/CI/真实 import graph、合成授权 query 及拒绝/取消/局部失败/关闭/重启。实际初始版本若不满足兼容/安全必须按既有备选及失败出口处理，不能改变重大契约或宣称真实生产能力可用。现有 `structure.test.mjs` 仅有限静态 regex、手列 exports 与生命周期探针，无法覆盖 side-effect import、re-export、alias、动态加载、bundle 或实际跨包解析全部路径；M1 必须以实际源码解析及正反例门禁取代/增强，不能将其当完整依赖验证。M1 并非完整 M2 R-101 业务实现，R-101 首个纵向切片按后续 J04 合流验证；#10 保持独立，F1–F5 已批准，不由工程自行改变已确认重大结构。
 
 | 骨架交付 | 可执行退出证据 | 不得冒称完成 |
 | --- | --- | --- |
@@ -144,7 +146,7 @@ src/sim03/ src/sim04/    # legacy reference until replacement proof and approval
 
 5. **单一骨架包的交付与合流条件。** M0+M1 归 #2，先获独立授权，建议一条独立工程 PR（可分小 commit），不按每个目录开任务。顺序：M0 基准/原回归→workspace/依赖与架构门禁→contracts 与唯一装配入口→合成 owner ports/授权查询→presentation harness 与关闭/失败/恢复→干净安装、全量 CI 和独立接手。交付包含 base/head SHA、实际版本与依赖许可清单、公开 fixture/独立预期、实际命令及退出码、pass/fail/skip、真实源码/依赖图及负例日志、harness 启停记录、#10 不受影响证据和预计共享根冲突清单、每个模块 owner/入口/未实现/依赖/下一工作范围；失败按局部回退，不撤销历史验收。完成条件是 B 表各适用项有实证、上述合成行为通过、未证生产能力显式 unavailable、共享 integrator 可独立接手；M1 PR review-ready 不等于已 merge/用户验收，更不等于 M2/生产 Ready。M1 之后按现有 K/B/X 轨分责：K 可信事务/权限/Reactive，B Adapter/Integration/Evolution 与 Context/PER 领域能力，X Binding/DSH/Atlas；可在同一固定公开 contract/fixture 并行，首个 M2 纵向切片尽早合流，不等待所有领域齐全。任何 H probe 仅阻断受影响真实路径，#10 正式 ABI 合流单独等证据与授权。
 
-本轮只读取权威设计、公开 tree/Issue/PR 文件清单与工具文档，未安装、构建、运行 CI、改源码/任务或访问 #10 封存域。未获用户批准 F1–F5 或 M0/M1 实施，不宣称 Task Ready。下一动作是 J06 集中确认及适用 TD 缺口复核；若获独立 M0/M1 授权，则据本节及 B 表创建/复用一个共享骨架任务入口，先再次查重及确认 base/分支/写入边界，不提前创建 M2+ 任务。
+本轮只读取权威设计、公开 tree/Issue/PR 文件清单与工具文档，未安装、构建、运行 CI、改源码/任务或访问 #10 封存域。当时未获用户批准 F1–F5 或 M0/M1 实施。现 F1–F5 已批准，M0/M1 实施仍未获授权，不宣称 Task Ready。下一动作是剩余 TD 缺口复核；若获独立 M0/M1 授权，则据本节及 B 表创建/复用一个共享骨架任务入口，先再次查重及确认 base/分支/写入边界，不提前创建 M2+ 任务。
 
 **B.2 main 结构预落位及历史验证脱离（pre-M1，2026-12-09）。** 用户明确直接整理 main 的正式工程结构，旧模拟是验证证据而非生产结构基础。采用 [原结构候选](https://github.com/LordVenatagon/dsh-worknerve/blob/e8a7912b7d6c3b45e261be5c112b07e40ad69eb5/docs/architecture/software/ENGINEERING.md)，实际 packages/、tests/ 与 verification/legacy/sim03-04/ 已落位。四个 private workspace 包、六域四 kernel 声明、developer composition、backend/client 独立入口与有限结构 smoke；尚无产品业务端口、实际授权、持久化或真实宿主。根目录只编译/测试 packages 与正式新测试，不再依赖 SIM03/04 或旧 Ajv/Node types；历史验证按 [固定原 checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023) 复现，复用相关业务行为时对原 oracle 做适用差分，不为历史工程保留双根依赖或锁。主线旧 lock 与旧 SIM03 workflow 从工作树移除、历史和原分支保留。Node26 LTS、pnpm12.27.0、TypeScript7.0.2 是实际根配置中的安装候选；[pnpm 发布记录](https://pnpm.io/blog/) 与 [TypeScript 7.0.2](https://github.com/microsoft/TypeScript/releases/tag/v7.0.2) 支持候选版本，尚未实测目标兼容。正式 M1 仍须生成审核新 lock、验证目标 Windows/Node/TS、Nx/Syncpack、完整源码/bundle 门禁、公开合成业务路径及适用原 oracle；参考 [文档导航 §5](../../README.md#5-仓库资产与证据维护) 实际 4/4 结构 smoke。#21 不合并、不改封存域；以后只在授权及 exact 验收后按新 main 接入适用能力，禁止用原根配置覆盖新主线，影响原证据的改动由独立 Validator 判断重验。B.1 与前段旧根现状为其固定基准的历史事实，不再作为当前根目录说明。此次为仓库结构预落位，不代表 F1–F5/完整 M0/M1 授权、Task Ready、生产实现或发布。
 

@@ -2,7 +2,9 @@
 
 [统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/STRUCTURE.md)
 
-**现行阅读版 · 2026-12-09。** 本卷负责总体软件结构、技术基线、包与域依赖以及跨域事务和消费契约。实施时以 §13 纵向领域模块化方案 B 为已确认方向，J02 为拓扑及内部机制收敛候选，J03 为跨域行为的联合收敛候选，§12 为现行技术选型。较早 SW01 为总体逻辑职责，不用于推翻 §13/J02。已确认 Node26 LTS 优先、node:sqlite、pnpm catalog 和 M1 轻量 Nx；Effect stable core 优先验证、窄 typed repository、独立可信进程优先验证仍按 F1/H/DP 处理。具体接口示意不冻结公共 ABI。
+**现行阅读版 · 2026-12-10。** [J06 §5](README.md#j06) 的 F1–F5 已整体批准；下文原审计日期、Proposed/候选标题及图源保留以兼容原引用和追溯。它们不再表示 F1–F5 待批准，也不将原明确待实证、待详细设计或未来范围升格为已实现/已授权。具体决策边界与退出以 [J06](README.md#j06) 为准。
+
+ 本卷负责总体软件结构、技术基线、包与域依赖以及跨域事务和消费契约。实施时以 §13 纵向领域模块化方案 B 为已确认方向，J02 为已批准的拓扑及内部机制收敛原则，J03 为已批准的跨域行为契约，§12 为现行技术选型。较早 SW01 为总体逻辑职责，不用于推翻 §13/J02。已确认 Node26 LTS 优先、node:sqlite、pnpm catalog 和 M1 轻量 Nx；Effect stable core 优先验证、窄 typed repository、独立可信进程优先验证方向已按 F1 确认，具体选型仍按 H/DP 处理。具体接口示意不冻结公共 ABI。
 
 **直接阅读路径：** 总体职责 §11 → 技术与实证 §12 → 包/运行/依赖 §13 → J02 → J03 §6.5.4；XCON01–30 详 §6.5.1–4。
 
@@ -408,7 +410,7 @@ runtime/ 不 import 领域应用、仓储、capabilities 或 composition；infra
 
 ### 2. 首选运行拓扑与资源责任
 
-**现行候选以 J02-G 为准：DSH 管理独立可信业务进程优先验证，进程内仅为可证备选，尚未最终批准。** 下述历史进程内方案用于比较：从 DSH 后端进程内单个可信 WorkNerve runtime 开始，Cordis 持有 runtime owner；Effect ManagedRuntime 候选管理内部任务/资源/Layer，而非双容器平行管理。浏览器客户端独立；CPU 重负载用有界可信 worker；经批准 Adapter 在独立受控子进程执行（OS 安全隔离仍需 ED06 实测）。DB 产品与驱动留单独决策；不得让同步数据库/大计算长时间占用宿主事件循环。若实际 H1/H3/H5 表明宿主资源干扰不可接受，或事务驱动需要独立线程/进程，则将**完整可信控制+事务协调所有者**迁至专属 worker/本地受信进程，保持 Promise/DTO 门面与相同业务契约；不随意把 fence 和事务拆成两个无共同线性化边界的服务。迁移前必须证明撤权顺序、可信 IPC、重启恢复及资源上限；不是无代价切换。
+**现行候选以 J02-G 为准：DSH 管理独立可信业务进程优先验证方向已批准，进程内仅为可证备选，最终拓扑尚待实证。** 下述历史进程内方案用于比较：从 DSH 后端进程内单个可信 WorkNerve runtime 开始，Cordis 持有 runtime owner；Effect ManagedRuntime 候选管理内部任务/资源/Layer，而非双容器平行管理。浏览器客户端独立；CPU 重负载用有界可信 worker；经批准 Adapter 在独立受控子进程执行（OS 安全隔离仍需 ED06 实测）。DB 产品与驱动留单独决策；不得让同步数据库/大计算长时间占用宿主事件循环。若实际 H1/H3/H5 表明宿主资源干扰不可接受，或事务驱动需要独立线程/进程，则将**完整可信控制+事务协调所有者**迁至专属 worker/本地受信进程，保持 Promise/DTO 门面与相同业务契约；不随意把 fence 和事务拆成两个无共同线性化边界的服务。迁移前必须证明撤权顺序、可信 IPC、重启恢复及资源上限；不是无代价切换。
 
 [历史进程内拓扑原图](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/STRUCTURE.md#2-首选运行拓扑与资源责任)；现行首选验证图见下方 J02-G。
 

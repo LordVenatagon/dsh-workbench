@@ -2,7 +2,9 @@
 
 [统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/WORKBENCH.md)
 
-**现行阅读版 · 2026-12-09。** 本卷负责 Atlas 观察内核、授权 ViewClient、几何/时间/手势、开放业务空间和 DSH 原生融合。现行产品原则是核心观察能力及原 P2 逐项等价或更强，不要求冻结像素或指定渲染器。React/DOM/SVG/Motion 与 PixiJS 是有界对照，Canvas2D 为比较；选择受 H5/P2 约束。旧固定视觉参数仅参考。客户端不拥有事实、权限、风险或交付真值；未证 Delta 使用 invalidation + 合法 Snapshot。DD09 全部软件候选仍待联合确认。
+**现行阅读版 · 2026-12-10。** [J06 §5](README.md#j06) 的 F1–F5 已整体批准；下文原审计日期、Proposed/候选标题及图源保留以兼容原引用和追溯。它们不再表示 F1–F5 待批准，也不将原明确待实证、待详细设计或未来范围升格为已实现/已授权。具体决策边界与退出以 [J06](README.md#j06) 为准。
+
+ 本卷负责 Atlas 观察内核、授权 ViewClient、几何/时间/手势、开放业务空间和 DSH 原生融合。现行产品原则是核心观察能力及原 P2 逐项等价或更强，不要求冻结像素或指定渲染器。React/DOM/SVG/Motion 与 PixiJS 是有界对照，Canvas2D 为比较；选择受 H5/P2 约束。旧固定视觉参数仅参考。客户端不拥有事实、权限、风险或交付真值；未证 Delta 使用 invalidation + 合法 Snapshot。DD09 收敛原则及 P2 替代判据已纳入 F3/F5 正式基线；具体渲染实现仍需实证。
 
 **直接阅读路径：** DD09 §22：现行体验原则 §0 → 状态与订阅 → Atlas Engine §4 → 开放空间 §5 → 可信交互 §6 → 装配与交付 §7。
 
@@ -11,7 +13,7 @@
 
 ## 22. DD-09 Experience & Workbench Integration 软件详细设计（Proposed，2026-12-09）
 
-**现行约束（DD09 软件候选，联合退出 Open）。** [产品路线](../../PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09) 是体验替代原则权威，[原 Atlas 设计语言](../../../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) 与 [P2](../../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) 保留完整业务意图和独立验收，现行 [FR](../../FIRST-RELEASE-GATES.md) 要求逐项等价或更强；不得能力缩减。§0 为现行 R1–6 收敛候选，优先于后文早期固定渲染参数、手势阈值与实现默认。main 已有 presentation/dsh-plugin 结构探针，不是正式 React/Atlas 或真实 DSH 注册。当前需求观察工作台；后续任务工作台、系统专属空间、完整 L2–4、Action UI 仅留结构接缝。
+**现行约束（DD09 软件基线已批准，联合退出 Open）。** [产品路线](../../PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09) 是体验替代原则权威，[原 Atlas 设计语言](../../../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) 与 [P2](../../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) 保留完整业务意图和独立验收，现行 [FR](../../FIRST-RELEASE-GATES.md) 要求逐项等价或更强；不得能力缩减。§0 为现行 R1–6 收敛候选，优先于后文早期固定渲染参数、手势阈值与实现默认。main 已有 presentation/dsh-plugin 结构探针，不是正式 React/Atlas 或真实 DSH 注册。当前需求观察工作台；后续任务工作台、系统专属空间、完整 L2–4、Action UI 仅留结构接缝。
 
 [原审议过程及基准](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/WORKBENCH.md#22-dd-09-experience--workbench-integration-软件详细设计proposed2026-12-09)。
 
@@ -735,7 +737,7 @@ sequenceDiagram
 
 #### 7.2.1 Host Bridge / Context / Presentation 联合交付收敛（2026-12-09；Proposed）
 
-基准 `f9eee46871cc6c4f2f9776f113eab98a926607da`；接续 §16.3 可靠消费，复核 DD02/04/07/09、J03 §6.5.4、J06 F1–F5、GOV002/003、CTX/PER/C08/FR/P2/EP。目标不是增加一套 RPC 或前端数据框架，而是确定 M1/M2 共用的最小跨进程、授权读取与原生交付切片。具体私有 envelope/函数命名由工程落实；不修改 rc.2/SDK ABI、不重新开启 T04、不变更产品范围、P2、工程授权。整体仍待 J06 确认。
+基准 `f9eee46871cc6c4f2f9776f113eab98a926607da`；接续 §16.3 可靠消费，复核 DD02/04/07/09、J03 §6.5.4、J06 F1–F5、GOV002/003、CTX/PER/C08/FR/P2/EP。目标不是增加一套 RPC 或前端数据框架，而是确定 M1/M2 共用的最小跨进程、授权读取与原生交付切片。具体私有 envelope/函数命名由工程落实；不修改 rc.2/SDK ABI、不重新开启 T04、不变更产品范围、P2、工程授权。整体已纳入 J06 F2/F3 基线，实际交付仍待实证。
 
 **A. 运行分工与选择。** DSH Cordis/native bridge 持有真实 caller/session、route/retention、host supervisor 与实际 sink 的本地入口；WorkNerve trusted core 持有事实、权限判定、持久 fence/receipt、业务投影与调度。优先原生 fork inherited IPC + 白名单类型化请求/响应/订阅控制，Effect Scope/Queue 管 core 侧生命周期、有界并发、取消与等待；不额外引入 Effect RPC/Cluster、gRPC、独立 WebSocket 服务或通用 event bus。宿主到浏览器沿实际 DSH native transport/slots，不能把 fork IPC 当浏览器协议。Node [child_process](https://nodejs.org/api/child_process.html#subprocesssendmessage-sendhandle-options-callback) 的 send/backlog 与 callback 是运输机制，不证明业务提交或 host acceptance（本轮公开查到 Node24/25 文档，目标 Node26 精确 API 待 Host Lab 核验）。真实 DSH 若不支持候选链路，比较现有 J02 可信进程内备选，不用开放本地端口绕开身份与权限。所有语义、资源/权限边界保持，即使换 transport 也不新建第二领域 API。
 
