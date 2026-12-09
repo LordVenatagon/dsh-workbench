@@ -1,7 +1,7 @@
 # WorkNerve — 统一软件架构与工程详细设计
 
 **文档性质**：统一软件设计、跨模块契约、工程交接和可追溯研究证据的单一入口。  
-**当前状态**：Phase III [J06](#j06) Review-ready；已确认的架构方向继续有效，F1–F5 集中确认与正式 T-DoD 退出仍 Open。未授权新增工程任务。  
+**当前状态**：Phase III [J06](#j06) Review-ready；Pre-Engineering P01 基线状态复核见 J06 §2，已确认方向继续有效，F1–F5 中尚未批准的联合设计及正式 T-DoD 退出仍 Open。未授权新增工程任务。  
 **范围**：Connected Perception 优先切片；第一大版本后续能力只保留兼容演进边界。产品路线、SEM、C08、PER、CTX、T05/T06、rc.2、FR/P2/EP 仍由各原所有者维护，本文件不建立竞争契约。  
 **整理基准**：[978284a](https://github.com/LordVenatagon/dsh-worknerve/commit/978284a143d26b65f1950a27997df514b51e59be)，2026-12-09。依 [GOV-002 §8.7](../DEVELOPMENT-GOVERNANCE.md#87-理论资产组织与增量维护) 原地重整，不改事实、设计决策或授权。完整旧组织可在该提交追溯；章节编号与原标题锚点保留。
 
@@ -92,11 +92,13 @@ flowchart TD
 
 | 组 | 建议确认的最终原则 / 对应现有决策 | 未被本组批准的内容 |
 | --- | --- | --- |
-| F1 结构与技术机制 | J02 A–G；六域模块化单体、Data + 薄 Transaction、薄 Authorization、可靠 Reactive、静态 facade/装配；§12 修订基线建议 Effect 4 稳定内部运行机制优先（待确认；原生对照备选）；SQLite / node:sqlite 已确认选型方向、窄 typed repository，Effect SQL 仅证显著净收益时采用（§14.6.3）；§16.3 初始有界 journal prefix 与纯 TS 重算、§22.7.2.1 原生 IPC/授权 ViewClient 为技术候选；DSH 管理独立可信进程优先验证（进程内可证备选） | 驱动/Node/IPC/真实宿主版本、最终部署、库和依赖准入仍 H1–5/DP |
+| F1 结构与技术机制 | J02 A–G；六域模块化单体、Data + 薄 Transaction、薄 Authorization、可靠 Reactive、静态 facade/装配；§12 已确认现代版本策略、TS-first、Node26 LTS 首选 / Node24 兼容备选、SQLite / node:sqlite、集中依赖治理与 M1 轻量 Nx；Effect 4.2.x 为目标方向，稳定核心优先的内部编排与窄 typed repository 仍待联合确认，原生机制为对照备选、Effect SQL 仅证显著净收益时采用（§14.6.3）；§16.3 初始有界 journal prefix 与纯 TS 重算、§22.7.2.1 原生 IPC/授权 ViewClient 为技术候选；DSH 管理独立可信进程优先验证（进程内可证备选） | 驱动及 Node 的实际版本/API/安全与可靠性、IPC/真实宿主、最终部署、库和依赖准入仍 H1–5/DP；不重新比较已确认的默认驱动方向 |
 | F2 统一契约与安全 | J03 §6.5.4、DD01–05 的共享接口：唯一可信 Control/guard，窄 owner ports、read-unit 原子提交、完整 material/predicate basis、dirty/journal/receipt 分离、当前授权、相容 joint view、固定命令与订阅、有限必要 AND/替代 OR 私有门槛结构 | 不改 rc.2/既有 SDK ABI；DP01 实际 codec/迁移及 H2/H3 真实边界仍须证明，未证 Delta/敏感交付不得 Ready |
 | F3 业务与产品实现 | DD04–09 各原审计表 BC/PE/HB/IE/DD09：Context 是授权投影，D1 合法显式工具先行，D2/D3 仅在证明后；确定性感知与精确个人观察、正常零模型调用；原生身份/归因、实际 sink 当前准入与有界授权 view（§22.7.2.1）；企业知识精确批准、安装≠修复；Atlas 核心骨架及等价增强，DOM/SVG/Motion、PixiJS 对等 Render Lab，Canvas2D 对照 | 不批准具体 renderer、未证宿主通道、R3 执行、自动企业写入、未来域或大模型画像决策 |
 | F4 工程组织 | J04 M0–4 与 K/B/X、统一骨架及最早 R-101 纵向合流、共享 integrator、#10 独立，至少三个真实公共平台（GitHub #5 先行，后续候选经实证批准） | 不创建/启动任务，不分人、不授权代码/真实网络/部署，不复活取消任务 |
 | F5 验收 | J05 L1–6、XCON01–30、FR01–13/EP01–08/H1–5、FR 的 P2 全37项逐 ID 等价/更强候选判据及独立 oracle、真实环境、原验收覆盖和历史证据保留 | 具体量化阈值、替代实现实测及用户验收另定；不宣称测试 Pass，不改 #10 |
+
+**P01 基线状态复核（2026-12-09）**：启动时 main 与文档重整基准 `dfe6a9645aa472ffbe26084e174a29de1b078c2b` 完全一致（ahead/behind 0/0）。已确认方向不再提交重复审批；F1 剩余为内部机制及候选收敛原则，F2–F5 为跨域行为、安全、实施与验收的联合确认，建议一次确认上述原则，不批准精确 API、未证实现、量化阈值或工程任务。原 §12 中先前 SQL 优先验证、§13.2 进程内首选等候选以明确的后续修订为阅读优先级，不作为并行默认；Effect stable core 与 unstable SQL 的采用状态分别判定。技术净收益原则已 Accepted，未证或一般收益的额外库不作为骨架前置。原 SEM/C08/PER/CTX、T05/T06 已确认逻辑及 rc.2/FR/P2/EP 保持原权威，当前批准方向、推荐候选、待实证能力与历史方案不得混用。局部可逆实现可由获准工程 Agent 决定；重大语义、跨域权威、安全、兼容和验收变更仍须批准。P01 未得到对全部剩余 F1–F5 的明确批准，不标记其 Accepted，也不改变 TD 表的 Open。
 
 确认 F1–F5 只将相应结构与行为原则由 Proposed 收敛为 Accepted direction/design；各 owner 应在原章节更新状态并明确不适用的旧候选，保留历史 Git 证据，不能整体把本研究所有示意和技术候选冻结。未获得确认前继续使用原已批准契约，冲突不得由工程自行选择。具体局部文件/函数、可逆算法、索引和框架内组织按 GOV002 交 Codex；重大安全、语义、兼容及跨域权威不得下放。
 
@@ -148,7 +150,7 @@ H/DP 的技术实证不是要求理论阶段提前完成全部生产代码。仅
 
 **6. 资产完整性、审查证据与未决限制**
 
-以最近一次实际核验为准；此前审阅过程通过固定 Git 版本追溯，不再逐轮叠加状态摘要。
+以最近一次实际核验为准；此前审阅过程通过固定 Git 版本追溯，不再逐轮叠加状态摘要。P01 复查 `dfe6a964` 的 GOV/AGENTS、统一导航、产品范围与 FR、J06/J02–05、§12 和 T01–06 入口/退出状态、根 manifest/CI 及 #2/#10/PR21/27 公开记录。AGENTS 与部分旧入口仍将历史 CODEX-TASK-01 作为当前任务（#4 已验收），根包仍名 dsh-workbench，CI 仅过滤旧分支，PR27 候选 GOV003 编号与 main 已接受 GOV003 重叠：在 P03/P04/P05 按原所有者及授权核查处理，不在 P01 改代码、任务、团队批准或验收。#10 最新公开交付为 A-v2/B 待独立结果；PR21 仍 draft，公开四个根文件冲突仍在；当前提交未查到 push Actions run。未运行工程测试、独立 Agent 或实际图渲染，不宣称全仓库一致性或 Engineering Readiness。
 
 | 核验对象 | 已有证据 | 限制 |
 | --- | --- | --- |
