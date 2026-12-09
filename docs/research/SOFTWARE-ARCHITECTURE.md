@@ -1452,6 +1452,93 @@ sequenceDiagram
 
 首个审查重点：**统一身份/基准/错误词汇，不统一所有私有类型为万能 DTO**。区分稳定身份（SEM/rc.2 EntityRef/SourceRef）、授权隔离键（C08 partition）、版本栅栏（epoch/generation/guard）、事实/视图 revision（各自作用域）、输入依赖向量（DD03）、operation/attempt/receipt（owner）、业务 occurrence（PER）。DD01 CommitBasis 与 DD03 EvaluationBasis 是不同合法用途，不要求整数对齐，必须能证明实际依赖兼容。跨进程的输入为不可信 DTO；scope/receipt proof 由 owner 重建。复用 T02 Result/Failure 公共失败语义及安全裁剪（forbidden/unauthenticated、stale-fence、conflict、transient/unknown outcome、invalid-data、unsupported 等），私有错误可映射，不能把 unauthorized/unknown/partial 转为 []/false/成功。下一步按 R-101 改期→commit→journal→授权读取→感知→Atlas/Agent 逐项核对实际字段、时序、失败与重启，并重点检查跨 owner 读取的 basis 和 cursor/receipt 分离；之后审查纠偏/撤权并发和命令/订阅的统一边界。未完成全面接口核查/测试、迁移与任务授权，T-DoD 不标通过。
 
+##### 6.5.1 第一轮：R-101 端到端变化、版本契约与并发（Proposed，2026-12-09）
+
+基准 [0a2b6a3](https://github.com/LordVenatagon/dsh-worknerve/commit/0a2b6a34684e3d17991e3e5d441168590746da28)。复读 GOV-002/003 84936e2、T02/C08 27519f0 §2–5、PER 2b9649b PER-003/005/006、CTX 432123b CTX-04/05、DD01/03/04/05/06/07/09、冻结 schema 943f53f（EntityRef、SourceRef、Evidence、Resolution、Event、Snapshot、Delta 实际 required/properties）。不新增 schema 字段、不改已确认语义/门槛、授权或物理包。逻辑目标 TD03/04/05/06/07：贯穿各 owner 的契约收敛。复用 §6.2.1 A/B/C 已确认结构、§7/16 已审响应式机制；不引入跨域万能 DTO 或新总线。以下编号/日期/版本/键均为合成逻辑示例，不是实际 rc.2 payload 或真实企业数据。
+
+**稳定身份、版本与确认凭据各归其 owner**
+
+| 概念 | 示例 / 权威 | 比较域与行为 |
+| --- | --- | --- |
+| EntityRef | {namespaceId:"corp-a",type:"work.requirement",id:"R-101"} / SEM、rc.2 | 稳定身份；排期、规则、ACL、重启不改 ID；同名非同物 |
+| SourceRef | {sourceInstanceId:"S-A",resourceType:"requirement",externalId:"101"} / SEM/C08 | revision 可附带但非身份，源版本只能按已验证源契约排序 |
+| ReadUnitKey / checkpoint | U-A，cp40→cp41 / Adapter | 特定授权分区+实例+stream+capability+scope+cursor contract；独立于 view |
+| accessEpoch/generation/guard | E7/G3/K5 / Authorization/C08 | 栅栏向量，不比较不同分区的数值大小；当前 admission、commit、delivery 重验 |
+| commitId/receipt/journalSeq | C81/J81 / Data/Transaction | 内部持久提交与可靠变更顺序；非业务事件、非外部 view revision |
+| occurrence | EV-1 / C08、PER-003 | 同一可信发生重投去重；18→20→18 两次发生；值相同不能据此去重 |
+| authorized viewRevision | V12→V13 / Context | 只同一授权视图流可比较；不泄露内部/隐藏提交；外部 Delta 必须准确 baseRevision |
+| dependencyBasis + dirtyGeneration | B1/D9 / Reactive + owner | 相关字段、旧/新 membership/空谓词、authority/quality、规则/Profile/seen、时间及当前 fence；不能只看 viewRevision |
+| processed cursor / receipt | P81 / Perception | 独立消费域的已处理或持久义务前缀；不等 source checkpoint、UI apply、用户 seen 或 Agent delivery |
+| prepared/delivery receipt | A9 / Context/Binding | 绑定 exact payload、scope、destination、dirtyGeneration、当前 fence 和被证明的 handoff；不等模型收到/理解 |
+
+**正常链路**：R-101 当前开发中、提测计划从 12-18 改为 12-20（同一已核实业务日历/阶段里程碑；明确日期精度，不伪造具体时刻）。初始已授权 baseline V12、源 cp40、fence E7/G3/K5。源真实连续审计 event e1、当前排期事实与稳定 evidence、原前态可证；不能用 source snapshot 中任意日期差值无条件制造 occurrence。获准 Runtime 构造 ValidatedReadUnit（精确 artifact/profile/rule+read scope+expected checkpoint/basis），Data/Transaction owner 单事务 CAS 和持久写合法 Assertion/Resolution/证据/正式 Event、coverage、cp41、C81 receipt、J81 journal/必要 invalidation。Event 使用冻结 schema 所需字段（id/type/subject/occurredAt/observedAt/sourceRefs/detection/label 等），Delta.cause 归实际 business/knowledge 等现行协议分类，不新增 Event.cause 或改协议；确切 milestone/属性/语义映射沿 SEM/P2 与批准映射。断电/错误在事务前后按 DD01 receipt recovery，不能先更新 checkpoint 再补事件。
+
+```mermaid
+sequenceDiagram
+ participant A as Adapter Runtime
+ participant T as Data / Transaction
+ participant R as Reactive
+ participant C as Context
+ participant P as Perception
+ participant F as Capability facade
+ participant U as Atlas
+ participant H as DSH Host Bridge
+ A->>T: verified read unit U-A / cp40 / exact basis
+ T->>T: recheck fence, idempotency, CAS; atomic commit
+ T-->>A: durable receipt C81 and cp41
+ T-->>R: wake (durable J81 is authority)
+ R->>C: read authorized current facts and relevant change cut
+ C-->>P: consistent authorized input / dependencies / coverage
+ P->>P: pure evaluate at fixed clock
+ P->>T: owner commit observation / CAS all dependencies and progress
+ T-->>P: observation receipt P81
+ F->>C: authorized facts / current basis
+ F->>P: derived result and evidence basis
+ F->>F: verify relevant compatibility and current fence
+ F-->>U: atomic authorized view / delta or resnapshot
+ R-->>H: mark relevant authorized Context consumer dirty
+ Note over H: no automatic model invocation
+ H->>F: natural admitted step or explicit query
+ F-->>H: bounded authorized context after delivery gate
+```
+
+R reads committed journal (wake is hint), preserves every distinct verified occurrence for PER eligibility, coalesces dirty targets for current state. Context reads an authorized coherent local cut and approved semantics, including relevant milestone refs, dependent task/role links, membership/absence and coverage; independent source freshness distinct. Capture/register/recheck under existing owner transaction or durable obligation guarantees no lost insertion or wake. Perception uses Context adapter port (§6.2.1 B) with a fixed EvaluationBasis (relevant dependency vector, fence, profile/policy/observation versions, dirtyGeneration, evaluatedAt); evaluates delay relevance/impact/next due/attention, not changing source facts. Role impact requires actual evidence, e.g. downstream 12-19 test prerequisite proven and no alternative; mere two-day delay is not proof of blocked/high risk or universal immediate notification. An eligible event may be shown once according to PER; baseline/history-only/expired not replayed. Commit of observation + episode/intent/receipt/due/dependency and processed prefix is atomic. New dirty prevents old result clearing it. ContextChangeIndex independently marks relevant authorized fixed binding dirty, no model wake, natural pre-step/explicit tool pull only, scope+destination/history policy recheck and actual delivery gate.
+
+**三处共享契约的细化**（不是另建模块）：
+
+1. Basis compatibility is a proof, not a common revision integer. Internal owner-owned opaque immutable basis has identity of scope/query/partition, exact semantic/policy/profile/observation version and relevant dependency versions incl negative membership/predicate/coverage, fence and time eligibility. DD01 CommitBasis, DD03 EvaluationBasis, DD04 ContextBasis and PER ViewStamp are distinct contracts; compose within trusted facade using current authorized cut and compare *actual overlapping relevant dependencies* and validity; any unknown relevant version, selector or coverage compatibility => no joint current derived view. Different sources not simultaneous in business time. Unrelated committed journal entries can advance internal head without forcing relevant calculation retry if independence can be proved; do not expose this internal head to UI/Agent. Candidate narrow internal operation (logical, owner private; no schema change):
+```ts
+type JointViewResult =
+  | { kind: 'consistent'; view: AuthorizedJointView }
+  | { kind: 'pending'; facts: AuthorizedFactView; safeLimitations: readonly SafeLimitation[] }
+  | { kind: 'unavailable'; reason: SafeReason };
+interface JointViewAssembler {
+  read(scope: VerifiedReadScope, query: ApprovedJointQuery):
+    Promise<Result<JointViewResult>>;
+}
+```
+Use DD09 existing loading/ready/stale/unavailable mapping and optional quality/limitations, not new public state machine. If current authorized date=20 but derived view based on 18, current fact-only with explicit pending/unknown derived portion may be delivered (if legal DTO can express it; otherwise suppress affected slice). Alternatively an entire prior still-authorized and policy-permitted coherent view labeled stale/as-of; never combine new date and old risk as a coherent current state. Permission/guard denied/unknown removes affected output incl derived counts; not stale. Prior still-authorized coherent independent slices may continue. Fresh delivery requires scope/fence/destination checked at actual irreversible handoff; if underlying transport cannot prove invalidation/secure boundary, restrict or suppress related delivery, not pretend retraction. No global waiting across independent sources, no new central view owner.
+
+2. Occurrence vs state coalescing vs progress. R-101 18→20→22 while calculation of 20 is running: C81/E1/J81 and C82/E2/J82 distinct, dirty D9→D10; old result B1 cannot commit/clear D10. Current evaluation uses 22 and covers distinct E1/E2 processing eligibility/receipt under PER. No requirement to flash outdated plan 20 once before 22; keep both legitimate authorized history, event notification eligibility independently checked. If 18→20→18 before evaluation, current plan returns 18 but two occurrences remain. If no proven event continuity, current snapshot still usable with history incomplete/uncertain; not fabricate intermediate events, not reissue history. Source checkpoint committed at C81 independent of slow perception; consumer progress only through contiguous durably handled or explicitly persisted obligations, canceled worker never counts as handled. If coalesced state computation skips old result, process event eligibility or record recoverable obligation independently before prefix advance. Unrelated entries may be verified as irrelevant or left beyond current cursor; cannot advance arbitrary unprocessed entries. Slow/out-of-sync view subscriber must refresh authorized Snapshot if no legal continuous Delta; exact base mismatch or guard change invalidates prior stream. UI atomic apply/ack (if supported) is technical receipt, not seen. Explicit markSeen verifies actual shown observation/event IDs/evidence version and current permission, no bulk consume of unseen later change.
+
+3. Command and delivery ownership. External UI/DSH DTO cannot set trusted epoch/guard/revision or owner approval; server rebuilds VerifiedReadScope and exact purpose. Commands use owner-specific idempotency key+canonical digest and typed Result/Failure per C08. Same ID+digest returns already committed receipt only under current authorization; same ID different content conflict, unknown commit first lookup authoritative receipt (no blind retry), stale basis reacquire/recompute. Authorization unknown/denied cannot masquerade as empty results; limited coverage/freshness/derivation pending is legitimate quality only when actual facts authorized. Agent prepared context with dirty D9 and accepted receipt arrives after D10: receipt may prove the old handoff if authorized/actually occurred, but cannot clear new dirty; stale not-yet-sent content must be re-prepared or suppressed. Host acceptance ≠ model receipt; delivered historical content cannot be guaranteed recall. Notification delivery unknown stays unknown or uses proven idempotent destination, no universal exactly-once. Model archive is optional passive consumer only; not the commit log, invalidation, admission or success authority.
+
+**独立验收设计 / 手写预期**：同一合成数据、固定时钟、授权/profile 与关系，expected 从业务输入而非被测实现推导。沿 C08/PER-003/005/006、CTX-04/05、原 FR/P2/EP，不新增 release gate。
+| ID | 输入/竞态 | 期望/失败判据 |
+| --- | --- | --- |
+| XCON-01 | 连续 18→20，原基线 V12 | 单合法 event、原子事实/receipt/cp41；获准当前 20；风险仅证据支持；无模型调用 |
+| XCON-02 | C81 同 ID/digest 重试；再异 digest | 旧 receipt/无新 event、冲突拒绝；不推进额外水位 |
+| XCON-03 | 18→20→22，旧 B1 求值迟到 | 当前 22、两 occurrence、旧结果/clear dirty 拒绝，processed prefix 不越未处理义务 |
+| XCON-04 | 18→20→18，或原空依赖新增测试任务/关系 | 两 occurrence/current 18；membership/absence invalidates old basis，增量与全量独立 oracle 等价 |
+| XCON-05 | 无关 R-102 更新 / 隐藏范围提交 | 证明独立时保留 R-101 合法计算；隐藏变化不推进对外授权 revision 或泄漏数量 |
+| XCON-06 | 已知撤权在 capture 与 commit/handoff 之间 | 立即 gate，旧计算/未发内容/计数阻断，旧 view 清除；合法已交付历史不承诺撤回 |
+| XCON-07 | 事务后 wake 丢失、重启、慢订阅/缺 Delta | 从 durable receipt/journal 恢复或合法 Snapshot；无静默丢可靠事件/伪造 live，cp 不因 consumer 失败退回 |
+| XCON-08 | date=20 但 derived=18；旧 Agent receipt 到达新 dirty 后 | 当前事实+pending 或整份合法 stale；不拼接旧风险，不清新 dirty，不自动唤醒模型 |
+| XCON-09 | 独立来源断开、合法 partial、未授权结果 | 各自质量/覆盖独立；unknown 非 false/complete；授权不可见不泄露存在性 |
+| XCON-10 | UI 见 E1 后 E2 进入，迟到 seen E1 | 仅 E1 精确见过版本可确认；E2 未被吞；seen 不改变业务事实/持续风险 |
+
+本轮在 JS 中运行 8 个手写抽象状态用例（normal、duplicate、same ID conflict、new change、membership change、revoke、unrelated commit、return-to-previous-value），实际输出与独立预设一致。它只检验候选逻辑规则，不是仓库源码、数据库/真实授权并发/性能或完整 XCON 验收；没有新增代码测试文件、未修改 oracle。真实交易线性化、授权 delivery transport、持久 journal/recovery、跨源依赖索引仍需工程验证；无数据迁移、无任务授权。此轮收敛建议待用户审阅，下一轮继续 §6.5 的纠偏/撤权/升级并发和 owner command/subscription 边界，完成后才进入工程迁移路径。
+
 ## 14. DD-01 数据内核与持久化详细设计（Reviewed / working baseline，2026-12-08）
 
 **DD-01–04 阶段审阅结论（2026-12-08）：** 用户明确表示“没有问题 上面以及前面的01-03的这些暂时没有看出问题”。据此记录四项详细设计已审阅、当前无异议，作为 DD-05 及后续联合设计的工作基线（Reviewed / working baseline），不再重复开启已审阅的架构讨论，除非出现跨域冲突、反例或工程证据。此状态保留用户“暂时”的限定，不等于最终冻结或 GOV-002 Theory Complete；不把 SQLite/驱动、Effect、TanStack DB、运行拓扑、最终 DDL/ABI/预算等待实证事项自动批准，也不将尚未执行的测试记为通过。现行产品范围、rc.2/C08、PER/CTX/T05/ED、Atlas、FR/P2/EP 与任务授权均不变。下一步 DD-05 Adapter Runtime；DD-10 联合审查再逐项复核 TD-01–08、接口一致性与工程交接条件。
