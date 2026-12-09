@@ -945,7 +945,7 @@ flowchart TD
 | reactive business | WorkNerve durable journal + dependency/dirty/due/basis/receipt + Effect 执行机制 | 业务事实、版本、权限、正式 occurrence 仍独立；Effect queue 不可靠持久日志；不自研通用响应式框架 |
 | incremental relational compute | **TanStack DB 优先局部验证**，授权后可重建的纯集合 join/filter/aggregate、增量观察投影；1.0 RC 仅试验，生产选择稳定且合格版本 | 不把可信 Data/Transaction、授权、时态风险、journal/receipt 交给客户端 DB；无收益不引入，避免双存储权威 |
 | database | SQLite + node:sqlite（用户确认选型方向），typed repositories、真实 SQL、prepared statement/SQL migrations，single trusted writer | Node26 实际 SQLite source ID、安全/WAL/Win 实证；better-sqlite3 仅发现重大能力缺口后按 GOV003 复审的备选，不作为并行生产驱动 |
-| typed SQL | 优先验证 Effect 4 的 @effect/sql-sqlite-node；若其 unstable API 或事务/查询能力不能满足，采用窄 typed SQL + node:sqlite；Kysely 仅按必要性评估查询编译 | Kysely 内置 SQLite dialect 用 better-sqlite3，不为 SQL builder 强制改驱动；仅一可信事务/连接 owner，不重建第二池；Effect SQL API 状态与版本单独核验 |
+| typed SQL | §14.6.3 的本轮推荐：窄 typed repository + 已确认 node:sqlite，Effect 负责运行编排；Effect SQL 仅在可证显著净收益时采用（Proposed） | 不为统一框架引入 unstable 抽象，不默认 Kysely/ORM；同一可信事务/连接 owner；保留已有 Effect SQL 候选实证，不要求完整双实现 |
 | data contract | 唯一 canonical rc.2 JSON Schema + Ajv；Effect Schema 可内部 DTO/decode/typed error | 不重复定义公开标准、变更冻结协议/#10 SDK；DP01 独立 oracle；单个可信转换边界 |
 | policy | 类型化 TS scope/proof/fence/guard + C08/PER/CTX | OpenFGA/Cedar/OPA 只在真实复杂策略缺口时比较；不能替代真实 ACL/交付边界 |
 | state machines | 持久业务状态与 CAS 仍按 owner 设计；XState 稳定版用于复杂交互/制品/诊断流程的有界对照，非默认所有领域引入 | actor snapshot/内存状态不得替代 durable 事务；避免与 Effect 形成双生命周期/调度权威 |
@@ -973,7 +973,7 @@ flowchart TD
 
 证据：[Effect 4 2026-07 更新](https://effect.website/blog/effect-v4beta-july-recap) 明确 sql-sqlite-node 已由 better-sqlite3 切换到内置 node:sqlite；[当前 SqliteClient API](https://effect.website/docs/v4/api/sql-sqlite-node/SqliteClient) 明示 unstable（读取的文档版本 4.0.5，不等实际选定 npm 版本），单连接串行、prepared statement cache、默认 WAL、busy timeout 默认 5 秒、写连接事务 BEGIN IMMEDIATE、同步 busy wait、备份支持，不支持 streaming query/updateValues。Effect 4 核心稳定不等于 SQL 模块稳定，故 Effect SQL 仍为有界验证候选而非已确认实现。实读 [Node v26.14.0 API 源](https://github.com/nodejs/node/blob/v26.14.0/doc/api/sqlite.md) blob a5044ba：node:sqlite Stability 1.2（RC），自 26.11.0 DatabaseSync/StatementSync 为文档级弃用别名，新直接代码优先 Database/Statement（实际目标版本核对）。[better-sqlite3 v13.2.0](https://github.com/WiseLibs/better-sqlite3/releases/tag/v13.2.0)（2026-11-14，MIT，node>=22）具成熟接口与独立原生扩展；真实制品供应链另审，不因生态更丰富默认引入。
 
-工程仍保留 §14/DP01–04/H3 的独立可信 owner、单写入者、短事务、授权 fence/basis/receipt/journal 原子性、BigInt 编码、WAL 修复版本及故障恢复门槛。先验证 Effect SQL 能否使用同一连接 owner 完成上述原子组、取消/异常/commit outcome/恢复及受限查询；不得以默认 WAL、BEGIN IMMEDIATE 或 busy timeout 代替可信事务设计。同步 SQL 或 busy wait 仍会阻塞业务进程事件循环（不是 DSH 主进程），需要有界事务、查询与等待预算，必要时复审可信执行边界。不使用 Effect SQL 时采用窄 node:sqlite typed repository，不影响既定 Effect runtime/业务协议；禁双连接所有权、任意扩展加载与引入第二生产驱动。没有目标环境/性能/可靠性实测，不宣称功能或速度全面优于 better-sqlite3；本决定不是 Task Ready、生产验收或新增实施授权。
+工程仍保留 §14/DP01–04/H3 的独立可信 owner、单写入者、短事务、授权 fence/basis/receipt/journal 原子性、BigInt 编码、WAL 修复版本及故障恢复门槛。本轮按用户新增收益原则，推荐先以窄 node:sqlite typed repository 承接上述行为，Effect SQL 只做有界收益/兼容比较（详 §14.6.3，具体实现仍 Proposed）；不得以默认 WAL、BEGIN IMMEDIATE 或 busy timeout 代替可信事务设计。同步 SQL 或 busy wait 仍会阻塞业务进程事件循环（不是 DSH 主进程），需要有界事务、查询与等待预算，必要时复审可信执行边界。不使用 Effect SQL 时采用窄 node:sqlite typed repository，不影响既定 Effect runtime/业务协议；禁双连接所有权、任意扩展加载与引入第二生产驱动。没有目标环境/性能/可靠性实测，不宣称功能或速度全面优于 better-sqlite3；本决定不是 Task Ready、生产验收或新增实施授权。
 
 **统一依赖治理横评与建设方向（Accepted direction，2026-12-09；具体配置及版本待实证）**：用户要求整个项目统一管理依赖包。对比 [pnpm Catalogs](https://pnpm.io/catalogs)、[Yarn Catalogs](https://yarnpkg.com/features/catalogs)（4.10 起默认插件）与 [Constraints/Workspaces](https://yarnpkg.com/features/workspaces)、[Bun Catalogs](https://bun.sh/docs/pm/catalogs)、npm workspaces、[Syncpack catalog policy](https://syncpack.dev/version-groups/catalog/)、[Renovate npm manager](https://docs.renovatebot.com/modules/manager/npm/)、[Nx dependency strategies](https://nx.dev/docs/kb/dependency-management)。pnpm/Yarn/Bun 均支持集中版本目录，不能以其他工具没有 catalog 为理由选 pnpm；优先 pnpm 12 现行稳定线，官方 [12.27.0](https://pnpm.io/blog/) 2026-12-04 发布，作为候选工具版本；选其 workspace 隔离、Node/npm 生态、现行项目习惯与供应链设置。Yarn4 catalogs+constraints 是有力备选，Bun 安装器可与 Node 分离但没有明确迁移收益，npm 基础 workspace/overrides 不能等价承接集中直接依赖目录。推荐组合为 **pnpm Workspace + 单一默认 Catalog + 单一根 lockfile + Syncpack CI + Renovate 开源自托管（后者择机启用）**。Syncpack（[MIT](https://github.com/JamieMason/syncpack)）负责检查而非安装，Renovate CLI（[AGPL-3.0-only](https://github.com/renovatebot/renovate)）负责分组提议升级而非决定采用；不依赖商业服务。Nx/Turborepo 属于任务图/affected/cache，不替代包管理器。用户随后明确认可自 M1 轻量引入 Nx 开源核心，不延至大规模建设后；保留标准 workspace、package scripts 与 tsc build graph，不迁移至 Nx 专属业务结构，不引入 Turborepo。
 
@@ -998,6 +998,8 @@ flowchart TD
 
 Nx 只缓存可复现且无外部副作用的任务，如在输入闭合时的 typecheck/build/纯单测。实际 DSH/网络/真实 Adapter、故障注入、安全隔离、性能测量、独立验收及发布任务不得以缓存命中作为执行证据，默认不缓存。M1 使用实际脚本和 CI 证明项目/任务图依赖方向、合法与非法跨包/包内 import、共享输入变化失效、缓存命中与无缓存结果一致、affected 不遗漏受影响目标、全量回归及禁缓存任务实际运行；负例与失败路径明确。先在隔离分支实施，目标 Nx 正式稳定版本与 Node26/pnpm/TS7 的兼容性、Windows 原生工具及许可证/供应链核验后锁定；不强制复制上游插件配置。具体 Nx 配置和脚本由 Codex 在上述边界内完成，尚未安装/运行 Nx，未改变工程任务、#10 独立域或任何代码。
 
+**技术净收益原则（Accepted，2026-12-09）**：用户明确“看收益对于额外增加复杂度是否划算，如果一般那就不管了”，并要求回归主线。适用于本项目技术依赖、运行框架、算法优化、基础设施和开发工具增量：先满足已确认业务、正确性、安全、兼容、真实验收和开源可审计硬条件；比较实际减少的自研实现/缺陷/维护成本、能力或资源改善与引入、集成、升级、测试、认知、许可和供应链成本。收益一般、未证或已有机制足够时不默认引入，不持续开展专项；不能以减少依赖数量为目标而重新自研成熟通用机制，也不能为省成本弱化安全与验收。局部可逆技术由 Codex 在获准范围按此选择，重大变化按 GOV003 审查。该原则确认不等于确认 F1–F5 或批准新增依赖/工程。Effect SQL 的本轮推荐、同一事务 owner 及具体实现见 §14.6.3；其余可选能力依该原则回到实际业务链和证据，不扩展候选池。
+
 **B. 前轮历史版本与机制证据（仅供对照，不再作为目标版本）**：
 - [Node v24.16.0 SQLite 源](https://github.com/nodejs/node/blob/v24.16.0/deps/sqlite/sqlite3.h) 实读 blob 5d7f82b，SQLITE_VERSION 3.53.0；[Node v24.22.3](https://github.com/nodejs/node/blob/v24.22.3/deps/sqlite/sqlite3.h) blob 30d431b，3.54.1。源版本包含 WAL-reset 修复后的版本线，不等目标二进制证明。SQLite [WAL 官方说明](https://sqlite.org/wal.html) 记载修复始于 3.51.3，指定回移 3.44.6/3.50.7；生产实际 source ID/patch 与安全更新需核验。官方 [Node 24 SQLite API](https://nodejs.org/download/release/latest-v24.x/docs/api/sqlite.html) 明确同步数据库、timeout/BigInt 等接口；[child_process](https://nodejs.org/download/release/latest-v24.x/docs/api/child_process.html) 说明 fork 继承 IPC 与默认 execPath；[权限模型](https://nodejs.org/api/permissions.html) 不能作为恶意代码保证；[PixiJS 渲染文档](https://pixijs.com/8.x/guides/components/renderers) 说明 Canvas/WebGL/WebGPU 后端，不能推断目标性能。
 - 实读 [DSH 固定参考 package.json](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/package.json)（246b7c6）：Node ^24.22.3 或 >=26.13.1，pnpm 11.28.5，TS ^6.0.3，tsdown ^0.22.2，Vite 8.2.2，Vitest ^4.1.11；同 commit ui-renderer 981ac6d、ui-chat b484a9e：React ^19.3.1 为 dev dependency、Cordis peer，ui-chat TanStack React Virtual 3.14.10。实际宿主不必等于此参考；不能推断第三方插件直接 import React 的公开 ABI。WorkNerve 根 package 当前 Node ^24.16.0/TS5.9.3/pnpm12.18.0/Ajv8.18.0，未安装或升级任何依赖。
@@ -1009,7 +1011,7 @@ Nx 只缓存可复现且无外部副作用的任务，如在输入闭合时的 t
 | --- | --- | --- |
 | Host Lab (H1/H2) | 真实目标版本最小 DSH plugin backend/client、React singleton、slot、合法 caller 与 native route/retention | 记录实际版本/loader/可用公开 API、卸载及真实交付证据；不证则仅合法 UI/显式工具或对应路径 blocked，必要 FR 不可跳过 |
 | Runtime Lab (H2/H3/DP02) | fork + inherited IPC/typed DTO、Effect Scope/Fiber/Queue/Schedule、单业务 owner、disconnect/restart、撤权 gate、并行 DSH 生成 | 首选通过则采用；无法信任/稳定执行则比较受 ACL 约束的 named pipe 或满足同一授权/资源的进程内拓扑；不建设两套核心。Effect 4 稳定 API 为首选，与同场景原生机制对照，真实安全/资源/维护成本决定最终采用 |
-| Storage Lab (H3/DP01/03/04) | 已确认目标 node:sqlite on Node26 LTS Windows；优先验证 Effect SQL 的同 owner 事务、sqlite_version/source_id、短事务、BigInt/codec、WAL/backup、迁移、崩溃/IO/locked/fence/receipt 与现实负载 | 验证官方修复版本、实际独立 oracle/资源预算；Effect SQL 不合格则窄 node:sqlite typed SQL；驱动重大缺口才按 GOV003 复审 better-sqlite3，否则安全阻断，不放宽授权 |
+| Storage Lab (H3/DP01/03/04) | 已确认 node:sqlite on Node26 LTS Windows；§14.6.3 窄 typed repository 推荐路径，sqlite_version/source_id、短事务、BigInt/codec、WAL/backup、迁移、崩溃/IO/locked/fence/receipt 与现实负载 | 验证修复版本、独立 oracle/资源；Effect SQL 仅在同一小型原子命令证明显著净收益后采用，不建两套生产实现；驱动重大缺口才按 GOV003 复审 better-sqlite3；不放宽授权 |
 | Executor Lab (H4/ED06) | R2 审核制品/最小 broker 真实执行，R3 隔离边界与无管理员实际能力、离线 tgz/ABI | 不把 process/permission 当 sandbox；R3 无证明一律 blocked；#10 继续原独立域，ABI 不在 lab 改 |
 | Render Lab (H5/DP04) | React 共享观察 engine，DOM/SVG vs PixiJS 主场景同一操作/授权 fixture，Canvas2D 对照 | 原 P2 37 项等价/增强、正常动效/减少动画、真实物理输入、500/498 与深层数据、DSH 并发/长时运行；记录原始结果、用上表择一主 renderer，失败先修结构，不删能力 |
 
@@ -2869,6 +2871,49 @@ stateDiagram-v2
 Command window 有界重试：同 scoped commitId/digest 且当前授权许可先查回执，不能被已推进 checkpoint 误拒；异 digest 隔离；新命令查 owner、window、basis。关闭 window 以前必须处理或明确隔离 outcomeUnknown/未完成义务，关闭不可重开，清理 receipt 后仍拒绝旧命令；历史 receipt 查阅另验权限。正常重启不得复用已关闭窗口，恢复/无法确认连续性废弃旧 handle/window 并生成新 incarnation；旧备份不能作为命令未执行的证明。Commit outcome unknown 先查健康库的 durable receipt，缺失且不能证明未提交则隔离，不盲重试。内部 seq 与 public revision 分离，digest 排除 generatedAt 等非业务可观察变化；同内容/隐藏变化不可直接推进 public revision。
 
 唯一可信 Writer 首选 DSH 管理独立业务进程，fence coordinator、命令准入、事务 owner 同一可信线性化边界。OS 排他所有权、文件 ACL（DB/WAL/SHM/backup）、peer 身份与命令作用域、启动 incarnation、释放/接管证明缺一不可；PID/端口/SQLite 锁单独不能证明安全所有权。Adapter/Mapper/UI/Agent 无文件/SQL 访问，跨进程重验可信主体及 scope，不传可伪造 brand。已知 revoke 先封 admission/delivery，不排普通工作队列；已先线性化的提交可私下完成，旧 scope 不可新交付。revoke ACK 仅 durable fence 验证后。最后 handoff 在可信 sink 边界重新核验，不能 assertCurrent 后 await send；DSH 不具备可证交付边界则该路径 blocked。未知远端撤权按批准证明时效，不承诺瞬时发现。DP-02 与 §15/DD-02、DD-06 联合实证；不提前指定 IPC 库/Windows 锁实现。
+
+##### Effect / node:sqlite 实际集成（2026-12-09；Proposed / 工程实施候选）
+
+基准 `26ed23877f02945a3b7d441f8bacb697585805d1`；复读 GOV003/002、C08（§2–6）、§12、J03、DD01 已有原子组与 DP01–04。用户已确认 node:sqlite 驱动及技术净收益原则；本轮推荐 Effect 4.2 稳定核心用于内部运行编排，原生 node:sqlite + 窄 typed repository 为持久化默认，不为技术同源强制采用 Effect SQL。此细化待确认；不修改原权威接口、rc.2、#10、FR/P2/EP、已有授权。
+
+**1. 收益与实际边界。** [Effect v4 Runtime](https://effect.website/docs/v4/runtime)、[Scope](https://effect.website/docs/v4/resource-management/scope)、[同步 Effect.try](https://effect.website/docs/v4/getting-started/creating-effects) 的成熟机制可复用，避免自行实现通用异步资源框架。当前 [SqliteClient](https://effect.website/docs/v4/api/sql-sqlite-node/SqliteClient) / [Migrator](https://effect.website/docs/v4/api/sql-sqlite-node/SqliteMigrator) 文档标记 unstable；SQL 驱动已提供串行连接、statement cache、WAL、BEGIN IMMEDIATE、备份等，但不能代替业务 fence/basis/receipt/journal 或解除同步查询阻塞。当前文档展示默认 busy wait 5 秒且写连接显式事务即取写锁；不能直接继承这些运行策略作为产品性能承诺。直接 SQL 的窄 adapter 已能承接本轮固定原子组；仅当同一 representative command 的真实对比证明 Effect SQL 能明显降低安全事务/资源/错误处理或迁移维护成本，且全部原预期保持，才替换此私有实现。普通 query template、统一框架外观或小幅行数节省不足以证明收益；不要求为 Kysely/ORM/SQL builder 再做专项。
+
+```mermaid
+flowchart TD
+ H[DSH plugin supervisor / actual sink gate] <-->|versioned validated DTO| A[Native IPC / application facade]
+ subgraph W[One trusted business runtime]
+ A --> R[Effect ManagedRuntime / one composition root]
+ R --> S[Scoped fibers / bounded tasks / schedule / cancellation]
+ S --> D[Domain application / pure evaluators]
+ D --> P[Typed trusted command and authorized read ports]
+ P --> C[Single transaction and control owner]
+ C --> Q[Narrow typed repository / prepared SQL]
+ Q --> DB[(node:sqlite)]
+ DB -->|committed journal / obligations| J[Reactive coordinator]
+ J -->|best effort wake / durable catch-up| S
+ end
+```
+
+图是运行协作，不改变 §13.6.2 import DAG；实际宿主交付仍经 H2 gate，纯域不 import DB 或 Effect runtime 实现。共享连接不是共享数据权限。禁止可信外部 Adapter/Agent/client 直接持有数据库、generic SqlClient、SQL runner、transaction callback 或任意 branded handle。
+
+**2. 文件和运行机制落点（在 J04 既有 package 内，文件名仅示意，不建新包）。** runtime/composition 持一个 ManagedRuntime、Layer wiring、startup/shutdown；runtime/scheduling 复用 Effect Scope/Fiber/Queue/Schedule/Clock/取消及有界 admission；infrastructure/sqlite 持 Database、migration、prepared statements、错误转换与行校验；kernels/transaction 持唯一受信 command runner 和静态事务组；kernels/authorization 持授权策略、可信 control/fence/guard；kernels/data 持事实/身份/证据/occurrence owner；kernels/reactive 持 journal/dirty/due/consumer progress。领域 application 只调用窄 ports，纯规则仍为纯 TS。Effect 类型只在受信应用编排/infra 使用，公共 facade 保持 C08 Result/Failure、Promise/DTO，SDK 不依赖 Effect；不暴露第二 DI 或数据库框架。原 §14 TrustedTransactionPort 保留四个命令/查询；补充授权变更与 guard release 仍走已设计窄可信 control port，不给领域任意事务 lambda。
+
+**3. 启停及实际事务边界。** Supervisor 启动一个可信 incarnation，先关闭 admission/delivery；验证 owner 排他及 ACL、目标 Node/SQLite source ID/修复、制品与 schema，打开唯一连接，配置并核验 foreign_keys/WAL/synchronous/扩展限制、执行允许 migration，恢复 fences/guards/receipt/dirty/due，并核实当前真实权限后才开放获准 facade。未知失败、迁移异常或恢复不可信时 blocked/recovery-required，不创建空 DB 伪成功。Effect.acquireRelease 适合管理连接生命周期，但 Scope close 本身不能保证所有使用者已经终止；明确先关 admission/本地交付、停止新任务、cancel 并等待/cooperatively drain 运行者，处理已开始 commit 的证据或未知结果，再释放连接与 runtime。父进程退出、非合作执行者、crash 由 supervisor 按 H1/H2/DP02 恢复，不假称 finalizer 在强制终止时必执行。
+
+调用流程：外部 I/O、规则求值与大量数据准备在事务外，可信准备生成 ValidatedReadUnit/VerifiedInputBasis。Effect Fiber 等待有界准入；写入者拿到静态短命令后重验当前许可/控制及 exact digest，进入同一受信连接的同步事务组，不允许 yield、await 网络、模型、IPC、回调领域代码或长计算。对于新写在事务内核实持久 fence/guard/generation/checkpoint/basis，分配内部序列，写该命令的事实/证据/关系/occurrence/coverage/checkpoint/receipt/journal/dirty；旧合法 same-key+digest receipt 在当前权限下先查询并返回安全结果，不因原 checkpoint 已推进重复写；异 digest/已关闭窗口拒绝。COMMIT 可证后才返回成功及 best-effort wake；失败必须按实际 DB 状态确认 rollback 或 outcomeUnknown，不能 catch 就宣称 rollback。同步调用由 Effect.try 等稳定构造封装预期异常（非把所有错误当 defect），用明确的 commit outcome 类型保留错误分类；Effect retry 不盲包整个事务，取消/超时不证明 rollback。接口示意：
+
+```ts
+// 私有伪代码，沿原 TrustedTransactionPort / Result / Failure；非已存在或已编译实现。
+// 只允许此受信 owner 调用固定同步命令，不把 transaction(fn) 暴露给领域。
+const commitReadUnit = (unit: ValidatedReadUnit) =>
+  commandRunner.submitReadUnit(unit); // bounded, serialized; Result<CommitReceipt>
+// runner 内执行已验证的 static SQL group；资源生命周期与排队由 Effect 管理。
+// IPC/facade 只转换安全结果，不能透传 DB exception / SQL / hidden counters。
+```
+
+**4. 控制与性能不能依赖框架魔法。** 业务进程使用同步 node:sqlite，Effect Fiber 不等于独立线程，不能抢占已运行 SQL 或同步 busy wait。控制入口/普通命令有独立准入预算；已知撤权或隔离在获准 host/control 入口先关闭相应本地 gate，不在普通采集 FIFO 尾部等待。DB owner 在实际可执行边界优先处理控制、持久 fence 与普通写同序；未获 durable ACK 不宣称全局撤权完成；同步阻塞期间不能承诺实时处理新控制消息，业务进程一旦收到控制立即拒绝后续相关准入/交付。实际 sink 不允许“先查授权再异步 enqueue”的竞态，H2 无真实排序/取消证明则敏感交付 blocked。查询按已批准索引、分页、输入/结果大小、短事务和有界 busy wait/资源预算；不因 Effect timeout 误称已经强制终止同步 SQL。若真实 H3/H5 证明无法满足控制/宿主预算，再评估独立可信 DB worker/分片读取，必须保留唯一事务线性化 owner、ACL/IPC 及当前授权，不能默认加第二 writer。禁止把 node SQLite diagnostics 的 expanded SQL（含绑定值）直接输出；[官方诊断说明](https://nodejs.org/api/diagnostics_channel.html#sqlite) 仅用安全 operation key、耗时、错误类别和经批准指标，原始 payload/凭据/隐藏计数不入日志。
+
+**5. 最小工程验证，不新增任务或门槛。** 沿 H3/DP02/03/04/J05，单个 R-101 read-unit 使用同一固定 schema、输入、独立预期和目标 driver，确认正常提交/同键重试/异 digest/旧授权及 guard/完整 basis/负谓词、BEGIN 前/写入中/COMMIT 后响应丢失、重启 durable journal/receipt、SQLITE_BUSY/FULL/IO、同步长查询及 stop/reload。控制竞态以 H2 实际 handoff 为准；保留既有观察/纠偏原子组及原 37 P2、XCON、FR。记录实际版本/命令/预期/结果/日志与失败分类。若使用 Effect SQL 的同一最小命令能在不改 owner、原子组和 oracle 前提下实质减少维护/恢复成本，可选择该私有 adapter；否则直接使用 node:sqlite，不再扩大 SQL 库比较。只保留一套生产实现，不将两者包装成通用可插拔数据库平台。当前只完成文档/官方 API 核对及静态集成设计，未安装 Effect 或执行 Node26/Windows/真实 DSH、SQL 原子性、取消/并发、资源或 A/B 实测；无独立 Agent 证明，不宣称 Theory Complete/Task Ready。重大决策仍需确认及独立授权。下一步沿 §16/DD03 接续实际 Reactive/Perception 纵向执行链，以持久事实变化到授权观察的业务闭环检验 runtime，不重开驱动或新技术专项。
 
 #### 6.4 数据生命周期和恢复
 
