@@ -1,6 +1,6 @@
 # WorkNerve — 软件架构研究与历史演进证据（§1–10）
 
-[统一软件设计入口 / J06](SOFTWARE-ARCHITECTURE.md#j06) · [项目文档导航](../README.md)
+[统一软件设计入口 / J06](../architecture/software/README.md#j06) · [项目文档导航](../README.md)
 
 **属性：** 研究与历史证据，不是平行实施规范。
 

@@ -6,7 +6,7 @@
 
 以 [GOV-002 §8](DEVELOPMENT-GOVERNANCE.md#8-gov-002--理论建设完成标准theory-definition-of-done--t-dod)（含 §8.7）、[文档导航](README.md)、[产品路线](PRODUCT-ROADMAP.md)、[FR](FIRST-RELEASE-GATES.md) 为约束，启动前读取 main [7024db5](https://github.com/LordVenatagon/dsh-worknerve/commit/7024db5a7eda42507de9d036cfe77cf7cd240655)。本页为 T03 现行逻辑唯一入口；软件实现见 [DD06](architecture/software/BUSINESS-DOMAINS.md)、[DD03](architecture/software/KERNELS.md) 与 J03。现行状态以 PER-007 为准。旧启动与审查过程可通过 [审查基准 51c8578](https://github.com/LordVenatagon/dsh-worknerve/blob/51c8578a274d0983e7049f444301060c239aae4a/docs/PERCEPTION-ARCHITECTURE.md) 追溯。优先更新本页及已有权威资产，必要独立资产须按 §8.7 登记；不按轮次新建文件。
 
-目标：把可信授权业务事实变成个人可持续观察的状态、真实变化和必要关注事项；在冻结 Atlas 交互与需求最高观察维度内，服务需求、任务和相关活动。第一代覆盖确定性个人范围、业务事件辨识、重要性及影响、排期/风险/阻塞观察、短暂活动与长期关注生命周期、已读/聚合/通知、Atlas 与既有授权 Agent 消费一致性。非目标：全历史重建、智能行为预测、自动业务执行、通用告警中心、团队共享观察、上层业务管理、T04 会话/子任务设计、新中心服务或全新 UI。无新的 FR 门槛、schema 或工程权限；工程候选及依赖见 PER-007。
+目标：把可信授权业务事实变成个人可持续观察的状态、真实变化和必要关注事项；在需求最高观察维度及 Atlas 核心观察能力内（体验实现遵[现行替代原则](PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09)，原 P2 覆盖不降低），服务需求、任务和相关活动。第一代覆盖确定性个人范围、业务事件辨识、重要性及影响、排期/风险/阻塞观察、短暂活动与长期关注生命周期、已读/聚合/通知、Atlas 与既有授权 Agent 消费一致性。非目标：全历史重建、智能行为预测、自动业务执行、通用告警中心、团队共享观察、上层业务管理、T04 会话/子任务设计、新中心服务或全新 UI。无新的 FR 门槛、schema 或工程权限；工程候选及依赖见 PER-007。
 
 | 复用权威 | T03 边界 |
 | --- | --- |

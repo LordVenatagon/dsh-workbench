@@ -144,6 +144,8 @@ Atlas, SIM03/04, reference implementations and original oracles retain independe
 
 [Candidate protocol](reference/S1-RC02-05/) · [Historical SIM03/04](verification/legacy/sim03-04/README.md) · [Pinned reproduction checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023) · [Prior full introduction and reference regression instructions](https://github.com/LordVenatagon/dsh-worknerve/blob/1a7702656b3b3419ecaa377347fb95896bd50783/README.en.md) · [Market and technology research](docs/research/market/README.md)
 
+[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) (license pending; no formal open-source release)
+
 ## Security and licensing
 
 The repository has not selected an open-source license; no formal open-source release is claimed. Do not commit enterprise private data, internal endpoints, credentials, enterprise-specific skills or private adaptation artifacts. Enterprise adaptation projects are independently maintained and individual access remains independent. Real enterprise access, writes, external data transfer and publication require separate authorization.

@@ -1,6 +1,6 @@
 # Engineering Transition 1.0
 
-**历史原始交接记录**：以下为初始迁移包及当时的使用方式，不是当前工作指令。已验收 #4/#9 及其证据保持原义；现行接手从 [AGENTS](../AGENTS.md)、[统一导航](README.md) 与 [J06](research/SOFTWARE-ARCHITECTURE.md#j06) 开始。原包清单及冻结资产不随当前文档维护重签。
+**历史原始交接记录**：以下为初始迁移包及当时的使用方式，不是当前工作指令。已验收 #4/#9 及其证据保持原义；现行接手从 [AGENTS](../AGENTS.md)、[统一导航](README.md) 与 [J06](architecture/software/README.md#j06) 开始。原包清单及冻结资产不随当前文档维护重签。
 
 面向 Codex Cloud / 本地 Codex 的统一迁移交接包。包含八份原始归档、解包后的当前基线与参考工程、统一回归日志、开发约束和首轮任务。不是已初始化的生产仓库。
 

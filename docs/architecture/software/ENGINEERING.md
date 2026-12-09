@@ -339,7 +339,7 @@ EP01–08 仍以产品路线逐行权威为准；EP01 至少三个不同业务�
 
 #### 6.7.5 独立审核前的成果入口及初步 T-DoD 自查
 
-本文件为软件设计研究及候选的唯一专项入口：§11–13 SW 总体、技术选型、物理包及 DAG；§14–22 DD01–09（含 §21 纠偏、§22 开放空间/Atlas；模型画像与产品 Skill 细节定位各原章节）；§13.6.5 DD10 跨契约及 30 项 XCON；§13.6.6 DD11 M0–4；§13.6.7 DD12。本索引不替代 [文档导航](../../README.md)、[领域权威](../../README.md#2-理论专项)、[FR](../../FIRST-RELEASE-GATES.md)、[EP/产品路线](../../PRODUCT-ROADMAP.md)、[AGENTS](../../../AGENTS.md)、[TRANSITION](../../TRANSITION.md) 和 Issue。已确认/Reviewed/Proposed 与 Research 依各段明确状态；旧建议/后续描述不能覆盖 §13.6.6 用户确认的骨架先行方向。原图、样例和证据不删除。文件中的历史过程仍待独立审核后的资产收敛，不能把整份 research 当冻结规范。
+[J06](README.md#j06) 为现行软件设计统一入口；下列是原章节定位说明：§11–13 SW 总体、技术选型、物理包及 DAG；§14–22 DD01–09（含 §21 纠偏、§22 开放空间/Atlas；模型画像与产品 Skill 细节定位各原章节）；§13.6.5 DD10 跨契约及 30 项 XCON；§13.6.6 DD11 M0–4；§13.6.7 DD12。本索引不替代 [文档导航](../../README.md)、[领域权威](../../README.md#2-理论专项)、[FR](../../FIRST-RELEASE-GATES.md)、[EP/产品路线](../../PRODUCT-ROADMAP.md)、[AGENTS](../../../AGENTS.md)、[TRANSITION](../../TRANSITION.md) 和 Issue。已确认/Reviewed/Proposed 与 Research 依各段明确状态；旧建议/后续描述不能覆盖 §13.6.6 用户确认的骨架先行方向。原图、样例和证据不删除。文件中的历史过程仍待独立审核后的资产收敛，不能把整份 research 当冻结规范。
 
 | TD | 自查状态（非最终 Pass） | 已有证据 / 审核退出条件 |
 | --- | --- | --- |

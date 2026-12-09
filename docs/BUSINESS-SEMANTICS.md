@@ -141,7 +141,7 @@ rc.2 实际审查：ExtensionEntity 有 baseType/extensionVersion，registry 有
 
 ## T01 正式退出审查（P03 / Review-ready，2026-12-09）
 
-基准 `caba37e58e4b378ecf87caa4004a851fd242a071`。原 SEM-001–007A 语义及非目标不变，不重开理论或改 rc.2。复用 [C08](adapter/T02-INTEGRATION-CONTRACT.md)、[统一软件设计 DD01–04/J03](research/SOFTWARE-ARCHITECTURE.md#j06)、[FR/P2](FIRST-RELEASE-GATES.md)、[产品路线](PRODUCT-ROADMAP.md)；#4/#9 已验收的合成切片为复用证据，不证明全部协议能力。T01 最终 T-DoD 以本节为权威，以下 Pass 为静态设计证据。
+基准 `caba37e58e4b378ecf87caa4004a851fd242a071`。原 SEM-001–007A 语义及非目标不变，不重开理论或改 rc.2。复用 [C08](adapter/T02-INTEGRATION-CONTRACT.md)、[统一软件设计 DD01–04/J03](architecture/software/README.md#j06)、[FR/P2](FIRST-RELEASE-GATES.md)、[产品路线](PRODUCT-ROADMAP.md)；#4/#9 已验收的合成切片为复用证据，不证明全部协议能力。T01 最终 T-DoD 以本节为权威，以下 Pass 为静态设计证据。
 
 | TD | 判定 | 原所有者证据 / 剩余路径 |
 | --- | --- | --- |

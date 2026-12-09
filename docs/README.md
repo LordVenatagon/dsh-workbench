@@ -53,6 +53,8 @@
 
 ## 5. 仓库资产与证据维护
 
+贡献与安全入口：[CONTRIBUTING](../CONTRIBUTING.md) · [SECURITY](../SECURITY.md)。ADR/RFC 统一维护于 [docs/adr](adr/)，历史 ADR 不覆盖现行技术基线。
+
 | 资产 | 路径及用途 |
 | --- | --- |
 | 正式源码与测试 | [packages](../packages/)、[tests](../tests/)；pre-M1，当前有限结构 smoke，不是业务实现 |
