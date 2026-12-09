@@ -952,7 +952,7 @@ flowchart TD
 | IPC | DSH supervisor + 独立可信 Node process，fork inherited IPC + versioned validated DTO，Node transport / Effect 封装异步资源 | H1/H2/DP02，证真实 execPath、peer/incarnation/限额/背压/取消/回执；无开放 TCP；不默认 Effect RPC/Cluster 成为公开协议或第二服务 |
 | adapter execution | TypeScript SDK / immutable audited tgz，可信 R2 broker + 受控进程，R3 未证隔离禁止 | H4/ED06 与 #10 exact ABI；Effect 不替代 OS 隔离，不能凭 fork/permission/worker 宣称 sandbox |
 | presentation shell | 新版宿主兼容 React、external store/useSyncExternalStore、scoped CSS/tokens；React 局部 hooks | 不强制 Effect UI（4.2 experimental）或第二 React；不必先建通用 Redux/Zustand |
-| server-state / read projections | TanStack Query 可用于可撤销的非权威远程查询/cache/重取；TanStack DB 纯投影候选 | 业务可见性/expiry/scope/fence 由 Context 决定，不以 stale cache/default refetch 代替；不强制两者叠加 |
+| server-state / read projections | §22.7.2.1 推荐：React useSyncExternalStore + 单一授权 ViewClient/immutable ViewStore；初始 invalidation + authorized Snapshot，证 C08 后可用 Delta（Proposed） | TanStack Query 仅独立非权威查询有实证净收益时采用；不叠加客户端业务 DB；权限/expiry/fence、事件/receipt 归原 owner；H1/H2/H5 |
 | geometry/time | 纯 TS Observation Engine、D3 局部 scale/ticks/geometry、必要成熟空间索引（按实际 hit-test/profile） | 原 Atlas 核心观察语义、相机/手势/层级独立，时间坐标非业务层级 |
 | virtualization | TanStack Virtual 用适合的 DOM list，场景可见裁剪独立 | Canvas/GPU 用实际渲染/资源/交互指标，非 DOM 数量 |
 | rendering | React + DOM/CSS 语义/控件 + DOM/SVG vs PixiJS v8 稳定线主场景两组对照，Canvas2D 对照 | 不默认最少依赖胜出；先正确性/无障碍/体验，再性能/容量/维护；择一生产主场景，WebGL/WebGPU 依真实后端，不预建通用 renderer |
@@ -2489,9 +2489,9 @@ flowchart TD
 
 | 组 | 建议确认的最终原则 / 对应现有决策 | 未被本组批准的内容 |
 | --- | --- | --- |
-| F1 结构与技术机制 | J02 A–G；六域模块化单体、Data + 薄 Transaction、薄 Authorization、可靠 Reactive、静态 facade/装配；§12 修订基线建议 Effect 4 稳定内部运行机制优先（待确认；原生对照备选）；SQLite / node:sqlite 已确认选型方向、Effect SQL 集成待验证；DSH 管理独立可信进程优先验证（进程内可证备选） | 驱动/Node/IPC/真实宿主版本、最终部署、库和依赖准入仍 H1–5/DP |
+| F1 结构与技术机制 | J02 A–G；六域模块化单体、Data + 薄 Transaction、薄 Authorization、可靠 Reactive、静态 facade/装配；§12 修订基线建议 Effect 4 稳定内部运行机制优先（待确认；原生对照备选）；SQLite / node:sqlite 已确认选型方向、窄 typed repository，Effect SQL 仅证显著净收益时采用（§14.6.3）；§16.3 初始有界 journal prefix 与纯 TS 重算、§22.7.2.1 原生 IPC/授权 ViewClient 为技术候选；DSH 管理独立可信进程优先验证（进程内可证备选） | 驱动/Node/IPC/真实宿主版本、最终部署、库和依赖准入仍 H1–5/DP |
 | F2 统一契约与安全 | J03 §6.5.4、DD01–05 的共享接口：唯一可信 Control/guard，窄 owner ports、read-unit 原子提交、完整 material/predicate basis、dirty/journal/receipt 分离、当前授权、相容 joint view、固定命令与订阅、有限必要 AND/替代 OR 私有门槛结构 | 不改 rc.2/既有 SDK ABI；DP01 实际 codec/迁移及 H2/H3 真实边界仍须证明，未证 Delta/敏感交付不得 Ready |
-| F3 业务与产品实现 | DD04–09 各原审计表 BC/PE/HB/IE/DD09：Context 是授权投影，D1 合法显式工具先行，D2/D3 仅在证明后；确定性感知与精确个人观察、正常零模型调用；原生身份/归因；企业知识精确批准、安装≠修复；Atlas 核心骨架及等价增强，DOM/SVG/Motion、PixiJS 对等 Render Lab，Canvas2D 对照 | 不批准具体 renderer、未证宿主通道、R3 执行、自动企业写入、未来域或大模型画像决策 |
+| F3 业务与产品实现 | DD04–09 各原审计表 BC/PE/HB/IE/DD09：Context 是授权投影，D1 合法显式工具先行，D2/D3 仅在证明后；确定性感知与精确个人观察、正常零模型调用；原生身份/归因、实际 sink 当前准入与有界授权 view（§22.7.2.1）；企业知识精确批准、安装≠修复；Atlas 核心骨架及等价增强，DOM/SVG/Motion、PixiJS 对等 Render Lab，Canvas2D 对照 | 不批准具体 renderer、未证宿主通道、R3 执行、自动企业写入、未来域或大模型画像决策 |
 | F4 工程组织 | J04 M0–4 与 K/B/X、统一骨架及最早 R-101 纵向合流、共享 integrator、#10 独立，至少三个真实公共平台（GitHub #5 先行，后续候选经实证批准） | 不创建/启动任务，不分人、不授权代码/真实网络/部署，不复活取消任务 |
 | F5 验收 | J05 L1–6、XCON01–30、FR01–13/EP01–08/H1–5、FR 的 P2 全37项逐 ID 等价/更强候选判据及独立 oracle、真实环境、原验收覆盖和历史证据保留 | 具体量化阈值、替代实现实测及用户验收另定；不宣称测试 Pass，不改 #10 |
 
@@ -6254,6 +6254,53 @@ sequenceDiagram
 ```
 
 所有视图消费复用 DD04/06 与 §22/2：scope key 不只是 entity id，包含可信主体、授权范围、purpose/destination、查询 fingerprint、必要版本；mount generation 与后端 fence 不同。500 行单一改期只更新实际受影响对象及依赖（不能强行限制为一行）；同一次 view 原子发布，selector 优化不得暴露半状态。保留摄像机/选择/滚动合法位置，不重新 mount 全场景，不把 UI render 当业务事件。Atlas、会话均可独立订阅；同一 occurrence 可多处呈现但 seen receipt 唯一且必须显式触发，独立风险不清除。UI command 不直写 DB 或预测正式完成；profile/approval 按 §22/6 exact preview 与 CAS，timeout 先查同 requestId receipt，accepted != completed。Scope 切换取消旧查询和在途渲染，迟到结果即使 revision 大也拒绝。禁止把 React Query cancellation 或前端清理视为服务器授权校验；真实 delivery fence 仍在 DD02/04/07。
+
+#### 7.2.1 Host Bridge / Context / Presentation 联合交付收敛（2026-12-09；Proposed）
+
+基准 `f9eee46871cc6c4f2f9776f113eab98a926607da`；接续 §16.3 可靠消费，复核 DD02/04/07/09、J03 §6.5.4、J06 F1–F5、GOV002/003、CTX/PER/C08/FR/P2/EP。目标不是增加一套 RPC 或前端数据框架，而是确定 M1/M2 共用的最小跨进程、授权读取与原生交付切片。具体私有 envelope/函数命名由工程落实；不修改 rc.2/SDK ABI、不重新开启 T04、不变更产品范围、P2、工程授权。整体仍待 J06 确认。
+
+**A. 运行分工与选择。** DSH Cordis/native bridge 持有真实 caller/session、route/retention、host supervisor 与实际 sink 的本地入口；WorkNerve trusted core 持有事实、权限判定、持久 fence/receipt、业务投影与调度。优先原生 fork inherited IPC + 白名单类型化请求/响应/订阅控制，Effect Scope/Queue 管 core 侧生命周期、有界并发、取消与等待；不额外引入 Effect RPC/Cluster、gRPC、独立 WebSocket 服务或通用 event bus。宿主到浏览器沿实际 DSH native transport/slots，不能把 fork IPC 当浏览器协议。Node [child_process](https://nodejs.org/api/child_process.html#subprocesssendmessage-sendhandle-options-callback) 的 send/backlog 与 callback 是运输机制，不证明业务提交或 host acceptance（本轮公开查到 Node24/25 文档，目标 Node26 精确 API 待 Host Lab 核验）。真实 DSH 若不支持候选链路，比较现有 J02 可信进程内备选，不用开放本地端口绕开身份与权限。所有语义、资源/权限边界保持，即使换 transport 也不新建第二领域 API。
+
+| 消费类型 | 最小默认机制 | 不能推导的事实 |
+| --- | --- | --- |
+| 固定授权查询 / UI 订阅 | 先证有界 invalidation + fresh authorized Snapshot；同 stream 的 Delta 仅在 C08 连续、基准、原子更新与恢复实证后使用；无 push 时合法有界 polling/明确质量 | 收到唤醒不是正式事件、缺更新不是删除、snapshot 不是 seen |
+| 命令 / 安装确认 / seen | 原 owner 的 stable requestId、exact digest 和 durable receipt；超时查询原操作，未知不盲重试；有副作用的命令不因断线自动重发 | IPC send callback、取消、UI 成功动画不是业务 commit |
+| Agent 显式 Context（D1） | 获准原生工具调用，针对可信会话及用途生成最小必要结果，在实际 tool result / retention sink 验证准入 | Native tool 注册成功或 result 返回不证明隔离、模型已读或历史可召回 |
+| Agent 自然边界（D2/D3） | 保留候选；只在实际宿主 hook、目标/保留和共同排序可证时启用；不得启动空闲模型 | dirty/hint acceptance 不证明全部事实已交付 |
+| Agent 活动 / PER 正式事件 | 可信 durable observation/occurrence/consumer progress 沿 DD07/DD03/DD06；UI 可丢帧，但不得丢 backend 义务 | UI subscription、接收/绘制或普通 ack 不是正式事件/已读/外发回执 |
+
+连接建立由实际 supervisor 确定进程实例及 inherited channel；握手核对版本、能力、incarnation、最大消息/在途/并发/订阅及兼容性；不接受浏览器/Adapter 自报 principal、任意 SQL 或任意 method。correlationId 只关联本次传输；command requestId 与 exact digest 是业务幂等，stream incarnation/revision 是获准 view 连续性，各不替代。消息收发双方限制字节与队列；send=false/队列超限停止继续排入 bulk，合并同合法 scope 的 invalidation，取消过时 query，丢失连续性则明确 reset/重取；不静默丢 command receipt、正式 occurrence 或撤权。不能确保控制信息优先或在实际 sink fail closed 时，关闭相应连接/交付并进入 H2 blocked；仅设置队列优先级并不证明跨进程共同排序。重连建立新 incarnation，拒绝所有旧响应/回调，查询命令回执和重取基线，绝不重放未知副作用。
+
+**B. UI 读模型与净收益。** §22.2 ViewClient/immutable ViewStore 是唯一 presentation 授权 view 适配边界；初始使用 React [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore) 的稳定 cached snapshot、subscribe/dispose，局部 hooks/selector 与共享原子 view commit；不默认叠加 Redux/Zustand/TanStack DB 或将所有 view 复制进 TanStack Query。TanStack Query [cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation) 和 query-key/refetch/cache 有实际复用价值，但普通取消可能恢复之前的状态，不能作为撤权清除机制。若确有独立非权威查询（例如获准的制品目录/诊断元数据）并实测有净收益，才采用 Query、强制当前授权 key/expiry/clear；不成为 M1/M2 前置。宿主 React 与实际客户端 transport、renderer/Motion 仍由 H5/Render Lab 验证，保持 DOM/SVG 与 PixiJS 对等候选，不因简化 store 降低 P2。表单、手势、镜头与动画保持本地，业务结论/资格来自 owner。没有第二客户端 canonical DB、通用同步框架或统一所有状态的 store。
+
+工作台订阅以已获准 query/scope/destination 为 key。open 时先登记 wake/dependency、读取一致 snapshot/head、复查 head 与 fence，再交付；变化只提示已授权 view 的失效，隐藏变更不发可推断计数/空通知/公共 revision；客户端仅对当前连接/请求 generation 应用获准完整 snapshot，并按稳定 ID + view 内容/版本复用未变化 slice；刷新保持镜头/合法选中，不能每次整体重挂载。若仅收到 invalidation 而尚未取到新数据，旧数据只有在许可及明确时效策略仍可证时才可标 stale；许可未知或已撤销立即清空视图、派生索引、浮层、选择和在途渲染。实时提醒不从 snapshot 差异反推：PER 持久 intent/eligibility/occurrence 与合法事件交付独立，初次/重连/过时历史不触发实时动效；同事件在多 surface 展示仍用同一正式身份，显式 seen 调 owner。若实际通道只能取 baseline 无法证明实时交付，仍保留合法当前观察/历史，但实时验收保持未通过。snapshot path 性能不达 P2 时先定位 query/selector/渲染，再有界验证 C08 Delta，不预建第二生产方案。
+
+**C. 不可逆交付与撤权。** 复用 J03 §6.5.4：核心准备结果及 fence 不代表实际交付授权。以下图中分隔线是实际控制边界而非新模块。
+ 
+```mermaid
+sequenceDiagram
+ participant U as Atlas or native DSH tool
+ participant H as Host Bridge actual sink
+ participant W as WorkNerve trusted core
+ U->>H: Allowed typed query / native invocation
+ H->>W: Verified caller scope and destination
+ W->>W: Authorize and capture compatible basis
+ W-->>H: Prepared scoped result / matching basis
+ alt Known invalidation before actual sink
+  H->>H: Close admission / invalidate queued results
+  H-->>U: No old payload / safe unavailable
+ else Proven current ordered sink admission
+  H->>H: Check actual route retention and applicable fence
+  H-->>U: Authorized acceptance
+  H-->>W: Matching acceptance evidence if supported
+ else Ordering or destination unproven
+  H-->>U: Block affected sensitive route
+ end
+```
+
+跨进程所有相关 invalidation 与实际不可逆 sink 的顺序必须可证明，不能把仅 core 复验、短 TTL、IPC token、客户端清理或人工确认当证明。沿 H2 记录 known-at / gate-close / durable revoke ACK / actual acceptance；能够由原生受控边界共同排序才允许相应敏感路径。若 revoke 先线性化则旧准备结果不得进入 sink；若实际合法 acceptance 在先，则记录已交付，不能承诺撤回宿主历史/浏览器已有内容。若失效发生在 core、host 不知且仍可能交付，便不能声称 fail closed；阻断对应路径，不扩大权限；D1 自身也需证据，不能证则仅保留已验证合法人类视图或无该能力。普通 UI 清除与撤权前合法披露是不同验收。Effect cancellation、native transport receipt、Context hint receipt、PER seen 与 DB durable receipt 分开。
+
+**D. 合流实现与验收（复用 J03 XCON、J05、H1/H2/H5/DP02/DP04，无新增门槛）。** M1 合成骨架只验证 typed facade、模拟 caller/destination、scope/connection generation、bounded queue、取消/卸载和独立 fixture；M2 接 R-101：500 需求中改期、失败/恢复，用户 A 当前业务视图与 Agent D1 可独立读取，同一合法事件显式 seen，不向用户 B 暴露隐藏信息。真实宿主工作包须以批准的目标 release 验证 native slot、真实 caller、真实 tool result 与 model/history route、actual sink 竞态及资源，不能用 stub acceptance 代替。关键故障：① register 与 snapshot 间提交不漏；② 同 scope 旧 generation/旧 incarnation 晚到拒绝；③ overflow/reset 后完整获准 baseline，隐藏变化无对外 oracle；④ command commit 后丢响应仅同 digest 查 receipt，不重复副作用；⑤ prepared→queued→actual sink 间撤权，逐 barrier 证明先后；⑥ 已合法送达后撤权清空受控 view，不宣称召回；⑦ 失败/恢复合并当前状态仍保留正式 occurrence，reload 不重放；⑧ 卸载 UI 不关闭 core，重启 core 不复用旧授权、不唤醒 Agent。使用固定独立预期、真实版本/环境、实际 trace 与 P2 交互对照，未证的敏感路由保持 blocked。H1/H2/H5 与 #10 原独立轨不变。没有真实 DSH/Node26/浏览器、并发/安全/性能实测或独立 Agent，本节是静态 Proposed；不安装依赖、不建任务、不修改协议/实现。下一步集中核对 §12/J06 技术决策、H/DP 依赖和 M0/M1 首个骨架包的明确交接，不再开新 DD。
 
 #### 7.3 联合纵向验收（不是新 FR）
 
