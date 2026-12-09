@@ -17,4 +17,4 @@
 - `reference/P2.1/`：历史领域回归和 R01 修复候选，不取代冻结 UI。
 - `archives/`：八份原始归档（包括 P2.0 和旧候选），仅审计、追溯和缺口复查。
 
-本次重新运行：Node v22.16.0、Python 3.13.5、jsonschema 4.26.0；P2.1 526、S1 55、SIM02 40 全通过（共621项，包含不同层级/部分重叠场景，不是621个独立业务能力）。日志在 evidence/。原交接10个 SHA256 全通过；S1/SIM02 Schema 字节一致。未重跑浏览器视觉测试。SHA256SUMS.txt 用于验证本交接包文件完整性，不代表发布者签名。
+本次重新运行：Node v22.16.0、Python 3.13.5、jsonschema 4.26.0；P2.1 526、S1 55、SIM02 40 全通过（共621项，包含不同层级/部分重叠场景，不是621个独立业务能力）。日志在 evidence/。原交接10个 SHA256 全通过；S1/SIM02 Schema 字节一致。未重跑浏览器视觉测试。当时的 SHA256SUMS.txt 用于验证本交接包文件完整性，不代表发布者签名；初始交接清单见[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/4791e4b9f9fb41379c9c772144ef841d9395079c/docs/engineering-transition-1.0.SHA256SUMS.txt)，后续历史部分清单见 [69a699ee](https://github.com/LordVenatagon/dsh-worknerve/blob/69a699ee4058cad4dc7f06c4e9936e6ea65de06c/SHA256SUMS.txt)。不使用已移除的旧根清单验证当前开发树。
