@@ -3334,9 +3334,11 @@ flowchart TD
 
 **判例：** 独立 Semantic Skill 当前暂缓：语义知识由 SEM/ED03 及共享 references 承载，审查、生成、修订均需使用，单纯跨任务共享资料不是新入口理由；若实证显示存在独立可发起的复杂企业语义核实任务，或在多入口中反复出现可归因的失败，且独立 Skill 对照改善，再按 SKL-001 提案。分页解析→SDK/Connector helper；新增企业流程含义→Descriptor/RuleBundle；构建/审批→可信工具和 owner；平台审查步骤缺失→若原职责仍内聚则修订 Inspector；若实际证据表明审查、语义核实和工程生成的边界已不合理，比较提取共享知识、独立 Semantic Skill、合并或重新分工等结构，而非机械新增第四入口。未来系统知识、任务规划或执行类 Skill 仅在对应领域和版本获准、已有方案不足及独立验收支持时新增，不预设空目录。当前不新增第四个 Skill，不新增工程任务/发布门槛、不修改 T05/T06 退出状态；本节定义治理规则，未执行任何新增 Skill 的评估或实现。
 
-#### 2.5 企业模型能力差异与外部评测知识缓存（Accepted direction: offline-first / implementation Proposed，2026-12-09）
+#### 2.5 企业模型能力差异与外部评测知识缓存（Accepted direction: offline-first / record-only V1 Proposed，2026-12-09）
 
 基准 [8536a27](https://github.com/LordVenatagon/dsh-worknerve/commit/8536a27f7e3f2c51f33e80fbb4f2e4c62642212b)。用户提出不同企业接入不同模型的性能差异及外部评测数据缓存设想，并确认三层能力方向，随后明确“核心还是要离线评测 在线只是辅助”“主要是考虑网络隔离”。离线优先为已确认约束：网络隔离企业无需公网连接即可获取公共评测知识、读取本地模型能力并执行必要本地评估；不要求每家企业重跑完整公开榜单。具体实现仍为候选，不确认模型路由或新增工程任务。承接 GOV-003、SKL-001、DD08 §2.1–2.4、DD02/DD07、ED04 及 [Agent Engineering Guide](../AGENT-ENGINEERING.md) 的评估原则（研发 Agent 与产品运行仍分开）。不重开 T02，不新增 rc.2 实体、FR 或真实模型/企业访问授权。
+
+**当前 V1 范围复审（Proposed，2026-12-09；优先于本节历史实现候选）：** 用户提出“做一个不做决策只做记录……后续的版本依据实际情况来确定”。推荐 V1 采用被动 Model Capability Profiler（公共画像离线包 + 本地差异核验 + 实际执行证据记录），不建设画像驱动执行、匹配器、策略建议/影子决策、自动路由或自适应任务拆分。此前讨论的 TaskCapabilityMatcher/assessment/execution mode、画像适配对照及完整 Q1/Q2 是后续版本待重新论证的历史设计候选，不属于 V1 工程交接要求，也不得预建空接口/开关。现有 DSH 原生模型配置与协议约束、DD02 权限、ED04 独立验收仍照常执行，不能由画像取代。具体记录设计见本节末尾“仅记录的 V1 实现”。用户提出此方向，待确认具体范围；不扩大工程授权。
 
 目标：模型可替换，智能任务的自动化程度、完成质量和资源效率适配实际模型配置；确定性业务同步、语义权威、授权、事务、已批准规则与 Atlas/PER 运行不依赖每次调用模型。新模型不等于自动提高权限，弱模型不允许降低正确性验收。模型不可用时已有合法 Adapter、个人已确认规则及正常工作台继续；智能构建等停在可恢复检查点或走原人工/已批准制品路径。
 
@@ -3366,7 +3368,7 @@ flowchart TD
 
 候选任务适配：Inspector 参考 tool calling/长上下文及实际证据提取；Builder 参考软件工程与本地编译/独立验证；Evolution 参考语义理解、证据追踪及修复；个人策略用结构化候选及 preview/confirm。决策依据实际 task capability needs、当前端点功能、风险、授权、预算及证据质量，而非单一总分。强配置可在获准预算下使用完整流程；有限配置缩短/分块上下文、工具调用顺序化、利用已有确定性工具/模板、将复杂任务分为可独立验收切片、必要人工核实；未知配置先轻量合成探测或保守交互，关键前提不足暂停智能路径，仍可使用已批准 Adapter。不能用固定重试补偿所有弱模型，不能跳过验收或为得到成功自动提高费用/权限。性能差用本地延迟/吞吐/错误指标与明确预算控制，不能用公共速度值承诺企业 SLA；预算耗尽持久 checkpoint，继续须当前许可。不存在所有模型统一通过率或通用权重，实际阈值由专项独立样本和用户目标验证。
 
-**软件接缝与缓存维护（候选）：** 不创建 Model Router 新业务域。DD08 现有 trusted application facade 在智能操作 admission 时读取窄只读 ModelCapabilityEvidencePort，输入当前 verified host model binding、task kind、policy/budget，输出适用证据引用、能力 unknown/observed、限制、建议 execution mode；不会赋予权限或持有完整凭据。DSH bridge 提供实际路由/配置证据，infrastructure 管许可数据导入、校验及本地私有测量缓存，Skill 使用确定性任务约束/提示，不把外部任意文本当指令；实际评估沿现有独立 runner/owner。公共缓存与企业私有配置/profile/telemetry 分离；先用版本化 JSON/只读本地资产及现有持久化（真实需要再建表），不为未来建独立服务。开源发布只带精确许可允许的内容、署名、版本与来源；企业无网通过获准离线更新包导入，默认不要求定时访问外网/外部 API，不上传企业使用或诊断数据。更新原子替换、保留上次有效版本和来源/日期，损坏/无权/过期降级为缺少当前证据，缓存缺失不阻塞确定性运行；公共分数不会修改已经批准的制品或运行语义。更新频率、数据来源最终白名单及缓存许可需进一步确认；不锁定固定天数。
+**软件接缝与缓存维护（历史候选；V1 不使用下述 admission/assessment 决策端口）：** 不创建 Model Router 新业务域。DD08 现有 trusted application facade 在智能操作 admission 时读取窄只读 ModelCapabilityEvidencePort，输入当前 verified host model binding、task kind、policy/budget，输出适用证据引用、能力 unknown/observed、限制、建议 execution mode；不会赋予权限或持有完整凭据。DSH bridge 提供实际路由/配置证据，infrastructure 管许可数据导入、校验及本地私有测量缓存，Skill 使用确定性任务约束/提示，不把外部任意文本当指令；实际评估沿现有独立 runner/owner。公共缓存与企业私有配置/profile/telemetry 分离；先用版本化 JSON/只读本地资产及现有持久化（真实需要再建表），不为未来建独立服务。开源发布只带精确许可允许的内容、署名、版本与来源；企业无网通过获准离线更新包导入，默认不要求定时访问外网/外部 API，不上传企业使用或诊断数据。更新原子替换、保留上次有效版本和来源/日期，损坏/无权/过期降级为缺少当前证据，缓存缺失不阻塞确定性运行；公共分数不会修改已经批准的制品或运行语义。更新频率、数据来源最终白名单及缓存许可需进一步确认；不锁定固定天数。
 
 **验收候选：** 相同模型名不同量化/端点/工具配置不共用本地能力记录；公共分数缺失/过期/来源不允许再分发/冲突时不伪造分数或阻断已批准运行；本地工具调用缺失时不强行并行或执行不支持工具；较弱模型生成的候选与强模型使用同一 ED04 独立业务 oracle、权限和制品门槛；模型升级/切换重新核实实际目的地/配置，不因高分外发或自动增加预算；断网、模型失败、预算耗尽能恢复 owner checkpoint；公共数据导入无私有企业信息外传。待验证实际 DSH model identity/metadata 可见性、合成探测入口、预算、缓存许可及有效性；无测试/数据下载/实际模型接入。此处为 Proposed，非新增授权，先确认方向，再决定是否在当前优先切片中采用最小兼容接缝或后续完整建设。
 
@@ -3404,7 +3406,7 @@ flowchart LR
 
 运行时最小实现：dsh-plugin backend host bridge 提供 verified actual model identity/config（缺项 unknown）；worknerve infrastructure 中 data-only import/loader 加载本地缓存，已有 owner 持久化分区存本地 probe/task evidence；DD08 既有 facade 使用 ModelCapabilityEvidencePort 读取事实和适配建议。初次见到未知路由、显式校准或可证配置变动时，经预算/授权使用合成样本在企业内部模型端点验证必要工具调用、JSON/参数约束、错误处理、上下文可用性与耗时；不在每次会话跑评测、不要求跑完整公开测试集。可由已有 Node test/独立 runner 实现少量 WorkNerve 专项用例，记录实际 tool trace、真实耗时、配置、版本及结果；专项隐藏 oracle 仍由验收方独立控制。性能大规模压力测试可选独立工具/企业已有评测环境，不绑运行时。无准确公开 ID 对应的内部模型不猜测匹配，允许管理员提供有来源的别名映射，但保留未知 revision 和本地探测证据。离线导入、评估和真实业务消费分别授权，不向公网模型回退。
 
-**离线评测具体执行设计（同节增量补齐，基准 [4bcc689](https://github.com/LordVenatagon/dsh-worknerve/commit/4bcc689e7857b8eb12cfdc540b419605faf76563)，Proposed）：** 以上网络隔离和数据包方案保持。公共画像可离线复用为初始能力基准；实际端点和 DSH 工具链的轻量实测负责确认兼容性与识别差异，不以重跑完整评测为目标。进一步核实 [EvalScope 官方 quick start](https://evalscope.readthedocs.io/zh-cn/latest/get_started/basic_usage.html)、[性能测试](https://evalscope.readthedocs.io/en/v1.13.0/user_guides/stress_test/quick_start.html)：本地数据集 local_path、OpenAI-compatible 服务、并发、TTFT/TPOT、吞吐、延迟分布及成功率；[Promptfoo 配置](https://www.promptfoo.dev/docs/configuration/reference/)、[缓存](https://www.promptfoo.dev/docs/configuration/caching/)、[FAQ](https://github.com/promptfoo/promptfoo/blob/main/site/docs/faq.md) 支持自定义 provider/断言和关闭 response cache，严格隔离仍需实际网络控制（包括遥测、分享、云 judge/下载路径）；[Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai)（3477 stars/MIT）、[Task/scorer](https://inspect.aisi.org.uk/tutorial.html)、[Agent Bridge](https://inspect.aisi.org.uk/agent-bridge.html) 支持自定义 Agent 评测，尚无已验证 DSH bridge；[OpenCompass](https://github.com/open-compass/opencompass)（7686 stars/Apache-2.0）、[lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness)（14625 stars/MIT）可作通用评测工具。首选产品自带小型 TS/Node 原生专项评测，复用 ED02/04/07 的公开 fixture/可信 runner 与真实 DSH（不重复建 Agent harness/通用 scorer DSL），EvalScope 优先作为可选独立通用/性能 runner 或导入企业现有报告；Promptfoo/Inspect 只有在证明可减少实际 DSH 集成维护成本、完整免费开源依赖闭包与离线安全后，才通过同一窄 runner port 替换/补充。不得要求 Python/GPU/联网或付费服务才能启动产品。
+**离线评测具体执行设计（历史候选，V1 只实施必要的轻量核验；基准 [4bcc689](https://github.com/LordVenatagon/dsh-worknerve/commit/4bcc689e7857b8eb12cfdc540b419605faf76563)，Proposed）：** 以上网络隔离和数据包方案保持。公共画像可离线复用为初始能力基准；实际端点和 DSH 工具链的轻量实测负责确认兼容性与识别差异，不以重跑完整评测为目标。进一步核实 [EvalScope 官方 quick start](https://evalscope.readthedocs.io/zh-cn/latest/get_started/basic_usage.html)、[性能测试](https://evalscope.readthedocs.io/en/v1.13.0/user_guides/stress_test/quick_start.html)：本地数据集 local_path、OpenAI-compatible 服务、并发、TTFT/TPOT、吞吐、延迟分布及成功率；[Promptfoo 配置](https://www.promptfoo.dev/docs/configuration/reference/)、[缓存](https://www.promptfoo.dev/docs/configuration/caching/)、[FAQ](https://github.com/promptfoo/promptfoo/blob/main/site/docs/faq.md) 支持自定义 provider/断言和关闭 response cache，严格隔离仍需实际网络控制（包括遥测、分享、云 judge/下载路径）；[Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai)（3477 stars/MIT）、[Task/scorer](https://inspect.aisi.org.uk/tutorial.html)、[Agent Bridge](https://inspect.aisi.org.uk/agent-bridge.html) 支持自定义 Agent 评测，尚无已验证 DSH bridge；[OpenCompass](https://github.com/open-compass/opencompass)（7686 stars/Apache-2.0）、[lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness)（14625 stars/MIT）可作通用评测工具。首选产品自带小型 TS/Node 原生专项评测，复用 ED02/04/07 的公开 fixture/可信 runner 与真实 DSH（不重复建 Agent harness/通用 scorer DSL），EvalScope 优先作为可选独立通用/性能 runner 或导入企业现有报告；Promptfoo/Inspect 只有在证明可减少实际 DSH 集成维护成本、完整免费开源依赖闭包与离线安全后，才通过同一窄 runner port 替换/补充。不得要求 Python/GPU/联网或付费服务才能启动产品。
 
 | 级别 | 运行内容 | 目的/触发 |
 | --- | --- | --- |
@@ -3452,7 +3454,7 @@ interface ModelCapabilityEvidencePort {
 
 工程可行性需通过有界对照：至少不同能力模型或相同模型的不同已知配置，在真实 DSH+WorkNerve 公开合成评测上取得 profile，再用未用于拟合/规则选择的任务验证能力分类与执行策略（普通流程 vs 按能力适配，同等许可和预算），比较错误认定可用、完成率、人工干预、时间和资源；独立 ED04 验收不变，不能读取盲测 oracle。未做上述试验，当前仅技术可行性判断，不宣称具体准确率、模型普适能力或工程 Ready。目标已明确，试验样本与阈值仍候选，不新建任务、不扩大授权。
 
-**Model Capability Profiler 详细软件设计（Proposed，2026-12-09；按本节下方收益审查限制启用）：** 基准 [e20cba1](https://github.com/LordVenatagon/dsh-worknerve/commit/e20cba1cdafc59fdf0541fa5b930e2f92a250c6b)。用户确认能力画像方向，不等于确认下述初始参数/实现或授权工程。按 GOV-003 对照通用离线榜单、独立评测服务和原生宿主探测：优先有限产品能力测量 + 已有 DSH + 可选外部数据/runner。原因是评测对象为实际模型与 DSH/Skill/tool 配置的组合，直接 API 评测不能替代原生工具链；保留通用框架可替换 runner 接缝，不新增核心域或 Model Router。目标 TD02–06/07/08 候选证据；既有 T02/ED04/FR/C08 不变。
+**Model Capability Profiler 详细软件设计（历史实现候选，2026-12-09；仅复用身份、核验、证据等与 V1 仅记录相容部分，决策相关内容延期）：** 基准 [e20cba1](https://github.com/LordVenatagon/dsh-worknerve/commit/e20cba1cdafc59fdf0541fa5b930e2f92a250c6b)。用户确认能力画像方向，不等于确认下述初始参数/实现或授权工程。按 GOV-003 对照通用离线榜单、独立评测服务和原生宿主探测：优先有限产品能力测量 + 已有 DSH + 可选外部数据/runner。原因是评测对象为实际模型与 DSH/Skill/tool 配置的组合，直接 API 评测不能替代原生工具链；保留通用框架可替换 runner 接缝，不新增核心域或 Model Router。目标 TD02–06/07/08 候选证据；既有 T02/ED04/FR/C08 不变。
 
 ```mermaid
 flowchart TD
@@ -3547,7 +3549,7 @@ Identity basis 用 canonical serialization+SHA-256，仅包含可信非秘密配
 
 8. 界面与验收：在现有模型/接入设置位置显示当前实际配置、能力 findings+depth+样本+限制+上次测量、开始本地评测/取消/查看证据，用户确认预算；无公网是正常路径，不强制跑评测才打开工作台。不重画 Atlas，不新建评测 dashboard。独立验证矩阵：不同配置隔离；同题重复不升 depth；假工具文字失败；合法参数错误/编造 evidence 拒绝；端点故障/取消/晚到响应；route 变化后旧 profile 不生效；无外网和外部数据仍执行合成套件；无安全隔离时不运行；强弱模型在留出任务对比普通 vs 适配流程，同预算比较误判、通过率、资源、人工介入；ED04 原门不变。建设顺序按下方收益审查修正：优先公共离线数据包+identity+必要 Q0 差异核验，随后只在留出任务证实收益时启用特定策略；完整 Q1/Q2 自测和通用 runner 按需扩展；与当前任务依赖另行确认，不自动授权。未实际运行模型、DSH、DB、网络隔离、独立 Agent 或 Mermaid 渲染；真实准确度、样本/阈值、DSH 版本及安全为待实证。当前具体设计 Proposed，等用户审阅后回归跨域契约主线。
 
-**公共画像优先与净收益复审（2026-12-09，Proposed refinement；实施取舍以本段为准）：** 基准 [40c1d7d](https://github.com/LordVenatagon/dsh-worknerve/commit/40c1d7d03652031de001513ae9fa9ff0f8248bd5)。用户澄清原目标是利用外部专业画像的离线包，内部只进行大致核验，并质疑画像是否带来负收益。GOV-003 比较无画像/固定原生流程、公共画像直接控制、完整企业自建评测、公共画像+少量差异核验+按收益启用。推荐最后一种，但在尚无收益证据时以无画像原生流程为默认；不把上一段完整 profiler 当必须建设的产品规模，不创建模型智能路由/全量评测平台。此前的私有数据结构、探测样例及安全隔离均可作为候选复用，按真实需要裁剪，不因此修改 ED04、权限或 rc.2。
+**公共画像优先与净收益复审（2026-12-09，历史研究与后续决策候选；V1 范围以本节首部及末尾仅记录设计为准）：** 基准 [40c1d7d](https://github.com/LordVenatagon/dsh-worknerve/commit/40c1d7d03652031de001513ae9fa9ff0f8248bd5)。用户澄清原目标是利用外部专业画像的离线包，内部只进行大致核验，并质疑画像是否带来负收益。GOV-003 比较无画像/固定原生流程、公共画像直接控制、完整企业自建评测、公共画像+少量差异核验+按收益启用。推荐最后一种，但在尚无收益证据时以无画像原生流程为默认；不把上一段完整 profiler 当必须建设的产品规模，不创建模型智能路由/全量评测平台。此前的私有数据结构、探测样例及安全隔离均可作为候选复用，按真实需要裁剪，不因此修改 ED04、权限或 rc.2。
 
 研究依据（2026-12-09，公开网页/摘要与可见正文核实，非 WorkNerve 实验）：
 - ICML 2024 [tinyBenchmarks](https://proceedings.mlr.press/v235/maia-polo24a.html) 用历史模型-题目结果选择代表性样本及 IRT 等估计器，MMLU 约 14k→100 题示例有效估计原基准；[代码](https://github.com/felipemaiapolo/tinyBenchmarks)。不意味着任意 3/10 道题可恢复所有模型画像；需要原基准/样本级数据、适用模型分布及独立留出模型验证，当前仅借鉴代表性校验，不引入 IRT 依赖。
@@ -3582,6 +3584,39 @@ flowchart TD
 收益验证为**画像适配策略**而非画像准确性，比较 A 原生 DSH + 已有 WorkNerve Skill/工具/同独立验收（无画像）、B 同 A + 公共画像只读（不改变执行）、C 同 A + 公共画像+轻量核验+候选策略；必要 D 本地完整评估仅作离线研究对照，不是产品前置。相同精确模型配置、任务起始状态、许可、预算、工具及验收，独立留出任务/变体组，随机/交叉顺序、多个独立运行，防止选择最优样本；真实用户 shadow 只记录建议，不重复真实业务副作用或额外调用模型。对外部数据到 profile 的匹配误差单独评价；对策略收益以独立实际 task completion/错误/修复、人工时间、总端到端时间、token/推理资源、重复调用、实施/维护成本及核验成本比较；按模型/任务类型分层，不能平均掩盖弱配置损害，固定有界试验与业务容忍阈值在实证前确定，保留不确定性/置信区间（独立任务组、同模型多次重复分开）。安全/权限/数据正确性硬边界任何回退都不接受。候选效用：净节省=任务数×(原生每任务总成本−适配每任务总成本)−包导入/核验/维护成本；成本包含失败重试与人力，统一可比单位，无价格数据则保留多维对照不强造总分。仅示意：若每任务节省 2 分钟、每配置校准维护 20 分钟，则 10 个任务盈亏平衡；节省≤0 无回本点；非实际测量。避免 profile 本身扩大模型上下文，默认运行时只消费经确认的窄结构化限制/策略 ID，不把整个榜单注入 prompt。
 
 落地取舍：先做数据包+identity matching+已有工具兼容性核验，画像可查看/建议但不强制执行；仅当一项具体策略（如确认不支持并行时使用顺序工具、经留出证明适当上下文分块有效）相对于固定原生基线有稳定净收益才独立启用，记录 policyVersion、适用配置/任务/证据、回退路径，配置变更/退化时失效；手动关闭或回到原生不影响已批准 Adapter。负收益/不确定则保持可选只读画像、删除无价值规则，不继续堆复杂框架。完整 Q1 专项 profiler、Q2、IRT、动态路由、额外 runner 都按收益实证后决定，不设强制评测频率、不要求企业启动前完成。当前只是候选修订，已确认离线优先/能力画像目标不变；没有导入任何公开数据、未测真实 DSH/企业模型、无实际净收益数据，不能宣称该能力整体正收益。用户确认取舍后回归跨模块契约审查，不新增工程授权。
+
+**仅记录的 V1 实现（Proposed，2026-12-09）**：基准 [d2e87f1](https://github.com/LordVenatagon/dsh-worknerve/commit/d2e87f198fd43221b3718d8a29ba8ab41cac5fa2)。按 GOV-003 比较完全不采集、记录后立即适配、影子决策、被动证据记录。推荐最后一项：低成本积累后续实证，而非预先判定模型优劣；记录也有资源/隐私/维护成本，须有界并可独立关闭。公共画像、核验和实际表现分别保存，不合成综合评分，不为将来预建 matcher 或规则引擎。V1 无额外模型调用用于常态记录/评分/总结；显式获准轻量合成核验例外，不要求首次启动评测，不触发自动 Q1/Q2、重复真实任务或 A/B 用户实验。
+
+```mermaid
+flowchart LR
+ PUB[Licensed public offline profile pack] --> CACHE[Read-only local public evidence]
+ H[DSH actual model binding] --> I[Identity and configuration match]
+ CACHE --> I
+ I --> E[Local model evidence archive]
+ P[Optional approved synthetic compatibility check] --> E
+ subgraph NORMAL[Normal execution unchanged]
+ U[User task] --> D[Native DSH and WorkNerve skills/tools]
+ D --> V[Existing owner result / independent validation]
+ end
+ D -. minimal authorized execution observations .-> O[Bounded passive collector]
+ V -. actual outcome receipt .-> O
+ O --> E
+ E --> R[Read-only local inspection / later research]
+```
+
+无 E/R→D/V 的控制依赖：记录组件只消费现有可信宿主或 owner 的观测/已提交结果，不订阅生成任何业务变化或自动任务；不能注入系统提示词、改变模型选择、上下文、工具顺序、token/时间预算、任务准入、审批、重试、并发、验收或交付。现有 DSH 原生配置、协议、工具错误和 DD02/ED04 安全门仍独立处理真实失败；仅记录新画像不产生新的限制。画像缺失、过期、冲突、导入失败或记录服务故障不阻断正常工作。记录不是硬安全审计、事务 journal 或独立业务验证的替代；后者原可靠性不变。
+
+| V1 资产 | 记录内容及边界 |
+| --- | --- |
+| public profile pack | Models.dev/LiveBench 等经逐项许可核实的原始模型规格与评测、benchmark 版本/单位/覆盖/条件/来源/许可/摘要；外部原始快照只读，离线导入 |
+| local model binding | enterprise partition、opaque routeRef、provider/modelId、已知 revision/config generation/effort/host/tool/Skill/SDK 版本、identityMatch、来源、未知项；不猜真实模型或量化 |
+| verification observation | 已获准的合成检查 ID、版本、真实 pass/fail/invalid/cancelled、耗时、条件、证据引用；不凭小样本验证公开分数 |
+| task observation | taskKind、operation/attempt opaque ref、实际 model basis、host/Skill/tool/SDK 版本、已观测输入输出 token/总耗时/调用及重试次数、可证独立结果/失败分类、人工干预若可证；缺失标 unknown，不保存模型推理文本、prompt、工具参数、原始企业数据、凭据或完整代码 |
+| read-only view | 公共证据、核验差异与按模型配置/任务类型的实际样本统计；区分任务完成、模型调用结束、独立验证通过、人工取消、权限阻断及环境异常，不按自报结果判成功；不输出策略/模型优劣等级 |
+
+候选私有接口：`ModelEvidenceArchive.read(query: VerifiedEvidenceQuery): Promise<Result<ModelEvidenceView>>`；受控进口 `importPublicPack(approvedPackRef)`、已有 `LocalEvaluationPort` 仅用于用户批准的核验；内部 `recordObservation(observation: TrustedModelObservation)` 由可信事件收集器调用，非用户/模型工具可任意写入。不实现 `assess` / `TaskCapabilityAssessment`。纯事实投影不推导执行策略。基于现有 SQLite/可信事务维护 immutable public snapshot、local binding/evaluation run、observation 及按需查询聚合，不新增服务/数据库、复杂队列、仪表盘或全量遥测管道；不机械新增独立表，可复用已有 owner receipts/索引与已批准持久化。真实运行记录由可信 bridge/owner 读取可用 metadata、明确对应实际 model call/attempt；同一任务换模型分段记录或标 mixed，不归因单个模型；若宿主无法提供可信路由或结果，保留 unknown，不根据默认模型或输出文字填值。事件去重 key=enterprise + owner/attempt/event identity（有界生命周期）；同键冲突记诊断而非覆盖。仅授权事件/范围、记录大小/频率/配额/保留期限控制，默认本地、不向公网或项目仓库汇总；允许管理员关闭可选采集/按批准策略清理，记录完整性说明包含采集关闭、丢弃、未知字段、覆盖样本数和时间范围。写入通过现有可信 owner 持久化并与正常任务提交解耦，使用有界缓冲或可重读既有 receipt（真实可用时）；压力/IO 失败丢可选记录并显示不完整/诊断，不延迟业务完成或模型调用，不保证记录不丢。避免重新发模型请求填缺口。安全/独立验收必要记录不允许随此开关关闭。读取也受 DD02/企业数据隔离授权。
+
+后续版本审查：这些观测只支持描述性统计、故障分布和研究假设，不能证明画像导致成功或失败（模型配置、任务难度、使用者、权限、工具及选择偏差混杂）。只有存在可重现、频繁、有价值的具体问题，且有足够适用数据时，才另行提出策略 ADR，按上方收益复审进行受控留出 A/B、成本与正确性检查；也可永久不增加决策层。不默认授权跨企业数据汇总/外传，不承诺固定版本上线。首版验收增加非干预性回归：同配置、同任务、相同原生输入/工具集合/预算/权限、固定模拟模型及事件轨迹，记录开关/不同画像包/无包/画像损坏或写入故障不改变执行请求、合法工具路径、批准/失败结果；确认观察附加开销在实证批准预算内，默认无额外推理或公网请求；授权核验只作用于隔离合成环境；重复事件不重复统计，缺失/取消/混合模型归因正确，私有隔离与禁敏感字段。无真实宿主/性能/离线导入/测试证据，仍为候选详细设计，非工程 Ready；保持 FR、T02、已批准 Adapter、既有任务授权不变。确认后回归主线。
 
 独立验收候选：隔离公网 DNS/网络路由，安装仅含获准离线依赖及数据，验证导入、首次启动、公开数据读取、内网模型合成探测、任务策略、重启均不发起公网访问（含 optional tool 的下载/遥测；不能把本项当 DSH 全宿主已通过）；无任何公共缓存仍能保守使用内网模型和已批准 Adapter；同名不同企业部署记录独立；未知/旧评测不阻断确定性运行；损坏/越界数据包拒绝且保留有效旧版本；公网恢复不自动外发；内网端点不可用时智能任务 checkpoint 可恢复。复用原独立验证与权限/FR，不另设发布门槛。未实测宿主、断网、模型、第三方依赖或数据包；具体文件名、包签名实现、样本及阈值为候选工程设计，当前不创建新任务或扩大授权。确认网络隔离原则后回归跨模块契约审查主线。
 
