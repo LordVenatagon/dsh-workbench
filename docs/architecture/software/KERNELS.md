@@ -1,11 +1,12 @@
 # WorkNerve — 共享内核详细设计（DD-01–03）
 
-[统一软件设计入口 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目文档导航](../../README.md)
+[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/KERNELS.md)
 
-**属性：** 原统一软件设计的对应权威章节；已确认范围、候选、未决事项及授权以 J06 和原领域契约为准。
+**现行阅读版 · 2026-12-09。** 本卷负责 Data/Transaction、Authorization 和 Reactive 的详细设计，使用 J03 共享行为和 C08 原权威。Data 管事实、身份、证据、关系与正式 occurrence；Transaction 是同一可信提交机制，Authorization 管当前许可、fence 与 guard，Reactive 管持久变化和重算义务。各 owner 的业务状态不会因共库而转移。SQLite/node:sqlite 已确定方向；具体 DDL、codec、WAL、交付线性化和部署须经 DP/H。DD01 §6 是 §1–5 的细化；DD02/03 的审计细化与 J03 尚待联合确认。
 
-原章、图源、契约和证据来自 [拆卷前固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/8eb59ff28d337503f78fa69b64fd9517ffcec8d6/docs/research/SOFTWARE-ARCHITECTURE.md#14-dd-01-数据内核与持久化详细设计phase-ii-审计方向已确认2026-12-09未达-theory-complete)；本次仅按职责拆卷，不变更设计。
+**直接阅读路径：** DD01 数据 §14（字段/键/表/关系/提交/生命周期/DP）；DD02 授权 §15（证明/Scope/投影/撤权/交付）；DD03 响应式 §16（依赖/基准/队列/到期/恢复）。
 
+**状态规则：** 本卷是相应详细设计唯一正文；现行已确认约束、审阅候选与待实证能力须区分。原领域权威、J06 的批准状态及 FR/P2/EP 优先。文档重整不构成 Theory Complete、Task Ready 或工程授权；原讨论中的基准、评审过程及历史替代方案以固定版本追溯。
 ## 14. DD-01 数据内核与持久化详细设计（Phase II 审计方向已确认，2026-12-09；未达 Theory Complete）
 
 **DD-01–04 阶段审阅结论（2026-12-08）：** 用户明确表示“没有问题 上面以及前面的01-03的这些暂时没有看出问题”。据此记录四项详细设计已审阅、当前无异议，作为 DD-05 及后续联合设计的工作基线（Reviewed / working baseline），不再重复开启已审阅的架构讨论，除非出现跨域冲突、反例或工程证据。此状态保留用户“暂时”的限定，不等于最终冻结或 GOV-002 Theory Complete；不把 SQLite/驱动、Effect、TanStack DB、运行拓扑、最终 DDL/ABI/预算等待实证事项自动批准，也不将尚未执行的测试记为通过。现行产品范围、rc.2/C08、PER/CTX/T05/ED、Atlas、FR/P2/EP 与任务授权均不变。下一步 DD-05 Adapter Runtime；DD-10 联合审查再逐项复核 TD-01–08、接口一致性与工程交接条件。

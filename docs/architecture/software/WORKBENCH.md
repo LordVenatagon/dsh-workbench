@@ -1,14 +1,15 @@
 # WorkNerve — 产品体验与工作台融合（DD-09）
 
-[统一软件设计入口 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目文档导航](../../README.md)
+[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/WORKBENCH.md)
 
-**属性：** 原统一软件设计的对应权威章节；已确认范围、候选、未决事项及授权以 J06 和原领域契约为准。
+**现行阅读版 · 2026-12-09。** 本卷负责 Atlas 观察内核、授权 ViewClient、几何/时间/手势、开放业务空间和 DSH 原生融合。现行产品原则是核心观察能力及原 P2 逐项等价或更强，不要求冻结像素或指定渲染器。React/DOM/SVG/Motion 与 PixiJS 是有界对照，Canvas2D 为比较；选择受 H5/P2 约束。旧固定视觉参数仅参考。客户端不拥有事实、权限、风险或交付真值；未证 Delta 使用 invalidation + 合法 Snapshot。DD09 全部软件候选仍待联合确认。
 
-原章、图源、契约和证据来自 [拆卷前固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/8eb59ff28d337503f78fa69b64fd9517ffcec8d6/docs/research/SOFTWARE-ARCHITECTURE.md#22-dd-09-experience--workbench-integration-软件详细设计proposed2026-12-09)；本次仅按职责拆卷，不变更设计。
+**直接阅读路径：** DD09 §22：现行体验原则 §0 → 状态与订阅 → Atlas Engine §4 → 开放空间 §5 → 可信交互 §6 → 装配与交付 §7。
 
+**状态规则：** 本卷是相应详细设计唯一正文；现行已确认约束、审阅候选与待实证能力须区分。原领域权威、J06 的批准状态及 FR/P2/EP 优先。文档重整不构成 Theory Complete、Task Ready 或工程授权；原讨论中的基准、评审过程及历史替代方案以固定版本追溯。
 ## 22. DD-09 Experience & Workbench Integration 软件详细设计（Proposed，2026-12-09）
 
-用户要求回归主线继续，基准 873e72d5cee48c0c8886e36a8020effbcf2836a3；读取 GOV-001/002/003、§4/9/12/13/17/21、原 [Atlas 设计语言](../../../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) blob 9e3a8c1325155f2f00771f0ef210b656c7cf3038 与 [P2](../../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) blob 9974817fc922441aaa4ade9b7dec65e9b0e8a017、FR 及实际 main tree/package.json。当前生产代码为 src/sim03、src/sim04 和对应测试，无 packages/presentation、React app 或正式 DSH plugin，不能将原型当已工程化前端。此轮深化前端总体结构与数据交接，TD-01/02/03/04/05/06/07 部分证据；不修改冻结交互、领域语义、rc.2、FR/P2/EP 或授权。需求工作台为首切片；后续任务工作台、系统专属业务空间、完整 L2–4、Action UI 只验证结构接缝，不提前建设。
+用户要求回归主线继续，基准 873e72d5cee48c0c8886e36a8020effbcf2836a3；读取 GOV-001/002/003、§4/9/12/13/17/21、原 [Atlas 设计语言](../../../baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md) blob 9e3a8c1325155f2f00771f0ef210b656c7cf3038 与 [P2](../../../baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md) blob 9974817fc922441aaa4ade9b7dec65e9b0e8a017、FR 及实际 main tree/package.json。原审计基准只有 SIM03/04；当前 main 已有 packages/presentation 与 dsh-plugin 的 pre-M1 结构探针，尚无正式 React/Atlas 实现或真实 DSH 注册，不能将原型或探针当已工程化前端。此轮深化前端总体结构与数据交接，TD-01/02/03/04/05/06/07 部分证据；不修改冻结交互、领域语义、rc.2、FR/P2/EP 或授权。需求工作台为首切片；后续任务工作台、系统专属业务空间、完整 L2–4、Action UI 只验证结构接缝，不提前建设。
 
 
 ### 0. Phase II DD-09 独立审计接手（2026-12-09；Review-ready / 联合退出 Open）

@@ -1,11 +1,12 @@
 # WorkNerve — Agent Binding 与宿主桥接（DD-07）
 
-[统一软件设计入口 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目文档导航](../../README.md)
+[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BINDING.md)
 
-**属性：** 原统一软件设计的对应权威章节；已确认范围、候选、未决事项及授权以 J06 和原领域契约为准。
+**现行阅读版 · 2026-12-09。** 本卷负责 DSH 原生 Binding、WorkScope、Attribution、双向 Locator、活动与实际交付证据。绑定不授予源权限，Agent 执行成功不等于需求完成。会话/运行/尝试与业务范围独立；实际 host sink 需要 H1/H2 实证，不能证实即阻断对应敏感交付。CTX-01–06 已理论完成，本卷 HB-A–D 为软件候选，J03 共享 receipt scope 优先。
 
-原章、图源、契约和证据来自 [拆卷前固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/8eb59ff28d337503f78fa69b64fd9517ffcec8d6/docs/research/SOFTWARE-ARCHITECTURE.md#20-dd-07-agent-binding--host-bridge-软件详细设计phase-ii-审计候选已归档2026-12-09待确认联合退出-open)；本次仅按职责拆卷，不变更设计。
+**直接阅读路径：** DD07 §20：装配 → 身份和归因 → Locator/消费 → 活动与恢复 → 文件/验收。
 
+**状态规则：** 本卷是相应详细设计唯一正文；现行已确认约束、审阅候选与待实证能力须区分。原领域权威、J06 的批准状态及 FR/P2/EP 优先。文档重整不构成 Theory Complete、Task Ready 或工程授权；原讨论中的基准、评审过程及历史替代方案以固定版本追溯。
 ## 20. DD-07 Agent Binding & Host Bridge 软件详细设计（Phase II 审计候选已归档，2026-12-09；待确认，联合退出 Open）
 
 基准 0e5270be5a14b554aa22c38c5ccc545a5b05ee59。承接 §13 纵向领域组织、DD-01–04 已审阅工作基线及 DD-05/06 候选；以 [CTX-01A/B/C、CTX-02/03、CTX-04、CTX-05、CTX-06](../../BUSINESS-CONTEXT.md)（T04 Theory Complete，实读 blob 432123b10d9a4a4a66db32a8334904bd6dacee0f）、C08、PER、FR-08/09/10/11/13 为权威。不重开 T04、不替代原契约、不增加 rc.2。当前 Connected Perception 只做 DSH native binding/locator/minimal context/activity/evidence；未来 V1 任务工作台与系统资产/协作执行复用接缝，其他 Agent/宿主支持第二大版本。非目标：第二聊天 UI、通用 MCP/ACP host framework、业务编排、写入、审批、接管宿主历史或全量日志采集。TD-02/03/04/05/06/07 软件承接；继续讨论不代表 DD-05/06 整体冻结或新工程授权。

@@ -1,11 +1,12 @@
 # WorkNerve — 工程迁移、并行建设与验收（DD-11–12 / J04–05）
 
-[统一软件设计入口 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目文档导航](../../README.md)
+[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/ENGINEERING.md)
 
-**属性：** 原统一软件设计的对应权威章节；已确认范围、候选、未决事项及授权以 J06 和原领域契约为准。
+**现行阅读版 · 2026-12-09。** 本卷负责 M0–M4、共享工作轨与独立验收，不再围绕 SIM 编号组织正式代码。main 已存在 pre-M1 packages/worknerve、contracts、presentation、dsh-plugin，六域四内核与有限结构 smoke；历史验证位于 verification/legacy，旧工具链仅从固定历史 checkout 复现。M1 必须实际锁定依赖、构建、装配、合成业务与真实依赖门禁；#10 独立分支不受本结构影响。J04/J05 管实际实施契约与验收，不从本文授予工程权限。
 
-原章、图源、契约和证据来自 [拆卷前固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/8eb59ff28d337503f78fa69b64fd9517ffcec8d6/docs/research/SOFTWARE-ARCHITECTURE.md#工程建设与交付验收)；本次仅按职责拆卷，不变更设计。
+**直接阅读路径：** DD11 §6.6：M0–M4、J04 A–C/B.1/B.2、合流和迁移；DD12 §6.7：J05、独立预期、证据和失败判据。
 
+**状态规则：** 本卷是相应详细设计唯一正文；现行已确认约束、审阅候选与待实证能力须区分。原领域权威、J06 的批准状态及 FR/P2/EP 优先。文档重整不构成 Theory Complete、Task Ready 或工程授权；原讨论中的基准、评审过程及历史替代方案以固定版本追溯。
 ## 工程建设与交付验收
 
 原 §13.6.6–7（DD-11/12）集中于此，章节编号与原标题锚点保留。它们是工程组织、迁移与验收设计的唯一详细落点，不是任务创建或实施授权。当前用户明确暂不生成任务。J04 B.1 保留实际 M0/M1 接手和 #10/PR #21 根配置冲突保护；J05 保留统一验收、独立 Oracle 及证据要求。J01、早期交接审查与独立审计启动说明是可追溯过程记录，最终状态以 J06 为准。
@@ -28,7 +29,7 @@
 | tests/sim03/04 runtime.test.ts 4c07353/1e4e046、oracle.json、模拟 HTTP/scenario、export、benchmark | 保留独立业务预期、异常/重启/撤权/异构/codec，逐切片向新入口做行为对照 | 历史通过不证明新架构已通过；不修改 expected 来迁就新实现，不访问 #10 封存 oracle |
 | package.json 11037a5、tsconfig dc421e8、.github/workflows/sim03.yml 0ba3e50 | Node 24.16.0 实际 CI pin、pnpm 12.18.0、TS5.9.3/Ajv8.18/Node Test；strict NodeNext noEmit；锁定安装及 Windows tests | root name 仍 dsh-workbench，只有单包，CI push 仅 engineering/sim03-http 与 codex/sim04；未证明 main/新 PR 自动运行、DSH 兼容或生产构建；更名、workspace 和 CI 迁移需明确范围/回归 |
 
-**Phase III J04 实际状态（2026-12-09，基准 `1b094b7fa39c604658f8a17bd798546f00b4b3e3`）**：main tree 仍仅 src/sim03/04 五个 TS 文件、tests/sim03/04、根 package.json/pnpm-lock.yaml/tsconfig，无 workspace/packages。根 Node ^24.16.0 / pnpm 12.18.0 / TS5.9.3 / Ajv8.18.0；现有 sim03 CI 仅两个历史分支，未覆盖正式骨架 PR。#3/#4/#9 completed；#10 in-progress，PR #21 draft head `8ed5a04f1d173034c02c8f3a303f432e0eaeee62`。公开独立 [A 轨首轮回执](https://github.com/LordVenatagon/dsh-worknerve/issues/10#issuecomment-7509335989) 为 work.read Fail / schedule.read Blocked / 0 Snapshot；[A-v2/B 交接](https://github.com/LordVenatagon/dsh-worknerve/issues/10#issuecomment-7509337539) 尚无后续独立通过证据。#11–14 Deferred（#8 当前说明优先）；#17–20/#24–26 closed/not_planned，非完成，不作为现行任务依赖或可启动任务；#16/#23 需求继续开放。#5 Proposed，真实读取另授权。#28/#29 与 PR #27 治理另轨，不阻塞无关产品工作；#27 草案不覆盖正式 GOV003。未检查未提交工作区、未接触封存 oracle、未运行测试/CI/DSH。旧规划的任务关系及原完整图保留于 [J04 前历史基准](https://github.com/LordVenatagon/dsh-worknerve/blob/1b094b7fa39c604658f8a17bd798546f00b4b3e3/docs/research/SOFTWARE-ARCHITECTURE.md)，以下 M0–4 与 §6.6.4 为本轮现行审计候选，不改 Issue。
+**历史 Phase III J04 实际状态（现行工程布局以 B.2 为准，2026-12-09，基准 `1b094b7fa39c604658f8a17bd798546f00b4b3e3`）**：main tree 仍仅 src/sim03/04 五个 TS 文件、tests/sim03/04、根 package.json/pnpm-lock.yaml/tsconfig，无 workspace/packages。根 Node ^24.16.0 / pnpm 12.18.0 / TS5.9.3 / Ajv8.18.0；现有 sim03 CI 仅两个历史分支，未覆盖正式骨架 PR。#3/#4/#9 completed；#10 in-progress，PR #21 draft head `8ed5a04f1d173034c02c8f3a303f432e0eaeee62`。公开独立 [A 轨首轮回执](https://github.com/LordVenatagon/dsh-worknerve/issues/10#issuecomment-7509335989) 为 work.read Fail / schedule.read Blocked / 0 Snapshot；[A-v2/B 交接](https://github.com/LordVenatagon/dsh-worknerve/issues/10#issuecomment-7509337539) 尚无后续独立通过证据。#11–14 Deferred（#8 当前说明优先）；#17–20/#24–26 closed/not_planned，非完成，不作为现行任务依赖或可启动任务；#16/#23 需求继续开放。#5 Proposed，真实读取另授权。#28/#29 与 PR #27 治理另轨，不阻塞无关产品工作；#27 草案不覆盖正式 GOV003。未检查未提交工作区、未接触封存 oracle、未运行测试/CI/DSH。旧规划的任务关系及原完整图保留于 [J04 前历史基准](https://github.com/LordVenatagon/dsh-worknerve/blob/1b094b7fa39c604658f8a17bd798546f00b4b3e3/docs/research/SOFTWARE-ARCHITECTURE.md)，以下 M0–4 与 §6.6.4 为本轮现行审计候选，不改 Issue。
 
 GOV-003 比较：(A) 在 sim03/04/05 目录无限叠加：快速局部开发，但模拟机制成为生产真源、跨域/授权/DAG 债务增长；(B) 一次性推倒重写：可追目标架构，但丢失已验证行为、扩大冲突、很晚才可验证真实业务；(C) 首选完整已确定目标骨架先行、领域并行填充、纵向切片渐进替换：保留旧 oracle 与可复用算法，新业务通过可信接口和目标包实现，先用合成对照再切换单一权威。不是机械 strangler 双写/长期双运行；不因为复用省改动放宽安全。§13.6.1–2 的目标 DAG 与 owner 继续约束，代码文件/类/库选择仍由 Codex 在批准边界决定。
 
@@ -127,7 +128,7 @@ src/sim03/ src/sim04/    # legacy reference until replacement proof and approval
 
 **B.1 M0/M1 共享骨架实施包的执行契约（2026-12-09，Proposed，等待独立授权）**
 
-基准 `35105d55e570ad1c59090382cc28d310e2f6357d`；复核 GOV001/002/003、§12 已确认依赖治理/轻量 Nx/净收益原则、§13.6.1–3、J03/J04/J05/J06、§16.3、§22.7.2.1、AGENTS 及 main 实际 tree、#2/#10/#29 与 PR #21 的公开文件清单、开放 Issue/PR。当前根只有 typecheck/test、Node ^24.16.0、pnpm12.18.0、TS5.9.3/Ajv 与 SIM03/04；无正式 workspace。主线目标是新版本工具链与一个可运行、可测试、可独立填充的骨架，而不是迁移模拟代码或预建完整业务。此节细化 B 表的具体执行与证据，不另设产品门槛、工程 Issue、时间承诺或人员分派；J06 F1–F5、真实 H/DP 路径及授权状态不变。
+基准 `35105d55e570ad1c59090382cc28d310e2f6357d`；复核 GOV001/002/003、§12 已确认依赖治理/轻量 Nx/净收益原则、§13.6.1–3、J03/J04/J05/J06、§16.3、§22.7.2.1、AGENTS 及 main 实际 tree、#2/#10/#29 与 PR #21 的公开文件清单、开放 Issue/PR。该固定基准根只有 typecheck/test、Node ^24.16.0、pnpm12.18.0、TS5.9.3/Ajv 与 SIM03/04；当时无正式 workspace。当前以 B.2 为准。主线目标是新版本工具链与一个可运行、可测试、可独立填充的骨架，而不是迁移模拟代码或预建完整业务。此节细化 B 表的具体执行与证据，不另设产品门槛、工程 Issue、时间承诺或人员分派；J06 F1–F5、真实 H/DP 路径及授权状态不变。
 
 1. **保护 M0、明确真实冲突。** 实际 PR [#21](https://github.com/LordVenatagon/dsh-worknerve/pull/21) 仍 draft/open，head `8ed5a04f1d173034c02c8f3a303f432e0eaeee62`，20 个公开 changed files 中有根 package.json、pnpm-lock.yaml、tsconfig.json、.github/workflows/sim03.yml 四个预计共享修改点。未读取封存候选/隐藏 oracle。原 J04 的“并行”是独立分支/工作区和独立验证，**不是共享根配置无冲突，也不是可以直接合流**。获准后先记录 main SHA、现有 manifest/lock/CI/schema 与公开测试的 hash、原 Node/pnpm/TS 实际版本和结果，在隔离 checkout 运行原 typecheck/test；保留原 commit 和证据，不因迁移失败修改 oracle。M1 仅在其独立分支修改该分支根配置；#10 冻结分支/精确制品/独立运行器、lock/CI/SDK/候选不变，不 rebase/reset 对方分支，不访问隐藏域。由单一 integrator 在独立合流批准后读取公开变更，重新核对两边依赖和入口、用新目标 lock 重新解析（不手拼冲突 lock）、重跑旧/新公开回归；凡影响 #10 已冻结制品/运行环境/ABI 或证据适用范围，必须由原独立 Validator 确定是否需重验并先得到授权。未通过不得以 M1 的新 CI 或新环境替代 #10 证据。若需保留旧环境，使用固定历史 checkout/原独立验收环境，不把两套生产 workspace 和根 lock 长期并存；不默认新增第二 lockfile。#29 Deferred，M0 不是重建其独立环境的授权。
 
@@ -426,8 +427,5 @@ T02/T03/T04 原 Theory Complete 不变；T05/T06 Accepted logic、正式退出�
 
 #### 6.7.6 历史独立审计启动说明（已由 Phase III J06 接续；保留历史）
 
-按用户要求，DD12 之后不继续编号扩展，固定含本节的 Git commit 作为待审输入；审计先锁定 SHA 和授权范围，读取 GOV-001/002/003、产品目标、现有代码、真实 Issue/PR 及专项索引；不依赖原会话结论。先从业务目标独立推导合理总体架构，对照免费开源可审计的实际项目源码、固定 commit/官方资料与机制/失败案例；不以热度、同名模块或原设计沉没成本决定方案。再按 DD01→DD12 逐项详细审查职责、技术与代码落点、接口/数据/算法/时序、依赖/安全/异常、复用、测试预期、工程自主范围；每个 DD 模拟从实际任务到实现、联调、故障和验收，给出具体缺口及引用。至少用一条纵向 R-101 和一条撤权/纠偏反例做跨模块推演。发现结构性问题按 GOV-003 比较延伸、拆合、替换、复用的可行方案，用户确认前不改已接受契约；不重开无重大反例的已退出领域。
+历史资料：历史独立审计启动要求及原记录以固定版本保留，现行退出见 J06。原完整段落、图源、示例及依据见[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/ENGINEERING.md#676-历史独立审计启动说明已由-phase-iii-j06-接续保留历史)；不作为当前并行实施方案。
 
-审计每项给出 evidence、反例、影响范围、owner、处理方案、复审条件及可独立实施切片。使用描述性分类 Ready（须同时具备工程依赖和独立授权才正式 task ready）、Probe Required、Design Gap、Architecture Risk、Deferred；这些是审计分类，不替代 AGENTS 任务状态。独立 Codex 可另行仅凭固定仓库输出实施计划或在授权下验证；新 ChatGPT 会话不是实际独立运行证明。最终在原权威文档修正、核对图源及渲染/引用、去重、统一状态，逐 TD Pass/Open/N/A 及用户确认后才可正式退出；不要求所有技术 probe 先完成，但若影响重大设计则对应范围保持阻塞。已有授权工作继续。
-
-本轮仅完成 DD12 设计候选及静态自查；未实际运行代码/CI、独立 Agent、Mermaid 渲染、真实 DSH/企业、公开平台或性能/隔离测试；未创建或修改 Issue、任务状态、授权、代码和发布门槛。正式软件详细设计退出及工程就绪结论等待独立审计和用户确认。

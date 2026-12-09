@@ -1,11 +1,12 @@
 # WorkNerve — 总体结构、技术基线与跨域契约（SW-01–05 / DD-10）
 
-[统一软件设计入口 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目文档导航](../../README.md)
+[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/STRUCTURE.md)
 
-**属性：** 原统一软件设计的对应权威章节；已确认范围、候选、未决事项及授权以 J06 和原领域契约为准。
+**现行阅读版 · 2026-12-09。** 本卷负责总体软件结构、技术基线、包与域依赖以及跨域事务和消费契约。实施时以 §13 纵向领域模块化方案 B 为已确认方向，J02 为拓扑及内部机制收敛候选，J03 为跨域行为的联合收敛候选，§12 为现行技术选型。较早 SW01 为总体逻辑职责，不用于推翻 §13/J02。已确认 Node26 LTS 优先、node:sqlite、pnpm catalog 和 M1 轻量 Nx；Effect stable core 优先验证、窄 typed repository、独立可信进程优先验证仍按 F1/H/DP 处理。具体接口示意不冻结公共 ABI。
 
-原章、图源、契约和证据来自 [拆卷前固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/8eb59ff28d337503f78fa69b64fd9517ffcec8d6/docs/research/SOFTWARE-ARCHITECTURE.md#总体结构与联合契约)；本次仅按职责拆卷，不变更设计。
+**直接阅读路径：** 总体职责 §11 → 技术与实证 §12 → 包/运行/依赖 §13 → J02 → J03 §6.5.4；XCON01–30 详 §6.5.1–4。
 
+**状态规则：** 本卷是相应详细设计唯一正文；现行已确认约束、审阅候选与待实证能力须区分。原领域权威、J06 的批准状态及 FR/P2/EP 优先。文档重整不构成 Theory Complete、Task Ready 或工程授权；原讨论中的基准、评审过程及历史替代方案以固定版本追溯。
 ## 总体结构与联合契约
 
 本部分承接 J06 的设计方向及开放项：§11 为早期总体综合，§12 为技术基线，§13 为确认的纵向软件组织及联合接口细化。§13.6.6–7（DD-11/12）已移至领域详细设计之后的工程建设部分，保留编号；J06 已提升为本文件首要审阅入口。§11 的早期候选以明确标记的后续修订和 J06 状态为准。
@@ -124,33 +125,7 @@ flowchart LR
 
 ### 总体架构快速收敛方式（Proposed，2026-12-08）
 
-用户澄清：不是以成熟产品为唯一目标，而是寻求合理且快速的软件建设方式。成熟项目源码、历史和工程经验是证据，不是必须复制的路线；在既有十轮源码研究和 T01–06 逻辑资产基础上，不按库或框架机械拆分新的研究专项。推荐集中技术决策、按风险分级、最小完整纵向切片验证、证据驱动演进；遵守 GOV-002 §8.3、§8.7 和原 FR/P2/EP，不以快速为由缩减已确认安全及语义，不扩大工程授权。
-
-| 决策类别 | 收敛方式 | 示例 |
-| --- | --- | --- |
-| 高返工成本 / 架构性 | 在整体设计中集中确定首选、关键反例、依赖及失败出口，经用户确认 | 核心运行/装配方式、响应式权威与恢复、共享数据契约、权限、模块与进程边界 |
-| 局部可逆 / 有成熟默认 | 在同一技术栈矩阵给推荐，按工程授权由 Codex 验证与实施，不逐库召开理论评审 | 校验实现、UI 局部状态、构建测试工具、日志实现、虚拟化库 |
-| 依赖真实环境 | 有界实证，给定明确输入、独立预期、通过/失败判据及分支；重大阻塞未证不宣称完成 | DSH 版本/API/原生 UI、可信 caller/模型目的地、真实隔离、内网制品与资源生命周期 |
-| 依赖实际规模 | 先稳定算法和计算边界、测量端到端瓶颈，按证据决定 | Rust native/WASM、复杂索引、并行扩展；不提前建设分布式架构 |
-
-```mermaid
-flowchart TD
- A[Existing semantic / product / safety constraints] --> B[Single integrated architecture and stack proposal]
- B --> C{High impact unknown?}
- C -->|Design question| D[Resolve alternatives and explicit decision]
- C -->|Environment or performance evidence| E[Bounded spike with oracle and fail criteria]
- D --> F[Module dependencies and runtime boundaries]
- E --> F
- C -->|Local reversible choice| F
- F --> G[Package / file structure and detailed contracts]
- G --> H[Independent end-to-end verification plan]
- H --> I[User confirmation and existing task authorization]
- I --> J[Vertical slice / engineering evidence]
- J -->|Material contradiction| B
- J -->|Validated| K[Authorized real-world pilot and iterative expansion]
-```
-
-下一步优先输出一份综合技术栈及首选组合，而非分别开启 Cordis、Effect、RxJS、TanStack、前端框架等长专项。已有研究可直接支撑的结论直接收敛；只针对可能改变重大结构的缺口补源码与真实实证，数据库按用户当前提问保留单独决策。技术栈矩阵应覆盖宿主/运行框架、装配、增量机制、权限和 schema、通信、前端及呈现、并发与隔离、构建/测试/诊断，并为每项标明默认选型、是否必须确认、复用证据、验证与替换条件。随后合并 SW-02/03/04/05 的依赖、运行与开放边界设计，推导文件结构；SW 编号仍作检查项而非聊天轮次。目标是无需重新作重大架构决策即可交接当前 Connected Perception，第一大版本后续能力留明晰接缝而非空包。已确认 DSH-native/TS-first/Rust 按需不重新开启；不以减少文档和轮次为由省略适用 TD 项。具体合并推进方式及选型组合仍为建议，未开始新的工程任务。
+历史资料：早期设计推进方法由 GOV-002/003 和现行 J06/J04 承接。原完整段落、图源、示例及依据见[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/STRUCTURE.md#总体架构快速收敛方式proposed2026-12-08)；不作为当前并行实施方案。
 
 ## 12. 综合技术栈收敛（SW-02/03/04/05 的共同输入，Proposed，2026-12-08）
 
@@ -194,7 +169,7 @@ flowchart TD
 
 **新增当前公开证据（2026-12-09）**：[Node 26.14.0 release](https://github.com/nodejs/node/releases/tag/v26.14.0)、[LTS schedule](https://github.com/nodejs/Release)、[DSH development](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/development.md)（官方说明覆盖 Node26，不等实际新 release 插件 API）；[Effect 4.0 stable/LTS](https://effect.website/blog/releases/effect/40)、[4.2 release notes](https://effect.website/blog/releases/effect/42)、[ManagedRuntime](https://effect.website/docs/v4/runtime)、[Schedule](https://effect.website/docs/v4/scheduling/using-schedules)。Effect v4 有 stable、unstable、experimental API，优先稳定核心；4.2 发布说明与实际 npm 精确 patch 尚需核验，不把 effect/ui 当成熟替代 React。[TanStack DB 1.0 RC1](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles) 为明确 RC 证据，不宣称 1.0 已正式稳定；[Kysely SQLite driver](https://kysely.dev/docs/getting-started?dialect=sqlite)、[XState stable v5](https://stately.ai/docs/xstate/v5/machines)、[Motion layout](https://motion.dev/docs/react-layout-animations)、[Pixi renderers](https://pixijs.com/guides/components/renderers/)、[OTel JS](https://opentelemetry.io/docs/languages/js/)。本轮实际做官方资料及既有固定源码对照，没有执行新版本 npm 安装、DSH、数据库、图形或并发基准，未完成全依赖许可证审计。
 
-**运行时/存储方向确认（Accepted direction，2026-12-09）**：用户在 Node24/26 与 SQLite 驱动比较后回复“可以 那就这样吧”。明确 Node26 LTS 为目标首选、Node24 LTS 为兼容备选，不将两套运行时同时作为生产基线；实际补丁须含当前安全修复。固定 Node v24.24.0、v26.14.0、v26.15.0 的 deps/sqlite/sqlite3.h 读取均为相同 blob 30d431bc34ae21b25cb1906ca0b88cbb5d2b3ac2、SQLite 3.54.1（实际部署仍须核实）。SQLite 优先采用 3.54.1 或更新合格修复版，node:sqlite 与 better-sqlite3 正面对照，Effect 4.2.x，优先验证 Effect SQL，单一可信业务进程/事务写入 owner 保持。此为方向批准，未冻结 driver、具体 SQL API、Node 补丁或完整 F1–F5；未授权工程或改变 #10。
+**运行时/存储方向确认（Accepted direction，2026-12-09）**：用户在 Node24/26 与 SQLite 驱动比较后回复“可以 那就这样吧”。明确 Node26 LTS 为目标首选、Node24 LTS 为兼容备选，不将两套运行时同时作为生产基线；实际补丁须含当前安全修复。固定 Node v24.24.0、v26.14.0、v26.15.0 的 deps/sqlite/sqlite3.h 读取均为相同 blob 30d431bc34ae21b25cb1906ca0b88cbb5d2b3ac2、SQLite 3.54.1（实际部署仍须核实）。SQLite 优先采用 3.54.1 或更新合格修复版，node:sqlite 为已确认目标驱动（better-sqlite3 仅重大缺口备选），Effect 4.2.x 稳定核心优先验证，Effect SQL 仅证显著净收益时采用，单一可信业务进程/事务写入 owner 保持。此为方向批准，未冻结 driver、具体 SQL API、Node 补丁或完整 F1–F5；未授权工程或改变 #10。
 
 **SQLite 驱动收敛（Accepted direction，2026-12-09）**：用户明确“还是使用 node sqlite 吧”，在原 Node26 LTS/SQLite/Effect4.2 方向上确定 node:sqlite 为正式工程目标驱动；不继续将 better-sqlite3 与之作为两个平行默认实现。better-sqlite3 保留为实际功能、稳定性、性能或供应链重大缺口触发的复审备选，不预装。两者使用 SQLite 引擎，驱动 API 丰富度不等于 SQL 引擎能力；实际版本、编译选项、扩展及事务行为仍以产物为准。
 
@@ -247,54 +222,10 @@ M0 基线保护后，先获独立授权完成影响正式选型的验证再锁�
 
 ### 综合选型矩阵（历史研究候选，供对照，不是本轮推荐基线）
 
-| 领域 | 首选 | 决策级别及边界 |
-| --- | --- | --- |
-| 语言 | TypeScript strict + ESM；Rust 按需；SQL/JSON Schema 为相应领域工具 | 已确认方向；精确编译器/Node target 由真实宿主与 SDK 兼容矩阵确定 |
-| 运行宿主 | DSH / Node.js | 已确认原生融合；宿主安装版需验证，不照搬 upstream master engines |
-| 装配及插件 | DSH Cordis + 单一 WorkNerve ManagedRuntime/Layer 候选 | 架构候选；Cordis 拥有宿主注册和顶层生命周期，Effect 拥有内部运行资源；纯域显式构造/函数注入；不向领域/企业 SDK 泄露 ctx 或 Effect 环境 |
-| 业务内核 | 纯 TypeScript 领域模型 + Effect 异步运行时（优先验证） | 架构候选；复用 Scope/Fiber/Queue/Schedule/Stream/Layer；纯规则、协议、SDK 与 UI 不依赖 Effect；公共 Promise/DTO/AsyncIterable 契约保持独立；实际版本兼容、取消/恢复与资源预算通过对照实证后才能锁定 |
-| Reactive Kernel | 自有业务增量语义 + Effect 执行机制 + 可选 TanStack DB IVM | 架构候选；显式依赖/版本/权限/receipt 自有，Queue/Stream/Scope/Clock/Schedule 优先复用；先做有界失效重评，join/filter/aggregate 对照 TanStack DB；不实现通用流语言或自建数据库，不依赖库的内存流作为可信 journal |
-| 权限 | 确定性类型化 TS policy + scope/fence | 架构候选；复用 C08/CTX；Cedar/OpenFGA/OPA 以后确有多策略复杂度再考虑，不用宿主 ACL 替代业务权限 |
-| 数据契约 | rc.2 JSON Schema、TS 类型、Ajv/ajv-formats | 延续既有协议；校验库可逆默认；当前 repo 已使用 Ajv 8.18.0 / ajv-formats 3.0.1，复用 schema 不盲目升级；语义校验、权限及事务独立 |
-| 通信 | DSH native Gateway/typert 对宿主入口，内部窄 TS ports；必要时可信本地 IPC | 架构候选，绑定可信 caller、resource declaration、scope、取消、最大消息和恢复；Gateway 不是业务授权；不建第二 HTTP 服务或默认 MCP 远程 host |
-| 并行/执行 | 异步 I/O 有界并发；CPU 密集可信计算用 Node workers；已批准 Adapter 默认受控子进程 | 实证项；独立进程故障边界不等于恶意代码隔离，ED06 OS/宿主隔离负例必需；不可信路径未证阻断，不能凭语言、worker 或 permission model 放行 |
-| 前端 | React + DSH UI Slots/Conversation Nodes | 宿主兼容候选；使用实际宿主提供的 React/renderer、禁止重复 React；独立 TS Observation/Atlas Engine 保持框架无关；真实 client artifact 及挂载/卸载需验证 |
-| 客户端响应 | getSnapshot/subscribe external store + React useSyncExternalStore/selector；组件局部 hooks | 可逆默认；复用 DSH Observable 契约，客户端只接收授权投影，不自行计算业务真值或以缓存提升权限；不先引入 Redux/Zustand/TanStack DB 全局状态 |
-| Atlas | DOM/CSS/SVG，独立 TS camera/gesture/geometry，D3 局部纯算法，TanStack Virtual | 可逆默认；原 Atlas 行为及 P2 不变；D3 默认手势不覆盖原型；先证冻结行为、500 项与宿主性能；Canvas/WASM 按测量 |
-| 构建/包管理 | pnpm workspace + tsc typecheck；宿主产物适配实际 DSH client 构建格式（tsdown 候选），Vite 可用于独立开发/测试 harness | 可逆默认加实证；不默认把 Vite SPA 当 DSH 插件，不引入 Turborepo/Nx 直到构建规模需要；宿主提供的模块 external/peer 解析需实证 |
-| 测试 | 既有 Node Test/独立 Python oracle；Vitest 为 React/组件或新增适用 TS 测试默认；Playwright 真浏览器/宿主 | 可逆默认；不全量迁移已有测试；独立 oracle、故障注入、授权反例、协议及 P2/FR/EP 不减少 |
-| 诊断 | 结构化日志、correlation/trace ID、有界诊断、延迟/队列/资源指标；优先宿主 logger adapter | 可逆默认；不默认安装 OTel collector/中心监控，不记录秘密及未经批准业务 payload；需要分布式时再选 OTel |
-| 后续工作流 | 复用实际 DSH workflow/subagent/jobs，业务任务规划/批准/验证自有 | 已确认方向的候选实现；不先引入 Temporal 或另造通用引擎，未验证的宿主能力明确 unknown；当前切片无 Action 写入授权 |
-| 制品 | ED06 不可变 tgz、预编译 JS、锁定闭包、无安装脚本；native 仅未来获准固定可信产物 | 已有领域约束；npm-only 内网镜像及真实 Windows/DSH 版本兼容实证 |
+<a name="关键取舍的实际证据"></a>
+<a name="组合结构与最小实际调用历史-effect-first-示意"></a>
 
-### 关键取舍的实际证据
-
-- DSH 固定源码 [root package](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/package.json) 声明 Node engines 为 ^24.22.3 || >=26.13.1、TS 6.x 开发依赖、Vite/Vitest；本仓基准 [package.json](https://github.com/LordVenatagon/dsh-worknerve/blob/021de6292907fbd3c5b013607684c1bb32360ff3/package.json) 为 Node ^24.16.0、TS 5.9.3、pnpm、Ajv、Node Test，显示当前模拟构建与上游固定源码不能直接视为同一宿主版本。实际安装版/发布产物未测，不能照抄具体版本。
-- [ui-chat package](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-chat/package.json) 声明 React/React DOM 与 @tanstack/react-virtual 开发依赖；[ui-renderer package](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-renderer/package.json) React 与 Cordis peer；[renderer entry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-renderer/src/client/index.ts) 明确 React root unmount；[slot contracts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-slots/src/client/renderer.ts) HostObservable/getSnapshot/subscribe、renderer-owned hooks， [registry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-renderer/src/client/registry.ts) root/scope observable 与 effect disposal。React 是 DSH-native 首选而非单纯流行度；DevDependencies 不证明第三方 plugin 可以直接 import 其 React，必须按真实 loader/peer 规则验证。
-- [client tsdown preset](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/tsdown.client.ts) closure factory、__ModuleLoader__、external module table、CSS/asset revision、分块加载，与普通 Vite SPA 输出不同；该文件属于上游内部构建结构，不能假定直接导出可供第三方使用。必须核实版本正式插件工具链或构建等价适配，避免复制大段内部脚本；[ui-chat config](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-chat/tsdown.config.ts) 调用此 preset。
-- §4/5 Cordis fiber/reflect 生命周期与 Effect Scope/Layer（[Scope](https://github.com/Effect-TS/effect/blob/fc8c54436e6cc7ceb7dfa7ff44de81100c2953c5/packages/effect/src/Scope.ts) reverse finalization、typed effects）都可用；本轮修订为纯 TS 域 + Effect 内部运行时优先验证。Cordis scope 只管理宿主装配生命周期不代表企业授权；由一个明确所有者桥接 runtime 的创建/关闭，不在两个容器重复注册领域服务。详见下文核心复核；不造自定义 Effect 框架。
-- §7 TanStack DB [scheduler](https://github.com/TanStack/db/blob/eac952d18b4f6954c272a0544d9cc3c845ffdaa7/packages/db/src/scheduler.ts) context/job coalescing + dependency flush，无法单独承接有持久身份的业务事件、C08 原子 receipt 或撤权栅栏。核心只实现所需的业务计算调度与 durable replay，纯 join/aggregate 与局部订阅可复用成熟库；不要将此选择解释为重写 RxJS/TanStack DB 或消息中间件。§8 授权、§9 D3/virtual 源码仍有效。
-
-### 组合结构与最小实际调用（历史 Effect-first 示意）
-
-```mermaid
-flowchart TD
- D[DSH Cordis / native plugins] --> H[DSH composition / gateway / agent bridge]
- H --> A[WorkNerve application facade / Promise ports]
- A --> M[Owned Effect ManagedRuntime - candidate]
- M --> O[Pure TS domain / scoped orchestration]
- O --> C[Trusted data transaction port - DB TBD]
- O --> P[Business invalidation / authorization + Effect queues]
- O --> W[Controlled executor / Worker]
- W --> E[Approved Adapter / TS SDK]
- R[React / DSH UI slots / Conversation Nodes] --> S[Authorized external store]
- S --> H
- R --> V[Pure TS observation / Atlas engine]
- V -.optional.-> X[D3 transform / virtual-core]
- H --> L[Host credential / logger / lifecycle adapters]
-```
-
-示意私有装配代码，非 DSH 已存在 API 或冻结接口：`createWorkNerve({clock, transactionStore, authorization, adapterExecutor, scheduler, diagnostic, hostEvidence})` 返回明确的 context/perception/integration/binding facade 与 `start()/close()`。DSH plugin 注册阶段创建唯一所属 runtime 实例，挂载 gateway、tool、slot 扩展；只有持久状态/当前授权恢复完成才开放业务消费。关闭先停止 admission/失效交付，取消/排空任务并按 owner 释放；不能只调用 AbortController 就假设资源停止，亦不把 Cordis effect 自动回收等同事务恢复。纯域测试可 fake clock、store、host evidence；UI 以 scoped getSnapshot/subscribe 获取同一授权 projection，卸载解除订阅，重连以合法 baseline+delta 恢复。可信后台同步/SQLite 候选同步 driver 不在 DSH UI/主事件循环长阻塞；真正运行拓扑在下一轮确认。
+历史资料：旧选型矩阵、固定源码证据及早期组合图已由 §12 现行技术基线和 J02 承接。原完整段落、图源、示例及依据见[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/STRUCTURE.md#综合选型矩阵历史研究候选供对照不是本轮推荐基线)；不作为当前并行实施方案。
 
 ### 有界实证与收敛条件
 
@@ -310,32 +241,7 @@ flowchart TD
 
 ### 核心选型反向审查：复用运行机制，不自研通用框架（2026-12-08，历史 Effect-first 研究候选）
 
-用户要求特别重新审视核心。§12 初始候选低估了多源常驻同步、动态实例、取消、定时重评、背压和卸载/重启对异步资源管理的成本。减少依赖不是唯一目标；首选改为 DSH Cordis + Effect 运行时 + 纯 TS 领域 + 窄业务响应层，未确认/未锁定依赖。数据库独立决策，TypeScript/Rust/DSH 已确认方向不变。
-
-**补充固定源码与事实：**
-- Effect MIT 固定 [package.json](https://github.com/Effect-TS/effect/blob/fc8c54436e6cc7ceb7dfa7ff44de81100c2953c5/packages/effect/package.json) 声明 4.2.1（源码声明并非实际可安装版本证明）；[ManagedRuntime.ts](https://github.com/Effect-TS/effect/blob/fc8c54436e6cc7ceb7dfa7ff44de81100c2953c5/packages/effect/src/ManagedRuntime.ts#L325-L395) 有单独 layer/fiber scope、memo 与运行入口、dispose；[Queue.ts](https://github.com/Effect-TS/effect/blob/fc8c54436e6cc7ceb7dfa7ff44de81100c2953c5/packages/effect/src/Queue.ts#L482-L610) bounded/sliding/dropping，[Effect.ts](https://github.com/Effect-TS/effect/blob/fc8c54436e6cc7ceb7dfa7ff44de81100c2953c5/packages/effect/src/Effect.ts#L930-L1058) Promise bridge/AbortSignal 且取消不等于底层操作必然停止；[官方 Runtime](https://effect.website/docs/v4/runtime)、[Scope](https://effect.website/docs/v4/resource-management/scope)、[Queue](https://effect.website/docs/v4/concurrency/queue)。仅采纳已验证的稳定公开 API，不预设 v4/v3 或完整生态；不使用 Effect 自带 schema/cluster/ui/HTTP/SQL/持久 workflow 替换已确认 rc.2/C08/DSH。
-- OpenCode [instance.ts](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/instance.ts#L176-L213)、[location-services.ts](https://github.com/anomalyco/opencode/blob/dc9fd389aa972054bf017d872cd1fb11cfd93e85/packages/core/src/location-services.ts#L117-L201) 体现 Layer、borrowed scope、invalidate 与真正关闭区分，不能把其工作目录语义照搬企业权限。Effect fiber 是协作式并发，不是 CPU 多线程或安全沙箱。
-- [TanStack DB live queries](https://tanstack.com/db/latest/docs/guides/live-queries) 与 §7 固定 scheduler/D2 证明增量集合 join/filter/aggregate 可复用，当前文档有 [1.0 RC migration](https://tanstack.com/db/latest/docs/guides/migrate-to-1-0-rc)，不把移动文档或 RC API 当稳定依赖。先在获准只读投影验证其收益，不把全部事实、权限、时间风险或事件回放放入该库；[RxJS subscription](https://rxjs.dev/guide/subscription) 可组合流及释放，不提供业务持久提交。Effect Stream 已覆盖所需局部流处理时不默认双引入 RxJS。
-
-**边界**：Protocol/SEM 纯 TS、SDK Promise/DTO、规则、状态判定、risk evaluator、geometry 均可独立调用和验证。Effect 仅进入受信应用编排/后台 runtime/infra adapter；内部用 typed effect 组织异步错误、资源、子任务、队列、调度、时间及取消，跨宿主/进程边界一次性转成已有 Result/Failure、Promise/AsyncIterable 或版本化 DTO，不暴露 Effect Context/Layer/Fiber。Cordis 创建并持有一个 WorkNerve runtime owner，DSH 服务通过窄适配端口注入 Layer；不是每个请求、用户或 session 创建整套 runtime，不同时由两框架独立回收同一资源。按来源实例/授权分区/任务建立 scoped resources，不能把 Scope 当 ACL。DSH unload 首先关闭 admission 和交付、持久撤销 fence（适用时），再 cancel/await 或有界 drain，最后 dispose；拒绝新调用、资源所有者明确、失败诊断，超时关闭走受控 executor kill/recovery。隔离进程/worker 与 DB 产品在运行拓扑/存储设计决定，Effect 不替代 OS 隔离、独立 CPU 执行或 durable commit。
-
-**Reactive 三段**：① 可信提交与 durable journal，C08 负责事务、事件 ID、receipt/checkpoint/epoch、未知提交查证；② 运行机制用 Effect Scope/Queue/Stream/Schedule/Clock 等实现有界计算、唤醒、重试、取消、资源关闭，内存队列仅加速不承担可靠投递；③ WorkNerve 依赖索引与 PER evaluator 输入授权 basis，计算受影响集合、risk/attention/nextDue、CAS 提交；必要时将纯集合计算交 TanStack IVM 或未来 Rust。重复 dirty 可合并，正式 occurrence/receipt 不可滑动丢弃；满队列可设置 dirty/重读 journal，消费者超窗 invalidate+authorized resnapshot，不能伪造 live 事件。禁止数据库事务内等待网络、模型、复杂 graph；短事务 commit 不因外层 cancel 猜测回滚，先查 durable receipt；时钟到期需持久状态恢复而非依赖进程内 schedule。原 PER/CTX/ED 规则权威不变。
-
-```mermaid
-flowchart TD
- D[DSH Cordis owner] --> B[Host bridge / Promise facade]
- B --> M[WorkNerve Effect ManagedRuntime candidate]
- M --> O[Scoped synchronization / subscription / timer]
- O --> Q[Effect queue / stream / schedule / cancellation]
- O --> P[Pure TS domain rules and dependency evaluation]
- P --> J[Trusted transaction / durable change journal]
- J --> A[Authorized basis / recompute / CAS]
- A --> S[Authorized Context / Perception delivery]
- P -.optional pure projection.-> T[TanStack IVM / future Rust]
- D -.revoke and dispose.-> M
-```
-
-**最小对照实证（并入 H1–H4，不另建发布门槛）**：相同 C08/PER oracle 比较 A Cordis + explicit TS (AbortSignal, scoped owner, bounded queue)、B Cordis + Effect Runtime。固定一个 REQ-050 两来源、两个独立授权分区、一个同步任务、一个订阅、一个到期重评；模拟读取超时、queue full、撤权同时 commit、commit response 丢失、卸载+重载、取消不合作 executor。记录独立通过/失败、资源/进程/订阅回收、错误类型及取消可追溯、宿主延迟、CPU/RSS、编译/安装闭包、依赖规模、业务与 runtime code complexity（不以 LOC 独断）。B 通过原正确性/隔离/发布条件且实质减少自研生命周期/并发复杂度则正式确认；若实际 DSH/Node/npm 无兼容、安全生命周期无法闭合或维护成本无收益，退回 A，不改协议/纯域/SDK，不建立并行生产实现。TanStack 单独小型纯投影对照，先证 empty membership/old+new edges/删除/撤权/基线、正确性、端到端 CPU/内存收益及稳定可维护接口，未证则不用。不得以取消成功代替 fence 或 durable recovery。本轮仅源代码/官方文档审查，未运行上述实验、未验证准确发布版本及完整依赖许可；实证属既有授权流程，尚未执行或新增任务。TD-02/03/04/07 获补充，整体 T-DoD 未完成。
+历史资料：原 Effect-first 选型对照及实验建议已由现行技术基线、H1–5 和 DD03 运行机制承接。原完整段落、图源、示例及依据见[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/STRUCTURE.md#核心选型反向审查复用运行机制不自研通用框架2026-12-08历史-effect-first-研究候选)；不作为当前并行实施方案。
 
 ## 13. 软件结构联合收敛（SW-02/03/04/05，Accepted direction / detailed design Open，2026-12-08）
 
@@ -484,36 +390,9 @@ runtime/ 不 import 领域应用、仓储、capabilities 或 composition；infra
 
 ### 2. 首选运行拓扑与资源责任
 
-历史首选（Phase III J02-G 提议改为 DSH 管理独立可信进程优先验证，尚待确认；以下保留原候选与备选细节）：从 DSH 后端进程内单个可信 WorkNerve runtime 开始，Cordis 持有 runtime owner；Effect ManagedRuntime 候选管理内部任务/资源/Layer，而非双容器平行管理。浏览器客户端独立；CPU 重负载用有界可信 worker；经批准 Adapter 在独立受控子进程执行（OS 安全隔离仍需 ED06 实测）。DB 产品与驱动留单独决策；不得让同步数据库/大计算长时间占用宿主事件循环。若实际 H1/H3/H5 表明宿主资源干扰不可接受，或事务驱动需要独立线程/进程，则将**完整可信控制+事务协调所有者**迁至专属 worker/本地受信进程，保持 Promise/DTO 门面与相同业务契约；不随意把 fence 和事务拆成两个无共同线性化边界的服务。迁移前必须证明撤权顺序、可信 IPC、重启恢复及资源上限；不是无代价切换。
+**现行候选以 J02-G 为准：DSH 管理独立可信业务进程优先验证，进程内仅为可证备选，尚未最终批准。** 下述历史进程内方案用于比较：从 DSH 后端进程内单个可信 WorkNerve runtime 开始，Cordis 持有 runtime owner；Effect ManagedRuntime 候选管理内部任务/资源/Layer，而非双容器平行管理。浏览器客户端独立；CPU 重负载用有界可信 worker；经批准 Adapter 在独立受控子进程执行（OS 安全隔离仍需 ED06 实测）。DB 产品与驱动留单独决策；不得让同步数据库/大计算长时间占用宿主事件循环。若实际 H1/H3/H5 表明宿主资源干扰不可接受，或事务驱动需要独立线程/进程，则将**完整可信控制+事务协调所有者**迁至专属 worker/本地受信进程，保持 Promise/DTO 门面与相同业务契约；不随意把 fence 和事务拆成两个无共同线性化边界的服务。迁移前必须证明撤权顺序、可信 IPC、重启恢复及资源上限；不是无代价切换。
 
-```mermaid
-flowchart TD
- subgraph UI[DSH browser]
- V[React presentation / Atlas / conversation]
- end
- subgraph HOST[DSH trusted backend process - default]
- G[Native Gateway / agent delivery guard]
- O[Cordis WorkNerve owner]
- M[Single Effect runtime candidate]
- A[Application services]
- F[Authorization + atomic commit coordinator]
- J[Owned durable transaction store - DB TBD]
- O --> M
- G --> A
- M --> A
- A --> F
- F --> J
- end
- V <-->|authorized snapshot / delta / command| G
- A --> W[Trusted bounded compute worker - optional]
- A --> X[Controlled adapter executor process]
- X -->|approved operation request / result| B[Trusted ReadPort / credential broker]
- B --> A
- B --> S[Authorized source]
- X --> P[Approved immutable Adapter artifact]
- A --> D[DSH host execution/evidence bridge]
- D --> G
-```
+[历史进程内拓扑原图](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/STRUCTURE.md#2-首选运行拓扑与资源责任)；现行首选验证图见下方 J02-G。
 
 图为运行时路径，不是 import 图；ReadPort/Broker 在受信 runtime 边界内，真正外部 I/O 仅获准操作。可信 worker 仅接收授权范围内、有 basis/fence、预算的不可变批量计算；返回结果必须在 owner 再检查，不能写权威数据库或自签 scope。Adapter 子进程无法用普通进程/worker/Node permission 宣称沙箱；没有真实 OS/宿主隔离证据仅按 ED06 信任策略允许已审代码，不可信路径 blocked。无全局 always-on 产品承诺：关闭 UI 不停止后台，宿主停止则默认停止。source/profile/partition instance 之间资源隔离，复用共享不可变制品，不能共享 cursor/可变授权缓存。scope 是生命周期而非 ACL。
 
@@ -816,19 +695,7 @@ sequenceDiagram
 
 #### 6.4 实际源码承接（静态事实；迁移授权与顺序下一轮单审）
 
-固定基准实际仅 src/sim03/{adapter,connector,runtime}.ts、src/sim04/{rules,runtime}.ts 和 tests，根 tsconfig NodeNext/strict/noEmit/erasableSyntaxOnly；根 package.json Node ^24.16.0、pnpm 12.18.0、TS 5.9.3、Ajv、node:test，无 workspace/presentation/plugin。现有 SIM 切片不是生产全量内核，但不是废弃代码。
-
-| 实际文件及证据 | 目标复用/变化判断 |
-| --- | --- |
-| sim03/connector.ts (75e471f) SourceRow/Checkpoint、SyncFault、loopback connector、序列/上界校验 | HTTP/预算/错误/连续性测试候选复用；loopback fixture、Demand/Job 源类型留测试，不能当通用 SDK 或真实企业 broker |
-| sim03/adapter.ts (1754a32) mapSource、validateFragment、snapshot、Ajv | 映射、Schema 校验与 oracle 候选；sim03-v1/v2 与 source-specific mapping 不成为 canonical domain；校验留可信边界 |
-| sim03/runtime.ts (88a54c9) AdapterRuntime 直接持 DatabaseSync、authorize callback、verified/status map、sync、query、BEGIN IMMEDIATE 及 checkpoint/projection JSON | 最重要的拆分：已有原子提交、epoch/generation 检查、query/revision 机制为证据；正式采集→adapter 域，事实/事务→kernels，授权→authorization，独立授权查询→context；不能原样复制整个 runtime 成新核心，也不能将其当前回调/表结构视为完整 DD01/02/C08 实现 |
-| sim04/rules.ts (ae1d2fc) orchid/cedar 状态/collection/materialize/verifySourceVersion | 异构业务 fixture 和映射验证，候选复用经独立对照的纯能力；虚构企业规则不能成为公共 Adapter/正式知识 |
-| sim04/runtime.ts (bc5a267) 复用 sim03 AdapterRuntime、sync ticket、query/perception personal filter | 共享运行机制、取消与授权视图的回归参考；正式 Perception 不是该 personal filter，不能从 acquired snapshot 拼出全部风险或权限 |
-| tests/sim03/04 oracle.json、simulator/scenario、runtime tests、benchmark | 保留独立预期与原执行入口；生产不 import oracle；如迁移增差分证据，不由被测实现重写预期 |
-
-据此结论：不推翻已确认 B，也不按现有模拟目录迁就目标架构；保留真实可复用机制和证据，正式结构按独立责任重组。当前未实施迁移、未运行 repo tests、未验证构建/DSH/DB 或独立 Agent，未渲染图。剩余下一轮：对 DD01–09 的命令/读端口/事件/基准/错误与实际所有者逐项检查，决定是否存在必须用户确认的重大共享契约冲突，然后按真实工程依赖和现有 Issue（#8/#10–14/#16–20/#23–26 等）明确迁移次序及验收。此处不创建新任务、不授予工程权限、不标 Theory Complete。
-
+历史资料：旧 SIM 源码审计保留为参考，正式 main 已按 J04 B.2 重组，不以旧源码决定目标结构。原完整段落、图源、示例及依据见[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/STRUCTURE.md#64-实际源码承接静态事实迁移授权与顺序下一轮单审)；不作为当前并行实施方案。
 
 #### 6.5 跨模块接口与数据契约一致性审查（启动 / Proposed，2026-12-09）
 
