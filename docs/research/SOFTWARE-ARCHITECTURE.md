@@ -3503,3 +3503,175 @@ stateDiagram-v2
 动效 owner 使用当前合法 PER observation/event identity、unread、deadline eligibility，不从 DOM class 判业务。原型 L1115–1136 明确 visible representations 全部适用、无任意8目标 cap、deadline 与 unread completion 独立；保留冻结 3.6s 有峰值/静息的呼吸及静态风险色，具体节点动画，纯 +N 计数绝不呼吸。普通新变化一次，已查看完成停止其未读动画但独立风险继续；视野外提供正确方向/计数及定位，不在所有离屏 DOM 上动画；首次 baseline/重连/历史查询不伪造 arrival。默认在无用户关闭/系统 reduced motion/页面 hidden 等条件时允许必要动效；禁止测试 harness 默认 reducedMotion=reduce 或 attention off 后宣称真实动效通过。诊断至少区分 eligible（获准应提示）/visible representations/animated targets、reducedMotion/attention setting/hidden、拒绝与未挂载原因；不记录私有业务 payload。显式关闭/后台停止动画而不丢文字、颜色、风险、未读及静态计数；恢复重评当前状态，不重播已查看事实。已知撤权/guard 优先阻断，不等动画/虚拟窗口更新。卸载取消 rAF、ResizeObserver、事件监听、定时器、Canvas、请求、缓存及订阅，原生宿主重新挂载不重复 handler。
 
 独立验收沿 P2 不新建门槛：T01–04 固定日期/坐标/锚/碰撞（比较全布局与窗口结果）；N01–06 固定归一输入序列、双确认、惯性、反向、普通滚动到底、Inspector 窄屏与目标失效；A01–06 使用冻结 fixture 和真实帧录制验证 3.6s/峰静/颜色/风险独立、跨层 identity、+N、后台/reduced/off、重新进入；I01–04 事件发生日与新计划日、历史/未挂载定位及完整人员文档详情；P01–04 记录真实 DOM 数/布局计算范围、帧率、长任务、内存、连续滚动缩放与 Delta 竞态；Q01–05 保留原主题/焦点/重开/恶意字符串/Windows 物理触控板及当前已批准浏览器兼容范围，不重新引入已取消 Chrome119 专项。额外组合反例：过渡 .4 时撤权立即清除双 Canvas、旧 target 延迟返回不得覆盖、反向到0不增加 history、用户缩放同时改期保留锚与事件、跨入窗口 interval 保留、主题改变不留旧色、两个 surface 同一 occurrence 显式查看同步但风险独立。纯逻辑采用固定时钟/测量 fixture、DOM/Canvas 对同一 RenderPlan 的几何等价与真实视觉基线测试；实际相机曲线/性能和宿主验证必须在获准工程进行，不能以本文公式或原型截图替代。未执行代码/测试、独立 Agent 或图渲染；未修改冻结资产、任务或权限。下一步 DD-09.3 开放业务空间与跨模块 locator、会话贡献及可信显示交接。
+
+
+### 5. DD-09.3 开放业务空间、跨模块定位与会话原生融合（Proposed，2026-12-09）
+
+基准 49bc7a271f6b57eeeabe097a465702fd666d9482，实读 GOV-001/002/003、§9 开放空间与会话、§13 B、§17 DD04、§20 DD07、§22/1–4、[CTX-01B/C、CTX-04](../BUSINESS-CONTEXT.md) blob 432123b10d9a4a4a66db32a8334904bd6dacee0f、[PER-005/006](../PERCEPTION-ARCHITECTURE.md) blob 2b9649bddb9685901e4d8cb0c3e6abfdef71f72c、FR。以 CTX/PER/C08 为领域权威，本节仅深化 presentation/capabilities/DSH 装配的私有软件接缝，TD02/03/04/05/06/07 部分证据。不新增 rc.2 类型、领域关系语义、任务工作台/系统 Adapter/第三方宿主或企业写入的实施授权。专业数据库、聊天、文档等只作为结构反例，不是本轮产品交付模块。
+
+#### 5.1 结构对照及四种独立生命周期
+
+GOV-003 对照：Atlas 中心插件（专业模块耦合观察 UI）；模块互相直连（依赖交叉、重复授权）；统一通用事件总线（查询/命令/所有权与恢复难确定，不可发布原始业务数据）；开放业务能力 facade + 独立专业 surface + 宿主原生贡献。推荐第四种，沿 §9/13 已确认方向；事件驱动使用 DD03/04/06 的已授权 view invalidation/subscription，不把 event bus 当 API、授权或命令确认。可按需共享 UI 原语与业务组件语义，不要求共享 DOM/布局/Store。关闭 Atlas，其他授权消费独立；卸载专业模块不删除事实或停止后台。无新增通用插件市场、schema-driven 页面引擎、二级 router、消息总线或第二聊天 UI。
+
+```mermaid
+flowchart TD
+ subgraph S[Independent business surfaces]
+  A[Atlas workbench]
+  C[Native Agent session]
+  I[Integration review]
+  F[Future task / professional module]
+ end
+ subgraph CL[Presentation package]
+  VC[Authorized View Client]
+  LC[Locator coordinator / observation restore]
+  RC[Approved presentation descriptor and renderer adapter]
+ end
+ A --> VC
+ C --> VC
+ I --> VC
+ F -.approved later.-> VC
+ A --> LC
+ C --> LC
+ F -.-> LC
+ RC --> A
+ RC --> C
+ RC --> I
+ RC -.-> F
+ subgraph H[DSH host adapter]
+  SLOTS[Client modules / UI slots / conversation]
+  NAV[Native navigation / observed destination]
+  G[Gateway and caller / delivery policy]
+ end
+ RC <--> SLOTS
+ LC --> NAV
+ VC <--> G
+ LC <--> G
+ G <--> CAP[WorkNerve authorized capability facade]
+ CAP --> CT[Context / read / locator]
+ CAP --> P[Perception / observe]
+ CAP --> B[Binding / explicit domain operations]
+ CT --> D[Authorized Data / Reactive]
+ P --> D
+ B --> D
+```
+
+区分四个 owner：业务对象/关系/occurrence 由 T01–06 owner；已确认 Binding/WorkScope/immutable Attribution 由 CTX；展示定义/renderer registration 由获准 client module 与 native scope 生命周期；展示实例/locate transaction/临时交互及订阅由 presentation mount owner。注册 renderer 不授予查询，打开 UI 不变更 Binding 或执行，关闭 UI 不删除关系；模块活跃、业务对象有效、用户有权、宿主可导航是不同条件。外部 Adapter 仍只提供 SDK/ReadPort 获准数据与映射，不能自动注册 trusted UI 或取得 DOM/Agent context。第三方 UI 代码属于高信任宿主插件，必须经过独立审查、安装、兼容及明确授权；同进程 JS 并非安全隔离。未受信企业制品只能用已登记安全 DTO/内置 renderer 或明确阻断，不通过传组件函数/HTML 规避 ED06。
+
+#### 5.2 开放 capability 使用及组件贡献合同
+
+复用 §13 capability facade、DD04/06/07、§22/2 ViewClient，而非新建公开服务/全局 service locator。能力按调用意图组织：
+
+| 能力 | 实际复用 owner | 消费限制 |
+| --- | --- | --- |
+| query/resolve/evidence | DD04/CTX current authorized view | 已声明查询/字段、目的地、预算、basis；不开放 SQL/全部 journal |
+| subscribe/observe | DD04/06/PER view + explicit observation receipt | 订阅按 scope/lifecycle；挂载/打开/滚动不是 seen |
+| locate | CTX Locator/Binding + surface adapter | 当前合法 target/路径/宿主能力，导航无执行副作用 |
+| propose/confirm association | 已支持的原领域 owner，如 CTX BindingPort | exact candidate/版本/可信确认；新关系语义需独立评审 |
+| present | 已批准 presentation schema/registry + authorized view | 选择登记 componentKey/参数；不任意生成代码、读取原始数据或修改事实 |
+
+前端内部可逆接口（示意，复用已确认 Result/EntityRef/SessionKey/ObservationRef/ViewRequest，不新增 wire ABI）：
+```ts
+type SurfaceKind = "workbench" | "session-inline" | "session-panel" | "professional";
+type PresentationMode = "current" | "historical";
+interface PresentationRequest {
+  componentKey: string;
+  targetRef: VerifiedTargetRef; // candidate reference, not proof of access
+  mode: PresentationMode;
+  occurrenceRef?: ObservationRef; // required where historical event is presented
+  surface: SurfaceKind;
+  params?: unknown; // validated by registered per-component schema, bounded
+}
+interface PresentationDefinition {
+  key: string; version: number;
+  allowedSurfaces: readonly SurfaceKind[];
+  acceptedTargetKinds: readonly string[];
+  allowedModes: readonly PresentationMode[];
+  // trusted registry maps to fixed authorized query and typed renderer
+}
+interface SurfaceRenderer {
+  // render only already approved typed descriptor and authorized view state
+  mount(ref: AuthorizedPresentationRef, owner: MountOwner): Disposable;
+}
+interface PresentationResolver {
+  prepare(request: PresentationRequest): Promise<Result<AuthorizedPresentationRef>>;
+}
+```
+
+VerifiedTargetRef 名称只表示既有可解析引用类型，不接受客户端自证权限；实际 caller/session/turn/purpose/destination 从 trusted host gateway 获得。定义由获准版本代码登记，组件 key 命名空间化、版本和实际 artifact 来源绑定，重复/conflict 拒绝，不允许静默覆盖 built-in；renderer 和 definition 必须匹配支持版本与 surface；schema 不兼容或卸载时安全 unavailable，兼容降级须证明不会扩大字段。服务端仅登记允许的业务组件 schema/query/surface 与安全策略；客户端以 native UI slots/renderer/owner effect 装配，不建设第二通用 UI registry，只持 WorkNerve 的最小 typed mapping。renderer 注册不拥有任何服务端授权；client payload 不包含任意 query、handler 字符串、脚本、raw URL、secret、未获准全量企业信息。每次 mount/reopen/current refresh/locate 都重验当前授权；历史呈现引用也按当前授权和 session retention 检查。输出描述引用须有可校验的当前基准/主体/目标/组件版本/目的地；引用可以是 opaque locator，绝不是 bearer credential，模型/客户端重传不能提升权限。Agent 自由文本/ tool JSON 无法动态注册 renderer、启动外部程序或创建权威业务边。
+
+首切片不强制全实现以下清单；按 FR09/10/13 的实际宿主能力及授权任务逐项落地：business-summary（获准需求/阶段状态与下一节点，current）；event-detail（已发生事实/证据/发生日期，historical）；session-binding（当前合法关系与选择目标入口，current）；operation-progress（ED02/04/06/07 owner checkpoint/receipt，current 与已证结果 historical）；knowledge-review/person-policy-preview 走 DD09.4 的可信确认，不由模型卡片直接批准。按 surface 调整密度与布局，同一 DTO/locator/业务 ID 不要求同一 React component。复杂 SQL 编辑器、专业文档编辑等应留专业空间，session 只呈必要摘要/定位，不把全部专业应用塞进消息流。后续通用贡献需求按 GOV-003 实证再决定是否提取更多接口。
+
+#### 5.3 Locator coordinator：解析、打开、验证、返回
+
+复用 CTX-01B / DD07 原生 SessionLocator、DD09.2 observation history，不新增第二业务关联或统一业务树。分离目标身份（EntityRef / SessionKey / 既有 occurrence/evidence/version ref）与导航提示（surface、scopeHint、focus、timeHint），后者不得决定实际权限、事实身份或层级。专业资源以其获准 namespace/source/native ref 或现有 evidence/source locator 表达，未知新类型不得冒充 Canonical EntityRef。不能存硬编码 URL、端口、标题或 cwd 当身份。
+
+```ts
+interface LocateRequest {
+  target: VerifiedTargetRef;
+  preferredSurface?: SurfaceKind;
+  focus?: "object" | "occurrence" | "evidence";
+  origin?: ObservationOriginRef;
+}
+interface SurfaceLocatorAdapter {
+  open(target: AuthorizedLocation, signal: AbortSignal): Promise<NavigationResult>;
+  // NavigationResult distinguishes requested / observed / unavailable
+}
+```
+
+接口为客户端协调候选；真正的 resolve 权限和目标路径由原 CTX/host/owner 决定。前端单个导航意图使用 local generation 和 AbortController，原位合法观察参数保存为 return origin（业务空间、scope/稳定 ID、镜头、筛选、选择及详情滚动；session 采用实际可支持 anchor），不保存企业数据快照；只有当前政策允许的引用才可持久化，否则仅本 mount 内使用。resolve current caller+target+actual destination -> choose approved available surface -> stage open -> observe actual target -> commit navigation/history once；void/accepted request 不能当 observed success。快速 A/B 取消 A，native host 若无法取消迟到 open，需在执行前序列化和验证实际 selection，不能仅靠本地 token 宣称阻止宿主跳转；不能满足 latest intent/无副作用则阻断该入口或安全人工导航，记录 H1 实证。失败保持原合法空间；返回重新解析当前权限及目标，过期/删除/归档/撤权按安全可用祖先/根/历史路径处理，外部 unavailable 不区分隐藏/不存在；禁止重新创建会话、自动 resume/prompt/fork、改变 WorkScope 或业务状态。跨空间 locate 与 Atlas enter/back history 可通过 origin reference 协调，不修改原 P2 手势；不保证 native host 支持精确消息滚动/跨工作区，实际支持才提供。外部源仅使用已批准 locator/允许 origin 的真实链接，禁止任意模型 URL/未知协议及泄漏 token，不能伪造原生跳转。
+
+```mermaid
+sequenceDiagram
+ actor U as User
+ participant O as Origin surface
+ participant L as Locator coordinator
+ participant C as Authorized CTX / Binding
+ participant H as Destination native adapter
+ U->>O: Explicit open related target
+ O->>L: Stable target + safe origin params
+ L->>C: Resolve current scope / access / destination
+ alt target allowed and supported
+ C-->>L: Authorized location
+ L->>H: Open with current navigation generation
+ H-->>L: Observed target or requested / failure
+ L->>L: Recheck current intent, commit once only on evidence
+ else unavailable or stale intent
+ C-->>L: Safe unavailable
+ L-->>O: Keep authorized origin / safe reason
+ end
+ U->>L: Return to origin
+ L->>C: Resolve origin with current authorization
+ L->>O: Restore lawful observation parameters or fallback
+```
+
+#### 5.4 会话中的业务组件：本地 UI 和模型上下文严格分离
+
+本轮实读固定 DSH da0d9842537f4ce472691d53ad9467eaa5a0b0a8 [conversation.md](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/conversation.md) blob fcab4a382e11b44fb5fab48bd4a09266c9a7ee20：business-owned definition match/start/update、stable context.key、anchorSeq、buildViewNode、conversation.chat.node keyed slot、visibility hidden、history prepend/replay、受限 Location hook；[navigation.ts](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-workspace/src/client/navigation.ts) blob 4a7051e1ce510842771da9cd8ed2c8fce4db10f3：UiWorkspace.openSession(SessionTarget):void；[view-registry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-conversation/src/client/conversation/view-registry.ts) blob 1abf07a5e3d10b82869dd8f2f2d827be1453fad1 与 [interaction-registry](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/ui-conversation/src/client/conversation/interaction-registry.ts) blob bd909da841b71da50455f91f4b3396515af5f155：duplicate 拒绝、注册 disposer；renderer.ts blob caae9de6a964a81d1b485b42987d9891d15d586b HostObservable。沿 §9 VSCode provider/reveal/dispose、Mattermost Jira/GitHub 独立专业 UI + sidebar/menu/引用对照；本轮未重新执行上游。上述是固定源码能力，不证明实际 DSH 安装版有 native business node 或可信 UI-only event channel；不 copy 第三方代码，不引入依赖。
+
+首选方案：用户在会话面板明确选业务对象，或 Agent 在获准工具操作中提出登记 PresentationRequest；可信 resolver 解析合法目标与目的地，若获准则交付最小安全 presentation ref/receipt，native session component 在本地通过独立 ViewClient query/subscribe 取得当前获准 DTO。持久会话 event/node 只在宿主保留/共享/模型路由策略确实允许时保存必要展示引用及安全 anchor；不要把完整业务 JSON 藏在 node.data/tool result/hidden DOM；引用及存在性也需许可，opaque 不代表无敏感性。若持久引用允许，稳定 presentation instance key 与 native anchorSeq 固定；会话 replay definition 为纯 projection，不触发命令、外部 read 副作用、Agent 运行或新业务事件；实际 mount 可发独立获准读，history 不重复创建提示或动作。若只能证明临时本地面板路径，则使用 native scoped panel，不持久化；若连 UI-only 也无法证明，禁止交付受限 payload，按权限退化为安全 locator/独立本地专业页面或 unavailable。模型可见结果按 CTX-04/DD02/DD07 独立 delivery policy，不能以 UI 成功展示推断模型可读；模型若无权获知引用存在只得到安全 unavailable 或无敏感 receipt。未获准内容不入持久宿主历史，不声称能撤回已发生外发。
+
+```mermaid
+flowchart TD
+ A[Explicit user / scoped Agent presentation proposal] --> R[Trusted resolver: schema + caller + target + destination]
+ R --> U{Local UI permitted and isolated?}
+ U -->|yes| V[Authorized UI-only ref]
+ V --> C[Native slot / renderer]
+ C --> Q[Current authorized view client]
+ U -->|no| F[Safe local page / locator or unavailable]
+ R --> M{Model delivery separately permitted?}
+ M -->|yes| P[Minimal approved tool result or context]
+ M -->|no| N[Non-disclosing response]
+ V --> H{Host retention / replay allowed?}
+ H -->|yes| S[Minimal safe history anchor]
+ H -->|no| T[Ephemeral scoped panel only]
+```
+
+Current card 标记当前状态/更新时间/覆盖/质量，随当前合法订阅更新，原 target 固定；historic card 锚定已发生 occurrence/执行 receipt/证据版本，不把当前风险/日期覆盖过去结论；历史证据不可用显示限制，不能伪造旧快照。历史展示引用/当前 view/业务 event 身份独立。未获准的历史数据不回显，即使原会话曾显示。组件重新挂载/重连只读当前授权基线，不重放 historical arrival，不因打开自动 seen。显示与绑定、当前工作目标、每轮 attribution 分别遵 CTX-01C；切换 WorkScope 只影响未来执行，不让原卡片自动指向新业务对象。会话和 Atlas 的同一 PER observation 显式查看调用原 receipt，静态风险仍独立；多个 surface 同时显示合法条件是多个 representation，不重复制造 event。正常订阅不自动创建会话消息、不自动唤醒 Agent；即时通知沿 PER policy。点击“在工作台查看”只是 locate；点击“关联当前会话”调用 Binding propose/confirm；明确选为当前工作目标可与首次显式绑定合并确认；不能每次页面跳转自动关联、重复授权或修改默认 scope。操作表单仅通过已批准域 command + trusted confirmation，DD09.4 细化；不开放任意执行 API。
+
+#### 5.5 工程组织、贯穿实例与验收
+
+复用 §22/1 presentation/experience/client-view、observation；在 observation 内实现 locator coordinator 与 origin restore，composition 内维护批准的 component descriptors/renderer bindings；features/workbench、binding、integration、perception 分别提供各自 typed projections/components，不互相 import private UI。dsh-plugin/src/client/surfaces 适配实际 native slots、conversation definition、uiWorkspace/session navigation、lifecycle；backend facade 仅复用已确认 capabilities、DD07、DD08；contracts 只在真实 shared DTO 需要时新增/调整私有版本，不能复制 rc.2 或扩大公开 API。候选路径不是强制空目录。build/unload 先停止新 contribution/locator admission，释放 native registrations 和 view handles、取消 mount generation/请求/返回候选、清理受控缓存；重装同名不同版本不沿用旧 descriptor/批准，保留真正合法的业务 Binding/事实；无 UI 与 backend 独立运行继续。若 native 入口缺失，先在独立测试 harness 证明语义/接口并按真实宿主能力降级，不能以 harness 通过 FR10。
+
+固定合成 R-101，系统 A/B，U 与两个合法同名会话 S1/S2 关联开发/整改目标（稳定 SessionKey 不按标题匹配）；初始在 Atlas 日期 12-18、当前查看 A，明确打开 S1，观察实际宿主目标；不会自动发送 prompt 或选择 WorkScope。S1 用户要求显示 R-101 当前状态，经 resolver 本地卡片查询，随后权威排期改12-20，实时卡片和 Atlas 同一合法 view 逻辑更新，历史改期事实锚定真实发生时间；未挂载 Atlas 不影响 session view。S1 已有历史执行 K1，新的 WorkScope 切 B 不重绑 K1 卡片或改变历史归因；从会话定位改期事件，保留 origin，返回恢复合法会话与原观察参数。可明确查看 occurrence，根/深层/会话统一 seen，逾期/部署失败独立。若另一个专业模块读取 R-101 授权摘要且合法引用其自身业务资源（如文档版本或讨论 permalink），按原领域证据/关联契约；无支持关系或审批，仅候选/不支持，不自动生成需求完成。未来专业模块新增不需修改 Atlas engine；不要求当前实际实现该模块。
+
+独立预期复用 CTX B14–18、CTX X03/04/05、PER-005/006、C08、FR08/09/10/13、P2 I01/I03/I04/N05/A03（以各原权威用例为准，不新增门槛）：①同名 S1/S2 稳定 ID、打开仅导航、快速 A/B 与迟到 native confirmation、归档/删除/断连/跨 workspace、业务/宿主任一撤权拒绝；②关闭 Atlas 后 session 持续合法查询/订阅，退出 session 释放 owner 不停止后台，重复注册/不兼容/卸载安全退出；③本地 UI 可读而模型禁止时检查实际 tool/history/prompt/transport 不泄漏，历史引用也须获准；若不能证明隔离，按分支拒绝；④当前卡片更新而历史事实不改，reload/prepend/replay 无重复执行或 arrival，切 scope 不改变历史卡；⑤同一事件跨多个 surface 显式查看只提交一次合法 receipt，独立风险不清除；⑥伪造 key/schema/target/caller、越权目标、未经批准 UI code/URL、旧 generation/guard，必须拒绝且无泄漏；⑦专业模块/未来任务空间只通过 capability/locator 接缝消费，静态 import 审计及独立最小 fixture 验证不依赖 Atlas 私有代码；新增真实业务语义仍走领域治理，非要求零修改；⑧locator 恢复合法观察位置、跨层/未挂载目标、目标消失时安全降级，不降低原冻结交互。证据需真实宿主支持版本、Web/Desktop、native selection/slot/identity、实际 UI-only 路径/retention、生命周期及权限测试；无实证不声称可用。无新工程任务、依赖或实现；#24 等依既有任务授权。未运行代码、真实 DSH/独立 Agent 或 Mermaid 渲染。DD09.3 仍 Proposed；下一轮 DD09.4 深化企业接入、业务知识核实、个人策略预览确认、诊断恢复与真实入口，随后 DD09.5 / DD01–09 联合收敛。
