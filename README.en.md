@@ -8,11 +8,11 @@ Connect. Understand. Perceive. Collaborate.
 
 [中文](README.md) | English
 
-[Vision](docs/PRODUCT-VISION.md) · [Current software design](docs/research/SOFTWARE-ARCHITECTURE.md#j06) · [Engineering plan](docs/architecture/software/ENGINEERING.md) · [Documentation](docs/README.md) · [Atlas prototype demo](https://lordvenatagon.github.io/dsh-worknerve/)
+[Vision](docs/PRODUCT-VISION.md) · [Current software design](docs/architecture/software/README.md#j06) · [Engineering plan](docs/architecture/software/ENGINEERING.md) · [Documentation](docs/README.md) · [Atlas prototype demo](https://lordvenatagon.github.io/dsh-worknerve/)
 
 </div>
 
-> **Current stage: pre-engineering readiness (pre-M1).** The target source layout is on main and the unified software design is Review-ready. Full M1, joint F1–F5 decisions and applicable T-DoD closure remain open. No installable production release, verified real DSH integration or enterprise production integration exists. See [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06), [J04/J05](docs/architecture/software/ENGINEERING.md) and authorized issues for gates and progress.
+> **Current stage: pre-engineering readiness (pre-M1).** The target source layout is on main and the unified software design is Review-ready. Full M1, joint F1–F5 decisions and applicable T-DoD closure remain open. No installable production release, verified real DSH integration or enterprise production integration exists. See [J06](docs/architecture/software/README.md#j06), [J04/J05](docs/architecture/software/ENGINEERING.md) and authorized issues for gates and progress.
 
 ## What WorkNerve is
 
@@ -48,7 +48,7 @@ The current design uses **a trusted modular core with six domains and four share
 | Authorization / Reactive | Trusted authorization, revocation and delivery boundaries; durable invalidation and recomputation |
 | Presentation / DSH integration | Observation, interaction and host integration; no second fact or access authority |
 
-The authoritative runtime diagram, dependency DAG, transaction sequences, interfaces and recovery design live in [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06) and the [DD-01–12 direct reading index](docs/research/SOFTWARE-ARCHITECTURE.md#领域与共享内核详细设计).
+The authoritative runtime diagram, dependency DAG, transaction sequences, interfaces and recovery design live in [J06](docs/architecture/software/README.md#j06) and the [DD-01–12 direct reading index](docs/architecture/software/README.md#领域与共享内核详细设计).
 
 [Logical architecture and data flow](docs/architecture/README.en.md) · [Adapter planes](docs/architecture/en/04-adapter-planes.svg) · [Business semantics](docs/BUSINESS-SEMANTICS.md) · [Domain contracts](docs/README.md#2-理论专项)
 
@@ -80,7 +80,7 @@ Atlas explores the intended business observation experience; it is not a final p
 | Real DSH, platform SDK / executor, enterprise integration | Unverified; original authorization and acceptance gates apply |
 | Release | Unreleased; #10 remains an independent acceptance track |
 
-Engineering sequence: M0 baseline protection and environment preparation → M1 executable common skeleton → M2 first synthetic vertical business slice → M3 parallel domain implementation and integration → M4 joint acceptance and real pilot. [J04/J05](docs/architecture/software/ENGINEERING.md) and [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06) own detailed milestones, dependencies and risks; the roadmap does not authorize tasks or implementation.
+Engineering sequence: M0 baseline protection and environment preparation → M1 executable common skeleton → M2 first synthetic vertical business slice → M3 parallel domain implementation and integration → M4 joint acceptance and real pilot. [J04/J05](docs/architecture/software/ENGINEERING.md) and [J06](docs/architecture/software/README.md#j06) own detailed milestones, dependencies and risks; the roadmap does not authorize tasks or implementation.
 
 ## Repository layout
 
@@ -134,7 +134,7 @@ pnpm architecture-check
 
 Enable frozen installation only after generating and reviewing the actual lockfile. Current structure tests do not establish business implementation or production readiness. Do not access real platforms, execute external artifacts or change the sealed #10 acceptance domain without authorization.
 
-**Engineering reading order:** [Product roadmap](docs/PRODUCT-ROADMAP.md) → [J06 current design](docs/research/SOFTWARE-ARCHITECTURE.md#j06) → relevant DD/domain contracts → [J04/J05 engineering and acceptance](docs/architecture/software/ENGINEERING.md) → [AGENTS](AGENTS.md), [GOV](docs/DEVELOPMENT-GOVERNANCE.md) and actual authorized [issues](https://github.com/LordVenatagon/dsh-worknerve/issues). Reading all historical discussions is not required.
+**Engineering reading order:** [Product roadmap](docs/PRODUCT-ROADMAP.md) → [J06 current design](docs/architecture/software/README.md#j06) → relevant DD/domain contracts → [J04/J05 engineering and acceptance](docs/architecture/software/ENGINEERING.md) → [AGENTS](AGENTS.md), [GOV](docs/DEVELOPMENT-GOVERNANCE.md) and actual authorized [issues](https://github.com/LordVenatagon/dsh-worknerve/issues). Reading all historical discussions is not required.
 
 ChatGPT and Codex cover design/audit and authorized engineering/evidence respectively, with the user approving major decisions and acceptance. Prefer free, open-source, source-auditable dependencies, reproducible tests and independent expectations. Documents or test counts do not substitute for acceptance.
 

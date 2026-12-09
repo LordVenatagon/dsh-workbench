@@ -1,6 +1,6 @@
 # WorkNerve — 产品体验与工作台融合（DD-09）
 
-[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/WORKBENCH.md)
+[统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/WORKBENCH.md)
 
 **现行阅读版 · 2026-12-09。** 本卷负责 Atlas 观察内核、授权 ViewClient、几何/时间/手势、开放业务空间和 DSH 原生融合。现行产品原则是核心观察能力及原 P2 逐项等价或更强，不要求冻结像素或指定渲染器。React/DOM/SVG/Motion 与 PixiJS 是有界对照，Canvas2D 为比较；选择受 H5/P2 约束。旧固定视觉参数仅参考。客户端不拥有事实、权限、风险或交付真值；未证 Delta 使用 invalidation + 合法 Snapshot。DD09 全部软件候选仍待联合确认。
 

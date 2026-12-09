@@ -1,155 +1,42 @@
 # WorkNerve — 软件详细设计（现行阅读版）
 
-**设计状态：Review-ready / 2026-12-09。** 这是正式软件的唯一总体入口和 J06 退出记录。已确认方向继续有效，F1–F5 剩余联合决策未批准，完整 M1 和适用 T-DoD 未完成；不从本文推断任何任务授权。原领域权威和现行验收不变。
-
-[项目文档导航](../README.md) · [产品路线](../PRODUCT-ROADMAP.md) · [完整历史讨论、审计和图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/research/SOFTWARE-ARCHITECTURE.md#j06)
+**历史路径兼容入口（非现行设计正文）。** J06 已迁移至 [正式软件设计](../architecture/software/README.md#j06)。本文件仅保留旧 URL 及章节定位，不维护第二份设计、状态或技术基线。
 
 ## J06
 
+[现行章节](../architecture/software/README.md#j06)。
+
 ### 1. 产品范围与核心闭环
 
-Connected Perception 优先：单企业、多平台，成员独立身份、权限和个人观察，需求为最高观察维度。企业授权接入 → 采集/映射 → 正式事实、证据与关系 → 授权 Context → 个人感知 → Atlas 与 DSH 原生 Agent 关联/消费 → 核实反馈及知识修订。首代后续同一大版本包括任务工作台、系统级 Adapter、动态工作流和经批准业务操作；当前只留兼容接缝。其他宿主、其他 Agent、多企业并行观察在第二大版本评估。模型画像仅记录；正常业务采集、求值与交付资格不调用模型。范围以 [PRODUCT-ROADMAP](../PRODUCT-ROADMAP.md) 为准。
+[现行章节](../architecture/software/README.md#1-产品范围与核心闭环)。
 
 ### 2. 目标架构与权威
 
-六域模块化可信业务核心、四共享内核、单一 composition root、受控扩展与 DSH 原生装配。不是微服务、通用工作流、通用权限或动态事件总线。Data/Transaction/Authorization 共用可信线性化边界但保留逻辑所有者；Integration 与 Evolution 分离审批和修复；Context 不 import Perception evaluator。下图是运行协作，不是 import DAG。独立可信进程优先验证仍为候选，不能以进程边界冒充恶意代码沙箱。
-
-```mermaid
-flowchart TD
- subgraph HOST[DSH native host]
-  UI[Atlas / authorized professional surfaces]
-  AG[Native agent and session]
-  H[Host bridge / supervisor / actual delivery gate]
-  UI <--> H
-  AG <--> H
- end
- subgraph CORE[One trusted WorkNerve runtime - preferred separate process candidate]
-  F[Typed capability facade]
-  IN[Integration]
-  AD[Adapter]
-  CT[Context]
-  PE[Perception]
-  BI[Binding]
-  EV[Evolution]
-  AUTH[Authorization / trusted control and guard]
-  DATA[Data / thin transaction coordinator]
-  RE[Reactive change coordinator]
-  DB[(SQLite candidate)]
-  F --> CT
-  F --> PE
-  F --> BI
-  F --> IN
-  F --> EV
-  IN --> AD
-  AD --> DATA
-  CT --> DATA
-  CT -->|authorized evidence input| PE
-  BI --> DATA
-  PE -->|owned observations / receipts| DATA
-  DATA --> DB
-  AUTH -->|ordered fences / guard| DATA
-  DATA -->|durable journal| RE
-  RE --> CT
-  RE --> PE
-  PE -. knowledge gap .-> EV
-  CT -. authorized feedback .-> EV
-  EV -->|verified correction / approval requests| IN
-  EV -->|verified impact / release evidence| AUTH
-  EV -->|verified correction| DATA
- end
- X[Controlled executor / approved exact artifact]
- S[Enterprise sources]
- H <-->|verified caller, scoped DTO, actual handoff evidence| F
- AD <-->|bounded acquisition and mapping| X
- AD <-->|trusted broker / permitted operation| S
-```
-
-| 权威 | 职责及不可越界 |
-| --- | --- |
-| 外部来源 | 正式业务事实及 ACL；本地映射/模型不创造来源事实 |
-| Integration / Adapter | 精确制品与实例治理 / 采集、读单元、水位及覆盖；输出未受信候选 |
-| Data / Transaction / Authorization | 可信事实、证据、身份、解析与 occurrence；同序短事务及当前许可、fence、guard |
-| Reactive / Context / Perception | 持久重算义务 / 合法投影与查询 / 个人策略、观察、影响及交付资格 |
-| Binding / Evolution | 可信关联、实际归因与活动 / 核实反馈、修订及验证，安装不等于修复 |
-| Presentation / DSH | 观察与交互、宿主适配和实际交付，不持第二事实或权限权威 |
-
-详细依赖 DAG、包边界、数据和调用契约见 [STRUCTURE](../architecture/software/STRUCTURE.md)，六域四内核实际位置见 [packages](../../packages/)。
+[现行章节](../architecture/software/README.md#2-目标架构与权威)。
 
 ### 3. 现行技术与工程结构
 
-已确认 TS-first、现代稳定/LTS 版本、Node26 LTS 首选 / Node24 兼容备选、SQLite/node:sqlite、pnpm workspace + catalog、M1 轻量 Nx、必要时才增加额外复杂度。Effect 4.2.x stable core 优先验证内部运行编排，窄 typed repository 首选候选；Effect SQL 只在显著净收益后采用。React/宿主原生装配与授权 ViewClient，DOM/SVG/Motion 和 PixiJS 对照，Canvas2D 比较。完整技术清单、状态、替代条件及 H1–5 实证见 [STRUCTURE §12](../architecture/software/STRUCTURE.md)。不锁定未经实证的 ABI 或 renderer。
-
-main 已物理落位 contracts/worknerve/presentation/dsh-plugin 四个私有包和各模块源码；SDK/executor/public-adapters 暂为受控目录。当前代码仅有限结构探针，业务 unavailable；新 lock、目标版本、Nx/Syncpack、实际构建和业务实现尚未完成。旧 SIM03/04 已退出根构建链路，固定历史 checkout 可复现。实际工程顺序、M0–4 与验证由 [ENGINEERING / J04–05](../architecture/software/ENGINEERING.md) 唯一维护。
+[现行章节](../architecture/software/README.md#3-现行技术与工程结构)。
 
 ### 4. 贯穿业务及联合契约
 
-- Adapter 由获准来源读取，经可信校验，当前授权后查同 key/digest receipt，只有新写才复核 exact refs、fence、checkpoint、完整 basis；短事务一次写事实/证据/引用/occurrence/coverage/checkpoint/receipt/journal，提交后尽力唤醒。取消、丢响应不等于回滚。
-- Context 只查询获准子图，基准包括 material、predicate、absence、成员竞争、时效等；相关变更须拒旧结果。Reactive 可合并 dirty 重算，不吞真实 occurrence。Perception 以相同输入纯求值，自己的 observation/episode/intent/receipt/progress/due 原子提交，不动源水位。
-- 以 R-101 改期 18→20→22 为公开贯穿业务。两次来源已证变化独立保留，迟到旧 basis、旧 seen/Agent receipt 不清新义务；断线/缺 delta 重新取合法基线，不能伪造实时。组合视图仅在相容 basis 下送达，否则 current facts + pending/unknown 或整份仍获准的旧一致视图。已知撤权不使用旧数据。
-- 宿主实际不可逆交付必须与相关失效共同排序；提前检查后跨 IPC 排队不是证明，H1/H2/H3 未证即阻断对应敏感路径。知识纠偏 D1→D2 必须核实影响、精确批准、合法 correction CAS、独立证明与 guard release，安装不等于修复；不覆盖较新事实或推进源水位。
-
-上述是共享行为的阅读导引；精确输入输出、事务顺序、有限 AND/OR 门槛、错误/恢复与 XCON01–30 的唯一详细正文为 [J03 / DD10](../architecture/software/STRUCTURE.md#dd-10)，原 C08/PER/CTX 继续有效。
+[现行章节](../architecture/software/README.md#4-贯穿业务及联合契约)。
 
 ## 领域与共享内核详细设计
 
-详细设计按现有 DD 编号维护，不为阅读方便而复制接口或图表。下列为直接定位路径，J06 负责统一状态、跨域约束和退出判断。
-
-| 模块 | 详细设计入口 | 主要工程职责 |
-| --- | --- | --- |
-| Data / Transaction | [DD-01 · §14](../architecture/software/KERNELS.md#dd-01) | 事实、身份、关系、原子提交、持久化与恢复 |
-| Authorization | [DD-02 · §15](../architecture/software/KERNELS.md#dd-02) | 可信授权、读/交付边界、撤权 |
-| Reactive | [DD-03 · §16](../architecture/software/KERNELS.md#dd-03) | 持久变化、依赖、失效、增量求值 |
-| Context | [DD-04 · §17](../architecture/software/BUSINESS-DOMAINS.md#dd-04) | 合法业务投影、查询、分页、订阅 |
-| Adapter | [DD-05 · §18](../architecture/software/BUSINESS-DOMAINS.md#dd-05) | 采集、映射、执行、检查点及覆盖 |
-| Perception | [DD-06 · §19](../architecture/software/BUSINESS-DOMAINS.md#dd-06) | 个人策略、影响、观察、交付资格 |
-| Binding / Host | [DD-07 · §20](../architecture/software/BINDING.md#dd-07) | 原生身份、关联、会话定位及活动 |
-| Integration / Evolution | [DD-08 · §21](../architecture/software/INTEGRATION-EVOLUTION.md#dd-08) | 企业资产、制品、知识反馈、Skill、模型观察 |
-| Presentation / Atlas | [DD-09 · §22](../architecture/software/WORKBENCH.md#dd-09) | 观察引擎、交互、前端状态、宿主融合 |
-| 跨模块契约 | [DD-10/J03 · §13.6.5](../architecture/software/STRUCTURE.md#dd-10) | 共享接口、跨域执行、权限与一致性 |
-| 工程迁移与建设 | [DD-11 / J04](../architecture/software/ENGINEERING.md#dd-11) | 骨架、工程依赖、并行与合流 |
-| 测试与交接 | [DD-12 / J05](../architecture/software/ENGINEERING.md#dd-12) | 独立预期、测试门槛、失败判据与交付证据 |
+[现行章节](../architecture/software/README.md#领域与共享内核详细设计)。
 
 ### 5. 决策状态与剩余联合确认
 
-已确认的方向不重复批准。以下 F1–F5 表为剩余联合审阅范围；未确认的候选不自动生效，不把具体版本、接口签名、安装、任务、发布或未实证能力包含在确认中。
-
-| 组 | 建议确认的最终原则 / 对应现有决策 | 未被本组批准的内容 |
-| --- | --- | --- |
-| F1 结构与技术机制 | J02 A–G；六域模块化单体、Data + 薄 Transaction、薄 Authorization、可靠 Reactive、静态 facade/装配；§12 已确认现代版本策略、TS-first、Node26 LTS 首选 / Node24 兼容备选、SQLite / node:sqlite、集中依赖治理与 M1 轻量 Nx；Effect 4.2.x 为目标方向，稳定核心优先的内部编排与窄 typed repository 仍待联合确认，原生机制为对照备选、Effect SQL 仅证显著净收益时采用（§14.6.3）；§16.3 初始有界 journal prefix 与纯 TS 重算、§22.7.2.1 原生 IPC/授权 ViewClient 为技术候选；DSH 管理独立可信进程优先验证（进程内可证备选） | 驱动及 Node 的实际版本/API/安全与可靠性、IPC/真实宿主、最终部署、库和依赖准入仍 H1–5/DP；不重新比较已确认的默认驱动方向 |
-| F2 统一契约与安全 | J03 §6.5.4、DD01–05 的共享接口：唯一可信 Control/guard，窄 owner ports、read-unit 原子提交、完整 material/predicate basis、dirty/journal/receipt 分离、当前授权、相容 joint view、固定命令与订阅、有限必要 AND/替代 OR 私有门槛结构 | 不改 rc.2/既有 SDK ABI；DP01 实际 codec/迁移及 H2/H3 真实边界仍须证明，未证 Delta/敏感交付不得 Ready |
-| F3 业务与产品实现 | DD04–09 各原审计表 BC/PE/HB/IE/DD09：Context 是授权投影，D1 合法显式工具先行，D2/D3 仅在证明后；确定性感知与精确个人观察、正常零模型调用；原生身份/归因、实际 sink 当前准入与有界授权 view（§22.7.2.1）；企业知识精确批准、安装≠修复；Atlas 核心骨架及等价增强，DOM/SVG/Motion、PixiJS 对等 Render Lab，Canvas2D 对照 | 不批准具体 renderer、未证宿主通道、R3 执行、自动企业写入、未来域或大模型画像决策 |
-| F4 工程组织 | J04 M0–4 与 K/B/X、统一骨架及最早 R-101 纵向合流、共享 integrator、#10 独立，至少三个真实公共平台（GitHub #5 先行，后续候选经实证批准） | 不创建/启动任务，不分人、不授权代码/真实网络/部署，不复活取消任务 |
-| F5 验收 | J05 L1–6、XCON01–30、FR01–13/EP01–08/H1–5、FR 的 P2 全37项逐 ID 等价/更强候选判据及独立 oracle、真实环境、原验收覆盖和历史证据保留 | 具体量化阈值、替代实现实测及用户验收另定；不宣称测试 Pass，不改 #10 |
+[现行章节](../architecture/software/README.md#5-决策状态与剩余联合确认)。
 
 ### 6. 开放风险与失败出口
 
-| 分类 | 内容 / owner | 退出与失败路径 |
-| --- | --- | --- |
-| Design decision | F1–F5 用户明确批准 | 统一原章节状态；未确认的重大结构不自动实施 |
-| Design Gap / compatible implementation | DP01 实际 rc.2/C08 codec、所有集合/消费者、ABI 及迁移；K/B | 9 集合、引用闭合、序列/epoch、旧 codec/兼容 ADR 与新授权基线；未证 Delta/共享 ABI blocked，允许安全 snapshot 及合成骨架 |
-| Architecture Risk | H1/H2/DP02 实际 DSH caller/route/retention/IPC 与撤权-交付排序；X/K | 真宿主 gate、单 owner、失效及恢复证据，失败禁对应交付并按 GOV003 复审拓扑 |
-| Probe / Architecture Risk | H3/DP03 SQLite/Windows、WAL/实际驱动、持久 fence/receipt、迁移与恢复；K/B | 真实事务故障/恢复与 single writer，失败阻断生产写入/更换驱动或拓扑 |
-| Probe / Trust | H4 #10 exact ABI 与 ED06 真实 executor/制品信任、R2/R3；B/K | 独立结果、真实权限与隔离；未证 R3 禁止；不能拿普通子进程当安全沙箱 |
-| Probe | H5/DP04 Render Lab 及真实 DSH 并发/P2/长期资源；X/B/K | 真实同场景旧/新证据，用户确认体验/预算；未达不删能力 |
-| Handoff evidence | 独立接手、图渲染/fragment 校验、DD09 先前会话完整图源是否全部归档 | 由现有设计所有者核实、补齐且不新建重复资产；未核实则披露，不称 TD08 完成 |
-| Deferred | 未来任务/系统 Adapter/动态工作流/多宿主，实际企业授权与发布 | 按原产品阶段、真实环境与独立权限，非本轮增加的理论前置 |
-
-H/DP 只阻断受影响的真实能力，不应阻断已获授权且不依赖它的独立合成工作。未证真实 ABI、权限、隔离、持久性与交付不得降级为假成功。
+[现行章节](../architecture/software/README.md#6-开放风险与失败出口)。
 
 ### 7. T-DoD 正式退出
 
-| TD | J06 审阅状态 | 证据及剩余动作 |
-| --- | --- | --- |
-| TD-01 | Pass（静态范围审查） | 产品路线、当前/后续/非目标明确，无范围扩大 |
-| TD-02 | Open（待确认） | J02 F1–3、原六域/DAG/运行图与 J03 所有权；明确确认收敛方案 |
-| TD-03 | Open（待确认/局部阻塞） | C08、DD01–10、XCON30、J03 私有有限门槛；F2/3 批准，DP01/H2/H4 影响真实 ABI/交付的路径保留 blocked |
-| TD-04 | Pass（静态行为设计） | DD01–10 时序/状态机、XCON、R-101 及撤权/纠偏反例；实际 H/DP 风险仍开放，不是工程 Pass |
-| TD-05 | Pass（静态样例与对照） | R-101/REQ-050、异构/权限/ABA/纠偏、§1–12/Phase II/J02 固定上游对照，未声称运行上游 |
-| TD-06 | Open（待确认） | L1–6、XCON30、FR13/EP8/H5、原 P2 37逐项及独立 oracle 已有设计；F5 重大替代判据确认，实际试验按工程授权 |
-| TD-07 | Open | F1–5 尚未批准、H/DP 分类和失败出口已列，未将设计风险交工程盲猜 |
-| TD-08 | Open | 本索引/图/任务/边界/验收已提供；独立 Agent、完整图渲染/fragment 与历史归档核验未完成，用户确认后仍须记录实际独立接手或诚实的静态限定 |
-
-T02–04 原 Theory Complete 不变；T01/T05/T06 逻辑已确认、正式退出仍由各原所有者关闭。P01–P03、独立接手方案与此前审计细节见[固定历史 J06](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/research/SOFTWARE-ARCHITECTURE.md#j06)。未实际运行独立 Agent、完整 Mermaid 渲染、全部历史图覆盖或目标环境验收；文档整理不改变上述判定。工程实施、任务状态以 [AGENTS](../../AGENTS.md)、[GOV](../DEVELOPMENT-GOVERNANCE.md) 与 [Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) 的实际授权为准。
+[现行章节](../architecture/software/README.md#7-t-dod-正式退出)。
 
 ## 原章节链接兼容索引
 

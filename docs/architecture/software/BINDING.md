@@ -1,6 +1,6 @@
 # WorkNerve — Agent Binding 与宿主桥接（DD-07）
 
-[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BINDING.md)
+[统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BINDING.md)
 
 **现行阅读版 · 2026-12-09。** 本卷负责 DSH 原生 Binding、WorkScope、Attribution、双向 Locator、活动与实际交付证据。绑定不授予源权限，Agent 执行成功不等于需求完成。会话/运行/尝试与业务范围独立；实际 host sink 需要 H1/H2 实证，不能证实即阻断对应敏感交付。CTX-01–06 已理论完成，本卷 HB-A–D 为软件候选，J03 共享 receipt scope 优先。
 

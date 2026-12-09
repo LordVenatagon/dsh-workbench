@@ -145,7 +145,7 @@ S5 / SIM-05 具备授权审查、独立验证和候选生成能力后，可在�
 
 ## 并行研发与持续决策
 
-按 [GOV-001/002/003](DEVELOPMENT-GOVERNANCE.md) 维护理论、工程、实证及重大决策。正式设计入口为 [J06](research/SOFTWARE-ARCHITECTURE.md#j06)，原领域状态及退出见治理 §8.5；不在产品路线维护重复任务状态。
+按 [GOV-001/002/003](DEVELOPMENT-GOVERNANCE.md) 维护理论、工程、实证及重大决策。正式设计入口为 [J06](architecture/software/README.md#j06)，原领域状态及退出见治理 §8.5；不在产品路线维护重复任务状态。
 
 ## T02 工程化需求及任务
 

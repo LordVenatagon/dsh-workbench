@@ -36,7 +36,7 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 
 ### 任务入口
 
-- 当前实施授权以 [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues)、用户批准及 [统一软件设计 J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06) 的边界为准。`docs/CODEX-TASK-01.md` 是已验收 #4 的历史规格，不是当前开工指令。#10 保持原独立验收轨；M0/M1 为待授权候选。
+- 当前实施授权以 [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues)、用户批准及 [统一软件设计 J06](docs/architecture/software/README.md#j06) 的边界为准。`docs/CODEX-TASK-01.md` 是已验收 #4 的历史规格，不是当前开工指令。#10 保持原独立验收轨；M0/M1 为待授权候选。
 - 后续任务使用仓库内版本化任务文档或 GitHub Issue。同一任务只设一个权威入口，其余位置链接引用。任务应包含稳定 ID、上级业务及关联任务、基准 commit、目标、允许范围、禁止事项、依赖、执行者、验收条件和交付证据。只有需要独立管理、分责或验收的子任务才建 Issue。
 - 不把整个 roadmap 当作本次开发指令，不因看到未来设计自动扩展实施。未获批准的架构审计建议仅为候选。
 - 新会话以仓库内容恢复项目状态；先确认任务是否已有实现分支/PR、是否已完成或被替代，避免重复开发。若只有本地修改，明确说明对话侧不可见。
@@ -75,7 +75,7 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 
 ## 4. 已确认的工程约束
 
-接手先读 [统一文档导航](docs/README.md)、[产品路线](docs/PRODUCT-ROADMAP.md)、治理、FR 与 [现行软件详细设计 / J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06)，再依获准任务使用 [DD-01～12 直接阅读索引](docs/research/SOFTWARE-ARCHITECTURE.md#领域与共享内核详细设计) 阅读对应软件设计卷、领域 owner 与 [J04/J05](docs/architecture/software/ENGINEERING.md)；仅在需要溯源、验证或复用时阅读历史讨论和冻结参考资产。`docs/CODEX-TASK-01.md` 只在复用 #4 时作为历史规格读取；不默认将全部历史研究装入上下文。源资产只读。`reference/` 是参考实现，不是生产模块。`archives/` 是历史归档，不要将旧版本混合导入。模拟测试只使用合成数据。
+接手先读 [统一文档导航](docs/README.md)、[产品路线](docs/PRODUCT-ROADMAP.md)、治理、FR 与 [现行软件详细设计 / J06](docs/architecture/software/README.md#j06)，再依获准任务使用 [DD-01～12 直接阅读索引](docs/architecture/software/README.md#领域与共享内核详细设计) 阅读对应软件设计卷、领域 owner 与 [J04/J05](docs/architecture/software/ENGINEERING.md)；仅在需要溯源、验证或复用时阅读历史讨论和冻结参考资产。`docs/CODEX-TASK-01.md` 只在复用 #4 时作为历史规格读取；不默认将全部历史研究装入上下文。源资产只读。`reference/` 是参考实现，不是生产模块。`archives/` 是历史归档，不要将旧版本混合导入。模拟测试只使用合成数据。
 
 - 产品愿景与路线补充总体能力和阶段边界；Architecture Baseline 1.0 管未被正式替代的架构原则及第一代约束。Atlas 4.5.6 原件只读，作为产品意图、能力覆盖与体验对照基线；现行视觉/交互演进遵 [产品路线的 Atlas 替代原则](docs/PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09) 与 [FR/P2 映射](docs/FIRST-RELEASE-GATES.md)。不要求逐像素或固定实现复现，不允许能力缩减、体验退化、静默取消 P2；重大替代验收待用户确认。Chrome 119 专项已取消。不修改冻结 HTML、历史证据或 #10 固定验收域。
 - 当前优先 Connected Perception；S0–S10 原验收继续追踪，正式工程路线见 J06/J04。#4/#9 已验收，后续仅执行明确授权范围，不因长期路线自行扩大实施范围。需求、任务、会话、会话内子任务是观察维度，不是固定数据树。完整 L2–L4 UI 与授权业务操作尚待独立设计，不属于当前任务；宿主能力必须实证。中英文 README 同步维护。项目及模块名称遵循[产品愿景](docs/PRODUCT-VISION.md#产品定位)。

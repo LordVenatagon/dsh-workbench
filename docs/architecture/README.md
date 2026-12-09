@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [项目首页](../../README.md)
 
-**现行软件架构入口：** [J06](../research/SOFTWARE-ARCHITECTURE.md#j06) · [DD-01～12 直接索引](../research/SOFTWARE-ARCHITECTURE.md#领域与共享内核详细设计)。下列图用于理解产品逻辑与既有领域设计，不是现行物理部署或 import DAG；具体技术、运行边界和工程路线以 J06 及各详细设计卷为准。
+**现行软件架构入口：** [J06](software/README.md#j06) · [DD-01～12 直接索引](software/README.md#领域与共享内核详细设计)。下列图用于理解产品逻辑与既有领域设计，不是现行物理部署或 import DAG；具体技术、运行边界和工程路线以 J06 及各详细设计卷为准。
 
 SVG 是可编辑矢量源文件，固定布局、无脚本和外部资源。以下 Mermaid 保留前版逻辑图作为文本参考。修改时同步中英文及正式架构文档；图示不代表已实现。
 

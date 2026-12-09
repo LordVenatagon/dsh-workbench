@@ -1,6 +1,6 @@
 # WorkNerve — 工程迁移、并行建设与验收（DD-11–12 / J04–05）
 
-[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/ENGINEERING.md)
+[统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/ENGINEERING.md)
 
 **现行阅读版 · 2026-12-09。** 本卷负责 M0–M4、共享工作轨与独立验收，不再围绕 SIM 编号组织正式代码。main 已存在 pre-M1 packages/worknerve、contracts、presentation、dsh-plugin，六域四内核与有限结构 smoke；历史验证位于 verification/legacy，旧工具链仅从固定历史 checkout 复现。M1 必须实际锁定依赖、构建、装配、合成业务与真实依赖门禁；#10 独立分支不受本结构影响。J04/J05 管实际实施契约与验收，不从本文授予工程权限。
 

@@ -2,7 +2,7 @@
 
 [中文](README.md) · [Project README](../../README.en.md)
 
-**Current software architecture:** [J06](../research/SOFTWARE-ARCHITECTURE.md#j06) · [DD-01–12 direct index](../research/SOFTWARE-ARCHITECTURE.md#领域与共享内核详细设计). The diagrams below explain product logic and existing domain design, not the current physical deployment or import DAG; J06 and the detailed design volumes own technology, runtime boundaries and engineering milestones.
+**Current software architecture:** [J06](software/README.md#j06) · [DD-01–12 direct index](software/README.md#领域与共享内核详细设计). The diagrams below explain product logic and existing domain design, not the current physical deployment or import DAG; J06 and the detailed design volumes own technology, runtime boundaries and engineering milestones.
 
 Editable SVGs have fixed layouts, no scripts or external assets. Mermaid preserves the previous semantic diagrams as text references. Keep both languages and the normative architecture documents aligned; diagrams do not certify implementation.
 

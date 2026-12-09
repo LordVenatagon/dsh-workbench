@@ -1,6 +1,6 @@
 # WorkNerve — 业务上下文、接入运行与感知（DD-04–06）
 
-[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BUSINESS-DOMAINS.md)
+[统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/BUSINESS-DOMAINS.md)
 
 **现行阅读版 · 2026-12-09。** 本卷负责 Context（获准查询、分页、订阅及一致视图）、Adapter（读单元、调度、覆盖及候选事实）、Perception（个人范围、影响、观察、注意力和交付资格）。Context 不是事实库或记忆库；Adapter 不自行签署可信提交；Perception 不回写正式业务事实，正常求值不调用模型。DD04/06 的软件细化待联合确认，DD05 收敛方向已确认；三项原 T02–04 领域契约仍有效。共享 read-unit、basis、receipt、guard 与 joint view 按 J03。
 

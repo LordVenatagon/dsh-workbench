@@ -8,11 +8,11 @@ Connect. Understand. Perceive. Collaborate.
 
 中文 | [English](README.en.md)
 
-[产品愿景](docs/PRODUCT-VISION.md) · [现行软件设计](docs/research/SOFTWARE-ARCHITECTURE.md#j06) · [工程路线](docs/architecture/software/ENGINEERING.md) · [文档导航](docs/README.md) · [Atlas 原型演示](https://lordvenatagon.github.io/dsh-worknerve/)
+[产品愿景](docs/PRODUCT-VISION.md) · [现行软件设计](docs/architecture/software/README.md#j06) · [工程路线](docs/architecture/software/ENGINEERING.md) · [文档导航](docs/README.md) · [Atlas 原型演示](https://lordvenatagon.github.io/dsh-worknerve/)
 
 </div>
 
-> **当前阶段：正式工程建设前准备（pre-M1）。** 目标源码结构已进入 main，统一软件详细设计处于 Review-ready；完整 M1、F1–F5 联合确认和适用 T-DoD 尚未关闭。当前没有可安装的正式产品、已验证的真实 DSH 集成或企业生产接入。进度与门槛以 [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06)、[J04/J05](docs/architecture/software/ENGINEERING.md) 和实际授权 Issue 为准。
+> **当前阶段：正式工程建设前准备（pre-M1）。** 目标源码结构已进入 main，统一软件详细设计处于 Review-ready；完整 M1、F1–F5 联合确认和适用 T-DoD 尚未关闭。当前没有可安装的正式产品、已验证的真实 DSH 集成或企业生产接入。进度与门槛以 [J06](docs/architecture/software/README.md#j06)、[J04/J05](docs/architecture/software/ENGINEERING.md) 和实际授权 Issue 为准。
 
 ## WorkNerve 是什么
 
@@ -48,7 +48,7 @@ Connect. Understand. Perceive. Collaborate.
 | Authorization / Reactive | 可信授权、撤权及交付边界；持久失效、依赖与重算 |
 | Presentation / DSH integration | 业务观察、交互、宿主适配；不建立第二事实或权限权威 |
 
-完整运行图、依赖 DAG、事务时序、接口契约和失败恢复以 [J06 总体软件设计](docs/research/SOFTWARE-ARCHITECTURE.md#j06) 及 [DD-01～12 直接阅读索引](docs/research/SOFTWARE-ARCHITECTURE.md#领域与共享内核详细设计) 为准。
+完整运行图、依赖 DAG、事务时序、接口契约和失败恢复以 [J06 总体软件设计](docs/architecture/software/README.md#j06) 及 [DD-01～12 直接阅读索引](docs/architecture/software/README.md#领域与共享内核详细设计) 为准。
 
 [逻辑架构及业务数据流图](docs/architecture/README.md) · [Adapter 四平面](docs/architecture/zh/04-adapter-planes.svg) · [业务语义](docs/BUSINESS-SEMANTICS.md) · [领域契约导航](docs/README.md#2-理论专项)
 
@@ -80,7 +80,7 @@ Atlas 用于探索业务观察意图，不是最终产品截图。演示使用�
 | 真实 DSH、平台 SDK / executor、企业接入 | 尚未验证；各自受原授权与验收门槛保护 |
 | 发布 | 尚未发布；#10 独立验收轨继续保持 |
 
-工程路线：M0 基准保护与环境准备 → M1 统一可执行骨架 → M2 首条合成业务纵向切片 → M3 领域并行填充及合流 → M4 联合验收与真实试接入。详细定义、依赖和开放风险仅由 [J04/J05](docs/architecture/software/ENGINEERING.md) 及 [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06) 维护；此路线不授予开工或创建任务权限。
+工程路线：M0 基准保护与环境准备 → M1 统一可执行骨架 → M2 首条合成业务纵向切片 → M3 领域并行填充及合流 → M4 联合验收与真实试接入。详细定义、依赖和开放风险仅由 [J04/J05](docs/architecture/software/ENGINEERING.md) 及 [J06](docs/architecture/software/README.md#j06) 维护；此路线不授予开工或创建任务权限。
 
 ## 仓库结构
 
@@ -134,7 +134,7 @@ pnpm architecture-check
 
 生成并审查真实 lock 后才启用 frozen install；当前结构测试不代表业务实现或生产就绪。未获授权不访问真实平台、不运行外部制品、不修改 #10 封存验收域。
 
-**工程接手顺序：** [产品路线](docs/PRODUCT-ROADMAP.md) → [J06 现行设计](docs/research/SOFTWARE-ARCHITECTURE.md#j06) → 相关 DD / 领域契约 → [J04/J05 工程与验收](docs/architecture/software/ENGINEERING.md) → [AGENTS](AGENTS.md)、[GOV](docs/DEVELOPMENT-GOVERNANCE.md) 与实际获准 [Issue](https://github.com/LordVenatagon/dsh-worknerve/issues)。不需要默认阅读所有历史讨论。
+**工程接手顺序：** [产品路线](docs/PRODUCT-ROADMAP.md) → [J06 现行设计](docs/architecture/software/README.md#j06) → 相关 DD / 领域契约 → [J04/J05 工程与验收](docs/architecture/software/ENGINEERING.md) → [AGENTS](AGENTS.md)、[GOV](docs/DEVELOPMENT-GOVERNANCE.md) 与实际获准 [Issue](https://github.com/LordVenatagon/dsh-worknerve/issues)。不需要默认阅读所有历史讨论。
 
 ChatGPT 与 Codex 分别承担设计/审计和获准工程/实证工作，用户确认重大决策及验收。优先免费开源、源码可审计的依赖，遵循可复现测试和独立预期；不得以文档或测试数量代替验收。
 

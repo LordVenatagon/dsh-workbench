@@ -13,7 +13,7 @@
 | 产品定位与长期目标 | [PRODUCT-VISION](PRODUCT-VISION.md) |
 | 产品版本、范围及工程演进 | [PRODUCT-ROADMAP](PRODUCT-ROADMAP.md) |
 | 总体架构基准 | [Architecture Baseline 1.0](../baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)；现行领域修订见下表 |
-| **正式软件详细设计** | [现行阅读版 / J06](research/SOFTWARE-ARCHITECTURE.md#j06)（总体架构、跨域行为、模块入口、技术决策、开放风险与 T-DoD）；[DD-01～12 直接阅读索引](research/SOFTWARE-ARCHITECTURE.md#领域与共享内核详细设计)；各卷各自为唯一正文。Review-ready，非工程授权。 |
+| **正式软件详细设计** | [现行阅读版 / J06](architecture/software/README.md#j06)（总体架构、跨域行为、模块入口、技术决策、开放风险与 T-DoD）；[DD-01～12 直接阅读索引](architecture/software/README.md#领域与共享内核详细设计)；各卷各自为唯一正文。Review-ready，非工程授权。 |
 | 决策、理论工作流、T-DoD、资产治理 | [DEVELOPMENT-GOVERNANCE](DEVELOPMENT-GOVERNANCE.md) |
 | 第一代发布门槛 | [FIRST-RELEASE-GATES](FIRST-RELEASE-GATES.md) |
 | 共享架构图（可维护原源） | [中文](architecture/README.md) / [English](architecture/README.en.md) |
@@ -38,7 +38,7 @@
 | 用途 | 入口 |
 | --- | --- |
 | Agent 协作、授权、交付 | [AGENTS.md](../AGENTS.md) |
-| 现行工程授权及准备 | [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues)、[J06](research/SOFTWARE-ARCHITECTURE.md#j06) / [J04/J05](architecture/software/ENGINEERING.md)；[CODEX-TASK-01](CODEX-TASK-01.md) 为 #4 已验收历史规格 |
+| 现行工程授权及准备 | [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues)、[J06](architecture/software/README.md#j06) / [J04/J05](architecture/software/ENGINEERING.md)；[CODEX-TASK-01](CODEX-TASK-01.md) 为 #4 已验收历史规格 |
 | 迁移及复用边界 | [TRANSITION](TRANSITION.md) |
 | 工程能力建设指导 | [AGENT-ENGINEERING](AGENT-ENGINEERING.md) |
 | 历史原始交接 | [ENGINEERING-HANDOFF](ENGINEERING-HANDOFF.md)、[archives](../archives/)、[历史完整性清单](engineering-transition-1.0.SHA256SUMS.txt) |
@@ -56,7 +56,7 @@
 | 资产 | 路径及用途 |
 | --- | --- |
 | 正式源码与测试 | [packages](../packages/)、[tests](../tests/)；pre-M1，当前有限结构 smoke，不是业务实现 |
-| 详细设计 | [architecture/software](architecture/software/)；软件唯一总体入口为 [J06](research/SOFTWARE-ARCHITECTURE.md#j06)，各卷维护具体接口与行为 |
+| 详细设计 | [architecture/software](architecture/software/)；软件唯一总体入口为 [J06](architecture/software/README.md#j06)，各卷维护具体接口与行为 |
 | 领域契约与共享图 | [adapter](adapter/)、[architecture](architecture/) 及第 2 节各专项 |
 | 历史验证 | [verification/legacy](../verification/legacy/)、[reference](../reference/)、[evidence](../evidence/)；不进入正式产品默认构建 |
 | 冻结基准与归档 | [baseline](../baseline/)、[archives](../archives/)、[reports](reports/)；保留原始字节、验收及复现边界 |

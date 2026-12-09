@@ -1,6 +1,6 @@
 # WorkNerve — 企业接入治理与知识演进（DD-08）
 
-[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/INTEGRATION-EVOLUTION.md)
+[统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/INTEGRATION-EVOLUTION.md)
 
 **现行阅读版 · 2026-12-09。** 本卷负责企业资产、精确制品审批和实例生命周期、反馈核实与知识修订、产品 Skill 的原生装配和模型能力记录。Integration 拥有批准与激活，Evolution 拥有核实/纠偏协调；安装不等于修复。T05 A01–09、T06 E01–04 已确认逻辑；软件细化与联合退出仍 Open。模型能力画像 V1 离线优先、仅记录、不参与决定，非主链前置。系统级 Adapter、任务执行属于后续同一大版本，不提前建设。
 

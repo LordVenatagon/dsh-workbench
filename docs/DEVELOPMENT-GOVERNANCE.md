@@ -23,7 +23,7 @@ UI 与交互设计、工程审计、技术研究为持续横向工作。建议�
 
 ## 3. 工程协同
 
-工程候选方向 E01 基础设施、E02 Atlas 工程化、E03 最小数据契约、E04 Adapter Runtime、E05 GitHub Adapter、E06 工程反馈。沿用 PRODUCT-ROADMAP 和 S0–S10/SIM03–SIM08，不另立竞争路线。当前实际实施授权以 AGENTS.md、获准 Issue 及用户确认唯一定义；CODEX-TASK-01 是已验收 #4 历史规格。正式软件设计及准备见 [J06](research/SOFTWARE-ARCHITECTURE.md#j06)，M0/M1 未授权。GitHub 项目作为首个候选真实自用验证场景，验证需求、任务、PR、事件与反馈闭环；真实 API 接入、凭据、写入和正式实现任务须另行授权。Atlas 原件保持只读；现行体验演进按 [产品路线的 Atlas 替代原则](PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09)，原 P2 覆盖与第一代门槛不降低，具体等价验收见 [FR](FIRST-RELEASE-GATES.md)。
+工程候选方向 E01 基础设施、E02 Atlas 工程化、E03 最小数据契约、E04 Adapter Runtime、E05 GitHub Adapter、E06 工程反馈。沿用 PRODUCT-ROADMAP 和 S0–S10/SIM03–SIM08，不另立竞争路线。当前实际实施授权以 AGENTS.md、获准 Issue 及用户确认唯一定义；CODEX-TASK-01 是已验收 #4 历史规格。正式软件设计及准备见 [J06](architecture/software/README.md#j06)，M0/M1 未授权。GitHub 项目作为首个候选真实自用验证场景，验证需求、任务、PR、事件与反馈闭环；真实 API 接入、凭据、写入和正式实现任务须另行授权。Atlas 原件保持只读；现行体验演进按 [产品路线的 Atlas 替代原则](PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09)，原 P2 覆盖与第一代门槛不降低，具体等价验收见 [FR](FIRST-RELEASE-GATES.md)。
 
 ## 4. 重要决策必须持久化
 
@@ -34,7 +34,7 @@ UI 与交互设计、工程审计、技术研究为持续横向工作。建议�
 - Accepted：用户确认且已写入仓库；成为正式依据，但不自动扩充工程任务。
 - Superseded：被新决策替代，保留历史并链接替代项及迁移说明。
 
-每次用户明确确认重要决策后，负责该工作的 Agent 应在当前交接中查阅最新仓库，更新现有权威规范、补充决策记录及必要的关联任务/索引；不等用户重复要求归档。未确认事项保持 Proposed，不得伪造批准。重要决策优先记录在现有相关文档；跨模块或具有独立演进历史的决策可新增 docs/decisions/ 下的 ADR/RFC，避免同一事实多处独立维护。记录 ID、日期、状态、背景、决定、理由、影响范围、约束、兼容/迁移、相关任务与证据、被替代关系（如适用）。无法写入 GitHub 时交付明确的待同步内容，并标记未固化；不得声称已写入。
+每次用户明确确认重要决策后，负责该工作的 Agent 应在当前交接中查阅最新仓库，更新现有权威规范、补充决策记录及必要的关联任务/索引；不等用户重复要求归档。未确认事项保持 Proposed，不得伪造批准。重要决策优先记录在现有相关文档；跨模块或具有独立演进历史的决策可新增 docs/adr/ 下的 ADR/RFC，避免同一事实多处独立维护。记录 ID、日期、状态、背景、决定、理由、影响范围、约束、兼容/迁移、相关任务与证据、被替代关系（如适用）。无法写入 GitHub 时交付明确的待同步内容，并标记未固化；不得声称已写入。
 
 理论→RFC→用户确认→Accepted 记录→独立工程任务→实现与测试→审计与反馈→必要时新 RFC。架构冲突标记 decision-required，保留既有约束，继续无关安全工作。同步前核对最新分支及提交，避免覆盖其他工作；不得未经授权自动合并、发布或访问真实企业系统。
 
@@ -123,7 +123,7 @@ UI 与交互设计、工程审计、技术研究为持续横向工作。建议�
 | T04 | Theory Complete（2026-12-07） | [CTX-06](BUSINESS-CONTEXT.md#ctx-06最终理论审查成果索引与工程交接final--theory-complete) |
 | T05 | A01–09 逻辑已确认；正式退出 Open | [T05-05](INTEGRATION-LIFECYCLE.md) |
 | T06 | E01–04 逻辑已确认；正式退出 Open | [T06 §5](INTELLIGENT-EVOLUTION.md) |
-| 软件联合设计 | J06 Review-ready；F1–F5 剩余确认和 TD02/03/06/07/08 Open | [现行软件详细设计](research/SOFTWARE-ARCHITECTURE.md#j06) |
+| 软件联合设计 | J06 Review-ready；F1–F5 剩余确认和 TD02/03/06/07/08 Open | [现行软件详细设计](architecture/software/README.md#j06) |
 
 各专项原退出证据、确认记录、限制及未决项以所有者为准；不重开 T02–04，不将后续软件候选自动视为已批准，也不由理论退出推定工程授权。任务状态以 GitHub Issue 为准。此前完整状态沿革见[固定历史版本](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/DEVELOPMENT-GOVERNANCE.md#85-当前落地)。
 

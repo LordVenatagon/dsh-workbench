@@ -1,6 +1,6 @@
 # WorkNerve — 总体结构、技术基线与跨域契约（SW-01–05 / DD-10）
 
-[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/STRUCTURE.md)
+[统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/STRUCTURE.md)
 
 **现行阅读版 · 2026-12-09。** 本卷负责总体软件结构、技术基线、包与域依赖以及跨域事务和消费契约。实施时以 §13 纵向领域模块化方案 B 为已确认方向，J02 为拓扑及内部机制收敛候选，J03 为跨域行为的联合收敛候选，§12 为现行技术选型。较早 SW01 为总体逻辑职责，不用于推翻 §13/J02。已确认 Node26 LTS 优先、node:sqlite、pnpm catalog 和 M1 轻量 Nx；Effect stable core 优先验证、窄 typed repository、独立可信进程优先验证仍按 F1/H/DP 处理。具体接口示意不冻结公共 ABI。
 

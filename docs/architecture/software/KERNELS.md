@@ -1,6 +1,6 @@
 # WorkNerve — 共享内核详细设计（DD-01–03）
 
-[统一软件设计 / J06](../../research/SOFTWARE-ARCHITECTURE.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/KERNELS.md)
+[统一软件设计 / J06](README.md#j06) · [项目导航](../../README.md) · [完整讨论与原始图表](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/architecture/software/KERNELS.md)
 
 **现行阅读版 · 2026-12-09。** 本卷负责 Data/Transaction、Authorization 和 Reactive 的详细设计，使用 J03 共享行为和 C08 原权威。Data 管事实、身份、证据、关系与正式 occurrence；Transaction 是同一可信提交机制，Authorization 管当前许可、fence 与 guard，Reactive 管持久变化和重算义务。各 owner 的业务状态不会因共库而转移。SQLite/node:sqlite 已确定方向；具体 DDL、codec、WAL、交付线性化和部署须经 DP/H。DD01 §6 是 §1–5 的细化；DD02/03 的审计细化与 J03 尚待联合确认。
 
