@@ -75,7 +75,7 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 
 ## 4. 已确认的工程约束
 
-接手先读 [统一文档导航](docs/README.md)、产品路线、治理、FR 与 [现行软件详细设计 / J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06)，再依获准任务阅读对应软件设计卷、领域 owner 与 J04/J05；仅在需要溯源、验证或复用时阅读历史讨论和冻结参考资产。`docs/CODEX-TASK-01.md` 只在复用 #4 时作为历史规格读取；不默认将全部历史研究装入上下文。源资产只读。`reference/` 是参考实现，不是生产模块。`archives/` 是历史归档，不要将旧版本混合导入。模拟测试只使用合成数据。
+接手先读 [统一文档导航](docs/README.md)、[产品路线](docs/PRODUCT-ROADMAP.md)、治理、FR 与 [现行软件详细设计 / J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06)，再依获准任务使用 [DD-01～12 直接阅读索引](docs/research/SOFTWARE-ARCHITECTURE.md#领域与共享内核详细设计) 阅读对应软件设计卷、领域 owner 与 [J04/J05](docs/architecture/software/ENGINEERING.md)；仅在需要溯源、验证或复用时阅读历史讨论和冻结参考资产。`docs/CODEX-TASK-01.md` 只在复用 #4 时作为历史规格读取；不默认将全部历史研究装入上下文。源资产只读。`reference/` 是参考实现，不是生产模块。`archives/` 是历史归档，不要将旧版本混合导入。模拟测试只使用合成数据。
 
 - 产品愿景与路线补充总体能力和阶段边界；Architecture Baseline 1.0 管未被正式替代的架构原则及第一代约束。Atlas 4.5.6 原件只读，作为产品意图、能力覆盖与体验对照基线；现行视觉/交互演进遵 [产品路线的 Atlas 替代原则](docs/PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09) 与 [FR/P2 映射](docs/FIRST-RELEASE-GATES.md)。不要求逐像素或固定实现复现，不允许能力缩减、体验退化、静默取消 P2；重大替代验收待用户确认。Chrome 119 专项已取消。不修改冻结 HTML、历史证据或 #10 固定验收域。
 - 当前优先 Connected Perception；S0–S10 原验收继续追踪，正式工程路线见 J06/J04。#4/#9 已验收，后续仅执行明确授权范围，不因长期路线自行扩大实施范围。需求、任务、会话、会话内子任务是观察维度，不是固定数据树。完整 L2–L4 UI 与授权业务操作尚待独立设计，不属于当前任务；宿主能力必须实证。中英文 README 同步维护。项目及模块名称遵循[产品愿景](docs/PRODUCT-VISION.md#产品定位)。
@@ -85,7 +85,7 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 - Adapter 和 Business Context 独立于 UI。Agent 显式绑定任意业务层级，授权最小上下文；Agent 完成不是需求完成。所有访问边界应 fail closed；撤权不能等待普通同步恢复。
 - 当前产品接入仅在模拟环境验证。不得尝试企业内网、扫描外部平台或虚构宿主 API。正式宿主与企业接入待本地验证。
 - 本仓库是持续演进的真实研发参考环境。在用户授权范围内按 [项目自举流程](docs/SELF-HOSTING.md) 使用 GitHub 原生工作项、关系及审查记录。GitHub 的字段通过标准协议映射，自举不引入特殊业务语义。记录渠道可见能力、实际授权和未知范围。真实研发记录、可复现合成验证和真实授权企业验收应分别保留证据。
-- 优先免费开源可审计依赖，兼顾 Windows、pnpm、内网 npm。优先评估 TypeScript/Node 生产切片，Python 保留为独立参考验证，不强制技术选型。依据实际仓库和依赖能力写 ADR。
+- 优先免费开源可审计依赖，兼顾 Windows、pnpm、内网 npm。现行方向为 TypeScript-first、Node26 LTS 首选、Node24 实证兼容备选、SQLite/node:sqlite、pnpm workspace + catalog 与 M1 轻量 Nx；Python 保留为独立参考验证。具体版本、Effect 等候选与依赖准入遵 [STRUCTURE §12](docs/architecture/software/STRUCTURE.md) 和 H1–5 实证，不从方向推导安装授权。依据实际仓库和依赖能力写 ADR。
 - 每次改动提交可复现测试、实际命令和结果、已知缺口；不得用测试数量冒充全面验收，不降低断言迁就实现。不自动发布、不推送、不修改真实系统，除非明确授权。若工作区已有代码，先审计并保留用户变更。
 
 **main 工程结构（pre-M1）**：用户明确要求正式目录进入主线，旧验证不决定正式工程。产品源码仅 `packages/`，正式新增测试 `tests/`；`verification/legacy/sim03-04/` 只作独立验证及复用参考，排除于根 workspace/typecheck/test，原精确 checkout `e8a00f1a1974cf487de151bd20bf9b2c45d79023`。根包使用 WorkNerve 私有名称，目标 Node26、pnpm12.27.0 和 catalog 中 TypeScript7.0.2 为安装核验候选，当前无已验证新 lock；旧锁与旧 CI 保存在固定历史版本及原分支。不得生成竞争 SDK、修改 #10 封存域、直接合并 #21 或用新测试替代其独立验收。此次主线目录/配置整理获用户方向授权，不是批准完整 M1、F1–F5、实际业务实现或发布。正式 M1 必须实测锁定安装、Nx/Syncpack、真实源码依赖门禁、合成业务路径及适用旧验证差分；旧工具链仅按需在历史 checkout 运行。

@@ -4,6 +4,8 @@
 
 ## 1. 全局规范
 
+**当前：pre-M1，详细设计 Review-ready。** 正式产品源码已落位但不等于完整 M1；F1–F5、适用 T-DoD 和真实环境验收以 J06/J04 为准。
+
 **新人及工程 Agent 阅读顺序：** 产品愿景/路线 → 现行软件详细设计 → 任务涉及的 DD 和原领域契约 → J04/J05 实施与验收 → AGENTS 与实际获准 Issue。没有必要读取全部研究、历史轮次或原模拟实现。
 
 | 需要了解 | 唯一主要入口 |
@@ -11,7 +13,7 @@
 | 产品定位与长期目标 | [PRODUCT-VISION](PRODUCT-VISION.md) |
 | 产品版本、范围及工程演进 | [PRODUCT-ROADMAP](PRODUCT-ROADMAP.md) |
 | 总体架构基准 | [Architecture Baseline 1.0](../baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md)；现行领域修订见下表 |
-| **正式软件详细设计** | [现行阅读版 / J06](research/SOFTWARE-ARCHITECTURE.md#j06)（总体架构、跨域行为、模块入口、技术决策、开放风险与 T-DoD）；[详细设计卷](architecture/software/) 各自为唯一正文。Review-ready，非工程授权。 |
+| **正式软件详细设计** | [现行阅读版 / J06](research/SOFTWARE-ARCHITECTURE.md#j06)（总体架构、跨域行为、模块入口、技术决策、开放风险与 T-DoD）；[DD-01～12 直接阅读索引](research/SOFTWARE-ARCHITECTURE.md#领域与共享内核详细设计)；各卷各自为唯一正文。Review-ready，非工程授权。 |
 | 决策、理论工作流、T-DoD、资产治理 | [DEVELOPMENT-GOVERNANCE](DEVELOPMENT-GOVERNANCE.md) |
 | 第一代发布门槛 | [FIRST-RELEASE-GATES](FIRST-RELEASE-GATES.md) |
 | 共享架构图（可维护原源） | [中文](architecture/README.md) / [English](architecture/README.en.md) |
@@ -36,7 +38,7 @@
 | 用途 | 入口 |
 | --- | --- |
 | Agent 协作、授权、交付 | [AGENTS.md](../AGENTS.md) |
-| 现行工程授权及准备 | [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues)、[J06 / J04](research/SOFTWARE-ARCHITECTURE.md#j06)；[CODEX-TASK-01](CODEX-TASK-01.md) 为 #4 已验收历史规格 |
+| 现行工程授权及准备 | [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues)、[J06](research/SOFTWARE-ARCHITECTURE.md#j06) / [J04/J05](architecture/software/ENGINEERING.md)；[CODEX-TASK-01](CODEX-TASK-01.md) 为 #4 已验收历史规格 |
 | 迁移及复用边界 | [TRANSITION](TRANSITION.md) |
 | 工程能力建设指导 | [AGENT-ENGINEERING](AGENT-ENGINEERING.md) |
 | 历史原始交接 | [ENGINEERING-HANDOFF](ENGINEERING-HANDOFF.md)、[archives](../archives/)、[历史完整性清单](engineering-transition-1.0.SHA256SUMS.txt) |

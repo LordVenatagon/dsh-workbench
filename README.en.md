@@ -2,236 +2,150 @@
 
 # DSH WorkNerve
 
-**Open, adaptive business awareness infrastructure for humans and agents.**
+**Open, adaptive business perception infrastructure for people and agents.**
 
 Connect. Understand. Perceive. Collaborate.
 
 [中文](README.md) | English
 
-**[Workbench Live Demo · Atlas 4.5.6 Full Motion](https://lordvenatagon.github.io/dsh-worknerve/)**
-
-Try the full-motion interactive demo based on the frozen Atlas 4.5.6 prototype. The demo enables sustained attention by default, regardless of the operating system's reduced-motion preference; the frozen original and production settings remain unchanged. Synthetic data only; no download, installation, or sign-in required. The production release is pending.
-
-Connect existing enterprise systems. Start with requirements, follow related tasks and agent sessions down to execution, and bring execution evidence back into the business view.
-
-[Why](#why-build-it) · [Example](#a-requirement-through-the-workbench) · [How it works](#how-it-works) · [Vision](#from-perception-to-collaboration) · [Quick start](#quick-start)
+[Vision](docs/PRODUCT-VISION.md) · [Current software design](docs/research/SOFTWARE-ARCHITECTURE.md#j06) · [Engineering plan](docs/architecture/software/ENGINEERING.md) · [Documentation](docs/README.md) · [Atlas prototype demo](https://lordvenatagon.github.io/dsh-worknerve/)
 
 </div>
 
-> **Status: target source layout on main (pre-M1).** The repository contains the Atlas 4.5.6 interaction prototype, Canonical Protocol 1.0.0-rc.2 candidate and runnable simulation references. The scenarios below describe intended capabilities, not released features. Real enterprise integrations, production runtime and DSH host integration remain unverified.
+> **Current stage: pre-engineering readiness (pre-M1).** The target source layout is on main and the unified software design is Review-ready. Full M1, joint F1–F5 decisions and applicable T-DoD closure remain open. No installable production release, verified real DSH integration or enterprise production integration exists. See [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06), [J04/J05](docs/architecture/software/ENGINEERING.md) and authorized issues for gates and progress.
 
-## Why build it
+## What WorkNerve is
 
-An enterprise software requirement may span requirements management, development, code review, builds, deployment, testing and acceptance. Each activity has its own system, yet developers need answers that cross those boundaries:
+Enterprise requirements, code, build and test systems already exist, but people and agents still spend time reconstructing context, checking progress and connecting execution evidence. WorkNerve connects these systems into a traceable, authorized, evolving business understanding. Workbench is its human-facing observation space; DSH is the native host prioritized for the first major generation, while the business core remains independent.
 
-- How are my requirements progressing? Has the schedule changed? What is blocked?
-- Which tasks remain open? Did the latest deployment to the test environment succeed?
-- Which requirement is my agent working on? What has it actually delivered, and what evidence is available?
+WorkNerve is not a replacement for Jira, GitLab, Jenkins or DSH, nor merely a dashboard. Source systems retain authority over official business facts and access. Agent completion is not automatically requirement completion.
 
-Enterprise systems manage their own authoritative facts. Developers repeatedly switch between tools, reconcile status and explain requirements, technical systems, tasks and company-specific processes to agents. An agent may produce code without knowing what that work means for business delivery.
-
-DSH WorkNerve connects existing enterprise systems so people and agents can observe, relate and understand fragmented business facts. Workbench is its business awareness workspace for people.
-
-| Today | Intended Workbench experience |
+| Intended scenario | Intended WorkNerve capability |
 | --- | --- |
-| Open requirement, code, deployment and test systems separately | See relevant facts and changes from the requirement view, and locate the original source when needed |
-| Manually track schedule, progress and blockers | Continuously observe meaningful changes and surface those relevant to the current work |
-| Re-explain business context in each agent session | Explicitly associate sessions with business objects and retrieve authorized facts and semantics |
-| Find sessions, commits and test evidence after agent execution | Relate activities and artifacts back to tasks and requirements without replacing formal acceptance |
-| Modify application code for every company's process | Reuse adapters and extend enterprise-specific semantics |
+| Schedule changes, failed deployment, blocked testing | Observe progress and relevant changes in context; preserve sources and unknowns |
+| An agent starts a task | Explicit business binding and authorized objectives, constraints, knowledge and evidence |
+| Different enterprise platforms, fields and processes | Reuse public adapters and enterprise knowledge extensions; verify mappings and refine them |
+| An agent produces code, tests or deliverables | Link evidence to sessions, tasks and requirements without replacing formal acceptance |
 
-## A requirement through the Workbench
+## Product roadmap
 
-Imagine developing a requirement to improve order-query performance. The requirement lives in an enterprise tracking system, code in GitLab, test deployments in Jenkins, and test results in a testing platform. People and several DSH agent sessions carry out the work.
+**First delivery priority: Connected Perception.** In one enterprise with multiple authorized platforms, prioritize the requirement observation workspace, trusted integration, personal perception, business context, native DSH agent binding and feedback governance. Validate in real authorized settings.
 
-![Atlas 4.5.6 requirement timeline prototype](baseline/DSH-Handoff-4.5.6/references/DSH-Atlas456-Baseline.png)
+**Later within the first major generation:** use feedback from the initial slice to design and build the complete task workspace, system-level adapters, dynamic tasks and workflows, agent collaboration and authorized actions. These are neither prerequisites for the initial slice nor completed features. Other hosts/agents and parallel multi-enterprise observation are deferred to second-generation evaluation.
 
-*Atlas 4.5.6 is the frozen requirement-view visual and interaction baseline. The screenshot uses synthetic data and does not necessarily correspond to each example below.*
+See the [product roadmap](docs/PRODUCT-ROADMAP.md) for scope and non-goals, and [FR/P2](docs/FIRST-RELEASE-GATES.md) and the roadmap's EP gates for release and pilot acceptance.
 
-| Synthetic example | Intended Workbench behavior |
+## Software architecture
+
+The current design uses **a trusted modular core with six domains and four shared kernels, one composition root, controlled extensions and native DSH integration**. Modular does not mean microservices. A separate trusted process is a preferred topology candidate requiring evidence. Models assist understanding and knowledge evolution, not individual routine acquisition, evaluation or delivery-eligibility decisions.
+
+| Structure | Core responsibility |
 | --- | --- |
-| A requirement deadline moves from Wednesday to Friday | Show known schedule changes without inventing an original plan when the source lacks it |
-| Development, database-script review and testing tasks relate to the requirement | Show relevant work through tasks, relationships and details; whether review is a formal phase depends on enterprise semantics |
-| A developer binds a DSH session to a database-query optimization task | The agent retrieves authorized goals, task scope, relevant rules and evidence instead of starting from scratch |
-| The agent produces code and test evidence | Associate activities and artifacts with sessions and tasks; navigate down to execution and up to delivery evidence |
-| Jenkins deploys to the test environment | Present a transient activity during the relevant development phase; success may trigger a notification, not an automatic business phase transition |
-| Testing passes and the requirement system confirms completion | Update observation using the authoritative sources; completed requirements leave the active view by default and remain queryable |
+| Adapter / Integration | Acquisition, mapping, artifacts and instances; execution output starts as untrusted candidates |
+| Context / Perception | Authorized queries, evidence and projections; personal observations, impact and changes |
+| Binding / Evolution | Native session binding and actual attribution; verified feedback, knowledge correction and validation |
+| Data / Transaction | Facts, identity, relations, evidence and atomic commits |
+| Authorization / Reactive | Trusted authorization, revocation and delivery boundaries; durable invalidation and recomputation |
+| Presentation / DSH integration | Observation, interaction and host integration; no second fact or access authority |
 
-### A shared workspace for people and agents
+The authoritative runtime diagram, dependency DAG, transaction sequences, interfaces and recovery design live in [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06) and the [DD-01–12 direct reading index](docs/research/SOFTWARE-ARCHITECTURE.md#领域与共享内核详细设计).
 
-```mermaid
-flowchart TB
-    R[Requirement: progress, schedule, risk] --> T[Task: responsibility, dependencies, blockers]
-    T --> S[DSH session: goals, activity, artifacts]
-    S --> U[Session subtasks: execution, verification, failures]
-    U -. Execution evidence .-> S
-    S -. Artifacts and activity .-> T
-    T -. Related facts .-> R
-    F[Authoritative enterprise facts] --> R
-    F --> T
-```
+[Logical architecture and data flow](docs/architecture/README.en.md) · [Adapter planes](docs/architecture/en/04-adapter-planes.svg) · [Business semantics](docs/BUSINESS-SEMANTICS.md) · [Domain contracts](docs/README.md#2-理论专项)
 
-This is not a rigid four-level data tree: tasks and sessions can have many-to-many relationships, and sessions can bind directly to requirements or other meaningful business objects. Requirements are the highest business observation level for the current major generation; no management tier above them is introduced in generation one. Complete dedicated task, session and subtask UIs are later workspace capabilities. Only the Atlas requirement view has a frozen design today.
+### Technology baseline
 
-## What it is — and what it is not
+TypeScript-first, Node 26 LTS target direction (Node 24 only as a proven compatibility fallback), SQLite / node:sqlite, pnpm workspace + catalog, and lightweight Nx planned for M1. Effect stable-core internal orchestration, separate-process topology, React and the rendering choices remain subject to current candidate decisions and H1–5 evidence. Directions are not claims of installed or verified dependencies.
 
-DSH WorkNerve provides business awareness and collaboration infrastructure for existing enterprise systems, people and DSH agents. Its Workbench gives people a shared workspace.
+See [STRUCTURE §12](docs/architecture/software/STRUCTURE.md) and [J04](docs/architecture/software/ENGINEERING.md) for versions, decision status and fallback conditions.
 
-| System | Relationship to DSH WorkNerve |
-| --- | --- |
-| Jira, ZenTao, custom requirement systems | Sources of existing business management and authoritative status; no migration or replacement required |
-| GitLab, GitHub, Jenkins, testing systems | Sources of distinct code, build, deployment and test facts; individual success does not imply requirement completion |
-| DSH agents and sessions | Sources of execution and activity, and consumers of business context |
-| DSH WorkNerve | Connects and interprets these facts for observation, context and future authorized collaboration |
+## Workbench · Atlas
 
-It is neither another requirement tracker to maintain in parallel nor a dashboard that simply copies API fields. It does not replace DSH execution or grant enterprise access. Generation one prioritizes trustworthy perception; authorized actions can be added later under explicit permission, approval and audit.
+[Explore the historical Atlas 4.5.6 full-motion prototype](https://lordvenatagon.github.io/dsh-worknerve/)
 
-## How it works
+![Atlas 4.5.6 interaction prototype with synthetic data](baseline/DSH-Handoff-4.5.6/references/DSH-Atlas456-Baseline.png)
 
-### 1. Connect systems with shared business semantics
+Atlas explores the intended business observation experience; it is not a final product screenshot. The demo uses synthetic data and enables sustained attention by default. The production product may redesign visuals, layouts, gestures, motion and rendering, while retaining the map-like observation space, time dimension, business levels, in-place change perception and spatial continuity. No reduction in capability or experience is allowed.
 
-“Testing complete” may mean a tester submitted results, acceptance passed, or an individual test task ended. Matching field names or status colors cannot establish semantic equivalence.
-
-An extensible Canonical Protocol describes stable identities, entities, relationships, facts, time, events and evidence while retaining original semantics, provenance, authority and unknown states. Core, domain and enterprise extensions evolve separately; platforms need not expose identical fields or workflows.
-
-### 2. Adaptive Adapter: understand the enterprise, not just its API
-
-Common adapters reuse platform connectors and default semantics; enterprise extensions handle actual company fields, statuses, workflows, relationships and constraints. For a designated, authorized unknown platform, a Builder Skill reviews documentation, APIs and samples to generate runnable adaptation candidates, subject to independent testing and human verification.
-
-![Adaptive Adapter four planes](docs/architecture/en/04-adapter-planes.svg)
-
-Cognition interprets and generates candidates; knowledge retains versioned rules and evidence; execution synchronizes deterministically; control manages packages, instances and lifecycle. A model need not participate in every synchronization, and cannot approve its own business interpretations.
-
-For example, a company introduces a database-script review workflow. An adapter can discover its semantics and deliver verified mappings and semantic descriptors. It enters the main requirement timeline only when the source confirms it is a formal phase; otherwise it appears as related activity or detail. An authorized agent can also retrieve the review rules, results and business implications. New capabilities should reuse controlled UI projections where possible; adapters cannot inject arbitrary UI code. Concrete semantic contract implementation remains to be validated.
-
-![Adaptive adapter evolution loop](docs/architecture/en/09-adapter-evolution.svg)
-
-When runtime or human feedback reveals an issue, an Evolution Skill proposes a correction. Independent regression tests, human verification and versioned release precede use. Partial-capability adapters can be introduced progressively. Enterprise adaptation projects are maintained, distributed, upgraded and rolled back independently. Members can reuse approved packages, while each authenticates individually and accesses only authorized data.
-
-### 3. One trusted business foundation, multiple consumers
-
-![End-to-end business data flow](docs/architecture/en/02-data-flow.svg)
-
-| Core module | Purpose |
-| --- | --- |
-| Adaptive Adapter / Runtime | Continually translate heterogeneous platform data and semantics into verifiable canonical facts |
-| Canonical Protocol / Store | Unify identity, relationships, facts, events and evidence; reconcile conflicts using authority rules |
-| Business Context | UI-independent, authorized queries, relationships, location, subscriptions, evidence and context |
-| Perception Engine | Derive meaningful changes from trusted facts for timelines and business views |
-| Agent Activity Bridge | Associate sessions, activities and artifacts using actual host capabilities; expose capability gaps |
-| Workbench | Provide a requirement observation entry point, progressively extending to tasks, sessions and execution details |
-
-Enterprise platforms connect through adapters; DSH host activities and local auxiliary records are independent sources. UI and agents consume the same facts and applicable semantics through different projections. Agent context consumption is intended to work independently of whether the UI is open (actual host capability remains unverified). Source systems retain their business access controls and factual authority. DSH WorkNerve enforces source permissions at its cache, query, relationship and context boundaries to prevent leakage and reuse of revoked data.
-
-### 4. Explore the architecture
-
-The diagrams describe intended responsibilities, not implementation status or deployment topology. All 11 existing architecture diagrams remain available:
-
-| Topic | Diagrams |
-| --- | --- |
-| Overall responsibilities and workspace | [Seven logical layers](docs/architecture/en/01-logical-layers.svg) · [Business loop](docs/architecture/en/03-workspace-loop.svg) |
-| Adapter installation and operation | [Packages and instances](docs/architecture/en/05-adapter-instances.svg) · [Enterprise onboarding and team usage](docs/architecture/en/08-enterprise-onboarding.svg) |
-| Fact organization and consumption | [Canonical Data](docs/architecture/en/06-canonical-data.svg) · [Business Context](docs/architecture/en/07-business-context.svg) · [Cross-platform relationships](docs/architecture/en/10-cross-platform-relations.svg) |
-| Engineering progression | [Engineering and release path](docs/architecture/en/11-engineering-roadmap.svg) |
-
-[Documentation and theory asset map (Chinese)](docs/README.md) · [All diagrams and editable sources](docs/architecture/README.en.md) · [Product vision](docs/PRODUCT-VISION.md) · [Business semantics](docs/BUSINESS-SEMANTICS.md) · [Adapter architecture](docs/ADAPTER-ARCHITECTURE.md) · [Context contract](docs/BUSINESS-CONTEXT.md) · [Integration lifecycle](docs/INTEGRATION-LIFECYCLE.md). Technical specifications are currently in Chinese.
-
-## From perception to collaboration
-
-The long-term vision is for enterprises to continue working in their existing systems while people and agents share an understanding of business goals, locate work, perceive changes, carry out authorized tasks and trace results. Execution evidence flows back, but authoritative sources retain responsibility for formal business outcomes.
-
-| Product direction (not fixed release commitments) | User value |
-| --- | --- |
-| **Connected Perception (generation one)** | Continuous trusted business facts, requirement changes, basic task perception and agent association |
-| Connected Workspace | Complete observation and two-way navigation across requirements, tasks, sessions and subtasks |
-| Intelligent Perception | More proactive understanding of relevance, risk, dependencies and changes |
-| Connected Action | Connect collaborative execution and outcome verification under authorization, approval and audit |
-| Collaborative Workbench | Team observation, knowledge sharing, multi-agent collaboration and an enterprise capability ecosystem |
-
-Generation one prioritizes adaptive adapters, trusted data, business context, requirement UI engineering and basic agent integration, with validation in at least one real authorized enterprise environment. Complete L2–L4 UIs, enterprise writes, automatic agent scheduling, proactive discovery of unspecified platforms and management tiers above requirements are not current first-generation release gates. Later capabilities require separate design and approval.
+[Current experience replacement principles](docs/PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09) · [DD-09](docs/architecture/software/WORKBENCH.md#dd-09) · [Original P2 acceptance](docs/FIRST-RELEASE-GATES.md). The frozen original remains read-only.
 
 ## Current progress
 
-**Pre-M1 on main.** The actual [product source tree](packages/) contains the target four private packages, six domains and four kernels; only a limited structure probe exists. No production release or real DSH/enterprise integration is claimed. Atlas 4.5.6, Canonical rc.2, SIM03/04 and the original independent oracles are preserved as evidence, not the new product foundation. New lockfile, target environment, full M1 and F1–F5/TD closure remain open. Historical validation counts and evidence are at [the fixed record](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/README.en.md#current-progress).
+| Item | Status |
+| --- | --- |
+| Product direction and major software structure | Direction accepted; detailed design Review-ready |
+| DD-01–12 | Current volumes and direct index available; F1–F5 and applicable T-DoD remain open |
+| Product source layout | Present on main: four private workspace packages, six domains, four kernels |
+| M1 | Incomplete; limited structure probes are not the full executable skeleton |
+| Dependencies, build and CI | Target versions, new lockfile, Nx/Syncpack, full build and dependency enforcement await verification |
+| Real DSH, platform SDK / executor, enterprise integration | Unverified; original authorization and acceptance gates apply |
+| Release | Unreleased; #10 remains an independent acceptance track |
 
-**Start here:** [Product vision](docs/PRODUCT-VISION.md) · [Roadmap](docs/PRODUCT-ROADMAP.md) · [Current software design](docs/research/SOFTWARE-ARCHITECTURE.md#j06) · [Implementation and acceptance](docs/architecture/software/ENGINEERING.md) · [Documentation map](docs/README.md). Real task authorization is in Issues and GOV/AGENTS; theory status is not implementation authorization.
+Engineering sequence: M0 baseline protection and environment preparation → M1 executable common skeleton → M2 first synthetic vertical business slice → M3 parallel domain implementation and integration → M4 joint acceptance and real pilot. [J04/J05](docs/architecture/software/ENGINEERING.md) and [J06](docs/research/SOFTWARE-ARCHITECTURE.md#j06) own detailed milestones, dependencies and risks; the roadmap does not authorize tasks or implementation.
 
-## Market and product research
+## Repository layout
 
-The [market and product research area](docs/research/market/README.md) tracks user pain points, competitors, industry developments, market potential, and validation evidence. Initial report: [MR-001 — Market landscape and potential (2026-12-06, Chinese)](docs/research/market/2026-12-06-market-landscape.md). Research findings are separate from approved product direction, architecture decisions, and engineering authorization.
+Actual directories on main, not a speculative layout.
 
-## Quick start
+```text
+packages/
+  contracts/          Shared contracts; developer probe type today
+  worknerve/src/      Trusted business core
+    kernels/          data, transaction, authorization, reactive
+    domains/          adapter, context, perception, binding,
+                      integration, evolution
+    capabilities/     Controlled capability entry
+    composition/      Unified composition
+    runtime/          Runtime lifecycle
+    infrastructure/   Infrastructure boundary
+  presentation/       Presentation
+  dsh-plugin/src/     DSH integration
+    backend/
+    client/
+  adapter-sdk/        Gated boundary, not active
+  adapter-executor/   Gated boundary, not active
+  public-adapters/    Gated boundary, not active
+tests/                New structure and assembly tests
+docs/                 Current design, domain contracts and governance
+verification/legacy/ Historical verification and independent oracles
+reference/            Candidate protocol and reference verification
+baseline/             Frozen baselines and prototype
+archives/  evidence/  Archives and historical evidence
+```
 
-Open the [Atlas 4.5.6 Full-Motion Demo](https://lordvenatagon.github.io/dsh-worknerve/) to use the Workbench interaction prototype. To inspect the design assets or run the reference implementations, clone the repository:
+[Product source](packages/) · [Tests](tests/) · [Root toolchain](package.json) · [Workspace](pnpm-workspace.yaml) · [Asset maintenance](docs/README.md#5-仓库资产与证据维护)
+
+## Development and contributing
+
+Clone the repository:
 
 ```sh
 git clone https://github.com/LordVenatagon/dsh-worknerve.git
 cd dsh-worknerve
 ```
 
-**View the frozen design asset:** Open the standalone [Atlas HTML prototype](baseline/DSH-Handoff-4.5.6/baseline/DSH-Workbench-Scope-Atlas-4.5.6.html) in a browser. No enterprise credentials are needed. Do not modify the frozen original; GitHub file preview is not equivalent to running HTML.
-
-**Current main / pre-M1:** [packages/](packages/) is the actual product source tree; four private workspace packages, six domains, four kernels and separate DSH backend/client entries are physically present. The developer probe does not implement product behavior. SDK, executor and platform activation retain their original gates. The new root is independent of SIM03/04; its provisional toolchain is Node 26 LTS, pnpm 12.27.0 and TypeScript 7.0.2 (see [J04](docs/architecture/software/ENGINEERING.md)). No verified new lockfile yet; the obsolete lock and SIM03 workflow remain available at the [historical checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023). The following first installation commands are for the next authorized M1 toolchain verification, not an already verified frozen install:
+There is no verified new lockfile or formal installation package. The following commands are for the first authorized M1 toolchain verification, not a verified installation workflow. Target configuration: Node ^26.0.0, pnpm 12.27.0, TypeScript 7.0.2.
 
 ```sh
 pnpm install --no-frozen-lockfile --ignore-scripts
 pnpm typecheck
 pnpm test
+pnpm architecture-check
 ```
 
-Review and commit the actual generated lock before enabling frozen installation or formal CI. Node 24 is only a compatibility fallback if proven necessary. No product build, Nx/Syncpack, real DSH, enterprise access or full M1 acceptance is claimed.
+Enable frozen installation only after generating and reviewing the actual lockfile. Current structure tests do not establish business implementation or production readiness. Do not access real platforms, execute external artifacts or change the sealed #10 acceptance domain without authorization.
 
-**Historical SIM03/04:** [archived source and oracle](verification/legacy/sim03-04/README.md); reproduce the exact original environment using the [fixed checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023), not the new root package.
+**Engineering reading order:** [Product roadmap](docs/PRODUCT-ROADMAP.md) → [J06 current design](docs/research/SOFTWARE-ARCHITECTURE.md#j06) → relevant DD/domain contracts → [J04/J05 engineering and acceptance](docs/architecture/software/ENGINEERING.md) → [AGENTS](AGENTS.md), [GOV](docs/DEVELOPMENT-GOVERNANCE.md) and actual authorized [issues](https://github.com/LordVenatagon/dsh-worknerve/issues). Reading all historical discussions is not required.
 
-**Run reference regressions:** Verified environment: Node.js 22.16.0, Python 3.13.5, jsonschema 4.26.0. Use an existing Python environment or install jsonschema from an organization-approved mirror. From the repository root:
+ChatGPT and Codex cover design/audit and authorized engineering/evidence respectively, with the user approving major decisions and acceptance. Prefer free, open-source, source-auditable dependencies, reproducible tests and independent expectations. Documents or test counts do not substitute for acceptance.
 
-```sh
-cd reference/P2.1
-node --test tests/*.test.mjs
-cd ../..
-cd reference/S1-RC02-05
-python -m unittest discover -s tests -v
-cd ../..
-cd reference/S2-SIM02
-python -m unittest discover -s tests -v
-cd ../..
-```
+## Historical assets and research
 
-**Run the business simulation:** Copy `reference/S2-SIM02` to a temporary directory and run `python run_trace.py` inside the copy to generate 12 business checkpoints and a final canonical snapshot (the corresponding output files will be updated). See [oracle.json](reference/S2-SIM02/fixtures/oracle.json) for independent expectations. Browser data extraction additionally requires Playwright, Chromium and local path configuration.
+Atlas, SIM03/04, reference implementations and original oracles retain independent value but do not determine the formal product structure or prove the new architecture. Canonical Protocol 1.0.0-rc.2 remains the sole current candidate protocol, not formally frozen; do not create a competing schema.
 
-### Three verification environments
+[Candidate protocol](reference/S1-RC02-05/) · [Historical SIM03/04](verification/legacy/sim03-04/README.md) · [Pinned reproduction checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023) · [Prior full introduction and reference regression instructions](https://github.com/LordVenatagon/dsh-worknerve/blob/1a7702656b3b3419ecaa377347fb95896bd50783/README.en.md) · [Market and technology research](docs/research/market/README.md)
 
-| Environment | Verification focus |
-| --- | --- |
-| SIM-01–SIM-08 | Controlled, reproducible synthetic business scenarios, faults and permission boundaries |
-| GitHub self-hosting | DSH WorkNerve is its own Living Reference Environment, tracking real changes in requirements, tasks, PRs, CI, independent review and human acceptance |
-| Authorized enterprise environments | Heterogeneous platforms, enterprise permissions and authoritative business semantics for real integration acceptance |
+## Security and licensing
 
-Each environment provides distinct evidence. GitHub supplies the development facts for this repository, while the project protocol defines the Canonical Business Model across business environments. Stable identities, relationships, unknown values and evidence follow that protocol. The adapter is independent of the UI and enables perception incrementally based on verified channel capabilities and grants. Future authorized operations require separate verification. Atlas 4.5.6 remains the visual and interaction baseline. See [project self-hosting](docs/SELF-HOSTING.md) for collaboration and Project setup.
+The repository has not selected an open-source license; no formal open-source release is claimed. Do not commit enterprise private data, internal endpoints, credentials, enterprise-specific skills or private adaptation artifacts. Enterprise adaptation projects are independently maintained and individual access remains independent. Real enterprise access, writes, external data transfer and publication require separate authorization.
 
-## Development and contributing
-
-| Directory | Contents |
-| --- | --- |
-| [baseline/](baseline/) | Architecture baseline, frozen Atlas and frontend guidelines |
-| [reference/P2.1/](reference/P2.1/) | Domain logic, prototype comparison and R01 candidate |
-| [reference/S1-RC02-05/](reference/S1-RC02-05/) | Protocol candidate, field dictionary, migration and conformance |
-| [reference/S2-SIM02/](reference/S2-SIM02/) | Dynamic simulation, SDK/Runtime and SQLite reference |
-| [packages/](packages/) | Concrete target source layout (pre-M1, not production-ready) |
-| [tests/](tests/) | New structure and assembly tests |
-| [verification/legacy/sim03-04/](verification/legacy/sim03-04/) | Relocated accepted historical slices and independent expectations |
-| [scripts/](scripts/) · [.github/](.github/) | Development bootstrap, Pages and existing automation |
-| [docs/](docs/) | Single documentation map, software designs, domain contracts and acceptance |
-| [evidence/](evidence/) · [archives/](archives/) | Historical evidence and original handoff packages; not current code |
-
-Reference implementations are verification assets, not production modules. The target monorepo layout is physically present on main; production dependencies, interfaces and implementation remain subject to the M1/J06 gates. ChatGPT handles product, theory, specifications, tasks and independent audits; Codex handles authorized engineering, tests and feedback; the user approves major decisions and acceptance. GitHub is the shared source of truth; see [development governance](docs/DEVELOPMENT-GOVERNANCE.md).
-
-Before development, read [AGENTS.md](AGENTS.md), [Architecture Baseline 1.0](baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md), [frontend design language](baseline/DSH-Handoff-4.5.6/01-Frontend-Design-Language.md), [frontend handoff](baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md), [engineering transition](docs/TRANSITION.md), [initial Codex task](docs/CODEX-TASK-01.md), [original handoff](docs/ENGINEERING-HANDOFF.md) and [Agent Engineering Guide](docs/AGENT-ENGINEERING.md). Prefer free, open-source, auditable dependencies compatible with Windows and enterprise npm. Iterate through small changes, reproducible tests and human review. Reuse native model and host capabilities; extend a minimal engineering harness only for demonstrated value rather than duplicating generic reasoning or orchestration.
-
-### Security and licensing
-
-The repository has no open-source license. It contains synthetic test data, common engineering assets and authorized records of this project's real development. Do not commit real enterprise data, internal endpoints, credentials, enterprise-specific skills or private adaptation assets. Enterprise adaptation projects are maintained separately and individual access remains independent. Public release, real enterprise access, enterprise writes and external data transfer require explicit authorization.
-
----
-
-[Asset and integrity guidance](docs/README.md#5-仓库资产与证据维护) · [Historical partial checksums (fixed version)](https://github.com/LordVenatagon/dsh-worknerve/blob/69a699ee4058cad4dc7f06c4e9936e6ea65de06c/SHA256SUMS.txt) · [Initial handoff checksums (fixed version)](https://github.com/LordVenatagon/dsh-worknerve/blob/4791e4b9f9fb41379c9c772144ef841d9395079c/docs/engineering-transition-1.0.SHA256SUMS.txt)
+[Development governance](docs/DEVELOPMENT-GOVERNANCE.md) · [Project self-hosting](docs/SELF-HOSTING.md) · [Historical asset integrity](docs/README.md#5-仓库资产与证据维护)
