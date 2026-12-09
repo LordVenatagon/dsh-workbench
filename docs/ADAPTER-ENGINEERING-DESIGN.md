@@ -1,6 +1,6 @@
 # T02 — 智能 Adapter 工程设计与成果入口
 
-状态：**Theory Complete（2026-12-06）**。用户确认 C01–08、图表归档及正式退出。以 [最终 T-DoD §9](adapter/T02-HANDOFF-REVIEW.md#9-正式理论退出记录final--theory-complete) 为退出记录；[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/193eb85219436936235ffad033c5be3d4c0ea4d8/docs/adapter/T02-HANDOFF-REVIEW.md) 包含全部设计资产 blob SHA、TD01–08 证据及限制。理论通过不代表工程通过；#4 原授权继续，#9–14 proposed。
+状态：**Theory Complete（2026-12-06）**。用户确认 C01–08、图表归档及正式退出。以 [最终 T-DoD §9](adapter/T02-HANDOFF-REVIEW.md#9-正式理论退出记录final--theory-complete) 为退出记录；[固定版本](https://github.com/LordVenatagon/dsh-worknerve/blob/193eb85219436936235ffad033c5be3d4c0ea4d8/docs/adapter/T02-HANDOFF-REVIEW.md) 包含全部设计资产 blob SHA、TD01–08 证据及限制。理论通过不代表工程通过；现行工程状态以 Issue 为准，#4/#9 已验收，#10 保留原独立验收，#11–14 Deferred。
 
 ## 1. 阅读入口与权威关系
 
@@ -39,7 +39,7 @@ ED03A/ED05A 为原文件内修订，不另建重复模块。共享消费与生�
 
 ## 4. 工程入口
 
-[WB-REQ-003 #8](https://github.com/LordVenatagon/dsh-worknerve/issues/8) 为需求总入口；现有 #9–14 任务及依赖见 [验收矩阵](adapter/T02-ACCEPTANCE-MATRIX.md) §1 和对应 Issue。当前已授权 [#4 SIM03 / CODEX-TASK-01](CODEX-TASK-01.md)，优先审计复用实际 SDK、codec 与 [SIM02 参考](../reference/S2-SIM02/README.md)，不重写既有基础。后续按依赖与独立实施授权逐项 Ready，理论退出不激活任务。
+[WB-REQ-003 #8](https://github.com/LordVenatagon/dsh-worknerve/issues/8) 为需求总入口；现有 #9–14 任务及依赖见 [验收矩阵](adapter/T02-ACCEPTANCE-MATRIX.md) §1 和对应 Issue。已验收 [#4 SIM03 / CODEX-TASK-01](CODEX-TASK-01.md) 与 #9 是复用和回归依据；#10 维持独立验收、#11–14 暂缓。优先审计复用实际 SDK、codec 与 [SIM02 参考](../reference/S2-SIM02/README.md)，不重写既有基础。后续按依赖与独立实施授权逐项 Ready，理论退出不激活任务。
 
 ## 5. 历史记录及维护规则
 
