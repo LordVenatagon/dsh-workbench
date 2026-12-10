@@ -141,3 +141,50 @@ Seed records: [#1](https://github.com/LordVenatagon/dsh-worknerve/issues/1), [#2
 - Verify with synthetic changes on an isolated protected base, recording actual head/base, reviewer eligibility and check URLs. Report outcomes that require unavailable identities as Not Run; administrator success is not a non-admin permission test. Stage and acceptance decisions stay separate; M2 is not opened by this change.
 
 Sources: [GitHub rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets), [Kubernetes OWNERS](https://www.kubernetes.dev/docs/guide/owners/) for review ownership, [Prow Tide](https://docs.prow.k8s.io/docs/components/core/tide/) for current-base integration. [Rust Bors](https://rustc-dev-guide.rust-lang.org/tests/ci.html) separates approval from exact integration CI; [Linux patch routing](https://www.kernel.org/doc/html/latest/process/submitting-patches.html) routes only relevant changes to maintainers; [uv contributing](https://docs.astral.sh/uv/reference/contributing/) keeps ordinary contributions lightweight. Reuse role separation and serial verification, not a bot fleet.
+
+## 8. Engineering Control / 工程状态与独立验收
+
+### 8.1 权威入口与可核对的计算
+
+- 入口：[Engineering control snapshot](https://github.com/LordVenatagon/dsh-worknerve/actions/workflows/engineering-control.yml)。读默认分支最近成功运行的 `engineering-snapshot` artifact 内的 `engineering-snapshot.json`。按 `authorityCommit` 读取同一版本的 [能力基线](architecture/engineering-control.json)，按快照链接抽查 Issue、PR、独立验收记录与对应 Windows CI。能力基线是验收口径，不是 GitHub 项目看板的工单数量。Projects 现有 Modules / Execution / Acceptance 只做观察，不生成另一份数字。
+- 初始口径由 Issue [#37](https://github.com/LordVenatagon/dsh-worknerve/issues/37) 的 F01 骨架验收清单约束，当前只锚定 M0/M1 的这一项能力。M2–M4 没有可核验能力分母时显示 Unknown，不编百分比，不把仓库总体宣布为 0%。原 [#38](https://github.com/LordVenatagon/dsh-worknerve/pull/38) 合并和 [Pilot 02](https://github.com/LordVenatagon/dsh-worknerve/pull/39#issuecomment-7587952352) 复验记录是原始事实，不等于 #37 正式验收或本体系试运行通过。
+- 任务、交付、能力验收分开统计。只有基线中的能力有现行的获准验收事件，并核对独立复验证据、维护者决策、产品交付合并 SHA 已被 main 包含、对应 Windows CI 成功且必要依赖仍有效，才计入已验收。Issue 关闭、合并、CI 绿灯、任务拆分、GitHub Project 字段或执行者自报均不改变分母和正式进度。按稳定能力 ID 及唯一事件 ID 去重；同 ID 不同内容应拒绝。基线增减用新版本表达；不同版本不得直接比较百分点。
+- 执行者完成交付后按既有 Issue/PR 报告，不手工填进度。经正式验收，才在现有基线文件追加具时间和证据的事件：`accepted` 包含 `id, capability, at, issue, pr, head, delivery, decisionComment, verificationComment`；独立 Issue 评论含 `Engineering verification: PASS <head>`、`Implementation session: <ref>`、`Independent verification session: <ref>`（必须不同），维护者明确决策评论含 `Engineering decision: accepted <capability> @ <delivery>`。确实回退、撤销或交付已不再有效时，按原证据追加 `revoked` 事件（`id, capability, at, issue, decisionComment`）及维护者评论 `Engineering decision: revoked <capability>`；不改旧数据或现场数字，不要求为简单进度变化另建 Issue。语义回退不能只靠 Git 祖先检测，应记录撤销；缺凭据或读取失败则不把失效或未知状态算成已验收。
+- 快照由 GitHub Actions 的主线 push、Issue 事件、定时或人工触发自动生成，使用只读 GitHub 权限，不依赖 Dot、Agent 心跳或外部数据库。请求 PR 只跑计算测试，不发布权威快照。发布保留每次运行自己的快照（90 天），不用不断提交进度文件；更早的可追溯证据来自 Git 版本化能力事件、原 Issue/PR 和仍可用的 CI 记录。过期的历史快照不冒称可重建到任意时刻。真实趋势用两个以上的独立有效快照按同一分母核算，展示净增、撤销和实际耗时，样本不足不外推。
+- 必须读 `generatedAt`、`authorityCommit`、`baselineId` 和 `dataHealth`。若缺产物、读取失败、部分来源缺失、存在较新的失败运行或主线已变化，必须分别报告，不显示为「正常无进展」。超过 14 小时的快照视为过期。只有证据新鲜、同基线且语义结果相同，才报告「无有效增量」。`criticalPath` 仅为已登记的最长未完成依赖链，不是工时估算。未登记范围、没有证据或受阻部分应明确标注，不能从 `ready` 推断开工授权。
+
+独立读取命令（也可在 Actions 页面打开该运行并下载同名 artifact）：
+
+```sh
+gh run list --repo LordVenatagon/dsh-worknerve --workflow engineering-control.yml --branch main --limit 10
+gh run download <run-id> --repo LordVenatagon/dsh-worknerve --name engineering-snapshot --dir ./engineering-readback
+```
+
+### 8.2 独立验收、真实试运行和交接
+
+Implemented 只表示机制实现并可运行；Verified 要求独立人员或全新 ChatGPT 会话按外部证据验证；Operational 还须通过真实持续运行，由非建设者核验并经维护者确认。禁止用测试数据、人工改快照、主观自评、历史 Pilot 完成记录或一次 CI 通过顶替真实运行。
+
+| ID | 验收对象与可判定标准 |
+| --- | --- |
+| V01 | 从固定 commit 的快照复查真实 Issue、PR、Milestone、能力范围及状态；无证据的成果不计入。 |
+| V02 | 后续真实任务交付后只按正常流程上报；独立观察者在 Actions 实际产物中看到自动状态变化，不手动修快照。 |
+| V03 | 隔离范围提供失败或缺少独立证据的候选；确认不增加正式已验收数，且错误可见。 |
+| V04 | 新增或拆分真实任务的记录不改变能力分母或已验收数；若基线本身获准变更，须显示版本变化。 |
+| V05 | 重放相同事件只计一次；内容不同但 ID 相同的事件明确报错。 |
+| V06 | 至少一次真实能力正式验收；独立验收者对账原决策、独立复验、合并 SHA 与 CI，模块和阶段才计入。 |
+| V07 | 修改隔离依赖或撤销前置证据，未完成路径和阶段就绪随之变化；没有工期证据不显示预计日期。 |
+| V08 | 用隔离撤销事件使已验收成果退出正式进度，旧证据和历史保留。 |
+| V09 | 对照两个实际运行产物与原始事件还原有效增量、变动原因、基线版本和时间；过期记录明确不可完整读取。 |
+| V10 | 全新独立 ChatGPT 会话仅拿仓库地址和本节，能在无上下文情况下复查并覆盖下方十个问题；答不出来如实标记。 |
+| V11 | 在独立 ChatGPT Scheduled Task 中两次真实读取 Actions 产物并抽查 GitHub 原证据，记录各次时间、head、run、结果和权限限制。Dot 的自动合流检查不算。 |
+| V12 | 同基线数据无变化、来源缺失、超期、部分成功和请求错误分别给出正确状态，不能把错误翻译成零进展。 |
+| V13 | Dot 和外部监督者停止参与时，至少一个正常真实任务在 GitHub 侧自动产出快照；记录实际 run 和触发来源，不能用手工运行或旧运行截图代替。 |
+| V14 | 至少 5 个真实任务、2 个独立模块或能力、1 次正式能力验收、1 次跨日对账；保留可复核的连续增量。样本门槛不代替 V01–V13。 |
+
+V02、V06、V10、V11、V13、V14 必须在真实环境通过。V03–V05、V07–V08、V12 可用隔离证据验证，不能破坏正式仓库。初始验收状态：真实持续试运行尚未开始；本实现的合成测试和候选 CI 不能把任何真实场景变为 Pass。正常工程不因本专项未验收而额外停工。
+
+**独立会话与定时任务的输入**（仅给仓库地址和本节，不给建设者的主观结论）：
+
+> 只读 `LordVenatagon/dsh-worknerve` 的本节、权威快照及其 GitHub 原证据。报告当前真实工程进度、模块及阶段状态、最近有效增量、验收证据、关键路径与阻塞、下一阶段就绪、建设速度及趋势、偏差或风险、待维护者决定事项、更新时间与可信度。每个结论附源链接，不能核对应标 Unknown 或 Not Run。不要改仓库、调度工作或填补数据。首两次有效读取分别记录 run ID 和证据；之后仅在真实进展或异常变化时发送更新。
+
+后续在正常交付期间保存两次读回、跨日对账、Dot 未参与的自动更新及独立验收的证据链接。没达到真实运行门槛前保持 Not Operational；不为凑样本编造工程任务。

@@ -155,6 +155,8 @@ flowchart TD
 
 保留一个可信协调入口。不开启 M2、不复用 PR #27 未获批的 GOV-004 候选，不引入常驻合流服务、分布式认领或付费依赖。并发、清理与接续见 [Agent Engineering §8.2](AGENT-ENGINEERING.md#82-阶段授权双循环与-pr-协作)。
 
+工程状态、能力验收及独立真实运行准入见 [SELF-HOSTING §8](SELF-HOSTING.md#8-engineering-control--工程状态与独立验收)。PR/CI 和工单进度不替代正式验收。没有独立及持续运行证据前，不得把机制标记为 Operational，也不因此阻塞普通已授权研发。
+
 ## 8. GOV-002 — 理论建设完成标准（Theory Definition of Done / T-DoD）
 
 日期：2026-12-06。状态：Accepted（用户明确要求建立统一的理论退出目标并固化为后续理论生成锚点；以下为其默认执行细则，允许依据实际工程证据修订）。适用于 T01–T06、后续专项与重大架构修订，不新增产品功能、FR 发布门槛或当前工程授权。
