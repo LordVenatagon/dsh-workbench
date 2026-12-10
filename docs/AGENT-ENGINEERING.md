@@ -47,7 +47,7 @@ AGENTS.md 保持必要约束与知识入口，不重复大段规范；长期知�
 
 ## 5. 工程执行与真实反馈
 
-按复杂度选择路径，而非强制固定流程：小改动可直接定位、修改、验证；常规需求按需要规划、实现、审查和验证；涉及核心架构、公共契约、权限或发布门槛的变更遵循现有 ADR 与人工确认机制。子 Agent、工作树和独立审查按风险使用；不另建调度系统。
+按复杂度选择路径，而非强制固定流程：小改动可直接定位、修改、验证；常规需求按需要规划、实现、审查和验证；涉及核心架构、公共契约、权限或发布门槛的变更遵循现有 ADR 与人工确认机制。子 Agent、工作树和独立审查按风险使用；优先复用已选定的 Symphony，不自建通用调度系统，运行权限仍单独控制。
 
 让 Agent 能够在授权本地或合成环境启动应用与独立模拟来源，读取日志、诊断、请求与状态，观察真实页面，复现失败，执行测试。诊断信息需脱敏，避免记录凭据、企业内部地址或无权数据。对 Adapter 保留原始事实、独立期望、授权与撤权检查；对 UI 保留 Atlas 基线和原 P2 验收。不得以自生成期望、弱化断言、模拟批准或截图替代必要的独立验证。
 
@@ -72,3 +72,16 @@ AGENTS.md 保持必要约束与知识入口，不重复大段规范；长期知�
 沿用 ChatGPT（产品架构与独立审计）、Codex（工程实施与实证）、GitHub（共享事实源）及用户（最终决策）的分工。项目真实研发活动可作为后续授权的产品 dogfooding 场景：真实 GitHub 需求与任务 → Agent 工作及交付 → PR/CI 证据 → Workbench 感知 → 发现缺口 → 反馈下一轮工程改进。区分真实研发事件、合成业务事件及人工确认状态；Agent/PR/CI 完成不自动代表业务需求完成。未授权自动化不启动，真实研发场景不替代独立模拟验证或授权真实企业验收。
 
 当前仍执行 [CODEX-TASK-01 / SIM-03](CODEX-TASK-01.md)，原 [发布矩阵](FIRST-RELEASE-GATES.md) 不变。能力审计、专项试验、可观测性增强及产品级接入按后续授权任务安排，不为建设 Harness 而延迟当前必要交付。不强制新增插件、Skills、配置、任务管理数据库或 CI 服务。
+
+
+### 8.1 Symphony 研发编排（用户选定，2026-12-10）
+
+**Accepted direction；部署与自动闭环实证 Open。** 用户明确选择直接采用 [OpenAI Symphony](https://github.com/openai/symphony)，而非先建设双定时任务或自研 Orchestrator。它是项目研发基础设施（非 WorkNerve 产品运行时），GitHub 仍为任务、设计、证据和授权权威。采用官方 Apache-2.0 Elixir 实现，参考源码固定 [be10a1b](https://github.com/openai/symphony/tree/be10a1b79df723d6d7612b5651c8522704dafb2e)，首次在独立 WSL2/Linux 环境按官方 [安装说明](https://github.com/openai/symphony/blob/be10a1b79df723d6d7612b5651c8522704dafb2e/elixir/README.md) 构建；不把 Elixir/mise 引入产品 workspace，不默认引入付费 API。当前只静态审阅 upstream GitHub adapter/client/agent_tool、配置 schema 与 Issue.routable；未完成全部依赖安全审计或实际安装。官方实现仍是 trusted-environment engineering preview。
+
+**唯一运行配置：** 根 [WORKFLOW.md](../WORKFLOW.md) 是项目 Symphony 配置及执行提示词。第一轮只读 P02 独立接手（J06 §7 已登记的现有工作），不自动授予 M0/M1 或 #10 权限。明确 Github repo、open/closed、required_labels: [symphony-p02-approved]、单并发、4 turns per invocation、read-only、无模型侧网络，克隆独立 workspace；这不是累计调用/总时长硬上限。标签尚未创建或应用，需由可信 owner 确认仅对 P02 审查 Issue 应用，不能用普通 open/attention/enhancement 代替。验证未标记任务（包括 #2/#5/#10）与 PR 均不派发；撤销标签/停止进程应停止继续调度，实际取消竞态须验证。禁止读取 #10 隐藏 oracle。首轮运行建议前台、有外部进程时间上限，完成/阻塞立即停止及撤标签，防止重启重复派发。不能将运行日志当验收。
+
+**执行闭环目标（待实际准入）：** 可信授权及依赖满足 → 任务路由/独立 workspace → Builder 实施及独立确定性测试 → 绑定 head SHA 的 Verifier 审查 → L0/L1 自动修复并复验 → L2/L3 原 Issue/PR 反馈及独立审查/用户批准 → 依据新基准恢复 → 合流/验收 → 下一已授权任务。任务/PR/CI 不自动等同验收。GitHub adapter 只提供 open/closed、标签、公开 issue 数据，不内建完整依赖图（normalized blocked_by 为空），不能默认视所有 open/带标签 issue 为 Task Ready；所有权、依赖及授权基准须另核。Symphony 启动 Codex，不自动唤醒本 ChatGPT 会话；独立设计/审核可用新的 Codex 上下文，重大决策与用户交互仍遵 GOV-001 §4.1。持久化设计反馈、已审 SHA、下一动作和阻塞原因留在 GitHub，不依赖 Symphony 内存 blocked map；重启不得盲重试。
+
+**真实写入前门槛：** 上游 GitHub dynamic tool 支持 GET/POST/PATCH/PUT/DELETE，按配置 token 的权限调用 REST；虽移除 tracker token 环境变量，标签和提示词并非权限隔离。首轮 token 使用仅指定仓库的 fine-grained PAT（Metadata read、Issues read、Contents read、Pull requests read，按实际需要，不给写权限），Git 克隆公开代码，不让 Codex 继承既有广泛写凭据。首轮在 stdout/运行日志返回 P02 报告，人工/可信接手者归档；尚非无人值守写入闭环。后续启用写入前须明确独立 runner identity、main 与冻结资产保护、禁止自动合并/发布、授权标签不可由执行者自行取得（受控发放/必要的宿主侧工具范围限制，不能仅靠 prompt）、任务互斥及总预算/重启去重、反馈/PR 审查与 head SHA 校验；用合成负例和真实权限验证。未通过则继续只读或限定授权范围，不扩大权限。后续普通代码写入及真实工程授权仍由 GOV、获准 Issue 与用户决定；不得自动激活 #28/#29 或 #2/#10。
+
+**首次部署（WSL2/Linux）：** 安装并审查 Git、Codex CLI、mise；在独立 Linux 用户环境确认 `codex --version`、`codex login status`。从上游 clone 后 checkout 固定 SHA，检查 elixir/mise.toml 后按官方说明 `mise trust`、`mise install`、`mise exec -- mix setup`、`mise exec -- mix build`。另 clone 本仓库配置，使用本地环境变量 `GITHUB_TOKEN`（勿提交或粘贴到聊天）与 `SYMPHONY_WORKSPACE_ROOT`（独立 Linux 路径），从 upstream elixir 目录执行 `mise exec -- ./bin/symphony /absolute/path/to/worknerve/WORKFLOW.md`。先无标签启动确认零派发，停机后由 owner 给 P02 审查 issue 添加唯一标签，使用前台外部时间限制运行，结束或异常撤标签并停服务。Dashboard 如启用仅本地可信环境，避免外部暴露。真实部署、登录/额度、网络、sandbox、label 撤销及 restart 负例待验证；不宣称已启用。
