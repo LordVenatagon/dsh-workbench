@@ -1,3 +1,3 @@
 # Temporary documentation CI fixture
 
-Synthetic positive control.
+Synthetic negative control.  
