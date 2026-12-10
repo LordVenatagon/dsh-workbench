@@ -111,6 +111,8 @@ BindingCandidate = actual SourceRef + canonical CandidateRef + binding evidence 
 put 必须有完整合法目标记录且键与记录匹配；remove 不携带新值，只对指定逻辑键；空值不代表删除。所有 mutations 在同一合法授权 revision 原子应用并验证引用/唯一性，禁止消费者在中间状态读取；重复 commitId+相同摘要幂等，冲突内容拒绝；baseRevision 必须匹配当前 revision，revision 单调增加（不强制+1，缺失则按 baseRevision 判定）；namespace/workspace/accessEpoch 不匹配重新取授权 Snapshot。workspace 对外 revision 独立于内部 checkpoint。无已验证持久 delta 可回退 Snapshot，不声称可靠订阅。实际源 tombstone 与移出范围、撤权、知识纠偏分开，依 ED05。
 
 能力命名：Profile/Manifest/approval 使用局部 capabilityKey（如 requirements.read），运行单元由实例及 scope 限定；不同实例的能力和覆盖不得碰撞合并。rc.2 Snapshot 要求 Capability.key 唯一且 Coverage (sourceInstanceId,scope) 唯一。在多实例对外投影，优先已证实的全局注册键，若无则使用命名空间化无歧义实例+局部能力键（例如 codec 产生的字符串），Coverage.scope 使用授权投影内稳定且不含秘密的 scope token，必要时包含实例/stream/能力区分；Capability.coverage 关联其获准覆盖描述/标识，不能暴露 token 或隐藏对象。局部声明到投影键由可信 Registry 维护，消费者不得解析字符串猜权限或认为所有实例同样可用。旧消费者只有已证明单实例等价时保留旧 key，不能混用同一 Snapshot；正式 codec 由 #9 在 #4 复用审计后固定并 #13 回归。部分能力的批准和启用分别是精确制品+scope+dependency closure；至少 identity 等必要前置具备；已批准记录独立正向提交才允许 partial upsert，不升 complete 或推进父集合 cursor。
+ 
+**P01 实施准入补充（2026-12-10，用户 Accepted，基准 `027c509308912062ded31f2124e95e8c701418c3`）。** 本节仍为九集合逻辑键及 Delta 语义唯一所有者；[DD01 DP01 最终设计准入](../architecture/software/KERNELS.md#dd-01) 管其工程消费、编码/摘要、generatedAt、原子校验及兼容迁移的已批准细化，未修改 rc.2 Schema、原 C01–08 或 #10 的冻结制品。该细化不等于实际 ABI/生产 Delta 验收；未证路径只允许合法 Snapshot/invalidation。T02 原 Theory Complete 保持，工程反例按 GOV-001/002/003 局部复审。
 
 ## 5. 统一知识隔离、切换和纠偏
 
