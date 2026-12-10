@@ -109,10 +109,9 @@ docs/                 现行设计、领域契约、治理及验收
 verification/legacy/ 历史验证与独立预期
 reference/            协议候选及参考验证
 baseline/             冻结基准与原型
-archives/  evidence/  归档及历史证据
 ```
 
-[产品源码](packages/) · [测试](tests/) · [根工具链](package.json) · [workspace](pnpm-workspace.yaml) · [资产维护说明](docs/README.md#5-仓库资产与证据维护)
+[产品源码](packages/) · [测试](tests/) · [根工具链](package.json) · [workspace](pnpm-workspace.yaml) · [资产维护说明与历史归档入口](docs/README.md#5-仓库资产与证据维护)
 
 ## 开发与贡献
 

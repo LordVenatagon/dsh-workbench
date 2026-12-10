@@ -109,10 +109,9 @@ docs/                 Current design, domain contracts and governance
 verification/legacy/ Historical verification and independent oracles
 reference/            Candidate protocol and reference verification
 baseline/             Frozen baselines and prototype
-archives/  evidence/  Archives and historical evidence
 ```
 
-[Product source](packages/) · [Tests](tests/) · [Root toolchain](package.json) · [Workspace](pnpm-workspace.yaml) · [Asset maintenance](docs/README.md#5-仓库资产与证据维护)
+[Product source](packages/) · [Tests](tests/) · [Root toolchain](package.json) · [Workspace](pnpm-workspace.yaml) · [Asset maintenance and historical archive access](docs/README.md#5-仓库资产与证据维护)
 
 ## Development and contributing
 
