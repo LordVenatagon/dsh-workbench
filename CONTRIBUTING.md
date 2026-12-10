@@ -1,13 +1,13 @@
 # Contributing / 贡献指南
 
-WorkNerve is currently pre-M1. The project-level [Apache License 2.0](LICENSE) applies to original and validly contributed materials the project has the right to license. Public access alone does not grant rights to third-party or unverified historical materials. Submit only material you have the right to share. No CLA or DCO policy is in force by this document.
+The M0/M1 foundation is on main and awaits independent acceptance. M2 has not started. The project-level [Apache License 2.0](LICENSE) applies to original and validly contributed materials the project has the right to license. Public access alone does not grant rights to third-party or unverified historical materials. Submit only material you have the right to share. No CLA or DCO policy is in force by this document.
 
-当前处于正式工程前准备；请先阅读 [README](README.md)、[产品路线](docs/PRODUCT-ROADMAP.md)、[J06](docs/architecture/software/README.md#j06)、对应 DD、[AGENTS](AGENTS.md) 与 [GOV](docs/DEVELOPMENT-GOVERNANCE.md)。贡献不自动构成任务授权；团队治理 PR #27 仍是候选。
+M0/M1 已交付、待独立验收；尚未启动 M2。请先阅读 [README](README.md)、[产品路线](docs/PRODUCT-ROADMAP.md)、[J06](docs/architecture/software/README.md#j06)、对应 DD、[AGENTS](AGENTS.md) 与 [GOV](docs/DEVELOPMENT-GOVERNANCE.md)。贡献不自动构成任务授权；历史团队治理 PR #27 已关闭，未采纳。获准范围内不重复请示。
 
 ## Workflow / 协作流程
 
 1. Check existing [issues and pull requests](https://github.com/LordVenatagon/dsh-worknerve/issues). Raise substantial architecture, security, protocol or product changes for applicable review before normative implementation; authorized isolated experiments and proposed design diffs are welcome. Link the existing work item; avoid duplicate proposals and overlapping edits.
-2. Use an authorized task branch based on an explicit main SHA. Record scope, shared contract ownership, dependencies, independent acceptance criteria and non-goals. For substantial changes follow GOV-001/002/003; local reversible implementation is delegated within the accepted scope.
+2. Use a topic branch and PR for code or authoritative docs. Small doc fixes need no tracking Issue. For assigned engineering, start from the authorized main or integration SHA. Record scope, shared contract ownership, dependencies, independent acceptance criteria and non-goals. For substantial changes follow GOV-001/002/003; local reversible implementation is delegated within the accepted scope.
 3. Follow the actual workspace and scripts, not historical simulation build commands. See [engineering and verification](docs/architecture/software/ENGINEERING.md). Do not claim an unrun check passed. Preserve existing independent fixtures, frozen artifacts and #10/PR #21; no access to sealed inputs, real enterprise systems or external artifacts without explicit authorization.
 4. Use the [PR template](.github/pull_request_template.md). Attach tested SHA, commands, results (including failures/skips), evidence links, limitations, changed contracts and rollback path. Human review, merge, task acceptance and release are separate.
 5. Keep effective designs in their existing authority per GOV-002 §8.7; decisions with independent history belong in docs/adr. Coordinate shared package manifests, catalog, lockfile and contracts before concurrent changes.
