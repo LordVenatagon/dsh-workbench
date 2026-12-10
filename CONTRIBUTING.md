@@ -6,11 +6,13 @@ WorkNerve is currently pre-M1. The project-level [Apache License 2.0](LICENSE) a
 
 ## Workflow / 协作流程
 
-1. Check existing [issues and pull requests](https://github.com/LordVenatagon/dsh-worknerve/issues). Discuss substantial architecture, security, protocol or product changes before implementation. Link the existing work item; avoid duplicate proposals and overlapping edits.
+1. Check existing [issues and pull requests](https://github.com/LordVenatagon/dsh-worknerve/issues). Raise substantial architecture, security, protocol or product changes for applicable review before normative implementation; authorized isolated experiments and proposed design diffs are welcome. Link the existing work item; avoid duplicate proposals and overlapping edits.
 2. Use an authorized task branch based on an explicit main SHA. Record scope, shared contract ownership, dependencies, independent acceptance criteria and non-goals. For substantial changes follow GOV-001/002/003; local reversible implementation is delegated within the accepted scope.
 3. Follow the actual workspace and scripts, not historical simulation build commands. See [engineering and verification](docs/architecture/software/ENGINEERING.md). Do not claim an unrun check passed. Preserve existing independent fixtures, frozen artifacts and #10/PR #21; no access to sealed inputs, real enterprise systems or external artifacts without explicit authorization.
 4. Use the [PR template](.github/pull_request_template.md). Attach tested SHA, commands, results (including failures/skips), evidence links, limitations, changed contracts and rollback path. Human review, merge, task acceptance and release are separate.
 5. Keep effective designs in their existing authority per GOV-002 §8.7; decisions with independent history belong in docs/adr. Coordinate shared package manifests, catalog, lockfile and contracts before concurrent changes.
+
+Engineering feedback / 工程反馈：follow [GOV-001 §4.1](docs/DEVELOPMENT-GOVERNANCE.md#41-工程反向反馈与分级设计变更gov-001). L0/L1 local contract-preserving changes may be designed, implemented and tested within the authorized task; L2 shared changes require affected-owner review and existing approval boundaries; L3 major decisions require structural review and owner approval. Any contributor may challenge accepted designs and propose corrections. Record evidence or uncertainty, impact, classification, disposition, responsibility and next check in the existing Issue/PR as applicable. Block only affected unsafe paths; keep unrelated authorized work moving. Update the authoritative design and affected acceptance/baseline references when changes are adopted. No additional meeting, blanket ADR, merge or deployment authority is introduced.
 
 ## Safety and licensing / 安全与许可
 
