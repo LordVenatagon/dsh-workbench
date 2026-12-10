@@ -12,6 +12,8 @@ This guide defines the operating rules for the private **DSH Workbench Developme
 
 ## 2. Setup / 初始化
 
+As verified on 2026-12-10, `LordVenatagon/dsh-worknerve` is public (`visibility=public`). The bootstrap script requires that named repository to be private (`private=true`). With the expected owner authenticated, the script rejects the current public repository with `Unexpected repository or public visibility` before any writes. This check applies to preview, inspect, apply, and relations-only modes. Keep the **DSH Workbench Development** Project private regardless of repository visibility.
+
 Use the authenticated owner account and Python 3.10+. If GitHub CLI is available, check its credentials and user-level access. Refresh scopes only when GitHub reports missing authorization. [GitHub CLI project commands](https://cli.github.com/manual/gh_project)
 
 ```sh
