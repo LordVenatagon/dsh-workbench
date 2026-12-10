@@ -4,8 +4,19 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./backend": "./src/backend/index.ts",
-    "./client": "./src/client/index.ts"
+    "./backend": {
+      "types": "./src/backend/index.ts",
+      "worknerve-source": "./src/backend/index.ts",
+      "default": "./dist/backend.js"
+    },
+    "./client": {
+      "types": "./src/client/index.ts",
+      "worknerve-source": "./src/client/index.ts",
+      "default": "./dist/client.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/build.mjs"
   },
   "dependencies": {
     "@worknerve/contracts": "workspace:*",

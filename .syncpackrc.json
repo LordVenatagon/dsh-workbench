@@ -1,0 +1,40 @@
+{
+  "customTypes": {
+    "optional": {
+      "strategy": "versionsByName",
+      "path": "optionalDependencies"
+    }
+  },
+  "versionGroups": [
+    {
+      "isIgnored": true,
+      "dependencies": [
+        "@worknerve/contracts",
+        "@worknerve/core",
+        "@worknerve/presentation",
+        "@worknerve/dsh-plugin"
+      ],
+      "dependencyTypes": [
+        "prod",
+        "dev",
+        "peer",
+        "optional"
+      ],
+      "specifierTypes": [
+        "workspace-protocol"
+      ]
+    },
+    {
+      "policy": "catalog",
+      "dependencyTypes": [
+        "prod",
+        "dev",
+        "peer",
+        "optional"
+      ],
+      "dependencies": [
+        "**"
+      ]
+    }
+  ]
+}

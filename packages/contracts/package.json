@@ -4,6 +4,18 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./structure": "./src/structure.ts"
+    "./structure": {
+      "types": "./src/structure.ts",
+      "worknerve-source": "./src/structure.ts",
+      "default": "./dist/structure.js"
+    },
+    "./view": {
+      "types": "./src/view.ts",
+      "worknerve-source": "./src/view.ts",
+      "default": "./dist/view.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/build.mjs"
   }
 }

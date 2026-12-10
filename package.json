@@ -8,12 +8,20 @@
     "node": "^26.0.0"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
-    "test": "node --test tests/architecture/structure.test.mjs tests/integration/structure.test.mjs",
-    "architecture-check": "node --test tests/architecture/structure.test.mjs",
-    "test:integration": "node --test tests/integration/structure.test.mjs"
+    "typecheck": "node ./node_modules/typescript-native/bin/tsc -p tsconfig.json",
+    "build": "nx run-many -t build --exclude dsh-worknerve",
+    "architecture-check": "node scripts/check-architecture.mjs && node --test tests/architecture/*.test.mjs",
+    "test": "pnpm architecture-check && pnpm test:integration",
+    "test:integration": "node --test tests/integration/*.test.mjs",
+    "check:deps": "syncpack lint --config .syncpackrc.json",
+    "dev:harness": "pnpm build && node tests/harness/main.mjs"
   },
   "devDependencies": {
-    "typescript": "catalog:"
+    "@worknerve/dsh-plugin": "workspace:*",
+    "esbuild": "catalog:",
+    "nx": "catalog:",
+    "syncpack": "catalog:",
+    "typescript": "catalog:",
+    "typescript-native": "catalog:"
   }
 }

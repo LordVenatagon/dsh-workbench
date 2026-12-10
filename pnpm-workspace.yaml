@@ -1,9 +1,20 @@
-# Provisional engineering layout; regenerate and verify the lock with the actual target toolchain before M1 acceptance.
 packages:
   - packages/contracts
   - packages/worknerve
   - packages/presentation
   - packages/dsh-plugin
 
+catalogMode: strict
 catalog:
-  typescript: 7.0.2
+  esbuild: 0.28.2
+  nx: 24.1.1
+  syncpack: 15.5.0
+  typescript: 6.0.3
+  typescript-native: npm:typescript@7.0.2
+
+overrides:
+  nx@24.1.1>minimatch: 11.0.10
+
+allowBuilds:
+  esbuild@0.28.2: true
+  nx@24.1.1: false
