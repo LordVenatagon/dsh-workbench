@@ -39,20 +39,21 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 - 当前实施授权以 [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues)、用户批准及 [统一软件设计 J06](docs/architecture/software/README.md#j06) 的边界为准。`docs/CODEX-TASK-01.md` 是已验收 #4 的历史规格，不是当前开工指令。#10 保持原独立验收轨；M0/M1 为待授权候选。
 - 后续任务使用仓库内版本化任务文档或 GitHub Issue。同一任务只设一个权威入口，其余位置链接引用。任务应包含稳定 ID、上级业务及关联任务、基准 commit、目标、允许范围、禁止事项、依赖、执行者、验收条件和交付证据。只有需要独立管理、分责或验收的子任务才建 Issue。
 - 不把整个 roadmap 当作本次开发指令，不因看到未来设计自动扩展实施。未获批准的架构审计建议仅为候选。
+- 阶段授权可按 [GOV-001 §3.1](docs/DEVELOPMENT-GOVERNANCE.md#31-阶段授权双循环与有界-pr-协作gov-001) 委托范围内任务准入、实施及普通返工；未获具体授权仍按原任务批准方式，禁止自行授权。定时双循环、PR 流转、退出和人工接入遵 [Agent Engineering Guide §8.2](docs/AGENT-ENGINEERING.md#82-阶段授权双循环与-pr-协作)。
 - 新会话以仓库内容恢复项目状态；先确认任务是否已有实现分支/PR、是否已完成或被替代，避免重复开发。若只有本地修改，明确说明对话侧不可见。
 
 ### 交付与复审
 
 推荐流程：用户确认方向 → 理论与工程共同基于权威基准推进 → 工程发现与设计提案双向进入 GitHub → 按 GOV-001 §4.1 分级处置及验证 → 同步权威设计、代码和任务基准 → 独立审查、用户决定合并及验收。接续任务主动读取相关未决反馈，不假定自动通知对方。
 
-- 默认使用独立任务分支及 PR（环境支持且用户授权推送时）；不要覆盖其他进行中的工作或自动合并。无法推送时保留本地 commit/diff，并说明需用户同步，不能宣称 GitHub 已更新。
+- 默认使用独立任务分支及 PR（环境支持且用户授权推送时）；不要覆盖其他进行中的工作。默认不自动合并；仅经 GOV-001 §3.1 独立委托且门禁实证通过的指定阶段集成分支可有界自动合流，main 始终由维护者决定。无法推送时保留本地 commit/diff，并说明需用户同步，不能宣称 GitHub 已更新。
 - 任务交付优先记录在对应 PR/Issue；若无法使用则采用版本化工程报告（例如 docs/reports/<任务ID>.md），记录并链接到任务。报告不得包含企业私有数据或凭据。
 - 交付报告最少包含：任务 ID、起始/交付 commit 与分支、变更清单、设计/ADR、实际测试命令及通过/失败/跳过结果、可复现证据位置、验收项状态、已知缺口、设计偏差/反例及反馈处置（如适用，链接原 Issue/PR、等级、影响、责任及下一检查点）、阻塞/待确认决策、下一轮建议。
-- 推荐统一状态：proposed / ready / in-progress / blocked / review-ready / accepted / superseded。Codex 可报告 review-ready 或 blocked；用户确认最终 accepted。测试通过不等同于用户验收。
+- 推荐统一状态：proposed / ready / in-progress / blocked / review-ready / accepted / superseded。Codex 可报告 review-ready 或 blocked；审查、PR 合流及集成验证分别记录，用户确认最终 accepted。测试通过不等同于用户验收。
 - 将有业务价值的活动记在关联 Issue，记录 Task ID、Actor、Activity Type、Observed At、Session Reference、Evidence Reference、Result 及 Next Action。不能取得会话标识或地址时填 Unknown。会话可关联多个任务。交付 PR 使用 `Refs #N`，发布、代码合并、CI 结果和业务验收分别记录。
 - ChatGPT 复审时区分真实运行证据、模拟证据、静态审查与未验证声明；对照任务范围及基准，记录问题优先级和需要回到产品讨论的事项。
 - 两侧同步前核对最新分支与提交；冲突不得强制覆盖。用户明确要求修改仓库文档时可按授权提交；工程发布、PR 合并与企业部署仍需独立授权。
-- GitHub 是共享事实源；Symphony 研发编排试点暂缓；[Agent Engineering Guide §8.1](docs/AGENT-ENGINEERING.md#81-symphony-研发编排用户选定2026-12-10) 与 [WORKFLOW.md](WORKFLOW.md) 仅保留为历史参考，不启用 #33 调度标签。P02 按 J06 独立执行，不依赖特定 Agent 或编排器。本文角色中的 ChatGPT/Codex 为默认工具示例，职责与验收同样适用于其他 Agent 或人工贡献者；任务标签不是工程授权或安全边界，不自动激活 M0/M1/#10 等任务。未提交本地状态不视为共享事实。
+- GitHub 是共享事实源；Symphony 研发编排试点暂缓；[Agent Engineering Guide §8.1](docs/AGENT-ENGINEERING.md#81-symphony-研发编排用户选定2026-12-10) 与 [WORKFLOW.md](WORKFLOW.md) 仅保留为历史参考，不启用 #33 调度标签。P02 按 J06 独立执行，不依赖特定 Agent 或编排器。本文角色中的 ChatGPT/Codex 为默认工具示例，职责与验收同样适用于其他 Agent 或人工贡献者；任务标签不是工程授权或安全边界，不自动激活 M0/M1/#10 等任务。未提交本地状态不视为共享事实。Squad Pilot 01 已有界验证；后续采用 §8.2 宿主原生定时双循环方向，不将外部编排器作为开工前置。未授权阶段、定时写入、自动合流不得启动。无工作安静退出，硬停止与人工等待不得因会话重启或定时触发自行解除。
 
 ## 3.1 双轨研发与重要决策归档
 
