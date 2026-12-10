@@ -90,7 +90,7 @@ AGENTS.md 保持必要约束与知识入口，不重复大段规范；长期知�
 
 ### 8.2 阶段授权双循环与 PR 协作
 
-**方向 Accepted（2026-12-10），实际运行、具体授权和门禁待实证。** 授权权威见 [GOV-001 §3.1](DEVELOPMENT-GOVERNANCE.md#31-阶段授权双循环与有界-pr-协作gov-001)。依据 [Pilot 01 #34](https://github.com/LordVenatagon/dsh-worknerve/issues/34)、[PR #35](https://github.com/LordVenatagon/dsh-worknerve/pull/35) 和 [PR #27 审计记录](https://github.com/LordVenatagon/dsh-worknerve/pull/27#issuecomment-7573403574)：Squad 已证明单节点有界认领、交付、返工和去重；可信准入、审查再入队与交付对账仍依赖专用脚本。用户改选宿主原生定时 + 共享协作规则；不继续建设 Squad 通用适配器，不删除已有证据，不声称本地清理或定时迁移已完成。PR #27/GOV-004 候选仍待评审，#28/#29、M0/M1、#10、PR #35 的授权状态不变。
+**方向 Accepted（2026-12-10），实际运行、具体授权和门禁待实证。** 授权权威见 [GOV-001 §3.1](DEVELOPMENT-GOVERNANCE.md#31-阶段授权双循环与有界-pr-协作gov-001)。依据 [Pilot 01 #34](https://github.com/LordVenatagon/dsh-worknerve/issues/34)、[PR #35](https://github.com/LordVenatagon/dsh-worknerve/pull/35) 和 [PR #27 审计记录](https://github.com/LordVenatagon/dsh-worknerve/pull/27#issuecomment-7573403574)：Squad 已证明单节点有界认领、交付、返工和去重；可信准入、审查再入队与交付对账仍依赖专用脚本。用户改选宿主原生定时 + 共享协作规则；不继续建设 Squad 通用适配器，不删除已有证据，不声称本地清理或定时迁移已完成。PR #27/GOV-004 候选仍待评审，#28/#29、#10、PR #35 的授权状态不变；#37 已另获交互式实施及合并授权，不代表无人值守或后续阶段授权。
 
 #### 8.2.1 双循环与 PR 状态流转
 
