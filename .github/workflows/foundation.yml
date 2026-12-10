@@ -19,16 +19,56 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Select validation for the actual PR merge candidate
+        id: validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mode=full
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_REF" == refs/pull/*/merge ]] \
+            && git rev-parse --verify 'HEAD^1^{commit}' >/dev/null 2>&1 \
+            && git rev-parse --verify 'HEAD^2^{commit}' >/dev/null 2>&1; then
+            parent_count=$(git cat-file -p HEAD | awk '/^$/{exit} /^parent /{n++} END{print n+0}')
+            if [[ "$parent_count" == 2 ]]; then
+              list="$RUNNER_TEMP/worknerve-change-paths"
+              git diff --no-ext-diff --no-renames --name-only -z HEAD^1 HEAD -- > "$list"
+              if [[ -s "$list" ]]; then
+                mode=docs
+                while IFS= read -r -d '' path; do
+                  case "$path" in
+                    docs/DEVELOPMENT-GOVERNANCE.md|docs/AGENT-ENGINEERING.md|docs/SELF-HOSTING.md|docs/adr/*|docs/architecture/*)
+                      mode=full; break ;;
+                    README.md|README.en.md|CONTRIBUTING.md|docs/*.md) ;;
+                    *) mode=full; break ;;
+                  esac
+                done < "$list"
+              fi
+            fi
+          fi
+          echo "Validation lane: $mode"
+          if [[ "$mode" == docs ]]; then
+            git diff --no-ext-diff --check HEAD^1 HEAD --
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        if: steps.validation.outputs.mode == 'full'
         with:
           node-version: 26.15.0
           package-manager-cache: false
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+        if: steps.validation.outputs.mode == 'full'
         with:
           run_install: false
       - run: pnpm install --frozen-lockfile
+        if: steps.validation.outputs.mode == 'full'
       - run: pnpm check:deps
+        if: steps.validation.outputs.mode == 'full'
       - run: pnpm typecheck
+        if: steps.validation.outputs.mode == 'full'
       - run: pnpm build --skip-nx-cache
+        if: steps.validation.outputs.mode == 'full'
       - run: pnpm test
+        if: steps.validation.outputs.mode == 'full'
       - run: node tests/harness/main.mjs
+        if: steps.validation.outputs.mode == 'full'

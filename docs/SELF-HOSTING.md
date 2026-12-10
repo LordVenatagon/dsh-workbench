@@ -21,7 +21,7 @@ gh project list --owner @me
 gh auth refresh -h github.com -s project
 ```
 
-Preview the proposed configuration on the branch containing the provisioning script, inspect the live target, then apply after reviewing the proposed changes. The script uses GitHub CLI credentials when available, an existing Git Credential Manager credential, or `GH_TOKEN` injected directly by an approved local credential store. Project operations require the repository grant and the necessary Projects grant. Keep credential values out of commands, configuration, logs and chat.
+Historical bootstrap only: the old script assumes a private repository and obsolete Project options. The repository is public; the existing Project remains private. Do not apply the old script to the live Project. Use the existing Project UI or separately scoped native tooling. The script uses GitHub CLI credentials when available, an existing Git Credential Manager credential, or `GH_TOKEN` injected directly by an approved local credential store. Project operations require the repository grant and the necessary Projects grant. Keep credential values out of commands, configuration, logs and chat.
 
 ```sh
 python -B scripts/bootstrap_project.py
@@ -35,17 +35,17 @@ Use a single writer. The setup verifies the owner, private repository, private o
 
 | Field | Type and options |
 | --- | --- |
-| Business Type | Single select: Requirement, Task, Defect, Research |
+| Business Type | Single select: Requirement, Tracking, Task, Defect, Research |
 | Stage | Single select: Intake, Analysis, Design, Review, Planning, Development, Verification, Delivery, Acceptance |
 | Execution | Single select: Proposed, Ready, In Progress, Blocked, Review Ready, Accepted, Superseded |
 | Health | Single select: Normal, At Risk, Blocked, Unknown |
 | Priority | Single select: P0, P1, P2, P3 |
-| Module | Single select: Governance, Adapter, Core, UI, Skill, Agent |
+| Module | Single select: F01/F02 foundations; K01–K04 kernels; B01–B05 business; X01–X03 experience/host; V01/V02 verification/governance. Legacy options are retained for history. |
 | Executor | Single select: Human, ChatGPT, Codex, DSH, Multiple |
 | Planned Start / Planned End | Two date fields for confirmed planned bounds |
 | Actual Start / Actual End | Two date fields for evidenced actual bounds. Record the underlying event's timestamp and timezone in its activity. |
 
-Use GitHub's native assignees, milestones, sub-issues and dependencies. `Executor` describes the work role and grants no privileges. The approved graph is #1 → #3, #5 and #2 → #4, with #5 blocked by #3 and #4. Before correcting a difference, confirm the latest business decision and record the reason on the affected Issue. [Sub-issues API](https://docs.github.com/en/rest/issues/sub-issues) · [Dependencies API](https://docs.github.com/en/rest/issues/issue-dependencies)
+Use GitHub's native assignees, milestones, sub-issues and dependencies. `Executor` describes the work role and grants no privileges. The current relationship is #2 → #37. The original links #1 → #3, #5 and #2 → #4 are historical, with #5 blocked by #3 and #4. Before correcting a difference, confirm the latest business decision and record the reason on the affected Issue. [Sub-issues API](https://docs.github.com/en/rest/issues/sub-issues) · [Dependencies API](https://docs.github.com/en/rest/issues/issue-dependencies)
 
 ### Native views
 
@@ -53,14 +53,15 @@ Open the Project link from #3 and check that it is Private. Reuse views created 
 
 | View | Layout and filter | Configuration |
 | --- | --- | --- |
-| Requirements | Table. `business-type:Requirement -execution:Accepted,Superseded` | Show Stage, Execution, Health, Priority, all four date fields, Assignees and Milestone. |
-| Execution | Board. `business-type:Task,Defect -execution:Accepted,Superseded` | Set **Column by** to Execution. Show Stage, Health, Priority, Executor and Assignees on cards. |
-| Roadmap | Roadmap. `business-type:Requirement -execution:Accepted,Superseded` | Set **Date fields** → **Start date** to Planned Start and **Target date** to Planned End. Leave unknown dates blank. |
-| Agent Queue | Table. `executor:ChatGPT,Codex,DSH,Multiple execution:Ready,"In Progress",Blocked,"Review Ready"` | Show Executor, Stage, Execution, Health and Priority. The queue gives visibility. Work inherits the verified stage or task authorization; no duplicate approval for in-scope actions. |
+| Modules | Table. `is:open business-type:Task,Defect,Research` | Group by Module; slice by Milestone, sort by Priority. |
+| Requirements | Table. `is:open business-type:Requirement,Tracking` | Group by Parent Issue. |
+| Execution | Board. `is:open business-type:Task,Defect` | Set **Column by** to Execution. Show Stage, Health, Priority, Executor and Assignees on cards. |
+| Roadmap | Table of open work | Group by Milestone. No invented dates. |
+| Agent Queue | Table. `is:open business-type:Task,Defect executor:ChatGPT,Codex,DSH,Multiple execution:Ready` | Show Executor, Stage, Execution, Health and Priority. The queue gives visibility. Work inherits the verified stage or task authorization; no duplicate approval for in-scope actions. |
 | Acceptance | Table. `execution:"Review Ready",Accepted` | Group by Execution. Show Stage, Actual End and linked PRs where available. The Issue holds evidence and the final decision. |
 | Attention | Table. `label:attention -execution:Accepted,Superseded` | Show Health, Execution, Stage, Priority and Assignees. Mark an actual risk, pending decision or blocker with the repo's `attention` label and an evidence comment. |
 
-The Attention label provides one shared filter because GitHub Projects supports OR within a field. Keep Health and Execution independent. Clear the label when the actual attention condition resolves. Hide native Status in the six views. Use the Acceptance view, a temporary `execution:Accepted,Superseded` filter, or supported API queries to find historical work. [Board column settings](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-board-layout) · [Roadmap date settings](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-roadmap-layout)
+The Attention label provides one shared filter because GitHub Projects supports OR within a field. Keep Health and Execution independent. Clear the label when the actual attention condition resolves. Keep native Status distinct from the custom Execution lifecycle. Use the Acceptance view, a temporary `execution:Accepted,Superseded` filter, or supported API queries to find historical work. [Board column settings](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-board-layout) · [Roadmap date settings](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-roadmap-layout)
 
 ### Native workflows and audit
 
@@ -128,3 +129,14 @@ Record host, channel, identity, grant, operation, observed response and prerequi
 - [ ] Use #4 for the real SIM-03 execution and evidence. Label controlled failures as synthetic. Reserve #5 for separately authorized reference Adapter testing.
 
 Seed records: [#1](https://github.com/LordVenatagon/dsh-worknerve/issues/1), [#2](https://github.com/LordVenatagon/dsh-worknerve/issues/2), [#3](https://github.com/LordVenatagon/dsh-worknerve/issues/3), [#4](https://github.com/LordVenatagon/dsh-worknerve/issues/4), [#5](https://github.com/LordVenatagon/dsh-worknerve/issues/5).
+
+
+## 7. GitHub delivery gates / 交付门禁
+
+- Use branch rulesets, not overlapping classic rules. Target main and specifically authorized stage integration branches. Block force push and deletion, require PRs, review conversation resolution, one independent approval and fresh review after changes. No routine bypass; an auditable administrator settings change is the recovery path.
+- Require the GitHub Actions `windows` check from WorkNerve foundation on up-to-date candidate branches. The same job uses an allowlisted light whitespace check for ordinary documentation-only PRs, full Windows verification for other changes or uncertainty. A required job must not be skipped; path filtering at workflow entry can leave it permanently pending. Check source is not a signature over the workflow definition. Review workflow, critical tests and selection logic against the protected base, not PR self-attestation. See [required-check behavior](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
+- Activate path-specific CODEOWNERS only after the maintainer has named eligible owners for workflow/governance, public contracts/security and the shared engineering baseline; verify owner-authored work can get a separate eligible review. Cover CODEOWNERS itself once added. No blanket module assignments; this is review routing, not file write isolation.
+- Leave repository Auto-merge off; personal repositories cannot rely on an organization Merge Queue. [Agent Engineering §8.2.4](AGENT-ENGINEERING.md#824-多人多-agent-并发协作协议) governs separately delegated stage-only automation. Never auto-merge main or infer business acceptance from CI, merge or closure.
+- Verify with synthetic changes on an isolated protected base, recording actual head/base, reviewer eligibility and check URLs. Report outcomes that require unavailable identities as Not Run; administrator success is not a non-admin permission test. Stage and acceptance decisions stay separate; M2 is not opened by this change.
+
+Sources: [GitHub rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets), [Kubernetes OWNERS](https://www.kubernetes.dev/docs/guide/owners/) for review ownership, [Prow Tide](https://docs.prow.k8s.io/docs/components/core/tide/) for current-base integration. [Rust Bors](https://rustc-dev-guide.rust-lang.org/tests/ci.html) separates approval from exact integration CI; [Linux patch routing](https://www.kernel.org/doc/html/latest/process/submitting-patches.html) routes only relevant changes to maintainers; [uv contributing](https://docs.astral.sh/uv/reference/contributing/) keeps ordinary contributions lightweight. Reuse role separation and serial verification, not a bot fleet.
