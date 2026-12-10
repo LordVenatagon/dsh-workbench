@@ -4,7 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./structure": "./src/index.ts"
+    "./structure": {
+      "types": "./src/index.ts",
+      "worknerve-source": "./src/index.ts",
+      "default": "./dist/structure.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/build.mjs"
   },
   "dependencies": {
     "@worknerve/contracts": "workspace:*"

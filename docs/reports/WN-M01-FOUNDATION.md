@@ -1,0 +1,68 @@
+# WN-M01-FOUNDATION · #37 工程交接
+
+2026-12-10 按维护者在实施会话中的直接指令完成本地工程与验证。以 [#37](https://github.com/LordVenatagon/dsh-worknerve/issues/37) 为任务入口，以 [J04 B.1/B.2 与 J05](../architecture/software/ENGINEERING.md#dd-11) 为工程验收依据。
+
+| 项目 | 记录 |
+| --- | --- |
+| 基准 | `fab69cba9c2b3c7af32908cb1a4311d5bfd81676` |
+| 实施提交 | `b5bcad255359667cea809957602db9689f3e7190` |
+| 交付分支 | `codex/worknerve-m01-foundation`。交接文档提交附在已验证实施提交之后，分支最终 SHA 用 `git rev-parse HEAD` 读取。 |
+| 当前状态 | 本地实现与工程验证完成。GitHub Draft PR、GitHub Actions 实跑、P02 独立接手（TD-03/07/08）、绑定 PR base/head 的独立复核以及维护者验收待办。 |
+
+## 复现
+
+从本分支的干净 Windows x64 checkout 开始。实测 Node 26.15.0、pnpm 12.27.0、TypeScript 7.0.2、Nx 24.1.1、Syncpack 15.5.0、esbuild 0.28.2。仓库锁定包管理器和工具，CI 锁定 Node 版本和 Actions SHA。
+
+```powershell
+$env:NX_DAEMON = 'false'
+$env:NX_NO_CLOUD = 'true'
+pnpm install --frozen-lockfile
+pnpm peers check
+pnpm check:deps
+pnpm typecheck
+pnpm build --skip-nx-cache
+pnpm architecture-check
+pnpm test:integration
+pnpm dev:harness
+```
+
+`pnpm test` 依次执行架构与集成测试。直接运行 `pnpm test:integration` 前先构建，以便集成测试走真实 package exports 和 JS 制品。Harness 是公开合成 CLI，其数据来自 fixture，并经实际客户端的展示函数输出。
+
+```text
+A: R-101 Release preparation · 2026-12-18
+B: R-102 Intake review · 2026-12-21
+```
+
+| J04/J05 检查 | Windows 本地证据 |
+| --- | --- |
+| M0 基线与旧回归 | 隔离导出 `e8a00f1a1974cf487de151bd20bf9b2c45d79023`，使用经发布校验和核对的 Node 24.16.0、原 pnpm 12.18.0 与 TS 5.9.3。原 `pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test` 均退出 0，33 项历史回归通过，含 SIM-03 12 个原 oracle checkpoint。下文记录覆盖范围。 |
+| Workspace | 新 Windows clone 使用空 pnpm store，锁定安装、peer、catalog 检查、TS7 类型检查、4 包全量无缓存构建退出 0。根 lock 使用同一 catalog；工作树在验证后干净。 |
+| 源码与 bundle | `pnpm architecture-check` 退出 0。实际扫描 20 模块、39 条 import 边，重新打包并检查 6 个公开子路径。DSH backend bundle 可达 16 个源码输入，client 可达 2 个，分别使用 Node 与 browser 打包目标。12 个检查用例通过，其中源码与 bundle 反例由实际检查命令拒绝并断言退出码 1。 |
+| 组装 | 成品导出实际组装六域、四内核及现有结构探针，单一 composition 模块注入生命周期和窄读端口。默认运行时对需求查询返回 `unavailable`。 |
+| 合成业务 | `pnpm test:integration` 退出 0，10 项通过。独立字面期望验证 A/B 投影和两条 CLI 输出。跨主体定向请求与未知 ID 返回相同结果，且均未读源记录。另覆盖 unsupported、未知覆盖、排队取消、取数前撤权、资源部分失败逆序回滚、关闭重复执行、重启后旧视图/排队查询失效及订阅释放。 |
+| CI 与接手 | [Windows workflow](../../.github/workflows/foundation.yml) 使用只读内容权限和无缓存构建。已在独立 Windows checkout 本地执行等价命令。首轮 GitHub CI 在 setup-node 自动探测缓存时找不到尚未安装的 pnpm，未进入构建。工作流已关闭自动包管理器缓存，后续结果记录在交付 PR。 [首轮运行](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/48509272538) |
+
+## 包与端口
+
+| 所有者 | 入口与职责 |
+| --- | --- |
+| `@worknerve/contracts` | `/structure` 是开发诊断 DTO，`/view` 是合成查询、返回和视图关闭的窄接口。 |
+| `@worknerve/core` | `/structure` 保留诊断入口并导出可信装配入口。composition 注入 Context 的 `RequirementSource`、Authorization 的 `RequirementAccess` 和 Runtime 的资源获取函数。Context 负责获准最小字段投影，Runtime 负责代际、取消前置检查所用的生命周期状态和资源回收。其他内核及领域保留各自 owner 声明。 |
+| `@worknerve/presentation` | `/structure` 渲染诊断和 ViewClient 返回的需求字段。 |
+| `@worknerve/dsh-plugin` | `/backend` 提供可信装配入口，`/client` 从 ViewClient 获取 DTO 并渲染。合成调用者身份和测试注入由 [fixture](../../tests/fixtures/requirements.mjs) 与 [harness](../../tests/harness/main.mjs) 提供。 |
+
+Nx 实际图为 core、presentation → contracts，dsh-plugin → core、presentation、contracts。源码和 bundle 门禁进一步限制 dsh-plugin 两个入口及 core 包内模块方向。可用 `pnpm exec nx graph --file=nx-graph.json` 导出项目图，包级 bundle 源码输入见各包的 `dist/graph.json`。热构建命中 4/4。本地验证 checkout 给 lock 加临时注释后命中 0/4，随后恢复。用 `nx show projects --affected --files=<路径>` 分别输入根 lock 和 rc.2 schema 路径，均选中四个包。架构、依赖检查、集成和 harness 由根脚本直接运行，重复架构检查重新打包并实际运行全部负例。
+
+## 依赖与 M0 证据
+
+- TS 7.0.2 负责 CLI 类型检查。TypeScript 6.0.3 提供源码 AST API 并满足 Nx 的 peer 范围。Nx 与 Syncpack 均为开发依赖。esbuild 生成实际分离的入口和元数据。Node 26 比对、安装和运行已实证。
+- TypeScript 工具报告 Apache-2.0，Nx、Syncpack、esbuild 报告 MIT。锁定环境的 `pnpm licenses list --json` 还列出 0BSD、BlueOak-1.0.0、BSD-2-Clause、BSD-3-Clause、ISC 和 Python-2.0 的传递包。安装只执行明确列出的 esbuild 0.28.2 构建脚本，Nx 的 Windows 可选原生包实测可用。Nx 的 minimatch 按审计结果覆盖至同系列 11.0.10，最终 `pnpm audit` 退出 0。 [TypeScript 工具链说明](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) · [pnpm 安装脚本设置](https://github.com/pnpm/pnpm/blob/main/pnpm/docs/settings/build.md) · [minimatch 公告](https://github.com/advisories/GHSA-3924-r96c-gp9w)
+- [SIM-03 #4](https://github.com/LordVenatagon/dsh-worknerve/issues/4) 验收整合 `40ea9e10671f8540eb92eec36f5c989b6b56e089`，[SIM-04 #9](https://github.com/LordVenatagon/dsh-worknerve/issues/9) 整合 `19d9db5bccbda4b47815f065ba8f08fe31f66890`。历史复跑以 J04 指定的原 checkout 为准，未编辑其测试、oracle 或锁文件。原 lock SHA-256 为 `c377fa7c91a01e8d57d0625215c5c3412fec6ed848ec4bd7ad8fa199a863f713`。
+- 当前和历史 checkout 的 rc.2 schema Git blob 都为 `943f53f97df6ddc1e965c9e77eeba790d4eeab0b`，归档原字节 SHA-256 为 `a137912def5fd48fbcb02c3e82f1a131b80fd8ac3229cd5fd71519ce0a5fd037`。新根 lock Git blob 为 `5de929ae811df5ce974fe2bc0766b44096c5cc58`。本任务无沿用的 SIM HTTP、映射、C08 持久行为实现，同一输入机制的跨实现差分在此切片不适用。保留旧 oracle 复跑和新合成独立期望各自的证据。
+- [SIM-05 #10](https://github.com/LordVenatagon/dsh-worknerve/issues/10) 的远端 `codex/sim05` 核对为 `8ed5a04f1d173034c02c8f3a303f432e0eaeee62`。可能的根配置冲突仍为 `package.json`、`pnpm-lock.yaml`、`tsconfig.json`、`.github/workflows/sim03.yml`。本分支从 main 独立启动，#10、[PR #21](https://github.com/LordVenatagon/dsh-worknerve/pull/21) 和封存域未参与实施或验证。
+
+## 局限与回退
+
+M1 只覆盖合成需求读取。真实 DSH 身份/传输、持久化、C08 事实提交、Effect 运行时、Adapter 可执行 ABI 与 M2 纵向链后续处理。客户端是可运行 CLI harness，真实 DSH/Atlas 体验和浏览器宿主验证待后续授权。正负例证明当前仓库的工程依赖门禁，生产运行隔离依赖后续宿主验证。
+
+局部回退可从同一基准开启新分支，或由维护者在集成分支上回退该任务两个提交。现有分支兼容性问题应在单独 checkout 用根 lock 重装并重跑本页命令。正式交付使用 `Refs #37`，复核绑定实际 base/head。 [P02 独立接手入口](https://github.com/LordVenatagon/dsh-worknerve/issues/33)

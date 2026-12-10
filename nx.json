@@ -1,0 +1,53 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "defaultBase": "main",
+  "namedInputs": {
+    "shared": [
+      "{workspaceRoot}/pnpm-workspace.yaml",
+      "{workspaceRoot}/pnpm-lock.yaml",
+      "{workspaceRoot}/package.json",
+      "{workspaceRoot}/tsconfig.json",
+      "{workspaceRoot}/nx.json",
+      "{workspaceRoot}/scripts/build.mjs",
+      "{workspaceRoot}/reference/S1-RC02-05/schemas/protocol.json",
+      {
+        "runtime": "node -p \"process.version + ':' + process.platform + ':' + process.arch\""
+      },
+      {
+        "runtime": "pnpm --version"
+      }
+    ],
+    "default": [
+      "{projectRoot}/src/**/*",
+      "{projectRoot}/package.json",
+      "shared"
+    ]
+  },
+  "targetDefaults": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "default",
+        "^default"
+      ],
+      "outputs": [
+        "{projectRoot}/dist"
+      ],
+      "cache": true
+    },
+    "architecture-check": {
+      "cache": false
+    },
+    "test:integration": {
+      "cache": false
+    },
+    "check:deps": {
+      "cache": false
+    },
+    "dev:harness": {
+      "cache": false
+    }
+  }
+}
