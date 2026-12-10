@@ -6,8 +6,9 @@
 | --- | --- |
 | 基准 | `fab69cba9c2b3c7af32908cb1a4311d5bfd81676` |
 | 实施提交 | `b5bcad255359667cea809957602db9689f3e7190` |
-| 交付分支 | `codex/worknerve-m01-foundation`。交接文档提交附在已验证实施提交之后，分支最终 SHA 用 `git rev-parse HEAD` 读取。 |
-| 当前状态 | 本地实现与工程验证完成。GitHub Draft PR、GitHub Actions 实跑、P02 独立接手（TD-03/07/08）、绑定 PR base/head 的独立复核以及维护者验收待办。 |
+| 原交付 | [PR #38](https://github.com/LordVenatagon/dsh-worknerve/pull/38)，分支 `codex/worknerve-m01-foundation`，head `2a1ec6749879f327c89053f993ded97ecc766b55`。 |
+| 合并与 CI | 主线 `82e3574496476bc1f9bd5307c06888a1af2bcaf0`。Windows CI 在 [PR](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/48509552730) 和 [合并提交](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/48510805483) 均通过。 |
+| 复核 | #37 的独立复跑确认原交付三个缺口。下文记录修订与回归用例；总体 P02 的 TD-03/07/08 和维护者验收沿各自的门禁收敛。 |
 
 ## 复现
 
@@ -65,4 +66,14 @@ Nx 实际图为 core、presentation → contracts，dsh-plugin → core、presen
 
 M1 只覆盖合成需求读取。真实 DSH 身份/传输、持久化、C08 事实提交、Effect 运行时、Adapter 可执行 ABI 与 M2 纵向链后续处理。客户端是可运行 CLI harness，真实 DSH/Atlas 体验和浏览器宿主验证待后续授权。正负例证明当前仓库的工程依赖门禁，生产运行隔离依赖后续宿主验证。
 
-局部回退可从同一基准开启新分支，或由维护者在集成分支上回退该任务两个提交。现有分支兼容性问题应在单独 checkout 用根 lock 重装并重跑本页命令。正式交付使用 `Refs #37`，复核绑定实际 base/head。 [P02 独立接手入口](https://github.com/LordVenatagon/dsh-worknerve/issues/33)
+原交付可追溯到 PR #38 的固定基准和合并提交。修订以合并提交为基准，可单独回退修订。现有分支兼容性问题应在单独 checkout 用根 lock 重装并重跑本页命令。正式交付使用 `Refs #37`，复核绑定实际 base/head。 [P02 独立接手入口](https://github.com/LordVenatagon/dsh-worknerve/issues/33)
+
+## #37 复核后的修订
+
+修订基准是主线 `82e3574496476bc1f9bd5307c06888a1af2bcaf0`，包含三项独立复核问题的回归：
+
+- 限制 DSH 后端到 WorkNerve Core 的跨包依赖，只经已有的装配入口。新增负例使用真实 checker 验证额外 Data 内核导出会被拒绝。
+- Integration、Adapter、Perception、Binding、Evolution、Data、Transaction 和 Reactive 各提供不可用状态。可信装配通过已有开发者结构探针的 `probeOwner(id)` 调用这些边界，集成用例校验八个模块。
+- 活动的 ViewClient 先识别能力，再检查读取数据源，默认装配区分 `unsupported` 和 `unavailable`。新增集成用例覆盖两种返回及关闭后的旧视图。
+
+使用本页 Windows 复现命令在修订版本重跑。合成装配仍沿 J04 的 M1 范围，真宿主、ABI、持久化、可信外部调用及 M2 走原验证入口。

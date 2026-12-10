@@ -66,6 +66,43 @@ test('bundle checker independently rejects a reachable backend input in the clie
   rejects(checker, [workspace, '--bundle-only'], workspace, /^Error: Forbidden bundle input .*backend/m);
 });
 
+test('package checker rejects an extra core export for an internal owner', t => {
+  const workspace = scratchWorkspace(t);
+  const path = join(workspace, 'packages/worknerve/package.json');
+  const manifest = JSON.parse(readFileSync(path, 'utf8'));
+  manifest.exports['./data-owner'] = {
+    types: './src/kernels/data/index.ts',
+    'worknerve-source': './src/kernels/data/index.ts',
+    default: './dist/data-owner.js'
+  };
+  writeFileSync(path, JSON.stringify(manifest));
+  writeFileSync(join(workspace, 'packages/dsh-plugin/src/backend/index.ts'),
+    'export { owner } from "@worknerve/core/data-owner";');
+  rejects(checker, [workspace], workspace, /Core must expose only the structure entry/);
+});
+
+test('package checker rejects a structure export repointed at an internal owner', t => {
+  const workspace = scratchWorkspace(t);
+  const path = join(workspace, 'packages/worknerve/package.json');
+  const manifest = JSON.parse(readFileSync(path, 'utf8'));
+  const entry = manifest.exports['./structure'];
+  entry.types = './src/kernels/data/index.ts';
+  entry['worknerve-source'] = entry.types;
+  writeFileSync(path, JSON.stringify(manifest));
+  rejects(checker, [workspace], workspace, /Core structure export must point to its public entry/);
+});
+
+test('bundle checker rejects a direct backend edge to an internal core module', t => {
+  const workspace = scratchWorkspace(t);
+  const data = join(workspace, 'packages/worknerve/src/kernels/data/index.ts');
+  writeFileSync(data, readFileSync(data, 'utf8') + '\nexport const marker = "data";');
+  writeFileSync(join(workspace, 'packages/dsh-plugin/src/backend/index.ts'),
+    'export { marker } from "../../../worknerve/src/kernels/data/index.ts";');
+  writeFileSync(join(workspace, 'packages/dsh-plugin/src/client/index.ts'), 'export const marker = "client";');
+  rejects(checker, [workspace, '--bundle-only'], workspace,
+    /Forbidden bundle dependency: dsh-plugin\/src\/backend\/index\.ts -> .*kernels\/data/);
+});
+
 test('workspace boundary rejects a production dependency on a build tool', t => {
   const workspace = scratchWorkspace(t);
   const path = join(workspace, 'packages/worknerve/package.json');

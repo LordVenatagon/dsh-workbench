@@ -4,6 +4,7 @@ import ts from 'typescript';
 import { buildExports } from './build.mjs';
 
 const productPackages = ['contracts', 'presentation', 'worknerve', 'dsh-plugin'];
+const coreEntry = 'worknerve/src/index.ts';
 const sourcePattern = /\.[cm]?[jt]sx?$/;
 const dynamicLoaders = new Set(['require', 'createRequire', 'eval', 'Function']);
 const projectEdges = {
@@ -30,7 +31,7 @@ function allowsEdge(from, to) {
   if (src !== dst) {
     if (dst === 'contracts') return true;
     return src === 'dsh-plugin' && (
-      (origin === 'backend' && dst === 'worknerve') ||
+      (origin === 'backend' && to === coreEntry) ||
       (origin === 'client' && dst === 'presentation')
     );
   }
@@ -153,12 +154,19 @@ for (const pkg of productPackages) {
   for (const file of await collectSources(sourceDirectory)) sources.set(nameOf(file), file);
 
   const manifest = JSON.parse(await readFile(resolve(directory, 'package.json'), 'utf8'));
+  const exports = Object.entries(manifest.exports);
   if (!manifest.private || manifest.imports ||
-      (pkg === 'dsh-plugin' && Object.keys(manifest.exports).length !== 2)) throw new Error('Unexpected package boundary: ' + pkg);
+      (pkg === 'dsh-plugin' && exports.length !== 2)) throw new Error('Unexpected package boundary: ' + pkg);
+  if (pkg === 'worknerve' && (exports.length !== 1 || exports[0][0] !== './structure')) {
+    throw new Error('Core must expose only the structure entry');
+  }
   manifests.set(pkg, manifest);
-  for (const [subpath, entry] of Object.entries(manifest.exports)) {
+  for (const [subpath, entry] of exports) {
     const specifier = manifest.name + subpath.slice(1);
     const source = nameOf(resolve(directory, entry['worknerve-source']));
+    if (pkg === 'worknerve' && source !== coreEntry) {
+      throw new Error('Core structure export must point to its public entry: ' + specifier);
+    }
     if (pkg === 'dsh-plugin' && (!['./client', './backend'].includes(subpath) ||
         area(source) !== subpath.slice(2))) {
       throw new Error('Plugin export must stay in its client or backend area: ' + specifier);
