@@ -192,6 +192,21 @@ Independent expected tests: (1) inject crash before/after COMMIT/after response 
 
 本轮实际在临时环境 Node v22.16.0 / Python 3.13.5 对 14 个独立期望的紧凑 JSON tuple 字符串进行双运行时精确比较：九集合各一项（entities [ns,work.requirement,R-101]；relations/bindings/evidence/assertions/events 分别单 ID；resolutions [ns,work.requirement,R-101,status]；capabilities [cap-1]；coverage [source-1,scope-1]），分隔符歧义两项 [a,b|c] 与 [a|b,c]（竖线在此仅表示字段边界），é/emoji/字符串 null 组合一项、分解 Unicode 一项、引号/反斜杠/换行一项。Python json.dumps(ensure_ascii=False,separators=(',',':')) 与 Node JSON.stringify 得到预期 14/14，且 14 个输出互异。只验证有限编码样例，未执行生产 codec、全图、put/remove、digest、迁移、权限及旧 oracle；未锁 ABI，不新增工程授权，不修改原 Schema 或参考实现。工程准入仍按 DP01 表及 #13 适用回归；#9 已历史验收，不重开，实际任务依赖和授权按 J04/Issues 复核。
 
+
+**P01 DP-01 最终设计准入候选（Proposed，2026-12-10；基准 [57ef381](https://github.com/LordVenatagon/dsh-worknerve/tree/57ef381fe31b6ea1acbe37b6f4b86bd42c720abb)）。** 复读唯一 rc.2 Schema、validate.py、C08 §4、DK-A01、J03/XCON28 及原历史 Store 差异。区分已批准逻辑契约、待确认编码/消费细节和只能由工程提供的证据；本候选不替换 C08，不宣称完成生产实现。
+
+| 决策面 | 已有权威及最终收敛建议 | 失败出口 |
+| --- | --- | --- |
+| 九集合键 | C08 逻辑键为唯一所有者；无已证明等价的在用生产 ABI 时采用其推荐紧凑 UTF-8 JSON 字符串元组，字段顺序固定，按合法 Unicode scalar 编码、无归一化、无数字/null coercion；私有 SourceKey 缺失标记规则仍 DK-A01，不与公共 mutation key 混用 | 实际发现不同在用 ABI 或跨语言不等价，L2/L3 复审；不混流 |
+| 消费与摘要 | 逻辑流身份由可信 view/lineage、namespace/workspace、accessEpoch、protocolVersion 与 codec 共同限定；同流精确 commitId/digest 重放幂等，异 digest 或重用 ID 冲突；建议同一已验证 Delta 的冻结 UTF-8 输入字节及明确 codec/version 计算摘要、保留精确重试字节，不依赖任意对象序列化；同语义异字节不擅自视为同一提交；若真实传输无法保留精确字节，再按有证等价规范序列化 ADR | 拒绝不可信/冲突输入；回执不可证时合法 reset，不盲重放 |
+| 修订与时间 | baseRevision 必须等于当前，revision 严格增加、允许跳号；公共 revision 在 TS 安全整数范围内，超限显式迁移。rc.2 Delta 无 generatedAt，建议 consumer 保存最近实际 Snapshot.generatedAt 作为基线时间，仅更新九集合和 revision；不伪造新 Snapshot 生成时间、不把本地接收时间当业务发生时间；需要新权威生成时间时重新请求 Snapshot | 旧 epoch、错 base、非法整数、无法证明连续性重取授权基线 |
+| 原子语义 | 先校验当前权限与 envelope，再 staging 九集合；put 完整合法记录与键一致，remove 无 value、必须存在目标、reason 遵既有语义；同批重复逻辑键拒绝。一次校验完整结果的 schema、唯一性、引用/来源权威/授权及 event arrival 规则，才原子提交；普通修正/迁移不伪造 business occurrence | 任一失败整批不对外生效，不推进公开 revision，不用中间态补救 |
+| 兼容迁移 | 不需要保留未采用的模拟 ABI 作为生产标准。既有在用流的 codec/兼容变化必须先停止旧 Delta，重新核实授权，获取新 epoch/lineage 的闭合 Snapshot 再启动验证通过的 Delta。旧测试按固定版本复现，不改旧 oracle | 无真实兼容、隔离、授权证据时只提供合法 Snapshot/invalidation；禁可靠 Delta 宣称 |
+
+有限验收设计沿 DP01、C08、XCON02/06/07/28/29：每集合各一个 put/remove 的独立 fixture；整批删除实体及关联可通过，单删仍被引用实体失败；同批重复键、错键、缺字段、非法 UTF-8/孤立 surrogate、Unicode 正规/分解形、JSON 重复属性、数字 ID、字符串 null 与实际 null、revision 超安全整数均应有正负例；base 7→10 合法、base 6→10 拒绝、旧 epoch 拒绝、同精确提交重试不重复事件、同 ID 改字节拒绝、历史 backfill 不变 live。固定实际 Snapshot.generatedAt=t0，合法 Delta 7→10 后仍记录基线 t0、不生成事件时刻，只有真实新 Snapshot=t1 才更新该时间。校验前后集合、revision、receipt、current authorization 与实际公开输出，失败前后可见状态不变（已撤权须先阻断旧展示）；持久性/并发/真实宿主另走 H/DP。上述为测试设计而非运行结果。
+
+**建议理论退出边界：** 用户确认本候选且 P02 独立审查未发现新的重大契约缺口后，TD03/07 可按已确认 Connected Perception 设计及有界验证路径通过；DP01 生产 codec/全消费者/旧 oracle/迁移验收仍 Open，可靠 Delta 和相关 ABI 路径保持 blocked。M0/M1 可在独立授权后按原 J04 建设合成骨架与合法 Snapshot 路径；不提前实现 M2、真实授权或生产 Delta。若独立审查发现该候选改变公共语义或缺失必需行为，按 GOV-001 §4.1、GOV-002 §8.4 仅复审受影响项。无新增协议版本、依赖、任务或实施授权。
+
 以下为当前切片字段草案，括号为 PK、分号后为必要其余字段；具体表名/局部优化可由 Codex 在授权后调整。rc.2 原始 schema 字段与 private lineage 同时保留，不能据此省略现行 required 属性。
 
 | 表 | PK；必要字段及约束 |
