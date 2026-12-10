@@ -40,7 +40,7 @@ B: R-102 Intake review · 2026-12-21
 | 源码与 bundle | `pnpm architecture-check` 退出 0。实际扫描 20 模块、39 条 import 边，重新打包并检查 6 个公开子路径。DSH backend bundle 可达 16 个源码输入，client 可达 2 个，分别使用 Node 与 browser 打包目标。12 个检查用例通过，其中源码与 bundle 反例由实际检查命令拒绝并断言退出码 1。 |
 | 组装 | 成品导出实际组装六域、四内核及现有结构探针，单一 composition 模块注入生命周期和窄读端口。默认运行时对需求查询返回 `unavailable`。 |
 | 合成业务 | `pnpm test:integration` 退出 0，10 项通过。独立字面期望验证 A/B 投影和两条 CLI 输出。跨主体定向请求与未知 ID 返回相同结果，且均未读源记录。另覆盖 unsupported、未知覆盖、排队取消、取数前撤权、资源部分失败逆序回滚、关闭重复执行、重启后旧视图/排队查询失效及订阅释放。 |
-| CI 与接手 | [Windows workflow](../../.github/workflows/foundation.yml) 使用只读内容权限和无缓存构建。已在独立 Windows checkout 本地执行等价命令。GitHub CI 和独立复核的正式结果待记录。 |
+| CI 与接手 | [Windows workflow](../../.github/workflows/foundation.yml) 使用只读内容权限和无缓存构建。已在独立 Windows checkout 本地执行等价命令。首轮 GitHub CI 在 setup-node 自动探测缓存时找不到尚未安装的 pnpm，未进入构建。工作流已关闭自动包管理器缓存，后续结果记录在交付 PR。 [首轮运行](https://github.com/LordVenatagon/dsh-worknerve/actions/runs/48509272538) |
 
 ## 包与端口
 
