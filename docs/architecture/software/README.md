@@ -157,9 +157,9 @@ H/DP 只阻断受影响的真实能力，不应阻断已获授权且不依赖它
 | --- | --- |
 | 做什么、不做什么 | J06 §1、产品路线和 AGENTS；当前 Connected Perception，不提前建设任务工作台/其他宿主，不新增业务权限。 |
 | 首个交付从哪里开始 | #2 的共享骨架候选，DD11 J04 B/B.1/B.2，M0 后 M1；M2 才实施实际 R-101 事实提交/感知链；#10 不受本轮改变，#5 真实读取另授权。 |
-| 谁拥有状态、如何组装 | DD10 J02 A–G/J03、DD01–03；单一可信 Control/transaction owner、窄 facade/ports、当前 fence/guard，域不直接访问其他 owner 实现；F1/F2 仍待确认。 |
+| 谁拥有状态、如何组装 | DD10 J02 A–G/J03、DD01–03；单一可信 Control/transaction owner、窄 facade/ports、当前 fence/guard，域不直接访问其他 owner 实现；该历史审查时 F1/F2 待确认，现已批准。 |
 | 如何失败、撤权及恢复 | J03/XCON、DD01–09：receipt/journal/due 与实际 delivery gate，scope 不是 ACL、未证 Delta 用合法 Snapshot、安装不等于修复、未知不伪造；H/DP 失败出口仍约束真实路径。 |
-| 如何独立判对错 | J05 L1–6、原 C08/PER/CTX/ED、XCON01–30、FR/EP/P2 独立预期；M1 两主体两需求、unsupported/取消/关闭/重启；F5 尚待确认，测试与目标环境未运行。 |
+| 如何独立判对错 | J05 L1–6、原 C08/PER/CTX/ED、XCON01–30、FR/EP/P2 独立预期；M1 两主体两需求、unsupported/取消/关闭/重启；该历史审查时 F5 待确认，现已批准；测试与目标环境未运行。 |
 | 哪些不得由 Agent 自行决定 | F1–F5、协议 ABI、实际授权/外发、信任隔离、重大体验替代和发布；工程局部可逆选择可按授权实证。 |
 
 历史图源追加核对：与 806401e 的七个软件设计卷对照，六卷图源全部一致；STRUCTURE 的 21 图中有 4 个在更早整理中转至固定历史版本。其中旧推进流程、早期 Effect-first 总组合图和进程内原首选拓扑保留于原定位（不重新升格为现行），仍适用的内部 Effect 编排候选图原样恢复至 STRUCTURE §12；现行八卷共 99 个 Mermaid 图源。J06 原总体图另保持原样。抽取八卷各一图尝试本地 Chromium 渲染，访问本地测试页被环境策略拒绝（ERR_BLOCKED_BY_ADMINISTRATOR），没有实际 Mermaid 渲染结果；不绕过环境限制，不声称渲染通过。所有历史会话图的全覆盖仍不能由当前证据证明。上述静态交接补充不批准 F1–F5、不关闭 TD02/03/06/07/08，也不授权开工。下一步集中用户确认及独立交接/剩余渲染，按 GOV002 退出。
@@ -170,3 +170,7 @@ H/DP 只阻断受影响的真实能力，不应阻断已获授权且不依赖它
 
 **P01 最终理论收敛审查（2026-12-10，基准 `57ef381fe31b6ea1acbe37b6f4b86bd42c720abb`）。** 复读 GOV001–003（含新反馈/重开）、C08、rc.2 Schema/validate.py、T01 V01–11、T05 J01–08、T06 E04、J03 XCON 与 J05。已批准 F1–F5 不再重复批准；T01/T05/T06 原表中相应 TD02/06 的旧审批缺口已按实际设计证据复核更新。当时唯一共同设计候选为 DD01 DP01（见 [KERNELS](KERNELS.md#dd-01)），补足实际 Schema 不约束 key 编码及 Delta 缺 generatedAt 的消费边界、重放与迁移预期；候选在该次复核时未获单独确认，不修改 C08/Schema。2026-12-10 用户明确接受该设计准入方案（批准基准 `027c509308912062ded31f2124e95e8c701418c3`）；P01 决策收敛完成，进入 P02。由 P02 对设计及独立验收路径进行反证；若无重大缺口，按 GOV002 关闭适用设计项，而将生产 codec、完整回归、H1–5/DP01–04 作为有界工程验证，仅阻断受影响能力。未运行工程、完整图渲染或独立 Agent；不宣称正式退出或授权 M0/M1。T02–04 原 Theory Complete 不变；T01/T05/T06 正式退出仍由各原所有者关闭。P01 已完成设计决策收敛；TD03/07/08 仍待独立反证及适用退出复核，不把批准当作验证通过。P01–P03、独立接手方案与此前审计细节见[固定历史 J06](https://github.com/LordVenatagon/dsh-worknerve/blob/806401e6f3f2e77822ce752bfed970e695c59962/docs/research/SOFTWARE-ARCHITECTURE.md#j06)。未实际运行独立 Agent、完整 Mermaid 渲染、全部历史图覆盖或目标环境验收；文档整理不改变上述判定。工程实施、任务状态以 [AGENTS](../../../AGENTS.md)、[GOV](../../DEVELOPMENT-GOVERNANCE.md) 与 [Issues](https://github.com/LordVenatagon/dsh-worknerve/issues) 的实际授权为准。
 
+
+**P02 接手者视角静态复核（2026-12-10，基准 `cbb45da3b86c46ab4ca11336c0bba9278cb14da7`；非独立 Agent 审查）。** 复读 GOV001–003、AGENTS、J06、C08、DD01–12 的相关接手入口与 J04/J05；对照实际 root package.json、workspace、tsconfig、四个包、composition、backend/client 与现有两份结构测试。当前明确为 pre-M1：结构探针只枚举 owner/lifecycle 并返回 unavailable；静态规则函数负例不等于真实违规 import/bundle 拒绝，缺新 lock、完整 build、正式工程 CI 属 M0/M1 实际交付，不作额外理论前置。两批各八份核心/领域 Markdown，基于完整 Git tree 的有限正则相对路径校验共 277 个本地目标、51 个批内 fragment，无发现缺失；34 个跨批或批外 fragment 未在该检查解析，未实际点击页面。两批计 123 个 Mermaid fenced 源码（含治理和领域图），仅计数，未验证渲染或全部历史会话覆盖。DP01 发现合法重试与新 baseRevision 校验的潜在顺序歧义，已在 DD01 DP01 准入段依据 C08/XCON02/06/28/29 补明当前授权→同流回执去重→新提交 CAS/原子 apply，撤权优先及旧重试不倒退；不改变已批准公共语义、不运行生产 codec。此轮有限静态范围未发现另需用户作出的重大产品或架构选择；TD03/07 的设计证据已具备供独立反证，不提前将 Open 改为正式 Pass。TD08 仍须独立接手、适用图/引用核查及用户退出确认。没有独立 Agent 调用能力，不能把本审查冒充 Codex 的独立结论。
+
+**P02 独立接手执行说明（供新 Codex 会话，仅只读审查，非工程开工）。** 从当前 main 固定 SHA，读 AGENTS/GOV、产品路线、J06/DD01–12、J04/J05、FR/EP 及实际源码、#2/#10/#5 和开放 PR 的公开记录；不提供前序聊天，不预设通过结论，不接触 #10 隐藏 oracle。独立输出 TD03/07/08 的 Pass/Open/N/A 证据及反例，按“设计缺口 / 工程实证 / 普通实现”分类，列出每个阻断的 owner/依赖/最小处理和可继续切片。重点检查 DP01 重试、授权、迁移，M0/M1 的包边界、最小合成业务、真实正反例和合流 #10 的根配置冲突；实际检查图与链接、报告未运行项目。仅提供审查报告，不创建/激活任务、不改源码、不合并、不访问真实企业、不自行冻结 ABI。可复用已有关联 Issue/PR 或交接返回报告；最终状态由用户确认并归档，若发现重大缺口仅按 GOV001/002 局部反馈复审。

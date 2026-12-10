@@ -216,6 +216,8 @@ flowchart TD
 
 有限验收设计沿 DP01、C08、XCON02/06/07/28/29：每集合各一个 put/remove 的独立 fixture；整批删除实体及关联可通过，单删仍被引用实体失败；同批重复键、错键、缺字段、非法 UTF-8/孤立 surrogate、Unicode 正规/分解形、JSON 重复属性、数字 ID、字符串 null 与实际 null、revision 超安全整数均应有正负例；base 7→10 合法、base 6→10 拒绝、旧 epoch 拒绝、同精确提交重试不重复事件、同 ID 改字节拒绝、历史 backfill 不变 live。固定实际 Snapshot.generatedAt=t0，合法 Delta 7→10 后仍记录基线 t0、不生成事件时刻，只有真实新 Snapshot=t1 才更新该时间。校验前后集合、revision、receipt、current authorization 与实际公开输出，失败前后可见状态不变（已撤权须先阻断旧展示）；持久性/并发/真实宿主另走 H/DP。上述为测试设计而非运行结果。
 
+**P02 静态反证补充（2026-12-10，基准 `cbb45da3b86c46ab4ca11336c0bba9278cb14da7`；解释既有 C08 幂等、当前授权及 XCON02/06/28/29，不新增协议决定）。** 已应用的 Delta（例如 base=7/revision=10）在回执响应丢失后精确重试，此时当前 revision=10；若先按新 mutation 校验 base=7 将错误拒绝合法重试。消费端应先校验当前授权、实际 view/lineage、epoch、协议/codec 与可信输入，再查同流已提交 commitId/digest；精确已提交重试不再次 apply、不倒退 revision、不重新触发业务事件/动效，仅在当前许可及输出边界仍通过时确认幂等；同 ID 异 digest 拒绝。只有未提交的新 Delta 才进入当前 baseRevision、revision 及整批 staging/graph 校验；无法证明旧回执或连续性时走授权 Snapshot/reset。撤权或旧流必须在回执判断前拒绝，不能通过旧回执泄露数据或恢复旧视图。最近 Snapshot.generatedAt 只是基线元数据，不把本地增量物化结果冒称源端新生成的 Snapshot。以原 DP01/XCON 用例增加顺序断言：7→10 后精确重试不重复；同 ID 异字节拒绝；新 ID 错 base 拒绝；撤权后精确旧重试拒绝；更新到 12 后重试已知 7→10 不倒退。此处为可执行设计预期，未运行生产实现或新增正式验收门槛。若真实 ABI 与该解释冲突，按 GOV-001 §4.1 局部复审。
+
 **理论退出边界（已确认设计，待 P02）：** P01 的用户确认已完成；P02 独立审查未发现新的重大契约缺口后，TD03/07 可按已确认 Connected Perception 设计及有界验证路径通过；DP01 生产 codec/全消费者/旧 oracle/迁移验收仍 Open，可靠 Delta 和相关 ABI 路径保持 blocked。M0/M1 可在独立授权后按原 J04 建设合成骨架与合法 Snapshot 路径；不提前实现 M2、真实授权或生产 Delta。若独立审查发现本设计改变公共语义或缺失必需行为，按 GOV-001 §4.1、GOV-002 §8.4 仅复审受影响项。无新增协议版本、依赖、任务或实施授权。
 
 以下为当前切片字段草案，括号为 PK、分号后为必要其余字段；具体表名/局部优化可由 Codex 在授权后调整。rc.2 原始 schema 字段与 private lineage 同时保留，不能据此省略现行 required 属性。
