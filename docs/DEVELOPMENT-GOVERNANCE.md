@@ -23,7 +23,7 @@ UI 与交互设计、工程审计、技术研究为持续横向工作。建议�
 
 ## 3. 工程协同
 
-工程候选方向 E01 基础设施、E02 Atlas 工程化、E03 最小数据契约、E04 Adapter Runtime、E05 GitHub Adapter、E06 工程反馈。沿用 PRODUCT-ROADMAP 和 S0–S10/SIM03–SIM08，不另立竞争路线。当前实际实施授权以 AGENTS.md、获准 Issue 及用户确认唯一定义；CODEX-TASK-01 是已验收 #4 历史规格。正式软件设计及准备见 [J06](architecture/software/README.md#j06)，M0/M1 未授权。GitHub 项目作为首个候选真实自用验证场景，验证需求、任务、PR、事件与反馈闭环；真实 API 接入、凭据、写入和正式实现任务须另行授权。Atlas 原件保持只读；现行体验演进按 [产品路线的 Atlas 替代原则](PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09)，原 P2 覆盖与第一代门槛不降低，具体等价验收见 [FR](FIRST-RELEASE-GATES.md)。
+工程候选方向 E01 基础设施、E02 Atlas 工程化、E03 最小数据契约、E04 Adapter Runtime、E05 GitHub Adapter、E06 工程反馈。沿用 PRODUCT-ROADMAP 和 S0–S10/SIM03–SIM08，不另立竞争路线。当前实际实施授权以 AGENTS.md、获准 Issue 及用户确认唯一定义；CODEX-TASK-01 是已验收 #4 历史规格。正式软件设计及准备见 [J06](architecture/software/README.md#j06)，M0/M1 的 #37 后续已获准实施与合并，见其活动记录及 PR #38；独立验收待记录，未授予后续阶段实施权限。GitHub 项目作为首个候选真实自用验证场景，验证需求、任务、PR、事件与反馈闭环；真实 API 接入、凭据、写入和正式实现任务须另行授权。Atlas 原件保持只读；现行体验演进按 [产品路线的 Atlas 替代原则](PRODUCT-ROADMAP.md#atlas-产品体验基线的替代原则accepted2026-12-09)，原 P2 覆盖与第一代门槛不降低，具体等价验收见 [FR](FIRST-RELEASE-GATES.md)。
 
 ### 3.1 阶段授权、双循环与有界 PR 协作（GOV-001）
 
