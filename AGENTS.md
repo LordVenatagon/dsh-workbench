@@ -52,7 +52,7 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 - 将有业务价值的活动记在关联 Issue，记录 Task ID、Actor、Activity Type、Observed At、Session Reference、Evidence Reference、Result 及 Next Action。不能取得会话标识或地址时填 Unknown。会话可关联多个任务。交付 PR 使用 `Refs #N`，发布、代码合并、CI 结果和业务验收分别记录。
 - ChatGPT 复审时区分真实运行证据、模拟证据、静态审查与未验证声明；对照任务范围及基准，记录问题优先级和需要回到产品讨论的事项。
 - 两侧同步前核对最新分支与提交；冲突不得强制覆盖。用户明确要求修改仓库文档时可按授权提交；工程发布、PR 合并与企业部署仍需独立授权。
-- GitHub 是共享事实源；用户已选择 Symphony 作为外部研发编排基础设施，实施及运行边界见 [Agent Engineering Guide §8.1](docs/AGENT-ENGINEERING.md#81-symphony-研发编排用户选定2026-12-10) 与 [WORKFLOW.md](WORKFLOW.md)。首轮仅 P02 只读审查，未部署/启用；任务标签不是工程授权或安全边界，不自动激活 M0/M1/#10 等任务。未提交本地状态不视为共享事实。
+- GitHub 是共享事实源；Symphony 研发编排试点暂缓；[Agent Engineering Guide §8.1](docs/AGENT-ENGINEERING.md#81-symphony-研发编排用户选定2026-12-10) 与 [WORKFLOW.md](WORKFLOW.md) 仅保留为历史参考，不启用 #33 调度标签。P02 按 J06 独立执行，不依赖特定 Agent 或编排器。本文角色中的 ChatGPT/Codex 为默认工具示例，职责与验收同样适用于其他 Agent 或人工贡献者；任务标签不是工程授权或安全边界，不自动激活 M0/M1/#10 等任务。未提交本地状态不视为共享事实。
 
 ## 3.1 双轨研发与重要决策归档
 
