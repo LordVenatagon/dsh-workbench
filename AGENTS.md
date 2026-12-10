@@ -36,7 +36,7 @@ GitHub 项目仓库是双方共享的、可版本化的项目事实来源。对�
 
 ### 任务入口
 
-- 当前实施授权以 [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues)、用户批准及 [统一软件设计 J06](docs/architecture/software/README.md#j06) 的边界为准。`docs/CODEX-TASK-01.md` 是已验收 #4 的历史规格，不是当前开工指令。#10 保持原独立验收轨；M0/M1 为待授权候选。
+- 当前实施授权以 [GitHub Issues](https://github.com/LordVenatagon/dsh-worknerve/issues)、用户批准及 [统一软件设计 J06](docs/architecture/software/README.md#j06) 的边界为准。`docs/CODEX-TASK-01.md` 是已验收 #4 的历史规格，不是当前开工指令。2026-12-10 维护者确认清理工作池：[#2](https://github.com/LordVenatagon/dsh-worknerve/issues/2) 为当前正式工程入口；#10/PR #21 与 #33 已关闭封存、仅按需引用或另获授权后恢复，原独立验证与 P02/T-DoD 未决义务不变。旧任务和治理候选的关闭不代表验收通过；不自动派发、重开或合并。M0/M1 仍为待授权候选。
 - 后续任务使用仓库内版本化任务文档或 GitHub Issue。同一任务只设一个权威入口，其余位置链接引用。任务应包含稳定 ID、上级业务及关联任务、基准 commit、目标、允许范围、禁止事项、依赖、执行者、验收条件和交付证据。只有需要独立管理、分责或验收的子任务才建 Issue。
 - 不把整个 roadmap 当作本次开发指令，不因看到未来设计自动扩展实施。未获批准的架构审计建议仅为候选。
 - 阶段授权可按 [GOV-001 §3.1](docs/DEVELOPMENT-GOVERNANCE.md#31-阶段授权双循环与有界-pr-协作gov-001) 委托范围内任务准入、实施及普通返工；未获具体授权仍按原任务批准方式，禁止自行授权。定时双循环、PR 流转、退出和人工接入遵 [Agent Engineering Guide §8.2](docs/AGENT-ENGINEERING.md#82-阶段授权双循环与-pr-协作)。
