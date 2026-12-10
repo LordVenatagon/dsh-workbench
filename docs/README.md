@@ -53,7 +53,7 @@
 
 ## 5. 仓库资产与证据维护
 
-贡献与安全入口：[CONTRIBUTING](../CONTRIBUTING.md) · [SECURITY](../SECURITY.md)。ADR/RFC 统一维护于 [docs/adr](adr/)，历史 ADR 不覆盖现行技术基线。
+贡献、安全及项目许可入口：[CONTRIBUTING](../CONTRIBUTING.md) · [SECURITY](../SECURITY.md) · [Apache-2.0 LICENSE](../LICENSE)。ADR/RFC 统一维护于 [docs/adr](adr/)，历史 ADR 不覆盖现行技术基线。
 
 | 资产 | 路径及用途 |
 | --- | --- |
@@ -83,7 +83,7 @@
 
 保护 main、`codex/sim05`（6 个独有提交，PR21/#10）和 `governance/multi-contributor-foundation`（16 个独有提交，PR27），不删除、不重置、不合并。历史复现通过固定 SHA，不依赖保留分支。
 
-**历史证据（清理前归档保留判定）。** 八个 ZIP（5,118,824 bytes）逐一读取中央目录，共 173 条目录项，并与最初导入 `4791e4b9f9fb41379c9c772144ef841d9395079c` 的 Git blob SHA 比对，8/8 一致。P2.0 与早期 S1 RC01/S2 SIM01 等包含独立历史资产；P2.1 ZIP 与展开的 reference 存在版本差异（如 README/verify_r01 大小）。根 evidence/p21.tap、s1.txt、sim02.txt 与 reference 各自对应报告 3/3 字节标识与文本均不同（LF 规范化后仍不同），不能当作重复副本删除。先前发现的 16 组相同 blob 属于自包含验证副本、原件或对照图片。保留原始归档、独立复现及验证身份，不接入主线默认构建。中央目录可读且 Git 对象原样，不等于已逐条解压、CRC/清单验签或重跑历史测试；实际复现仍按各固定版本。三个仅 README 的 Adapter 目录具有明确准入职责，不是空包，不创建竞争 SDK。仓库管理设置及私密报告尚未变更，Apache-2.0 方向现已确认，历史资产权属核查未完成；贡献/安全文档不代表正式发布。
+**历史证据（清理前归档保留判定）。** 八个 ZIP（5,118,824 bytes）逐一读取中央目录，共 173 条目录项，并与最初导入 `4791e4b9f9fb41379c9c772144ef841d9395079c` 的 Git blob SHA 比对，8/8 一致。P2.0 与早期 S1 RC01/S2 SIM01 等包含独立历史资产；P2.1 ZIP 与展开的 reference 存在版本差异（如 README/verify_r01 大小）。根 evidence/p21.tap、s1.txt、sim02.txt 与 reference 各自对应报告 3/3 字节标识与文本均不同（LF 规范化后仍不同），不能当作重复副本删除。先前发现的 16 组相同 blob 属于自包含验证副本、原件或对照图片。保留原始归档、独立复现及验证身份，不接入主线默认构建。中央目录可读且 Git 对象原样，不等于已逐条解压、CRC/清单验签或重跑历史测试；实际复现仍按各固定版本。三个仅 README 的 Adapter 目录具有明确准入职责，不是空包，不创建竞争 SDK。仓库管理设置及私密报告尚未变更，当时 Apache-2.0 方向已确认，历史资产权属核查未完成；现行项目级 LICENSE 及剩余权属边界以 CONTRIBUTING 为准。
 
 **清理前复核（2026-12-10，基准 `0a3b0c87f533c2207da062f7e09ac0cae1141f5f`）。** 九个候选 ref 的 HEAD 与上表一致，逐项 compare 均为 behind / ahead=0；原 SIM03/04 固定 checkout `e8a00f1a1974cf487de151bd20bf9b2c45d79023` 同样为 main 祖先，根 manifest、lock、TS 配置及原 workflow 均存在。八个 ZIP 与原导入 Git blob 再次 8/8 一致；保留原件、独立 oracle、证据及当前 Pages 依赖，不再为形式清理删除有效资产。远程 ref 删除仍未执行，须仓库管理员以表中 SHA、实际 PR/分支状态复核后删除，不 force-push 或重写历史。目标仅保留 main 与 PR21/27 的在途分支。
 

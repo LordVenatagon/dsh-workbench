@@ -143,10 +143,10 @@ Atlas, SIM03/04, reference implementations and original oracles retain independe
 
 [Candidate protocol](reference/S1-RC02-05/) · [Historical SIM03/04](verification/legacy/sim03-04/README.md) · [Pinned reproduction checkout](https://github.com/LordVenatagon/dsh-worknerve/tree/e8a00f1a1974cf487de151bd20bf9b2c45d79023) · [Prior full introduction and reference regression instructions](https://github.com/LordVenatagon/dsh-worknerve/blob/1a7702656b3b3419ecaa377347fb95896bd50783/README.en.md) · [Market and technology research](docs/research/market/README.md)
 
-[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) (Apache-2.0 direction accepted; rights audit pending)
+[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Apache-2.0 License](LICENSE)
 
 ## Security and licensing
 
-Apache-2.0 is the selected license direction; LICENSE will be added only after the historical asset rights audit passes. No formal open-source release is claimed. Scope and verification are owned by [CONTRIBUTING](CONTRIBUTING.md). Do not commit enterprise private data, internal endpoints, credentials, enterprise-specific skills or private adaptation artifacts. Enterprise adaptation projects are independently maintained and individual access remains independent. Real enterprise access, writes, external data transfer and publication require separate authorization.
+The project is licensed under the [Apache License 2.0](LICENSE) for original and validly contributed material the project has the right to license. Third-party materials retain their applicable terms; historical materials with unverified rights are not automatically relicensed. See [CONTRIBUTING](CONTRIBUTING.md) for scope and outstanding rights checks. No formal product release is claimed. Do not commit enterprise private data, internal endpoints, credentials, enterprise-specific skills or private adaptation artifacts. Enterprise adaptation projects are independently maintained and individual access remains independent. Real enterprise access, writes, external data transfer and publication require separate authorization.
 
 [Development governance](docs/DEVELOPMENT-GOVERNANCE.md) · [Project self-hosting](docs/SELF-HOSTING.md) · [Historical asset integrity](docs/README.md#5-仓库资产与证据维护)
