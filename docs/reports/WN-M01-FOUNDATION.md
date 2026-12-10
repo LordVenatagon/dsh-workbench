@@ -72,7 +72,7 @@ M1 只覆盖合成需求读取。真实 DSH 身份/传输、持久化、C08 事�
 
 修订基准是主线 `82e3574496476bc1f9bd5307c06888a1af2bcaf0`，包含三项独立复核问题的回归：
 
-- 限制 DSH 后端到 WorkNerve Core 的跨包依赖，只经已有的装配入口。新增负例使用真实 checker 验证额外 Data 内核导出会被拒绝。
+- 限制 DSH 后端到 WorkNerve Core 的跨包依赖，只经已有的装配入口。新增负例验证额外 Data 内核导出、入口重定向、bundle 直连和经 composition 的转导出均被实际 checker 拒绝。
 - Integration、Adapter、Perception、Binding、Evolution、Data、Transaction 和 Reactive 各提供不可用状态。可信装配通过已有开发者结构探针的 `probeOwner(id)` 调用这些边界，集成用例校验八个模块。
 - 活动的 ViewClient 先识别能力，再检查读取数据源，默认装配区分 `unsupported` 和 `unavailable`。新增集成用例覆盖两种返回及关闭后的旧视图。
 

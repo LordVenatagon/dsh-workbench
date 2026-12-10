@@ -103,6 +103,21 @@ test('bundle checker rejects a direct backend edge to an internal core module', 
     /Forbidden bundle dependency: dsh-plugin\/src\/backend\/index\.ts -> .*kernels\/data/);
 });
 
+test('core source and bundle reject an internal owner re-exported through composition', t => {
+  const workspace = scratchWorkspace(t);
+  const composition = join(workspace, 'packages/worknerve/src/composition/index.ts');
+  writeFileSync(composition, readFileSync(composition, 'utf8') +
+    '\nexport { owner as dataOwner } from "../kernels/data/index.ts";');
+  const entry = join(workspace, 'packages/worknerve/src/index.ts');
+  writeFileSync(entry, readFileSync(entry, 'utf8') +
+    '\nexport { dataOwner as status } from "./composition/index.ts";');
+  writeFileSync(join(workspace, 'packages/dsh-plugin/src/backend/index.ts'), 'export const marker = "backend";');
+  writeFileSync(join(workspace, 'packages/dsh-plugin/src/client/index.ts'), 'export const marker = "client";');
+
+  rejects(checker, [workspace, '--source-only'], workspace, /Unapproved core source export/);
+  rejects(checker, [workspace, '--bundle-only'], workspace, /Unapproved core bundle export/);
+});
+
 test('workspace boundary rejects a production dependency on a build tool', t => {
   const workspace = scratchWorkspace(t);
   const path = join(workspace, 'packages/worknerve/package.json');

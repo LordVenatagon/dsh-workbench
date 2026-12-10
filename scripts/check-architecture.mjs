@@ -5,6 +5,8 @@ import { buildExports } from './build.mjs';
 
 const productPackages = ['contracts', 'presentation', 'worknerve', 'dsh-plugin'];
 const coreEntry = 'worknerve/src/index.ts';
+const coreRuntimeExports = new Set(['createStructureProbe', 'createWorkNerveRuntime']);
+const coreTypeExports = new Set(['RuntimePorts']);
 const sourcePattern = /\.[cm]?[jt]sx?$/;
 const dynamicLoaders = new Set(['require', 'createRequire', 'eval', 'Function']);
 const projectEdges = {
@@ -62,12 +64,29 @@ async function collectSources(path) {
   return sources;
 }
 
+function checkCoreSourceExports(ast) {
+  for (const node of ast.statements) {
+    if (!ts.isExportDeclaration(node) || node.moduleSpecifier?.text !== './composition/index.ts' ||
+        !node.exportClause || !ts.isNamedExports(node.exportClause)) {
+      throw new Error('Unapproved core source export: ' + coreEntry);
+    }
+    for (const binding of node.exportClause.elements) {
+      const allowed = node.isTypeOnly || binding.isTypeOnly ? coreTypeExports : coreRuntimeExports;
+      if (binding.propertyName || !allowed.has(binding.name.text)) {
+        throw new Error('Unapproved core source export: ' + binding.name.text);
+      }
+    }
+  }
+}
+
 function inspectImports(file, code) {
   const ast = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
   if (ast.parseDiagnostics.length || ast.referencedFiles.length ||
       ast.typeReferenceDirectives.length || ast.libReferenceDirectives.length) {
     throw new Error('Invalid source or reference directives: ' + file);
   }
+
+  if (file === coreEntry) checkCoreSourceExports(ast);
 
   const imports = [];
   function visit(node) {
@@ -117,6 +136,10 @@ function checkBundle(pkg, subpath, entry, meta, sources, nameFromPackage) {
   }
   for (const output of Object.values(meta.outputs)) {
     if (output.imports.length) throw new Error('Unbundled dependency: ' + pkg + subpath);
+    if (pkg === 'worknerve') {
+      const unexpected = output.exports.find(name => !coreRuntimeExports.has(name));
+      if (unexpected) throw new Error('Unapproved core bundle export: ' + unexpected);
+    }
   }
   for (const [file, input] of Object.entries(meta.inputs)) {
     const source = nameFromPackage(file);
