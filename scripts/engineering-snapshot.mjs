@@ -69,6 +69,7 @@ function signed(envelope, trust, role, kind, now) {
 const requiredAuthority = [
   'docs/DEVELOPMENT-GOVERNANCE.md', 'docs/architecture/software/ENGINEERING.md',
   'docs/architecture/software/STRUCTURE.md', 'docs/FIRST-RELEASE-GATES.md',
+  'docs/PRODUCT-ROADMAP.md', 'docs/architecture/software/README.md', 'docs/architecture/software/KERNELS.md', 'docs/architecture/software/BUSINESS-DOMAINS.md', 'docs/architecture/software/BINDING.md', 'docs/architecture/software/INTEGRATION-EVOLUTION.md', 'docs/architecture/software/WORKBENCH.md',
 ];
 async function currentAuthority(refs, read, id, commit, complete = false) {
   if (!Array.isArray(refs) || !refs.length || refs.length > 32 || !unique(refs.map((r) => r?.path))
@@ -92,9 +93,10 @@ async function newAcceptance(registry, e, task, pr, decision, read, commit, now)
   const v = signed(e.proof, trust, 'verifier', 'capability-verification', now);
   if (!v) return null;
   const p = v.p;
-  const bound = ['id', 'capability', 'issue', 'pr', 'head', 'delivery', 'decisionComment', 'verificationComment'];
+  const bound = ['id', 'type', 'at', 'capability', 'issue', 'pr', 'head', 'delivery', 'decisionComment', 'verificationComment', 'authorizationRevision', 'attempt'];
   if (!bound.every((k) => p.event?.[k] === e[k]) || p.baselineId !== registry.baselineId || p.result !== 'pass'
-    || !nonempty(p.authorizationRevision) || !nonempty(p.attempt) || !nonempty(p.implementer)
+    || !nonempty(p.authorizationRevision) || p.authorizationRevision !== e.authorizationRevision
+    || !nonempty(p.attempt) || p.attempt !== e.attempt || !nonempty(p.implementer)
     || p.implementer === v.principal || pr?.user?.login !== p.implementer || !sha.test(p.base)
     || !digestPattern.test(p.taskSha256) || !digestPattern.test(p.reportSha256) || !digestPattern.test(p.decisionSha256)
     || !Array.isArray(p.requirements) || !p.requirements.length || !unique(p.requirements) || !p.requirements.every(nonempty)
@@ -123,11 +125,12 @@ async function newAcceptance(registry, e, task, pr, decision, read, commit, now)
     || run.status !== 'completed' || run.conclusion !== 'success'
     || job?.id !== p.jobId || job.run_id !== p.runId || job.run_attempt !== p.runAttempt || job.head_sha !== e.delivery
     || job.name !== 'windows' || job.status !== 'completed' || job.conclusion !== 'success'
+    || !['Run pnpm install --frozen-lockfile', 'Run pnpm check:deps', 'Run pnpm typecheck', 'Run pnpm build --skip-nx-cache', 'Run pnpm test', 'Run node tests/harness/main.mjs'].every((name) => job.steps?.some((step) => step.name === name && step.status === 'completed' && step.conclusion === 'success'))
     || workflow?.type !== 'file' || workflow.sha !== p.workflowBlob
     || !checks?.check_runs?.some((c) => c.name === 'windows' && c.status === 'completed' && c.conclusion === 'success'
       && c.head_sha === e.delivery && c.app?.id === 15368 && job.check_run_url === 'https://api.github.com/repos/' + repository + '/check-runs/' + c.id)
     || !await currentAuthority(p.authority, read, e.id, commit)) return null;
-  return { requirements: p.requirements, proofDigest: evidenceDigest(p) };
+  return { requirements: p.requirements, proofDigest: evidenceDigest(p), implementer: p.implementer };
 }
 
 // Stage scope is independently enumerated and signed; the registry's candidate
@@ -147,8 +150,10 @@ async function stageEvidence(registry, stage, records, read, commit, latest, ver
     || !approval(records.scopeDecision, trust, 'stage-scope-decision', { scope: p, mappings: records.mappings }, scope, now)) return result;
   const maps = new Map(records.mappings.map((m) => [m.id, m]));
   const required = p.requirements.filter((r) => r?.disposition === 'required');
-  if (!required.length || !p.requirements.every((r) => {
-    if (!nonempty(r?.id) || !nonempty(r.anchor) || !p.authority.some((a) => a.path === r.path)
+  const phases = stage.id === 'M01' ? ['M0', 'M1'] : [stage.id];
+  if (!required.length || !phases.every((phase) => required.some((r) => r.phase === phase))
+    || !p.requirements.every((r) => {
+    if (!nonempty(r?.id) || !phases.includes(r.phase) || !nonempty(r.anchor) || !p.authority.some((a) => a.path === r.path)
       || !['required', 'candidate', 'deferred'].includes(r.disposition)) return false;
     const m = maps.get(r.id);
     if (!m || !nonempty(m.owner) || !nonempty(m.acceptance) || m.disposition !== r.disposition) return false;
@@ -166,6 +171,10 @@ async function stageEvidence(registry, stage, records, read, commit, latest, ver
     || !sha.test(x.delivery) || !Array.isArray(x.events) || !currentEvents.every((e) => e?.type === 'accepted' && verified[e.id])
     || !equalSet(x.events.map((e) => e?.id), currentEvents.map((e) => e.id))
     || !x.events.every((e) => verified[e.id]?.proofDigest === e.digest)
+    || currentEvents.some((e) => Date.parse(e.at) > Date.parse(x.signedAt)
+      || [scope.principal, exit.principal].includes(verified[e.id].implementer))
+    || !x.phaseResults || !equalSet(Object.keys(x.phaseResults), phases)
+    || !Object.values(x.phaseResults).every((m) => m?.result === 'pass' && nonempty(m.evidence))
     || !required.every((r) => { const e = latest.get(maps.get(r.id).capability); return verified[e?.id]?.requirements.includes(r.id); })
     || !x.md || !equalSet(Object.keys(x.md), Array.from({ length: 7 }, (_, i) => 'MD-0' + (i + 1)))
     || !Object.values(x.md).every((m) => m?.result === 'pass' && nonempty(m.evidence))

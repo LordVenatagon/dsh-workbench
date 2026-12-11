@@ -222,7 +222,7 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
     return { keyId, payload, signature: sign(null, evidenceBytes(payload), who.privateKey).toString('base64') };
   };
   const textHash = (v) => createHash('sha256').update(v, 'utf8').digest('hex');
-  const event = accepted(), data = registry([event]);
+  const event = { ...accepted(), authorizationRevision: 'AUTH-1', attempt: 'ATTEMPT-1' }, data = registry([event]);
   data.trust = trust;
   const issueURL = 'https://api.github.com/repos/' + repository + '/issues/37';
   const task = 'approved task', report = 'independent report with test evidence';
@@ -230,29 +230,33 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
   const auth = [
     'docs/DEVELOPMENT-GOVERNANCE.md', 'docs/architecture/software/ENGINEERING.md',
     'docs/architecture/software/STRUCTURE.md', 'docs/FIRST-RELEASE-GATES.md',
+    'docs/PRODUCT-ROADMAP.md', 'docs/architecture/software/README.md', 'docs/architecture/software/KERNELS.md', 'docs/architecture/software/BUSINESS-DOMAINS.md', 'docs/architecture/software/BINDING.md', 'docs/architecture/software/INTEGRATION-EVOLUTION.md', 'docs/architecture/software/WORKBENCH.md',
   ].map((path) => ({ path, blob: 'e'.repeat(40) }));
   const base = 'f'.repeat(40);
   const p = {
     event: { ...event }, baselineId: data.baselineId, result: 'pass', authorizationRevision: 'AUTH-1',
     attempt: 'ATTEMPT-1', implementer: 'builder', base, taskSha256: textHash(task), reportSha256: textHash(report),
-    decisionSha256: textHash(decision), requirements: ['REQ-1'], runId: 90, jobId: 91, runAttempt: 1,
+    decisionSha256: textHash(decision), requirements: ['REQ-0', 'REQ-1'], runId: 90, jobId: 91, runAttempt: 1,
     workflowBlob: trust.workflowBlobs[0], authority: auth,
   };
   event.proof = envelope('capability-verification', p);
-  const reqs = [{ id: 'REQ-1', disposition: 'required', anchor: 'J04 required result', path: auth[1].path },
-    { id: 'REQ-2', disposition: 'deferred', anchor: 'J04 later work', path: auth[1].path }];
+  const reqs = [{ id: 'REQ-0', phase: 'M0', disposition: 'required', anchor: 'J04 baseline', path: auth[1].path },
+    { id: 'REQ-1', phase: 'M1', disposition: 'required', anchor: 'J04 required result', path: auth[1].path },
+    { id: 'REQ-2', phase: 'M1', disposition: 'deferred', anchor: 'J04 later work', path: auth[1].path }];
   const mappings = [
+    { id: 'REQ-0', disposition: 'required', owner: 'foundation', acceptance: 'baseline oracle', capability: 'CAP-A', issue: 37 },
     { id: 'REQ-1', disposition: 'required', owner: 'foundation', acceptance: 'independent test', capability: 'CAP-A', issue: 37 },
     { id: 'REQ-2', disposition: 'deferred', owner: 'domain', acceptance: 'later test', reason: 'later scope', target: 'M3', trigger: 'domain admission' },
   ];
   const scope = envelope('stage-scope', { stage: 'M01', baselineId: data.baselineId,
     stageDigest: evidenceDigest(data.stages[0]), capabilitiesDigest: evidenceDigest(data.capabilities), authority: auth, requirements: reqs });
   const scopeDecision = envelope('stage-scope-decision', { subjectDigest: evidenceDigest({ scope: scope.payload, mappings }) }, maintainer, 'O1');
-  const exit = envelope('stage-exit', { stage: 'M01', baselineId: data.baselineId, delivery,
+  const exit = envelope('stage-exit', { signedAt: at, stage: 'M01', baselineId: data.baselineId, delivery,
+    phaseResults: { M0: { result: 'pass', evidence: 'baseline report' }, M1: { result: 'pass', evidence: 'foundation report' } },
     scopeDigest: evidenceDigest({ scope: scope.payload, mappings }),
     events: [{ id: event.id, digest: evidenceDigest(event.proof.payload) }],
     md: Object.fromEntries(Array.from({ length: 7 }, (_, i) => ['MD-0' + (i + 1), { result: 'pass', evidence: 'report' }])) });
-  const exitDecision = envelope('stage-exit-decision', { subjectDigest: evidenceDigest(exit.payload) }, maintainer, 'O1');
+  const exitDecision = envelope('stage-exit-decision', { signedAt: at, subjectDigest: evidenceDigest(exit.payload) }, maintainer, 'O1');
   data.stageEvidence = { M01: { scope, mappings, scopeDecision, exit, exitDecision } };
   const comment = (body, login = 'owner') => ({ issue_url: issueURL, user: { login }, author_association: 'OWNER',
     created_at: signedAt, updated_at: signedAt, body });
@@ -268,7 +272,7 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
     ['/commits/' + delivery, { sha: delivery, parents: [{ sha: base }] }],
     ['/actions/runs/90', { id: 90, repository: { full_name: repository }, path: '.github/workflows/foundation.yml',
       event: 'push', head_branch: 'main', head_sha: delivery, run_attempt: 1, status: 'completed', conclusion: 'success' }],
-    ['/actions/jobs/91', { id: 91, run_id: 90, run_attempt: 1, head_sha: delivery, name: 'windows', status: 'completed', conclusion: 'success', check_run_url: checkURL }],
+    ['/actions/jobs/91', { id: 91, run_id: 90, run_attempt: 1, head_sha: delivery, name: 'windows', status: 'completed', conclusion: 'success', check_run_url: checkURL, steps: ['Run pnpm install --frozen-lockfile', 'Run pnpm check:deps', 'Run pnpm typecheck', 'Run pnpm build --skip-nx-cache', 'Run pnpm test', 'Run node tests/harness/main.mjs'].map((name) => ({ name, status: 'completed', conclusion: 'success' })) }],
     ['/commits/' + delivery + '/check-runs?check_name=windows&per_page=100', { check_runs: [
       { id: 92, name: 'windows', status: 'completed', conclusion: 'success', head_sha: delivery, app: { id: 15368 } }] }],
     ['/contents/.github/workflows/foundation.yml?ref=' + delivery, { type: 'file', sha: trust.workflowBlobs[0] }],
@@ -284,6 +288,9 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
   const missing = structuredClone(data);
   missing.stageEvidence.M01.mappings.pop();
   assert.equal((await snapshot(missing)).stages[0].ready, false);
+  const replay = structuredClone(data);
+  replay.events[0].at = later;
+  assert.equal((await snapshot(replay)).capabilities[0].state, 'evidence_unverified');
   const wrongIssuer = structuredClone(data);
   wrongIssuer.events[0].proof = envelope('capability-verification', p, outsider);
   assert.equal((await snapshot(wrongIssuer)).capabilities[0].state, 'evidence_unverified');
@@ -296,12 +303,21 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
   const noExit = structuredClone(data);
   delete noExit.stageEvidence.M01.exitDecision;
   assert.equal((await snapshot(noExit)).stages[0].ready, false);
+  const missingM0 = structuredClone(data);
+  const x = structuredClone(exit.payload); delete x.phaseResults.M0;
+  missingM0.stageEvidence.M01.exit = envelope('stage-exit', x);
+  missingM0.stageEvidence.M01.exitDecision = envelope('stage-exit-decision', { signedAt: at, subjectDigest: evidenceDigest(x) }, maintainer, 'O1');
+  assert.equal((await snapshot(missingM0)).stages[0].ready, false);
   const changedBasis = structuredClone(data);
   changedBasis.baselineId = 'WN-ENGINEERING-99';
   assert.equal((await snapshot(changedBasis)).stages[0].ready, false);
   facts.get('/issues/comments/101').body += ' edited';
   assert.equal((await snapshot()).capabilities[0].state, 'evidence_unverified');
   facts.get('/issues/comments/101').body = report;
+  const job = facts.get('/actions/jobs/91');
+  job.steps[4].conclusion = 'skipped';
+  assert.equal((await snapshot()).capabilities[0].state, 'evidence_unverified');
+  job.steps[4].conclusion = 'success';
   facts.get('/actions/runs/90').path = '.github/workflows/other.yml';
   assert.equal((await snapshot()).capabilities[0].state, 'evidence_unverified');
   facts.get('/actions/runs/90').path = '.github/workflows/foundation.yml';
