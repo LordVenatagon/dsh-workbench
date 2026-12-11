@@ -1,4 +1,5 @@
 import { createHash, sign } from 'node:crypto';
+import { reviewExecutionState } from './execution-guard.mjs';
 import { mkdirSync, readFileSync, realpathSync, rmdirSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -216,6 +217,10 @@ function source(token, endpoint, modelName, check, loadPolicy) {
       const policy = loadPolicy();
       if (policy.appId !== cfg.appId || policy.installationId !== cfg.installationId
         || policy.target !== cfg.target || policy.model !== cfg.model || policy.modelEndpoint !== cfg.modelEndpoint) return null;
+      const admission = policy.admissions?.find((a) => a.pr === pr.number);
+      if (!admission || !policy.executionDir) return null;
+      const state = JSON.parse(readFileSync(resolve(configPath(policy.executionDir), 'execution-state.json'), 'utf8'));
+      if (policy.state !== 'active' || !(Date.parse(policy.expiresAt) > Date.now()) || !reviewExecutionState(state, admission)) return null;
       return taskContext(pr, policy, {
         issue: (n) => api('/issues/' + n),
         baseFile: (path, base) => api('/contents/' + path.split('/').map(encodeURIComponent).join('/') + '?ref=' + encodeURIComponent(base)),
