@@ -9,6 +9,9 @@ const remote = 'https://github.com/' + repository + '.git';
 const sha = /^[a-f0-9]{40}$/;
 const id = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,100}$/;
 const branch = /^governance\/gate-sandbox-[a-z0-9-]+$/;
+const validId = (v) => typeof v === 'string' && id.test(v);
+const validSha = (v) => typeof v === 'string' && sha.test(v);
+const validBranch = (v) => typeof v === 'string' && branch.test(v);
 const positive = (n) => Number.isSafeInteger(n) && n > 0;
 const die = (m) => { throw new Error(m); };
 const hash = (v) => createHash('sha256').update(v).digest('hex');
@@ -22,14 +25,14 @@ const expired = (date, now) => !Number.isFinite(Date.parse(date)) || Date.parse(
 // scheduler, or a substitute for OS/credential isolation. The CLI only publishes
 // an explicitly admitted pilot branch, and never merges or writes main.
 export function admission(policy, request, now) {
-  if (policy?.repository !== repository || !id.test(policy.policyRevision)
+  if (policy?.repository !== repository || !validId(policy.policyRevision)
     || policy.state !== 'active' || expired(policy.expiresAt, now)
     || !Array.isArray(policy.admissions)) die('Policy stopped or unavailable');
   const rows = policy.admissions.filter((a) => a.taskId === request.taskId);
   const a = rows[0];
   if (rows.length !== 1 || a.state !== 'active' || expired(a.expiresAt, now)
-    || !id.test(a.taskId) || !id.test(a.owner) || !id.test(a.attempt) || !id.test(a.authorizationRevision)
-    || !positive(a.issue) || !sha.test(a.base) || !branch.test(a.branch)
+    || !validId(a.taskId) || !validId(a.owner) || !validId(a.attempt) || !validId(a.authorizationRevision)
+    || !positive(a.issue) || !validSha(a.base) || !validBranch(a.branch)
     || a.owner !== request.owner || a.attempt !== request.attempt || a.authorizationRevision !== request.authorizationRevision
     || !/^[a-f0-9]{64}$/.test(a.taskSha256) || !Array.isArray(a.writeScope) || !a.writeScope.length
     || !a.writeScope.every(safePath) || !positive(a.maxPublishes) || !positive(a.maxSeconds)
@@ -54,7 +57,7 @@ export function reviewExecutionState(state, a, head) {
     validateState(state);
     const task = state.tasks[keyOf(a.taskId)];
     return !state.stopped && !state.pending && ['active','delivered'].includes(task?.state)
-      && sha.test(head) && task.head === head && same(task.identity, identity(a))
+      && validSha(head) && task.head === head && same(task.identity, identity(a))
       && Date.now() < task.startedAt + a.maxSeconds * 1000
       ? { startedAt: task.startedAt, identity: task.identity } : null;
   } catch { return null; }
@@ -91,7 +94,7 @@ export async function execute(io, request) {
       if (t || live.length || Object.keys(s.tasks).length >= policy.maxTasks) die('Already claimed, writer busy or budget exhausted');
       if (await io.base() !== a.base || await io.taskHash(a.issue) !== a.taskSha256) die('Current base or task changed');
       const remoteHead = await io.head(a.branch);
-      if (remoteHead !== null && !sha.test(remoteHead)) die('Unverified branch');
+      if (remoteHead !== null && !validSha(remoteHead)) die('Unverified branch');
       // Do not claim an existing branch as a new attempt. Recovery must be explicit.
       if (remoteHead !== null) die('Existing branch requires reconciliation');
       const current = await io.loadPolicy(), again = admission(current,request,io.now());
@@ -118,7 +121,7 @@ export async function execute(io, request) {
         || await io.taskHash(a.issue) !== a.taskSha256 || !await io.previousExecutionStopped(a)) die('Resume cannot be established');
       return {state:'resumable', head:t.head, attempt:a.attempt};
     }
-    if (request.action !== 'publish' || !sha.test(request.head) || t.publishes >= a.maxPublishes) die('Operation denied');
+    if (request.action !== 'publish' || !validSha(request.head) || t.publishes >= a.maxPublishes) die('Operation denied');
     const before = await io.head(a.branch);
     if (before !== t.head || request.head === before || await io.base() !== a.base
       || await io.taskHash(a.issue) !== a.taskSha256) die('Stale base, task or branch');
@@ -169,9 +172,9 @@ export function gitTransport(store, destination, target = 'main') {
   };
   return {
     base:()=>get(target),
-    head:(name)=>{if(!branch.test(name))die('Non-pilot branch');return get(name);},
+    head:(name)=>{if(!validBranch(name))die('Non-pilot branch');return get(name);},
     changedPaths:(base,old,head)=>{
-      if (![base,head,...(old?[old]:[])].every((v)=>sha.test(v))) die('Invalid commit');
+      if (![base,head,...(old?[old]:[])].every((v)=>validSha(v))) die('Invalid commit');
       git(['merge-base','--is-ancestor',base,head]);
       if (old) git(['merge-base','--is-ancestor',old,head]);
       const commits=git(['rev-list','--max-count=65',base+'..'+head]).trim().split('\n').filter(Boolean);
@@ -185,7 +188,8 @@ export function gitTransport(store, destination, target = 'main') {
       return [...new Set(result)];
     },
     push:(name,old,head)=>{
-      if(!branch.test(name)||!sha.test(head)||(old!==null&&!sha.test(old)))die('Invalid publication');
+      if(!validBranch(name)||!validSha(head)||(old!==null&&!validSha(old)))die('Invalid publication');
+      if (old) git(['merge-base','--is-ancestor',old,head]);
       git(['push','--porcelain','--force-with-lease='+ref(name)+':'+(old??''),destination,head+':'+ref(name)]);
     },
   };

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -59,7 +59,7 @@ test('overlapping claim cannot create a second owner',async()=>{
   const results=await Promise.allSettled([a,b]);
   assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
 });
-test('real Git isolated repository: branch creation, every-commit scope and stale ref CAS',()=>{
+test('real Git isolated repository: guard publication, every-commit scope, durable stop and stale ref CAS',async()=>{
   const dir=mkdtempSync(join(tmpdir(),'wn-guard-'));
   const work=join(dir,'work'),remote=join(dir,'remote.git'),store=join(dir,'trusted.git');
   const git=(cwd,...args)=>{const r=spawnSync('git',args,{cwd,encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim();};
@@ -76,7 +76,21 @@ test('real Git isolated repository: branch creation, every-commit scope and stal
     assert.equal(t.base(),b);assert.equal(t.head(name),null);
     assert.deepEqual(t.changedPaths(b,null,h),['src/a.ts']);
     assert.equal(t.changedPaths(b,h,h2).includes('outside.txt'),true);
-    t.push(name,null,h);assert.equal(t.head(name),h);
+    const path=join(dir,'state.json');
+    writeFileSync(path,JSON.stringify(freshState()));
+    const f=fixture();f.a.base=b;f.a.branch=name;
+    const io={...f.io,...t,loadState:()=>JSON.parse(readFileSync(path,'utf8')),
+      saveState:(state)=>writeFileSync(path,JSON.stringify(state))};
+    const op=(action,extra={})=>execute(io,{...request,action,...extra});
+    assert.equal((await op('claim')).state,'claimed');
+    assert.equal((await op('publish',{head:h})).state,'published');
+    assert.equal(t.head(name),h);
+    await assert.rejects(op('publish',{head:h2}),/scope/);
+    assert.equal(t.head(name),h);
+    await op('stop');
+    const reopened={...io,loadState:()=>JSON.parse(readFileSync(path,'utf8'))};
+    await assert.rejects(execute(reopened,{...request,action:'publish',head:h2}),/Stopped/);
+    assert.equal(t.head(name),h);
     assert.throws(()=>t.push(name,null,h2),/Git operation/);
     assert.equal(t.head(name),h);
     assert.throws(()=>t.push('main',b,h2),/Invalid publication/);
@@ -93,4 +107,10 @@ test('task stop is durable, retains slot, and a different head cannot reuse the 
   await assert.rejects(act(f,'publish',{head:'d'.repeat(40)}),/inactive/);
   assert.equal(f.state.tasks['task:TASK-1'].state,'stopped');
   assert.equal(reviewExecutionState(f.state,f.a,head),null);
+});
+
+test('malformed or missing identity fields cannot admit a task',async()=>{
+  const f=fixture();delete f.a.owner;
+  await assert.rejects(act(f,'claim',{owner:undefined}));
+  assert.equal(Object.keys(f.state.tasks).length,0);
 });
