@@ -70,17 +70,113 @@ function signed(envelope, trust, role, kind, now) {
     return { p, principal: signer.principal };
   } catch { return null; }
 }
-const requiredAuthority = [
-  'docs/DEVELOPMENT-GOVERNANCE.md', 'docs/architecture/software/ENGINEERING.md',
-  'docs/architecture/software/STRUCTURE.md', 'docs/FIRST-RELEASE-GATES.md',
-  'docs/PRODUCT-ROADMAP.md', 'docs/architecture/software/README.md', 'docs/architecture/software/KERNELS.md', 'docs/architecture/software/BUSINESS-DOMAINS.md', 'docs/architecture/software/BINDING.md', 'docs/architecture/software/INTEGRATION-EVOLUTION.md', 'docs/architecture/software/WORKBENCH.md',
-];
+// Explicit minimum references derived from the owner documents, not from signed
+// scope.requirements or the current Issue registry. This is a mechanical floor,
+// not a semantic proof. Changes to the source families/floor need independent review.
+// The stage-specific resultKind distinguishes an implementation/slice from a real
+// release test, and a disposition record from mandatory adoption of a library.
+const design = 'docs/architecture/software/';
+const engineering = design + 'ENGINEERING.md';
+const structure = design + 'STRUCTURE.md';
+const adapter = 'docs/adapter/';
+const acceptance = adapter + 'T02-ACCEPTANCE-MATRIX.md';
+const semantics = 'docs/BUSINESS-SEMANTICS.md';
+const perception = 'docs/PERCEPTION-ARCHITECTURE.md';
+const context = 'docs/BUSINESS-CONTEXT.md';
+const lifecycle = 'docs/INTEGRATION-LIFECYCLE.md';
+const evolution = 'docs/INTELLIGENT-EVOLUTION.md';
+const release = 'docs/FIRST-RELEASE-GATES.md';
+const roadmap = 'docs/PRODUCT-ROADMAP.md';
+const schema = 'reference/S1-RC02-05/schemas/protocol.json';
+const gates = 'reference/S1-RC02-05/OPEN-GATES.md';
+const originalP2 = 'baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md';
+const originalArchitecture = 'baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md';
+export const stageAuthorityPaths = Object.freeze([
+  'docs/DEVELOPMENT-GOVERNANCE.md', engineering, structure, release, roadmap,
+  ...['README', 'KERNELS', 'BUSINESS-DOMAINS', 'BINDING', 'INTEGRATION-EVOLUTION', 'WORKBENCH'].map((v) => design + v + '.md'),
+  semantics, 'docs/ADAPTER-ENGINEERING-DESIGN.md', perception, context, lifecycle, evolution,
+  adapter + 'T02-INTEGRATION-CONTRACT.md', acceptance,
+  ...['ED-01-SDK-AND-MODULES', 'ED-02-PLATFORM-INSPECTION', 'ED-03-SEMANTICS-AND-MAPPING',
+    'ED-03B-MAPPING-ENGINE-ADR', 'ED-04-BUILDER-AND-INDEPENDENT-VALIDATION',
+    'ED-05-RUNTIME-AND-SYNCHRONIZATION', 'ED-06-PACKAGE-AND-LIFECYCLE', 'ED-07-FEEDBACK-AND-EVOLUTION']
+    .map((v) => adapter + v + '.md'),
+  schema, gates, originalP2, originalArchitecture,
+]);
+const series = (prefix, count, first = 1) => Array.from({ length: count }, (_, i) => prefix + String(i + first).padStart(2, '0'));
+const groups = (pairs) => pairs.flatMap(([prefix, count]) => series(prefix, count));
+const technology = ['language / runtime', 'workspace/build', 'host / composition', 'runtime core',
+  'reactive business', 'incremental relational compute', 'database', 'typed SQL', 'data contract', 'policy',
+  'state machines', 'IPC', 'adapter execution', 'presentation shell', 'server-state / read projections',
+  'geometry/time', 'virtualization', 'rendering', 'animation', 'UI primitives', 'diagnostics', 'test', 'source gates', 'future capability'];
+const techDisposition = new Set(['host / composition', 'incremental relational compute', 'state machines', 'IPC',
+  'adapter execution', 'geometry/time', 'virtualization', 'rendering', 'animation', 'UI primitives', 'future capability']);
+const adapterCases = groups([['SDK-',10],['INS-',12],['MAP-',20],['TECH-',8],['GEN-',12],['RT-',16],['PKG-',14],['EVO-',14]]);
+const perceptionCases = groups([['P01-',6],['P02-',16],['P03-',13],['P04-',20],['P05-',16],['P06-',14],['P07-',5]]);
+const bindingCases = groups([['B',29],['H',9],['C',10],['A',10],['X',5]]);
+const conditionalBinding = new Set([...series('B',5,9), 'B18']);
+const p2Cases = groups([['D-',8],['T-',4],['N-',6],['A-',6],['I-',4],['P-',4],['Q-',5]]);
+const floorRows = (phase, path, anchors, resultKind, conditional = new Set()) => anchors.map((anchor) => ({
+  id: path + '#' + anchor, path, anchor, phase, resultKind, conditional: conditional.has(anchor),
+}));
+export function stageSourceFloor(stage) {
+  const rows = (path, anchors, resultKind, conditional) => floorRows(stage, path, anchors, resultKind, conditional);
+  if (stage === 'M01') return [
+    ...floorRows('M0', engineering, ['M0 baseline'], 'baseline'),
+    ...floorRows('M1', engineering, ['M1 workspace','M1 module composition','M1 architecture gates','M1 continuity','M1 handoff'], 'foundation'),
+    ...technology.flatMap((anchor) => floorRows('M1', structure, [anchor], techDisposition.has(anchor) ? 'disposition' : 'foundation')),
+  ];
+  if (stage === 'M2') return [
+    ...rows(structure, series('XCON-',9), 'slice'),
+    ...rows(acceptance, ['SDK-02','SDK-03','SDK-04','SDK-05','SDK-06','SDK-07','SDK-08','SDK-09','SDK-10',
+      'MAP-02','MAP-05','MAP-06','MAP-09','MAP-14','MAP-19','TECH-02','TECH-06','TECH-07',
+      'RT-03','RT-04','RT-08','RT-09','RT-10','RT-11','RT-12','RT-13','RT-14','RT-15'], 'slice'),
+    ...rows(semantics, ['V04','V07','V11'], 'slice'),
+  ];
+  if (stage === 'M3') return [
+    ...rows(semantics, series('V',11), 'implementation'),
+    ...rows(acceptance, adapterCases, 'implementation'),
+    ...rows(perception, perceptionCases, 'implementation'),
+    ...rows(context, bindingCases, 'implementation', conditionalBinding),
+    ...rows(lifecycle, groups([['ID-',10],['AS-',10],['KF-',10],['J',8]]), 'implementation'),
+    // E04 has eight unnumbered scenario rows. Index their original order without
+    // pretending these are original case IDs; any source edit requires re-review.
+    ...rows(evolution, series('E04-row-',8), 'implementation'),
+    ...rows(structure, series('XCON-',30), 'implementation'),
+    ...rows(release, p2Cases, 'implementation'),
+    ...rows(gates, Array.from({length:9},(_,i)=>'G'+(i+1)), 'implementation'),
+    ...rows(release, [...series('FR-',11),'FR-13'], 'implementation'),
+  ];
+  if (stage === 'M4') return [
+    ...rows(roadmap, series('EP-',8), 'real-validation'),
+    ...rows(release, [...series('FR-',11),'FR-13'], 'real-validation'),
+    ...rows(release, ['FR-12'], 'release-boundary'),
+    ...rows(release, p2Cases, 'real-validation'),
+    ...rows(engineering, Array.from({length:5},(_,i)=>'H'+(i+1)), 'real-validation'),
+    ...rows(design + 'README.md', series('DP',4), 'real-validation'),
+  ];
+  return null;
+}
+export function coversSourceFloor(stage, requirements) {
+  const floor = stageSourceFloor(stage);
+  if (!floor || !Array.isArray(requirements) || !unique(requirements.map((r) => r?.id))) return false;
+  const byId = new Map(requirements.map((r) => [r.id, r]));
+  return floor.every((expected) => {
+    const actual = byId.get(expected.id);
+    return actual?.path === expected.path && actual.anchor === expected.anchor
+      && actual.phase === expected.phase && actual.resultKind === expected.resultKind
+      && (expected.conditional ? ['required','candidate','deferred'].includes(actual.disposition) : actual.disposition === 'required');
+  });
+}
+function publicAuthorityPath(path) {
+  return typeof path === 'string' && (path.startsWith('docs/') || stageAuthorityPaths.includes(path)
+    || path.startsWith('verification/legacy/sim03-04/'))
+    && /^[A-Za-z0-9_./-]+$/.test(path) && !path.split('/').some((p) => !p || p === '.' || p === '..');
+}
 async function currentAuthority(refs, read, id, commit, complete = false) {
-  if (!Array.isArray(refs) || !refs.length || refs.length > 32 || !unique(refs.map((r) => r?.path))
-    || (complete && !requiredAuthority.every((path) => refs.some((r) => r?.path === path)))) return false;
+  if (!Array.isArray(refs) || !refs.length || refs.length > 64 || !unique(refs.map((r) => r?.path))
+    || (complete && !stageAuthorityPaths.every((path) => refs.some((r) => r?.path === path)))) return false;
   for (const r of refs) {
-    if (typeof r?.path !== 'string' || !r.path.startsWith('docs/') || !/^[A-Za-z0-9_./-]+$/.test(r.path)
-      || r.path.split('/').some((p) => !p || p === '.' || p === '..') || !sha.test(r.blob)) return false;
+    if (!publicAuthorityPath(r?.path) || !sha.test(r.blob)) return false;
     const file = await read('authority', id + ':' + r.path, '/contents/' + r.path + '?ref=' + commit);
     if (file?.type !== 'file' || file.path !== r.path || file.sha !== r.blob) return false;
   }
@@ -104,6 +200,8 @@ async function newAcceptance(registry, e, task, pr, decision, read, commit, now)
     || p.implementer === v.principal || pr?.user?.login !== p.implementer || !sha.test(p.base)
     || !digestPattern.test(p.taskSha256) || !digestPattern.test(p.reportSha256) || !digestPattern.test(p.decisionSha256)
     || !Array.isArray(p.requirements) || !p.requirements.length || !unique(p.requirements) || !p.requirements.every(nonempty)
+    || !p.requirementDigests || !equalSet(Object.keys(p.requirementDigests), p.requirements)
+    || !Object.values(p.requirementDigests).every((d) => typeof d === 'string' && digestPattern.test(d))
     || !positive(p.runId) || !positive(p.jobId) || !positive(p.runAttempt) || !sha.test(p.workflowBlob)
     || !Array.isArray(trust.workflowBlobs) || !trust.workflowBlobs.includes(p.workflowBlob)
     || Date.parse(p.signedAt) > Date.parse(e.at)
@@ -134,7 +232,7 @@ async function newAcceptance(registry, e, task, pr, decision, read, commit, now)
     || !checks?.check_runs?.some((c) => c.name === 'windows' && c.status === 'completed' && c.conclusion === 'success'
       && c.head_sha === e.delivery && c.app?.id === 15368 && job.check_run_url === 'https://api.github.com/repos/' + repository + '/check-runs/' + c.id)
     || !await currentAuthority(p.authority, read, e.id, commit)) return null;
-  return { requirements: p.requirements, proofDigest: evidenceDigest(p), implementer: p.implementer };
+  return { requirements: p.requirements, requirementDigests: p.requirementDigests, authority: p.authority, proofDigest: evidenceDigest(p), implementer: p.implementer };
 }
 
 // Stage scope is independently enumerated and signed; the registry's candidate
@@ -149,6 +247,7 @@ async function stageEvidence(registry, stage, records, read, commit, latest, ver
   if (p.stage !== stage.id || p.baselineId !== registry.baselineId || !caps.length
     || p.capabilitiesDigest !== scopeCapabilityDigest(caps) || p.stageDigest !== evidenceDigest(stage)
     || !Array.isArray(p.requirements) || !p.requirements.length || !unique(p.requirements.map((r) => r?.id))
+    || !coversSourceFloor(stage.id, p.requirements)
     || !Array.isArray(records.mappings) || !equalSet(records.mappings.map((m) => m?.id), p.requirements.map((r) => r?.id))
     || !await currentAuthority(p.authority, read, stage.id, commit, true)
     || !approval(records.scopeDecision, trust, 'stage-scope-decision', { scope: p, mappings: records.mappings }, scope, now)) return result;
@@ -179,7 +278,12 @@ async function stageEvidence(registry, stage, records, read, commit, latest, ver
       || [scope.principal, exit.principal].includes(verified[e.id].implementer))
     || !x.phaseResults || !equalSet(Object.keys(x.phaseResults), phases)
     || !Object.values(x.phaseResults).every((m) => m?.result === 'pass' && nonempty(m.evidence))
-    || !required.every((r) => { const e = latest.get(maps.get(r.id).capability); return verified[e?.id]?.requirements.includes(r.id); })
+    || !required.every((r) => {
+      const mapping = maps.get(r.id), e = latest.get(mapping.capability), proof = verified[e?.id];
+      return proof?.requirements.includes(r.id)
+        && proof.requirementDigests[r.id] === evidenceDigest({ requirement: r, mapping })
+        && proof.authority.some((a) => a.path === r.path && p.authority.some((b) => b.path === a.path && b.blob === a.blob));
+    })
     || !x.md || !equalSet(Object.keys(x.md), Array.from({ length: 7 }, (_, i) => 'MD-0' + (i + 1)))
     || !Object.values(x.md).every((m) => m?.result === 'pass' && nonempty(m.evidence))
     || !approval(records.exitDecision, trust, 'stage-exit-decision', x, exit, now)) return result;

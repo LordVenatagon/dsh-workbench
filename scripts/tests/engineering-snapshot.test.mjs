@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign, createHash } from 'node:crypto';
-import { calculation, freshness, validate, collect, repository, evidenceBytes, evidenceDigest, scopeCapabilityDigest } from '../engineering-snapshot.mjs';
+import { calculation, freshness, validate, collect, repository, evidenceBytes, evidenceDigest, scopeCapabilityDigest, stageAuthorityPaths, stageSourceFloor, coversSourceFloor } from '../engineering-snapshot.mjs';
 
 const at = '2026-12-10T14:00:00Z', later = '2026-12-11T14:00:00Z', commit = 'a'.repeat(40), head = 'b'.repeat(40);
 const delivery = 'c'.repeat(40);
@@ -227,11 +227,7 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
   const issueURL = 'https://api.github.com/repos/' + repository + '/issues/37';
   const task = 'approved task', report = 'independent report with test evidence';
   const decision = 'Engineering decision: accepted CAP-A @ ' + delivery;
-  const auth = [
-    'docs/DEVELOPMENT-GOVERNANCE.md', 'docs/architecture/software/ENGINEERING.md',
-    'docs/architecture/software/STRUCTURE.md', 'docs/FIRST-RELEASE-GATES.md',
-    'docs/PRODUCT-ROADMAP.md', 'docs/architecture/software/README.md', 'docs/architecture/software/KERNELS.md', 'docs/architecture/software/BUSINESS-DOMAINS.md', 'docs/architecture/software/BINDING.md', 'docs/architecture/software/INTEGRATION-EVOLUTION.md', 'docs/architecture/software/WORKBENCH.md',
-  ].map((path) => ({ path, blob: 'e'.repeat(40) }));
+  const auth = stageAuthorityPaths.map((path) => ({ path, blob: 'e'.repeat(40) }));
   const base = 'f'.repeat(40);
   const p = {
     event: { ...event }, baselineId: data.baselineId, result: 'pass', authorizationRevision: 'AUTH-1',
@@ -239,7 +235,6 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
     decisionSha256: textHash(decision), requirements: ['REQ-0', 'REQ-1'], runId: 90, jobId: 91, runAttempt: 1,
     workflowBlob: trust.workflowBlobs[0], authority: auth,
   };
-  event.proof = envelope('capability-verification', p);
   const reqs = [{ id: 'REQ-0', phase: 'M0', disposition: 'required', anchor: 'J04 baseline', path: auth[1].path },
     { id: 'REQ-1', phase: 'M1', disposition: 'required', anchor: 'J04 required result', path: auth[1].path },
     { id: 'REQ-2', phase: 'M1', disposition: 'deferred', anchor: 'J04 later work', path: auth[1].path }];
@@ -248,6 +243,14 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
     { id: 'REQ-1', disposition: 'required', owner: 'foundation', acceptance: 'independent test', capability: 'CAP-A', issue: 37 },
     { id: 'REQ-2', disposition: 'deferred', owner: 'domain', acceptance: 'later test', reason: 'later scope', target: 'M3', trigger: 'domain admission' },
   ];
+  for (const {conditional, ...r} of stageSourceFloor('M01')) {
+    reqs.push({ ...r, disposition: 'required' });
+    mappings.push({ id: r.id, disposition: 'required', owner: 'foundation', acceptance: 'independent evidence of ' + r.anchor, capability: 'CAP-A', issue: 37 });
+  }
+  p.requirements = reqs.filter((r) => r.disposition === 'required').map((r) => r.id);
+  p.requirementDigests = Object.fromEntries(reqs.filter((r) => r.disposition === 'required')
+    .map((r) => [r.id, evidenceDigest({ requirement: r, mapping: mappings.find((m) => m.id === r.id) })]));
+  event.proof = envelope('capability-verification', p);
   const scope = envelope('stage-scope', { stage: 'M01', baselineId: data.baselineId,
     stageDigest: evidenceDigest(data.stages[0]), capabilitiesDigest: scopeCapabilityDigest(data.capabilities), authority: auth, requirements: reqs });
   const scopeDecision = envelope('stage-scope-decision', { subjectDigest: evidenceDigest({ scope: scope.payload, mappings }) }, maintainer, 'O1');
@@ -293,6 +296,40 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
   const missingDeferral = structuredClone(data);
   missingDeferral.stageEvidence.M01.mappings.pop();
   assert.equal((await snapshot(missingDeferral)).stages[0].ready, false);
+  // Re-sign the incomplete scope AND its approval: valid signatures alone must not
+  // permit omitting a source or mandatory floor row.
+  const resignScope = (input, mutate) => {
+    const rec = input.stageEvidence.M01;
+    const scopePayload = structuredClone(rec.scope.payload);
+    mutate(scopePayload, rec.mappings);
+    rec.scope = envelope('stage-scope', scopePayload);
+    rec.scopeDecision = envelope('stage-scope-decision', { subjectDigest: evidenceDigest({ scope: scopePayload, mappings: rec.mappings }) }, maintainer, 'O1');
+    const exitPayload = { ...rec.exit.payload, scopeDigest: evidenceDigest({ scope: scopePayload, mappings: rec.mappings }) };
+    rec.exit = envelope('stage-exit', exitPayload);
+    rec.exitDecision = envelope('stage-exit-decision', { signedAt: at, subjectDigest: evidenceDigest(exitPayload) }, maintainer, 'O1');
+    return input;
+  };
+  const absentFamily = resignScope(structuredClone(data), (s) => {
+    s.authority = s.authority.filter((a) => a.path !== 'docs/PERCEPTION-ARCHITECTURE.md');
+  });
+  assert.equal((await snapshot(absentFamily)).stages[0].coverageVerified, false);
+  const codecId = 'docs/architecture/software/STRUCTURE.md#data contract';
+  const absentCodec = resignScope(structuredClone(data), (s, m) => {
+    s.requirements = s.requirements.filter((r) => r.id !== codecId);
+    m.splice(m.findIndex((r) => r.id === codecId), 1);
+  });
+  assert.equal((await snapshot(absentCodec)).stages[0].coverageVerified, false);
+  const deferCodec = resignScope(structuredClone(data), (s, m) => {
+    s.requirements.find((r) => r.id === codecId).disposition = 'deferred';
+    Object.assign(m.find((r) => r.id === codecId), { disposition: 'deferred', reason: 'later', target: 'M3', trigger: 'later' });
+  });
+  assert.equal((await snapshot(deferCodec)).stages[0].coverageVerified, false);
+  const replacedExpected = resignScope(structuredClone(data), (s, m) => {
+    m.find((r) => r.id === codecId).acceptance = 'different acceptance oracle';
+  });
+  const rechecked = await snapshot(replacedExpected);
+  // The old signed capability proof must not be reusable for changed requirements.
+  assert.equal(rechecked.stages[0].ready, false);
   const newPR = structuredClone(data);
   newPR.capabilities[0].prs.push(40);
   facts.set('/pulls/40', { number: 40, state: 'open', draft: true, head: { sha: head },
@@ -334,4 +371,25 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
   facts.get('/actions/runs/90').path = '.github/workflows/foundation.yml';
   facts.get('/contents/' + auth[1].path + '?ref=' + commit).sha = '9'.repeat(40);
   assert.equal((await snapshot()).stages[0].ready, false);
+});
+
+test('#52 source floor: complete known families, phase and mandatory/conditional distinction', () => {
+  const floor = stageSourceFloor('M3');
+  const counts = Object.fromEntries(['docs/adapter/T02-ACCEPTANCE-MATRIX.md', 'docs/PERCEPTION-ARCHITECTURE.md',
+    'docs/BUSINESS-CONTEXT.md','docs/INTEGRATION-LIFECYCLE.md','docs/INTELLIGENT-EVOLUTION.md'].map((path) =>
+    [path, floor.filter((r) => r.path === path).length]));
+  assert.deepEqual(Object.values(counts), [106,90,63,38,8]);
+  assert.equal(stageSourceFloor('M01').filter((r) => r.path.endsWith('STRUCTURE.md')).length, 24);
+  const rows = floor.map(({conditional, ...r}) => ({ ...r, disposition: conditional ? 'deferred' : 'required' }));
+  assert.equal(coversSourceFloor('M3', rows), true);
+  assert.equal(coversSourceFloor('M3', rows.filter((r) => r.path !== 'docs/PERCEPTION-ARCHITECTURE.md')), false);
+  const map = rows.find((r) => r.anchor === 'MAP-19');
+  assert.equal(coversSourceFloor('M3', rows.filter((r) => r.id !== map.id)), false);
+  assert.equal(coversSourceFloor('M3', rows.map((r) => r.id === map.id ? {...r, disposition:'deferred'} : r)), false);
+  assert.equal(coversSourceFloor('M3', rows.map((r) => r.id === map.id ? {...r, resultKind:'real-validation'} : r)), false);
+  assert.equal(coversSourceFloor('M3', rows.map((r) => r.id === map.id ? {...r, phase:'M4'} : r)), false);
+  assert.equal(stageSourceFloor('M4').find((r) => r.anchor === 'FR-12').resultKind, 'release-boundary');
+  assert.equal(stageSourceFloor('M01').find((r) => r.anchor === 'future capability').resultKind, 'disposition');
+  assert.equal(stageAuthorityPaths.includes('reference/S1-RC02-05/schemas/protocol.json'), true);
+  assert.equal(new Set(stageAuthorityPaths).size, stageAuthorityPaths.length);
 });
