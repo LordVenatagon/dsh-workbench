@@ -48,6 +48,54 @@ test('V06/V07: acceptance rolls up to module and stage, not into an unbaselined 
   assert.equal(two.stages[1].ready, false);
   assert.deepEqual(two.stages[1].waitingFor, []);
 });
+test('V07: adding a prerequisite changes the critical path and invalidates downstream acceptance', () => {
+  const rows = [
+    capability('CAP-A'),
+    { ...capability('CAP-B'), stage: 'M2', module: 'F02' },
+  ];
+  const proofs = obs({ 'ACCEPT-B': true });
+  const initial = registry([accepted('ACCEPT-B', 'CAP-B')], rows);
+  const changed = {
+    ...initial, baselineId: 'WN-ENGINEERING-02',
+    capabilities: [rows[0], { ...rows[1], requires: ['CAP-A'] }],
+  };
+  const before = calculation(initial, proofs, later);
+  const after = calculation(changed, proofs, later);
+
+  assert.deepEqual(before.criticalPath, ['CAP-A']);
+  assert.equal(before.capabilities[1].state, 'accepted');
+  assert.equal(before.stages[1].confirmedAccepted, 1);
+  assert.deepEqual(after.criticalPath, ['CAP-A', 'CAP-B']);
+  assert.deepEqual(after.capabilities[1].blockedBy, ['CAP-A']);
+  assert.equal(after.capabilities[1].state, 'dependency_invalidated');
+  assert.equal(after.stages[1].confirmedAccepted, 0);
+  assert.equal(after.stages[1].ready, false);
+});
+
+test('V07: revoking a prerequisite reopens the full path and rolls back stage readiness', () => {
+  const rows = [
+    capability('CAP-A'),
+    { ...capability('CAP-B', ['CAP-A']), stage: 'M2', module: 'F02' },
+    { ...capability('CAP-C', ['CAP-B']), stage: 'M3', module: 'F03' },
+  ];
+  const data = registry([
+    accepted(), accepted('ACCEPT-B', 'CAP-B'), accepted('ACCEPT-C', 'CAP-C'),
+    { id: 'REVOKE-A', capability: 'CAP-A', type: 'revoked', at: later, issue: 37, decisionComment: 102 },
+  ], rows);
+  data.stages.push({ id: 'M3', title: 'domain', requires: ['M2'] });
+  const proofs = obs({ 'ACCEPT-A': true, 'ACCEPT-B': true, 'ACCEPT-C': true, 'REVOKE-A': true });
+  const before = calculation(data, proofs, at);
+  const after = calculation(data, proofs, later);
+
+  assert.deepEqual(before.criticalPath, []);
+  assert.deepEqual(before.stages.map((s) => s.ready), [true, true, true]);
+  assert.deepEqual(after.criticalPath, ['CAP-A', 'CAP-B', 'CAP-C']);
+  assert.deepEqual(after.capabilities.map((c) => c.state), ['revoked', 'dependency_invalidated', 'dependency_invalidated']);
+  assert.deepEqual(after.capabilities.map((c) => c.blockedBy), [[], ['CAP-A'], ['CAP-B']]);
+  assert.deepEqual(after.stages.map((s) => s.ready), [false, false, false]);
+  assert.deepEqual(after.stages.map((s) => s.waitingFor), [[], ['M01'], ['M2']]);
+  assert.deepEqual(after.stages.map((s) => s.confirmedAccepted), [0, 0, 0]);
+});
 test('V08/V09: revocation removes accepted progress and is traceable without erasing history', () => {
   const all = registry([accepted(), { id: 'REVOKE-A', capability: 'CAP-A', type: 'revoked', at: later, issue: 37, decisionComment: 102 }]);
   const o = obs({ 'ACCEPT-A': true, 'REVOKE-A': true });
