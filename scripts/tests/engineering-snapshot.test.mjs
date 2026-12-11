@@ -4,6 +4,7 @@ import { calculation, freshness, validate, collect, repository } from '../engine
 
 const at = '2026-12-10T14:00:00Z', later = '2026-12-11T14:00:00Z', commit = 'a'.repeat(40), head = 'b'.repeat(40);
 const delivery = 'c'.repeat(40);
+const stageProofs = Object.fromEntries(['M01', 'M2', 'M3'].map((id) => [id, { coverage: true, exit: true }]));
 const capability = (id = 'CAP-A', requires = []) => ({ id, title: id, stage: 'M01', module: 'F01', issue: 37, prs: [39], requires });
 const accepted = (id = 'ACCEPT-A', c = 'CAP-A') => ({ id, type: 'accepted', capability: c, at, issue: 37, pr: 39,
   head, delivery, decisionComment: 100, verificationComment: 101 });
@@ -43,7 +44,7 @@ test('V06/V07: acceptance rolls up to module and stage, not into an unbaselined 
   const one = calculation(registry([accepted()], rows), obs({ 'ACCEPT-A': true }), later);
   assert.equal(one.modules.F01.percent, 50);
   assert.deepEqual(one.criticalPath, ['CAP-B']);
-  const two = calculation(registry([accepted(), accepted('ACCEPT-B', 'CAP-B')], rows), obs({ 'ACCEPT-A': true, 'ACCEPT-B': true }), later);
+  const two = calculation(registry([accepted(), accepted('ACCEPT-B', 'CAP-B')], rows), obs({ 'ACCEPT-A': true, 'ACCEPT-B': true }, { stageProofs }), later);
   assert.equal(two.stages[0].ready, true);
   assert.equal(two.stages[1].ready, false);
   assert.deepEqual(two.stages[1].waitingFor, []);
@@ -51,9 +52,9 @@ test('V06/V07: acceptance rolls up to module and stage, not into an unbaselined 
 test('V07: adding a prerequisite changes the critical path and invalidates downstream acceptance', () => {
   const rows = [
     capability('CAP-A'),
-    { ...capability('CAP-B'), stage: 'M2', module: 'F02' },
+    { ...capability('CAP-B'), module: 'F02' },
   ];
-  const proofs = obs({ 'ACCEPT-B': true });
+  const proofs = obs({ 'ACCEPT-B': true }, { stageProofs });
   const initial = registry([accepted('ACCEPT-B', 'CAP-B')], rows);
   const changed = {
     ...initial, baselineId: 'WN-ENGINEERING-02',
@@ -64,12 +65,12 @@ test('V07: adding a prerequisite changes the critical path and invalidates downs
 
   assert.deepEqual(before.criticalPath, ['CAP-A']);
   assert.equal(before.capabilities[1].state, 'accepted');
-  assert.equal(before.stages[1].confirmedAccepted, 1);
+  assert.equal(before.stages[0].confirmedAccepted, 1);
   assert.deepEqual(after.criticalPath, ['CAP-A', 'CAP-B']);
   assert.deepEqual(after.capabilities[1].blockedBy, ['CAP-A']);
   assert.equal(after.capabilities[1].state, 'dependency_invalidated');
-  assert.equal(after.stages[1].confirmedAccepted, 0);
-  assert.equal(after.stages[1].ready, false);
+  assert.equal(after.stages[0].confirmedAccepted, 0);
+  assert.equal(after.stages[0].ready, false);
 });
 
 test('V07: revoking a prerequisite reopens the full path and rolls back stage readiness', () => {
@@ -83,7 +84,7 @@ test('V07: revoking a prerequisite reopens the full path and rolls back stage re
     { id: 'REVOKE-A', capability: 'CAP-A', type: 'revoked', at: later, issue: 37, decisionComment: 102 },
   ], rows);
   data.stages.push({ id: 'M3', title: 'domain', requires: ['M2'] });
-  const proofs = obs({ 'ACCEPT-A': true, 'ACCEPT-B': true, 'ACCEPT-C': true, 'REVOKE-A': true });
+  const proofs = obs({ 'ACCEPT-A': true, 'ACCEPT-B': true, 'ACCEPT-C': true, 'REVOKE-A': true }, { stageProofs });
   const before = calculation(data, proofs, at);
   const after = calculation(data, proofs, later);
 
@@ -134,4 +135,35 @@ test('verification requires exact head, distinct sessions, owner decision, ances
   // A single execution context is not an independent review.
   data.get('/issues/comments/101').body = data.get('/issues/comments/101').body.replace('session: B', 'session: A');
   assert.equal((await collect(registry([accepted()]), source, commit, 'owner')).proofs['ACCEPT-A'], false);
+});
+
+test('#52: registered completion never implies formal exit; partial data cannot open readiness', () => {
+  const data = registry([accepted()]);
+  const history = calculation(data, obs({ 'ACCEPT-A': true }), later);
+  assert.equal(history.stages[0].registeredScopeComplete, true);
+  assert.equal(history.scopeProgress.confirmedAccepted, 1);
+  assert.equal(history.stages[0].ready, false);
+  const partial = calculation(data, obs({ 'ACCEPT-A': true }, {
+    stageProofs, errors: { 'stage-evidence': 'source_unavailable' },
+  }), later);
+  assert.equal(partial.stages[0].ready, false);
+  assert.equal(partial.stages[0].coverageVerified, false);
+  assert.equal(partial.scopeProgress.percent, null);
+});
+
+test('#52: stages invalidate downstream totals even without explicit capability edges', () => {
+  const next = { ...capability('CAP-B'), stage: 'M2', module: 'F02' };
+  const data = registry([
+    accepted(), accepted('ACCEPT-B', 'CAP-B'),
+    { id: 'REVOKE-A', capability: 'CAP-A', type: 'revoked', at: later, issue: 37, decisionComment: 102 },
+  ], [capability(), next]);
+  const realProofs = obs({ 'ACCEPT-A': true, 'ACCEPT-B': true, 'REVOKE-A': true }, { stageProofs });
+  const before = calculation(data, realProofs, at);
+  const after = calculation(data, realProofs, later);
+  assert.equal(before.stages[1].ready, true);
+  assert.equal(after.capabilities[1].state, 'stage_dependency_invalidated');
+  assert.deepEqual(after.capabilities[1].blockedBy, []);
+  assert.deepEqual(after.capabilities[1].blockedByStages, ['M01']);
+  assert.equal(after.modules.F02.confirmedAccepted, 0);
+  assert.equal(after.scopeProgress.confirmedAccepted, 0);
 });

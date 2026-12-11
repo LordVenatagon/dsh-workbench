@@ -70,32 +70,44 @@ export function calculation(registry, observed, generatedAt) {
       prs, state, event: event?.id ?? null };
   });
   const byId = new Map(rows.map((c) => [c.id, c]));
-  for (const c of rows) {
-    c.blockedBy = c.requires.filter((d) => byId.get(d).state !== 'accepted');
-  }
-  // An accepted row whose prerequisite is no longer effective cannot count toward formal readiness.
+  const stageSpecs = new Map(registry.stages.map((s) => [s.id, s]));
+  const stageRows = new Map(registry.stages.map((s) => [s.id, rows.filter((c) => c.stage === s.id)]));
+  const registeredComplete = (id) => stageRows.get(id).length > 0 &&
+    stageRows.get(id).every((c) => c.state === 'accepted');
+  // Only consume verified evidence from the collector, never a registry declaration or an Issue label.
+  // Until a trusted collector supplies both proofs, a stage has not formally exited.
+  const ready = (id) => failures.length === 0 && registeredComplete(id) &&
+    observed.stageProofs?.[id]?.coverage === true && observed.stageProofs?.[id]?.exit === true &&
+    stageSpecs.get(id).requires.every(ready);
   let changed;
   do {
     changed = false;
-    for (const c of rows) if (c.state === 'accepted' && c.requires.some((d) => byId.get(d).state !== 'accepted')) {
-      c.state = 'dependency_invalidated'; changed = true;
+    for (const c of rows) {
+      if (c.state !== 'accepted') continue;
+      if (c.requires.some((id) => byId.get(id).state !== 'accepted')) {
+        c.state = 'dependency_invalidated'; changed = true;
+      } else if (stageSpecs.get(c.stage).requires.some((id) => !ready(id))) {
+        c.state = 'stage_dependency_invalidated'; changed = true;
+      }
     }
   } while (changed);
-  for (const c of rows) c.blockedBy = c.requires.filter((d) => byId.get(d).state !== 'accepted');
+  for (const c of rows) {
+    c.blockedBy = c.requires.filter((id) => byId.get(id).state !== 'accepted');
+    c.blockedByStages = stageSpecs.get(c.stage).requires.filter((id) => !ready(id));
+  }
   const group = (rows) => ({
     scope: rows.length,
     confirmedAccepted: rows.filter((c) => c.state === 'accepted').length,
     percent: rows.length && failures.length === 0 && !rows.some((c) => c.state === 'evidence_unverified')
       ? Math.round(rows.filter((c) => c.state === 'accepted').length * 1000 / rows.length) / 10 : null,
   });
-  const stages = registry.stages.map((s) => ({ id: s.id, title: s.title, requires: s.requires,
-    ...group(rows.filter((c) => c.stage === s.id)), ready: false, waitingFor: [] }));
-  const byStage = new Map(stages.map((s) => [s.id, s]));
-  const ready = (s) => s.scope > 0 && s.confirmedAccepted === s.scope && s.requires.every((d) => ready(byStage.get(d)));
-  for (const s of stages) {
-    s.ready = ready(s);
-    s.waitingFor = s.requires.filter((d) => !ready(byStage.get(d)));
-  }
+  const stages = registry.stages.map((s) => ({
+    id: s.id, title: s.title, requires: s.requires, ...group(stageRows.get(s.id)),
+    registeredScopeComplete: registeredComplete(s.id),
+    coverageVerified: failures.length === 0 && observed.stageProofs?.[s.id]?.coverage === true,
+    exitVerified: failures.length === 0 && observed.stageProofs?.[s.id]?.exit === true,
+    ready: ready(s.id), waitingFor: s.requires.filter((id) => !ready(id)),
+  }));
   const paths = (c) => !c.blockedBy.length ? [c.id] : [...c.blockedBy.map((d) => paths(byId.get(d)))
     .sort((a, b) => b.length - a.length || a.join().localeCompare(b.join()))[0], c.id];
   const criticalPath = rows.filter((c) => c.state !== 'accepted').map(paths)
