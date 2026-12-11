@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculation, freshness, validate, collect, repository } from '../engineering-snapshot.mjs';
+import { generateKeyPairSync, sign, createHash } from 'node:crypto';
+import { calculation, freshness, validate, collect, repository, evidenceBytes, evidenceDigest } from '../engineering-snapshot.mjs';
 
 const at = '2026-12-10T14:00:00Z', later = '2026-12-11T14:00:00Z', commit = 'a'.repeat(40), head = 'b'.repeat(40);
 const delivery = 'c'.repeat(40);
@@ -205,4 +206,105 @@ test('#52: coverage and exit changes are observable even on an unchanged main SH
   assert.equal(freshness(next, expected, old), 'changed');
   assert.equal(freshness(old, expected, next), 'changed');
   assert.equal(freshness(next, expected, next), 'unchanged');
+});
+
+test('#52: signed independent scope and acceptance are required, exact and revocable', async () => {
+  const pair = () => generateKeyPairSync('ed25519');
+  const verifier = pair(), maintainer = pair(), outsider = pair();
+  const pub = (p) => p.publicKey.export({ type: 'spki', format: 'pem' }).toString();
+  const trust = { policyRevision: 'P1', workflowBlobs: ['d'.repeat(40)], keys: [
+    { id: 'V1', principal: 'verifier-host', role: 'verifier', publicKey: pub(verifier) },
+    { id: 'O1', principal: 'owner', role: 'maintainer', publicKey: pub(maintainer) },
+  ] };
+  const signedAt = '2026-12-10T12:00:00Z';
+  const envelope = (kind, value, who = verifier, keyId = 'V1') => {
+    const payload = { kind, repository, policyRevision: trust.policyRevision, signedAt, ...value };
+    return { keyId, payload, signature: sign(null, evidenceBytes(payload), who.privateKey).toString('base64') };
+  };
+  const textHash = (v) => createHash('sha256').update(v, 'utf8').digest('hex');
+  const event = accepted(), data = registry([event]);
+  data.trust = trust;
+  const issueURL = 'https://api.github.com/repos/' + repository + '/issues/37';
+  const task = 'approved task', report = 'independent report with test evidence';
+  const decision = 'Engineering decision: accepted CAP-A @ ' + delivery;
+  const auth = [
+    'docs/DEVELOPMENT-GOVERNANCE.md', 'docs/architecture/software/ENGINEERING.md',
+    'docs/architecture/software/STRUCTURE.md', 'docs/FIRST-RELEASE-GATES.md',
+  ].map((path) => ({ path, blob: 'e'.repeat(40) }));
+  const base = 'f'.repeat(40);
+  const p = {
+    event: { ...event }, baselineId: data.baselineId, result: 'pass', authorizationRevision: 'AUTH-1',
+    attempt: 'ATTEMPT-1', implementer: 'builder', base, taskSha256: textHash(task), reportSha256: textHash(report),
+    decisionSha256: textHash(decision), requirements: ['REQ-1'], runId: 90, jobId: 91, runAttempt: 1,
+    workflowBlob: trust.workflowBlobs[0], authority: auth,
+  };
+  event.proof = envelope('capability-verification', p);
+  const reqs = [{ id: 'REQ-1', disposition: 'required', anchor: 'J04 required result', path: auth[1].path },
+    { id: 'REQ-2', disposition: 'deferred', anchor: 'J04 later work', path: auth[1].path }];
+  const mappings = [
+    { id: 'REQ-1', disposition: 'required', owner: 'foundation', acceptance: 'independent test', capability: 'CAP-A', issue: 37 },
+    { id: 'REQ-2', disposition: 'deferred', owner: 'domain', acceptance: 'later test', reason: 'later scope', target: 'M3', trigger: 'domain admission' },
+  ];
+  const scope = envelope('stage-scope', { stage: 'M01', baselineId: data.baselineId,
+    stageDigest: evidenceDigest(data.stages[0]), capabilitiesDigest: evidenceDigest(data.capabilities), authority: auth, requirements: reqs });
+  const scopeDecision = envelope('stage-scope-decision', { subjectDigest: evidenceDigest({ scope: scope.payload, mappings }) }, maintainer, 'O1');
+  const exit = envelope('stage-exit', { stage: 'M01', baselineId: data.baselineId, delivery,
+    scopeDigest: evidenceDigest({ scope: scope.payload, mappings }),
+    events: [{ id: event.id, digest: evidenceDigest(event.proof.payload) }],
+    md: Object.fromEntries(Array.from({ length: 7 }, (_, i) => ['MD-0' + (i + 1), { result: 'pass', evidence: 'report' }])) });
+  const exitDecision = envelope('stage-exit-decision', { subjectDigest: evidenceDigest(exit.payload) }, maintainer, 'O1');
+  data.stageEvidence = { M01: { scope, mappings, scopeDecision, exit, exitDecision } };
+  const comment = (body, login = 'owner') => ({ issue_url: issueURL, user: { login }, author_association: 'OWNER',
+    created_at: signedAt, updated_at: signedAt, body });
+  const checkURL = 'https://api.github.com/repos/' + repository + '/check-runs/92';
+  const facts = new Map([
+    ['/issues/37', { number: 37, state: 'closed', body: task }],
+    ['/pulls/39', { number: 39, merged: true, user: { login: 'builder' }, merge_commit_sha: delivery,
+      base: { ref: 'main', repo: { full_name: repository } }, head: { sha: head } }],
+    ['/issues/comments/100', comment(decision)],
+    ['/issues/comments/101', comment(report, 'verifier-host')],
+    ['/compare/' + delivery + '...' + commit, { status: 'ahead' }],
+    ['/compare/' + delivery + '...' + delivery, { status: 'identical' }],
+    ['/commits/' + delivery, { sha: delivery, parents: [{ sha: base }] }],
+    ['/actions/runs/90', { id: 90, repository: { full_name: repository }, path: '.github/workflows/foundation.yml',
+      event: 'push', head_branch: 'main', head_sha: delivery, run_attempt: 1, status: 'completed', conclusion: 'success' }],
+    ['/actions/jobs/91', { id: 91, run_id: 90, run_attempt: 1, head_sha: delivery, name: 'windows', status: 'completed', conclusion: 'success', check_run_url: checkURL }],
+    ['/commits/' + delivery + '/check-runs?check_name=windows&per_page=100', { check_runs: [
+      { id: 92, name: 'windows', status: 'completed', conclusion: 'success', head_sha: delivery, app: { id: 15368 } }] }],
+    ['/contents/.github/workflows/foundation.yml?ref=' + delivery, { type: 'file', sha: trust.workflowBlobs[0] }],
+    ...auth.map((r) => ['/contents/' + r.path + '?ref=' + commit, { type: 'file', path: r.path, sha: r.blob }]),
+    ['/issues?state=all&sort=updated&direction=desc&per_page=40', []],
+  ]);
+  const source = async (x) => { if (!facts.has(x)) throw Error('missing fixture ' + x); return facts.get(x); };
+  const snapshot = async (input = data) => calculation(input, await collect(input, source, commit, 'owner'), later);
+  const good = await snapshot();
+  assert.equal(good.capabilities[0].state, 'accepted');
+  assert.equal(good.stages[0].ready, true);
+  // A missing mapping cannot pass even with all registered capabilities accepted.
+  const missing = structuredClone(data);
+  missing.stageEvidence.M01.mappings.pop();
+  assert.equal((await snapshot(missing)).stages[0].ready, false);
+  const wrongIssuer = structuredClone(data);
+  wrongIssuer.events[0].proof = envelope('capability-verification', p, outsider);
+  assert.equal((await snapshot(wrongIssuer)).capabilities[0].state, 'evidence_unverified');
+  const samePrincipal = structuredClone(data);
+  samePrincipal.trust.keys[0].principal = 'builder';
+  assert.equal((await snapshot(samePrincipal)).capabilities[0].state, 'evidence_unverified');
+  const changedMapping = structuredClone(data);
+  changedMapping.stageEvidence.M01.mappings[0].acceptance = 'weakened';
+  assert.equal((await snapshot(changedMapping)).stages[0].ready, false);
+  const noExit = structuredClone(data);
+  delete noExit.stageEvidence.M01.exitDecision;
+  assert.equal((await snapshot(noExit)).stages[0].ready, false);
+  const changedBasis = structuredClone(data);
+  changedBasis.baselineId = 'WN-ENGINEERING-99';
+  assert.equal((await snapshot(changedBasis)).stages[0].ready, false);
+  facts.get('/issues/comments/101').body += ' edited';
+  assert.equal((await snapshot()).capabilities[0].state, 'evidence_unverified');
+  facts.get('/issues/comments/101').body = report;
+  facts.get('/actions/runs/90').path = '.github/workflows/other.yml';
+  assert.equal((await snapshot()).capabilities[0].state, 'evidence_unverified');
+  facts.get('/actions/runs/90').path = '.github/workflows/foundation.yml';
+  facts.get('/contents/' + auth[1].path + '?ref=' + commit).sha = '9'.repeat(40);
+  assert.equal((await snapshot()).stages[0].ready, false);
 });

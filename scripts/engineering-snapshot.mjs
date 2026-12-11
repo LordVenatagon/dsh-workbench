@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash, createPublicKey, verify } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +23,162 @@ const legacyAcceptance = Object.freeze({
 });
 const isLegacyAcceptance = (event) => Object.entries(legacyAcceptance).every(([k, v]) => event[k] === v);
 const unedited = (comment) => instant(comment?.created_at) && comment.updated_at === comment.created_at;
+
+// The registry on protected main pins verifier/maintainer public keys. Keys must be
+// provisioned and independently approved outside this code; a candidate cannot enroll itself.
+const digestPattern = /^[a-f0-9]{64}$/;
+const nonempty = (v) => typeof v === 'string' && v.trim().length > 0;
+const unique = (a) => new Set(a).size === a.length;
+const equalSet = (a, b) => a.length === b.length && unique(a) && unique(b) && a.every((x) => b.includes(x));
+function canonical(v) {
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+  const result = JSON.stringify(v);
+  if (result === undefined) fail('Invalid signed value');
+  return result;
+}
+export const evidenceDigest = (value) => createHash('sha256').update(canonical(value)).digest('hex');
+export const evidenceBytes = (value) => Buffer.from(canonical(value), 'utf8');
+const textDigest = (value) => createHash('sha256').update(value, 'utf8').digest('hex');
+function trustedKeys(trust) {
+  if (!nonempty(trust?.policyRevision) || !Array.isArray(trust.keys) || !trust.keys.length) return null;
+  try {
+    const entries = trust.keys.map((k) => {
+      if (!nonempty(k.id) || !nonempty(k.principal) || !['verifier', 'maintainer'].includes(k.role)
+        || typeof k.publicKey !== 'string') fail('Invalid trust key');
+      const publicKey = createPublicKey(k.publicKey);
+      if (publicKey.asymmetricKeyType !== 'ed25519') fail('Invalid trust algorithm');
+      return { ...k, publicKey, fingerprint: publicKey.export({ format: 'der', type: 'spki' }).toString('base64') };
+    });
+    if (!unique(entries.map((k) => k.id)) || !unique(entries.map((k) => k.fingerprint))) return null;
+    if (entries.some((a) => entries.some((b) => a.role !== b.role && a.principal === b.principal))) return null;
+    return new Map(entries.map((k) => [k.id, k]));
+  } catch { return null; }
+}
+function signed(envelope, trust, role, kind, now) {
+  try {
+    const signer = trustedKeys(trust)?.get(envelope?.keyId);
+    const p = envelope?.payload;
+    if (!signer || signer.role !== role || p?.kind !== kind || p.repository !== repository
+      || p.policyRevision !== trust.policyRevision || !instant(p.signedAt) || Date.parse(p.signedAt) > now
+      || typeof envelope.signature !== 'string' || !/^[A-Za-z0-9+/]{86}==$/.test(envelope.signature)
+      || !verify(null, evidenceBytes(p), signer.publicKey, Buffer.from(envelope.signature, 'base64'))) return null;
+    return { p, principal: signer.principal };
+  } catch { return null; }
+}
+const requiredAuthority = [
+  'docs/DEVELOPMENT-GOVERNANCE.md', 'docs/architecture/software/ENGINEERING.md',
+  'docs/architecture/software/STRUCTURE.md', 'docs/FIRST-RELEASE-GATES.md',
+];
+async function currentAuthority(refs, read, id, commit, complete = false) {
+  if (!Array.isArray(refs) || !refs.length || refs.length > 32 || !unique(refs.map((r) => r?.path))
+    || (complete && !requiredAuthority.every((path) => refs.some((r) => r?.path === path)))) return false;
+  for (const r of refs) {
+    if (typeof r?.path !== 'string' || !r.path.startsWith('docs/') || !/^[A-Za-z0-9_./-]+$/.test(r.path)
+      || r.path.split('/').some((p) => !p || p === '.' || p === '..') || !sha.test(r.blob)) return false;
+    const file = await read('authority', id + ':' + r.path, '/contents/' + r.path + '?ref=' + commit);
+    if (file?.type !== 'file' || file.path !== r.path || file.sha !== r.blob) return false;
+  }
+  return true;
+}
+function approval(envelope, trust, kind, subject, verifier, now) {
+  const a = signed(envelope, trust, 'maintainer', kind, now);
+  return !!(a && a.principal !== verifier.principal && a.p.subjectDigest === evidenceDigest(subject)
+    && Date.parse(a.p.signedAt) >= Date.parse(verifier.p.signedAt));
+}
+
+async function newAcceptance(registry, e, task, pr, decision, read, commit, now) {
+  const trust = registry.trust;
+  const v = signed(e.proof, trust, 'verifier', 'capability-verification', now);
+  if (!v) return null;
+  const p = v.p;
+  const bound = ['id', 'capability', 'issue', 'pr', 'head', 'delivery', 'decisionComment', 'verificationComment'];
+  if (!bound.every((k) => p.event?.[k] === e[k]) || p.baselineId !== registry.baselineId || p.result !== 'pass'
+    || !nonempty(p.authorizationRevision) || !nonempty(p.attempt) || !nonempty(p.implementer)
+    || p.implementer === v.principal || pr?.user?.login !== p.implementer || !sha.test(p.base)
+    || !digestPattern.test(p.taskSha256) || !digestPattern.test(p.reportSha256) || !digestPattern.test(p.decisionSha256)
+    || !Array.isArray(p.requirements) || !p.requirements.length || !unique(p.requirements) || !p.requirements.every(nonempty)
+    || !positive(p.runId) || !positive(p.jobId) || !positive(p.runAttempt) || !sha.test(p.workflowBlob)
+    || !Array.isArray(trust.workflowBlobs) || !trust.workflowBlobs.includes(p.workflowBlob)
+    || Date.parse(p.signedAt) > Date.parse(e.at)
+    || !pr?.merged || pr.base.ref !== 'main' || pr.merge_commit_sha !== e.delivery || pr.head.sha !== e.head
+    || !nonempty(task?.body) || textDigest(task.body) !== p.taskSha256
+    || !nonempty(decision?.body) || textDigest(decision.body) !== p.decisionSha256) return null;
+  const [report, ancestry, delivered, run, job, checks, workflow] = await Promise.all([
+    read('independent-report', e.id, '/issues/comments/' + e.verificationComment),
+    read('ancestry', e.id, '/compare/' + e.delivery + '...' + commit),
+    read('delivery', e.id, '/commits/' + e.delivery),
+    read('workflow-run', e.id, '/actions/runs/' + p.runId),
+    read('workflow-job', e.id, '/actions/jobs/' + p.jobId),
+    read('delivery-ci', e.id, '/commits/' + e.delivery + '/check-runs?check_name=windows&per_page=100'),
+    read('workflow-file', e.id, '/contents/.github/workflows/foundation.yml?ref=' + e.delivery),
+  ]);
+  if (report?.issue_url !== 'https://api.github.com/repos/' + repository + '/issues/' + e.issue
+    || !nonempty(report.body) || textDigest(report.body) !== p.reportSha256 || !unedited(report)
+    || Date.parse(report.created_at) > Date.parse(p.signedAt)
+    || !['ahead', 'identical'].includes(ancestry?.status)
+    || delivered?.sha !== e.delivery || delivered.parents?.[0]?.sha !== p.base
+    || run?.id !== p.runId || run.repository?.full_name !== repository || run.path !== '.github/workflows/foundation.yml'
+    || run.event !== 'push' || run.head_branch !== 'main' || run.head_sha !== e.delivery || run.run_attempt !== p.runAttempt
+    || run.status !== 'completed' || run.conclusion !== 'success'
+    || job?.id !== p.jobId || job.run_id !== p.runId || job.run_attempt !== p.runAttempt || job.head_sha !== e.delivery
+    || job.name !== 'windows' || job.status !== 'completed' || job.conclusion !== 'success'
+    || workflow?.type !== 'file' || workflow.sha !== p.workflowBlob
+    || !checks?.check_runs?.some((c) => c.name === 'windows' && c.status === 'completed' && c.conclusion === 'success'
+      && c.head_sha === e.delivery && c.app?.id === 15368 && job.check_run_url === 'https://api.github.com/repos/' + repository + '/check-runs/' + c.id)
+    || !await currentAuthority(p.authority, read, e.id, commit)) return null;
+  return { requirements: p.requirements, proofDigest: evidenceDigest(p) };
+}
+
+// Stage scope is independently enumerated and signed; the registry's candidate
+// capability/mapping list is compared with that enumeration, not used to derive it.
+async function stageEvidence(registry, stage, records, read, commit, latest, verified, now) {
+  const trust = registry.trust;
+  const result = { coverage: false, exit: false };
+  const scope = signed(records?.scope, trust, 'verifier', 'stage-scope', now);
+  if (!scope) return result;
+  const p = scope.p;
+  const caps = registry.capabilities.filter((c) => c.stage === stage.id);
+  if (p.stage !== stage.id || p.baselineId !== registry.baselineId || !caps.length
+    || p.capabilitiesDigest !== evidenceDigest(caps) || p.stageDigest !== evidenceDigest(stage)
+    || !Array.isArray(p.requirements) || !p.requirements.length || !unique(p.requirements.map((r) => r?.id))
+    || !Array.isArray(records.mappings) || !equalSet(records.mappings.map((m) => m?.id), p.requirements.map((r) => r?.id))
+    || !await currentAuthority(p.authority, read, stage.id, commit, true)
+    || !approval(records.scopeDecision, trust, 'stage-scope-decision', { scope: p, mappings: records.mappings }, scope, now)) return result;
+  const maps = new Map(records.mappings.map((m) => [m.id, m]));
+  const required = p.requirements.filter((r) => r?.disposition === 'required');
+  if (!required.length || !p.requirements.every((r) => {
+    if (!nonempty(r?.id) || !nonempty(r.anchor) || !p.authority.some((a) => a.path === r.path)
+      || !['required', 'candidate', 'deferred'].includes(r.disposition)) return false;
+    const m = maps.get(r.id);
+    if (!m || !nonempty(m.owner) || !nonempty(m.acceptance) || m.disposition !== r.disposition) return false;
+    if (r.disposition === 'required') return caps.some((c) => c.id === m.capability && c.issue === m.issue);
+    return nonempty(m.reason) && nonempty(m.target) && nonempty(m.trigger);
+  }) || !caps.every((c) => required.some((r) => maps.get(r.id)?.capability === c.id))) return result;
+  result.coverage = true;
+  const exit = signed(records.exit, trust, 'verifier', 'stage-exit', now);
+  if (!exit) return result;
+  const x = exit.p;
+  const currentEvents = caps.map((c) => latest.get(c.id));
+  if (x.stage !== stage.id || x.baselineId !== registry.baselineId
+    || x.scopeDigest !== evidenceDigest({ scope: p, mappings: records.mappings })
+    || Date.parse(x.signedAt) < Date.parse(scope.p.signedAt)
+    || !sha.test(x.delivery) || !Array.isArray(x.events) || !currentEvents.every((e) => e?.type === 'accepted' && verified[e.id])
+    || !equalSet(x.events.map((e) => e?.id), currentEvents.map((e) => e.id))
+    || !x.events.every((e) => verified[e.id]?.proofDigest === e.digest)
+    || !required.every((r) => { const e = latest.get(maps.get(r.id).capability); return verified[e?.id]?.requirements.includes(r.id); })
+    || !x.md || !equalSet(Object.keys(x.md), Array.from({ length: 7 }, (_, i) => 'MD-0' + (i + 1)))
+    || !Object.values(x.md).every((m) => m?.result === 'pass' && nonempty(m.evidence))
+    || !approval(records.exitDecision, trust, 'stage-exit-decision', x, exit, now)) return result;
+  const ancestor = await read('stage-delivery', stage.id, '/compare/' + x.delivery + '...' + commit);
+  if (!['ahead', 'identical'].includes(ancestor?.status)) return result;
+  for (const e of currentEvents) {
+    const relation = await read('stage-event-delivery', e.id, '/compare/' + e.delivery + '...' + x.delivery);
+    if (!['ahead', 'identical'].includes(relation?.status)) return result;
+  }
+  result.exit = true;
+  return result;
+}
 
 export function validate(registry) {
   if (registry?.schemaVersion !== 1 || !key.test(registry.baselineId) || !Array.isArray(registry.stages)
@@ -159,7 +316,9 @@ export function freshness(snapshot, expected, previous) {
 }
 
 export async function collect(registry, fetcher, commit, owner) {
-  const observed = { commit, tasks: {}, prs: {}, proofs: {}, errors: {} };
+  const observed = { commit, tasks: {}, prs: {}, proofs: {}, stageProofs: {}, errors: {} };
+  const verified = Object.create(null);
+  const now = Date.now();
   const read = async (kind, id, endpoint) => {
     try { return await fetcher(endpoint); }
     catch (e) { observed.errors[kind + ':' + id] = e?.status === 404 ? 'missing' : 'read_error'; return null; }
@@ -177,7 +336,7 @@ export async function collect(registry, fetcher, commit, owner) {
     observed.prs[n] = { number: n, url: root + '/pull/' + n, state: p.merged ? 'merged' : p.draft ? 'draft' : p.state,
       head: p.head.sha, base: p.base.ref, mergedAt: p.merged_at, mergeCommit: p.merged ? p.merge_commit_sha : null };
   }
-  const latest = new Map(validate(registry).filter((e) => Date.parse(e.at) <= Date.now()).map((e) => [e.capability, e]));
+  const latest = new Map(validate(registry).filter((e) => Date.parse(e.at) <= now).map((e) => [e.capability, e]));
   for (const e of latest.values()) {
     const issueURL = 'https://api.github.com/repos/' + repository + '/issues/' + e.issue;
     const decision = await read('decision', e.id, '/issues/comments/' + e.decisionComment);
@@ -190,11 +349,16 @@ export async function collect(registry, fetcher, commit, owner) {
       if (!owns) observed.errors['evidence:' + e.id] ??= 'invalid_or_inconsistent';
       continue;
     }
-    // No new acceptance can be established by mutable Issue comments and self-reported sessions.
-    // The trusted independent issuer/immutable-proof collector is not deployed yet (#52/#44).
+    // Old comment-only proofs cannot accept new events. A real independent signed
+    // report and exact GitHub delivery evidence are now required.
     if (!isLegacyAcceptance(e)) {
-      observed.proofs[e.id] = false;
-      observed.errors['evidence:' + e.id] = 'trusted_independent_proof_unavailable';
+      let proof = null;
+      try {
+        if (owns) proof = await newAcceptance(registry, e, observed.tasks[e.issue], full.get(e.pr), decision, read, commit, now);
+      } catch { /* malformed/unavailable proof is not acceptance */ }
+      observed.proofs[e.id] = !!proof;
+      if (proof) verified[e.id] = proof;
+      else observed.errors['evidence:' + e.id] ??= 'trusted_independent_proof_unavailable';
       continue;
     }
     const p = full.get(e.pr);
@@ -218,6 +382,15 @@ export async function collect(registry, fetcher, commit, owner) {
         && c.head_sha === e.delivery && c.conclusion === 'success' && c.app?.id === 15368
         && c.details_url === 'https://github.com/LordVenatagon/dsh-worknerve/actions/runs/48687673643/job/149654600152'));
     if (!observed.proofs[e.id]) observed.errors['evidence:' + e.id] ??= 'invalid_or_inconsistent';
+  }
+  for (const stage of registry.stages) {
+    const records = registry.stageEvidence?.[stage.id];
+    if (!records) continue;
+    try { observed.stageProofs[stage.id] = await stageEvidence(registry, stage, records, read, commit, latest, verified, now); }
+    catch { observed.stageProofs[stage.id] = { coverage: false, exit: false }; }
+    if (!observed.stageProofs[stage.id].coverage || (records.exit && !observed.stageProofs[stage.id].exit)) {
+      observed.errors['stage-evidence:' + stage.id] ??= 'invalid_or_inconsistent';
+    }
   }
   const recentIssues = await read('recent-issues', 'repo', '/issues?state=all&sort=updated&direction=desc&per_page=40');
   if (Array.isArray(recentIssues)) {
