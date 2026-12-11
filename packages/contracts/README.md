@@ -18,8 +18,9 @@ exercise the built entry rather than compiling an independent copy of the codec.
 - Node and browser runtime inputs are classified by their owning entry. The owning package declares
   direct dependencies; Catalog and the frozen lockfile manage versions and transitive resolution.
 - [Architecture input policy](../../scripts/architecture-inputs.json) specifies which runtime entry can
-  consume which inputs. Both source and actual build graphs are checked. A runtime dependency never
-  becomes available to another entry merely because the package manager installed it.
+  consume which inputs. A Node consumer may use the public Node entry without separately declaring
+  its vendors. Both source and actual build graphs are checked: the vendor stays owned by the public
+  entry and cannot be imported directly by another consumer or bundled into a browser entry.
 - Routine updates within an admitted class and owner use the existing dependency checks and CI.
   New usage must declare its owner and runtime category; changes that cross a runtime or authority
   boundary or alter enforcement require independent review. This does not authorize other production

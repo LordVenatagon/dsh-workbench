@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -194,7 +194,7 @@ test('the browser cannot import an admitted server codec or include its vendors 
   writeFileSync(join(workspace, 'packages/dsh-plugin/src/backend/index.ts'), 'export const marker = "backend";');
   writeFileSync(join(workspace, 'packages/dsh-plugin/src/client/index.ts'),
     "export { decodeCanonicalSnapshot } from '../../../contracts/src/protocol.ts';");
-  rejects(checker, [workspace, '--bundle-only'], workspace, /^Error: Forbidden bundle (input|dependency).*dsh-plugin.*client.*(?:protocol|ajv)/m);
+  rejects(checker, [workspace, '--bundle-only'], workspace, /^Error: Forbidden bundle (runtime entry|input|dependency).*dsh-plugin.*client.*(?:protocol|ajv)/m);
 });
 
 test('the shared contract asset must retain its admitted bytes', t => {
@@ -211,4 +211,18 @@ test('runtime category must match the build entry environment', t => {
   rules['contracts/./protocol'].category = 'browser-runtime';
   writeFileSync(path, JSON.stringify(rules));
   rejects(checker, [workspace, '--source-only'], workspace, /Invalid runtime input policy.*contracts\/protocol/);
+});
+
+test('an ordinary Node entry can consume the public codec without declaring its vendor dependencies', t => {
+  const workspace = scratchWorkspace(t);
+  const scoped = join(workspace, 'packages/dsh-plugin/node_modules/@worknerve');
+  mkdirSync(scoped, { recursive: true });
+  symlinkSync(join(workspace, 'packages/contracts'), join(scoped, 'contracts'), 'junction');
+  writeFileSync(join(workspace, 'packages/dsh-plugin/src/backend/index.ts'),
+    "export { decodeCanonicalSnapshot } from '@worknerve/contracts/protocol';");
+  writeFileSync(join(workspace, 'packages/dsh-plugin/src/client/index.ts'), 'export const marker = "client";');
+  const result = spawnSync(process.execPath, [checker, workspace], { cwd: workspace, encoding: 'utf8' });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /dsh-plugin\/backend bundle: /);
 });

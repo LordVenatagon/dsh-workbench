@@ -174,12 +174,38 @@ function bundleInputs(rule) {
   };
 }
 
+function entryCategory(pkg, subpath) {
+  return pkg === 'presentation' || subpath === './client' ? 'browser-runtime' : 'node-runtime';
+}
+
+function sourceCategory(source) {
+  const rule = policiesBySource.get(source);
+  if (rule) return rule.category;
+  const pkg = source.split('/')[0];
+  if (pkg === 'presentation' || source.startsWith('dsh-plugin/src/client/')) return 'browser-runtime';
+  if (pkg === 'worknerve' || source.startsWith('dsh-plugin/src/backend/')) return 'node-runtime';
+  return 'shared';
+}
+
 function checkBundle(pkg, subpath, entry, meta, sources, nameFromPackage) {
-  const allowedInput = bundleInputs(inputPolicies[pkg + '/' + subpath]);
+  const category = entryCategory(pkg, subpath);
+  const admittedOwners = new Map();
   const start = nameFromPackage(entry['worknerve-source']);
   const allowedPackages = pkg === 'dsh-plugin'
     ? ['dsh-plugin', 'contracts', subpath === './backend' ? 'worknerve' : 'presentation']
     : [pkg, ...projectEdges[pkg]];
+  // A runtime dependency may travel through a public entry into a compatible bundle.
+  // Direct third-party imports still belong to the entry that declared them.
+  for (const path of Object.keys(meta.inputs)) {
+    const source = nameFromPackage(path);
+    const rule = policiesBySource.get(source);
+    if (!rule) continue;
+    if (rule.category !== category || !allowedPackages.includes(source.split('/')[0])) {
+      throw new Error('Forbidden bundle runtime entry in ' + pkg + subpath + ': ' + source);
+    }
+    admittedOwners.set(source, bundleInputs(rule));
+  }
+  const allowedInput = (name) => [...admittedOwners.values()].some(admits => admits(name));
 
   if (!Object.values(meta.outputs).some(output => output.entryPoint &&
       nameFromPackage(output.entryPoint) === start)) {
@@ -201,7 +227,9 @@ function checkBundle(pkg, subpath, entry, meta, sources, nameFromPackage) {
     }
     for (const edge of input.imports) {
       const target = nameFromPackage(edge.path);
-      if (edge.external || !allowedInput(target) && (!sources.has(target) || !allowsEdge(source, target))) {
+      const admitted = allowedInput(target);
+      const ownerMismatch = admitted && sources.has(source) && !admittedOwners.get(source)?.(target);
+      if (edge.external || ownerMismatch || !admitted && (!sources.has(target) || !allowsEdge(source, target))) {
         throw new Error('Forbidden bundle dependency: ' + source + ' -> ' + edge.path);
       }
     }
@@ -255,8 +283,7 @@ for (const pkg of productPackages) {
     }
     const rule = inputPolicies[pkg + '/' + subpath];
     if (rule) {
-      const browser = pkg === 'presentation' || subpath === './client';
-      if (rule.source !== source || rule.category !== (browser ? 'browser-runtime' : 'node-runtime') ||
+      if (rule.source !== source || rule.category !== entryCategory(pkg, subpath) ||
           policiesBySource.has(source)) throw new Error('Invalid runtime input policy: ' + specifier);
       policiesBySource.set(source, rule);
       const names = approvedManifestDeps.get(pkg) ?? new Set();
@@ -303,7 +330,9 @@ if (mode !== '--bundle-only') {
       const dst = to?.split('/')[0];
       const declared = local ? pkg === dst :
         pkg === dst || manifests.get(pkg).dependencies?.[manifests.get(dst)?.name] === 'workspace:*';
-      if (!to || !sources.has(to) || policiesBySource.has(to) || !declared || !allowsEdge(from, to)) {
+      const targetRule = policiesBySource.get(to);
+      if (!to || !sources.has(to) || targetRule && targetRule.category !== sourceCategory(from) ||
+          !declared || !allowsEdge(from, to)) {
         throw new Error('Forbidden or unresolved import: ' + from + ' -> ' + specifier);
       }
       targets.push(to);
