@@ -2,26 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import Ajv2020 from 'ajv/dist/2020.js';
-import addFormats from 'ajv-formats';
+import { decodeCanonicalSnapshot } from '../../packages/contracts/dist/protocol.js';
 
 const reference = new URL('../../reference/S1-RC02-05/', import.meta.url);
 const schema = readFileSync(new URL('schemas/protocol.json', reference));
-// rc.2 uses typed refs with typeless property refinements under allOf. Disable only Ajv's schema-authoring lint for these fragments; runtime constraints and formats remain in force.
-const ajv = new Ajv2020({ strict: true, strictTypes: false });
-addFormats(ajv);
-const validateSnapshot = ajv.compile(JSON.parse(schema));
 const fixture = JSON.parse(readFileSync(new URL('fixtures/default.json', reference)));
-
-// The only permission-related assertion in this probe is boundary consistency.
-// The expected epoch is supplied independently by the trusted caller; a schema pass grants no permission.
-function decodeAtExpectedEpoch(input, expectedEpoch) {
-  if (!validateSnapshot(input)) return { ok: false, failure: 'invalid-envelope' };
-  if (typeof expectedEpoch !== 'string' || expectedEpoch.length === 0 || input.accessEpoch !== expectedEpoch) {
-    return { ok: false, failure: 'epoch-mismatch' };
-  }
-  return { ok: true, value: input };
-}
+const scope = Object.freeze({
+  namespaceId: fixture.namespaceId,
+  workspaceId: fixture.workspaceId,
+  accessEpoch: 'fixture-only',
+});
 
 test('rc.2 codec compiles the frozen authority and validates its original fixture without coercion', () => {
   assert.equal(createHash('sha256').update(schema).digest('hex'),
@@ -29,7 +19,7 @@ test('rc.2 codec compiles the frozen authority and validates its original fixtur
   const expectedEpoch = 'fixture-only';
   assert.equal(fixture.accessEpoch, expectedEpoch);
   const before = structuredClone(fixture);
-  const result = decodeAtExpectedEpoch(fixture, expectedEpoch);
+  const result = decodeCanonicalSnapshot(fixture, scope);
   assert.deepEqual(result, { ok: true, value: before });
   assert.deepEqual(fixture, before);
 });
@@ -42,13 +32,19 @@ test('rc.2 codec rejects revision coercion, unknown keys, invalid timestamps, wr
     { ...fixture, protocolVersion: '1.0.0' },
     { ...fixture, accessEpoch: undefined },
   ]) {
-    assert.deepEqual(decodeAtExpectedEpoch(input, fixture.accessEpoch), { ok: false, failure: 'invalid-envelope' });
+    assert.deepEqual(decodeCanonicalSnapshot(input, scope), { ok: false, failure: 'invalid-envelope' });
   }
 });
 
 test('a structurally valid snapshot is rejected for a missing or mismatched trusted epoch', () => {
-  assert.equal(validateSnapshot(fixture), true);
-  for (const expectedEpoch of [undefined, '', fixture.accessEpoch + '-other']) {
-    assert.deepEqual(decodeAtExpectedEpoch(fixture, expectedEpoch), { ok: false, failure: 'epoch-mismatch' });
+  assert.equal(decodeCanonicalSnapshot(fixture, scope).ok, true);
+  for (const expected of [
+    undefined,
+    { ...scope, accessEpoch: '' },
+    { ...scope, accessEpoch: 'other-epoch' },
+    { ...scope, workspaceId: 'other-workspace' },
+    { ...scope, namespaceId: 'other-namespace' },
+  ]) {
+    assert.deepEqual(decodeCanonicalSnapshot(fixture, expected), { ok: false, failure: 'scope-mismatch' });
   }
 });

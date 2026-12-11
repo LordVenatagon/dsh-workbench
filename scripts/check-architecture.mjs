@@ -1,5 +1,8 @@
+import { readFileSync, realpathSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { readFile, readdir, realpath } from 'node:fs/promises';
-import { relative, resolve, sep } from 'node:path';
+import { dirname, relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 import { buildExports } from './build.mjs';
 
@@ -124,7 +127,55 @@ function checkCycles(graph) {
   for (const file of graph.keys()) check(file);
 }
 
+function admittedAsset(rule, specifier) {
+  const asset = rule.assets[specifier];
+  const file = resolve(packages, dirname(rule.source), specifier);
+  if (asset.category !== 'shared-contract' || !file.startsWith(root + sep) || realpathSync(file) !== file ||
+      createHash('sha256').update(readFileSync(file)).digest('hex') !== asset.sha256) {
+    throw new Error('Unapproved build asset: ' + specifier);
+  }
+  return file;
+}
+
+function bundleInputs(rule) {
+  if (!rule) return () => false;
+  // Follow the installed manifest graph from admitted direct dependencies.
+  // CI's frozen install is the version/integrity authority; no second version list is maintained here.
+  const entry = createRequire(resolve(packages, rule.source));
+  const pending = [...new Set(Object.values(rule.runtimeImports))]
+    .map(name => ({ lookup: entry, name, optional: false }));
+  const roots = new Set();
+  for (const { lookup, name, optional } of pending) {
+    let file;
+    try { file = realpathSync(lookup.resolve(name + '/package.json')); } catch (error) {
+      if (optional && error.code === 'MODULE_NOT_FOUND') continue;
+      throw new Error('Cannot inspect admitted runtime package: ' + name, { cause: error });
+    }
+    const dir = dirname(file);
+    if (roots.has(dir)) continue;
+    const meta = JSON.parse(readFileSync(file, 'utf8'));
+    if (meta.name !== name || !file.startsWith(root + sep) || !file.split(sep).includes('node_modules')) {
+      throw new Error('Unapproved runtime package: ' + name);
+    }
+    roots.add(dir);
+    const next = createRequire(file);
+    const deps = { ...meta.dependencies, ...meta.peerDependencies, ...meta.optionalDependencies };
+    for (const dep of Object.keys(deps)) {
+      const optional = Object.hasOwn(meta.optionalDependencies ?? {}, dep) ||
+        meta.peerDependenciesMeta?.[dep]?.optional === true;
+      pending.push({ lookup: next, name: dep, optional });
+    }
+  }
+  const assets = new Set(Object.keys(rule.assets).map(specifier => admittedAsset(rule, specifier)));
+  return (name) => {
+    let actual;
+    try { actual = realpathSync(resolve(packages, name)); } catch { return false; }
+    return assets.has(actual) || [...roots].some(path => actual.startsWith(path + sep) && !actual.slice(path.length + 1).split(sep).includes('node_modules'));
+  };
+}
+
 function checkBundle(pkg, subpath, entry, meta, sources, nameFromPackage) {
+  const allowedInput = bundleInputs(inputPolicies[pkg + '/' + subpath]);
   const start = nameFromPackage(entry['worknerve-source']);
   const allowedPackages = pkg === 'dsh-plugin'
     ? ['dsh-plugin', 'contracts', subpath === './backend' ? 'worknerve' : 'presentation']
@@ -144,13 +195,13 @@ function checkBundle(pkg, subpath, entry, meta, sources, nameFromPackage) {
   for (const [file, input] of Object.entries(meta.inputs)) {
     const source = nameFromPackage(file);
     const sourcePackage = source.split('/')[0];
-    if (!sources.has(source) || !allowedPackages.includes(sourcePackage) ||
-        pkg === 'dsh-plugin' && sourcePackage === pkg && area(source) !== area(start)) {
+    if (!allowedInput(source) && (!sources.has(source) || !allowedPackages.includes(sourcePackage) ||
+        pkg === 'dsh-plugin' && sourcePackage === pkg && area(source) !== area(start))) {
       throw new Error('Forbidden bundle input in ' + pkg + subpath + ': ' + source);
     }
     for (const edge of input.imports) {
       const target = nameFromPackage(edge.path);
-      if (edge.external || !sources.has(target) || !allowsEdge(source, target)) {
+      if (edge.external || !allowedInput(target) && (!sources.has(target) || !allowsEdge(source, target))) {
         throw new Error('Forbidden bundle dependency: ' + source + ' -> ' + edge.path);
       }
     }
@@ -163,6 +214,9 @@ if (!['--all', '--source-only', '--bundle-only'].includes(mode)) {
   throw new Error('Unknown architecture check mode: ' + mode);
 }
 const packages = resolve(root, 'packages');
+const inputPolicies = JSON.parse(await readFile(resolve(root, 'scripts/architecture-inputs.json'), 'utf8'));
+const policiesBySource = new Map();
+const approvedManifestDeps = new Map();
 const nameOf = path => relative(packages, path).split(sep).join('/');
 const manifests = new Map();
 const exportsByName = new Map();
@@ -199,13 +253,31 @@ for (const pkg of productPackages) {
         entry.types !== entry['worknerve-source'] || entry.default !== './dist/' + subpath.slice(2) + '.js') {
       throw new Error('Invalid package export: ' + specifier);
     }
+    const rule = inputPolicies[pkg + '/' + subpath];
+    if (rule) {
+      const browser = pkg === 'presentation' || subpath === './client';
+      if (rule.source !== source || rule.category !== (browser ? 'browser-runtime' : 'node-runtime') ||
+          policiesBySource.has(source)) throw new Error('Invalid runtime input policy: ' + specifier);
+      policiesBySource.set(source, rule);
+      const names = approvedManifestDeps.get(pkg) ?? new Set();
+      for (const [request, name] of Object.entries(rule.runtimeImports)) {
+        if ((request !== name && !request.startsWith(name + '/')) ||
+            manifest.dependencies?.[name] !== 'catalog:') {
+          throw new Error('Unapproved runtime dependency declaration: ' + name);
+        }
+        names.add(name);
+      }
+      approvedManifestDeps.set(pkg, names);
+    }
     exportsByName.set(specifier, source);
   }
 }
 
+if (policiesBySource.size !== Object.keys(inputPolicies).length) throw new Error('Runtime input policy without matching export');
 for (const [pkg, manifest] of manifests) {
   for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
     for (const [name, range] of Object.entries(manifest[field] ?? {})) {
+      if (field === 'dependencies' && range === 'catalog:' && approvedManifestDeps.get(pkg)?.has(name)) continue;
       if (range !== 'workspace:*' || !projectEdges[pkg].some(dst => manifests.get(dst).name === name)) {
         throw new Error('Forbidden production dependency: ' + manifest.name + ' -> ' + name);
       }
@@ -220,12 +292,18 @@ if (mode !== '--bundle-only') {
     const imports = inspectImports(from, await readFile(file, 'utf8'));
     const targets = [];
     for (const specifier of imports) {
+      const inputRule = policiesBySource.get(from);
+      if (inputRule && Object.hasOwn(inputRule.runtimeImports, specifier)) continue;
+      if (inputRule && Object.hasOwn(inputRule.assets, specifier)) {
+        admittedAsset(inputRule, specifier);
+        continue;
+      }
       const local = specifier.startsWith('./') || specifier.startsWith('../');
       const to = local ? nameOf(resolve(file, '..', specifier)) : exportsByName.get(specifier);
       const dst = to?.split('/')[0];
       const declared = local ? pkg === dst :
         pkg === dst || manifests.get(pkg).dependencies?.[manifests.get(dst)?.name] === 'workspace:*';
-      if (!to || !sources.has(to) || !declared || !allowsEdge(from, to)) {
+      if (!to || !sources.has(to) || policiesBySource.has(to) || !declared || !allowsEdge(from, to)) {
         throw new Error('Forbidden or unresolved import: ' + from + ' -> ' + specifier);
       }
       targets.push(to);

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
@@ -19,6 +20,41 @@ function scratchWorkspace(t) {
     mkdirSync(join(workspace, relative), { recursive: true });
     cpSync(join(root, relative, 'src'), join(workspace, relative, 'src'), { recursive: true });
     cpSync(join(root, relative, 'package.json'), join(workspace, relative, 'package.json'));
+  }
+  mkdirSync(join(workspace, 'scripts'), { recursive: true });
+  const policyPath = 'scripts/architecture-inputs.json';
+  cpSync(join(root, policyPath), join(workspace, policyPath));
+  const rules = JSON.parse(readFileSync(join(root, policyPath), 'utf8'));
+  const copied = new Map();
+  for (const rule of Object.values(rules)) {
+    for (const asset of Object.keys(rule.assets)) {
+      const target = resolve(workspace, 'packages', dirname(rule.source), asset);
+      mkdirSync(dirname(target), { recursive: true });
+      cpSync(resolve(root, 'packages', dirname(rule.source), asset), target);
+    }
+    const entry = createRequire(join(root, 'packages', rule.source));
+    const pending = [...new Set(Object.values(rule.runtimeImports))].map(name => ({ lookup: entry, name, optional: false }));
+    for (const { lookup, name, optional } of pending) {
+      let file;
+      try { file = realpathSync(lookup.resolve(name + '/package.json')); } catch (error) {
+        if (optional && error.code === 'MODULE_NOT_FOUND') continue;
+        throw error;
+      }
+      if (copied.has(name)) {
+        assert.equal(copied.get(name), file, 'scratch test workspace requires a single instance per vendor');
+        continue;
+      }
+      copied.set(name, file);
+      const target = join(workspace, 'node_modules', name);
+      const source = dirname(file);
+      mkdirSync(dirname(target), { recursive: true });
+      cpSync(source, target, { recursive: true, filter: path => path !== join(source, 'node_modules') });
+      const info = JSON.parse(readFileSync(file, 'utf8'));
+      for (const dep of Object.keys({ ...info.dependencies, ...info.peerDependencies, ...info.optionalDependencies })) {
+        pending.push({ lookup: createRequire(file), name: dep, optional:
+          Object.hasOwn(info.optionalDependencies ?? {}, dep) || info.peerDependenciesMeta?.[dep]?.optional === true });
+      }
+    }
   }
   return workspace;
 }
@@ -139,4 +175,40 @@ test('Syncpack rejects a literal dependency version even when it matches the cat
   const { bin } = JSON.parse(readFileSync(syncpack, 'utf8'));
   rejects(join(dirname(syncpack), bin.syncpack),
     ['lint', '--config', '.syncpackrc.json'], workspace, /typescript.*6\.0\.3|catalog:.*typescript/s);
+});
+
+test('runtime ownership rejects direct library imports from a different source in the same package', t => {
+  const workspace = scratchWorkspace(t);
+  writeFileSync(join(workspace, 'packages/contracts/src/wrong-owner.ts'),
+    "import Ajv from 'ajv/dist/2020.js'; export const validator = Ajv;");
+  rejects(checker, [workspace, '--source-only'], workspace, /Forbidden or unresolved import.*wrong-owner.*ajv/);
+});
+
+test('the browser cannot import an admitted server codec or include its vendors in the bundle', t => {
+  const workspace = scratchWorkspace(t);
+  writeFileSync(join(workspace, 'packages/dsh-plugin/src/client/index.ts'),
+    "export { decodeCanonicalSnapshot } from '@worknerve/contracts/protocol';");
+  rejects(checker, [workspace, '--source-only'], workspace, /Forbidden or unresolved import.*contracts\/protocol/);
+
+  // Test the bundle graph independently of package resolution and source scanning.
+  writeFileSync(join(workspace, 'packages/dsh-plugin/src/backend/index.ts'), 'export const marker = "backend";');
+  writeFileSync(join(workspace, 'packages/dsh-plugin/src/client/index.ts'),
+    "export { decodeCanonicalSnapshot } from '../../../contracts/src/protocol.ts';");
+  rejects(checker, [workspace, '--bundle-only'], workspace, /^Error: Forbidden bundle (input|dependency).*dsh-plugin.*client.*(?:protocol|ajv)/m);
+});
+
+test('the shared contract asset must retain its admitted bytes', t => {
+  const workspace = scratchWorkspace(t);
+  const path = join(workspace, 'reference/S1-RC02-05/schemas/protocol.json');
+  writeFileSync(path, readFileSync(path, 'utf8') + '\n');
+  rejects(checker, [workspace, '--source-only'], workspace, /Unapproved build asset/);
+});
+
+test('runtime category must match the build entry environment', t => {
+  const workspace = scratchWorkspace(t);
+  const path = join(workspace, 'scripts/architecture-inputs.json');
+  const rules = JSON.parse(readFileSync(path, 'utf8'));
+  rules['contracts/./protocol'].category = 'browser-runtime';
+  writeFileSync(path, JSON.stringify(rules));
+  rejects(checker, [workspace, '--source-only'], workspace, /Invalid runtime input policy.*contracts\/protocol/);
 });

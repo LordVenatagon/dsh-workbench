@@ -18,8 +18,6 @@
   },
   "devDependencies": {
     "@worknerve/dsh-plugin": "workspace:*",
-    "ajv": "catalog:",
-    "ajv-formats": "catalog:",
     "esbuild": "catalog:",
     "nx": "catalog:",
     "syncpack": "catalog:",

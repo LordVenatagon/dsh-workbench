@@ -1,19 +1,29 @@
 # Contracts
 
-Canonical authority remains [rc.2 schema](../../reference/S1-RC02-05/schemas/protocol.json) and [C08](../../docs/adapter/T02-INTEGRATION-CONTRACT.md). No copied schema or new business wire/ABI. The only present export is a private developer structure-report type. Canonical codec and capability/adapter subpaths await M1 and DP01; see [STRUCTURE §1.1](../../docs/architecture/software/STRUCTURE.md).
+Canonical authority remains the [frozen rc.2 schema](../../reference/S1-RC02-05/schemas/protocol.json) and
+[C08](../../docs/adapter/T02-INTEGRATION-CONTRACT.md). The package has no copied schema or new wire protocol.
 
-### M1 rc.2 executable validation probe
+The private Node export `@worknerve/contracts/protocol` provides `decodeCanonicalSnapshot` for the
+rc.2 snapshot envelope. The built entry validates the original schema and binds namespace, workspace
+and epoch to a context supplied by its trusted caller. Success is structural and contextual validation,
+not an authorization grant or a check of extension registries, data semantics or C08 transaction rules.
+The browser/client bundles do not include the codec or its runtime dependencies. Integration tests
+exercise the built entry rather than compiling an independent copy of the codec.
 
-The root integration suite includes `tests/integration/canonical-rc02.test.mjs`.
-It compiles the single frozen schema with locked Ajv 2020 and format validation,
-then checks the original fixture plus malformed input and trusted-epoch mismatch.
-No fixtures or schema bytes are changed. The `strictTypes` exception is limited
-to Ajv's schema-authoring lint for the existing typeless refinements; runtime
-validation, formats, no coercion and no stripping remain enabled.
+## Dependency and build boundaries
 
-This is a development-only probe, not a product codec export or authorization.
-The production source/bundle gate currently permits workspace-only runtime
-dependencies and does not admit the frozen reference asset. The product codec
-still needs a reviewed, narrowly admitted source/generated-artifact boundary with
-build-graph and client-bundle negative checks. Do not relax the existing gate or
-treat structural validation as trusted extension registration or access approval.
+- Development and test tools are declared as `devDependencies` and are not production bundle inputs.
+- Shared contracts are build assets with known provenance; the frozen rc.2 schema is a shared contract,
+  not a browser runtime dependency.
+- Node and browser runtime inputs are classified by their owning entry. The owning package declares
+  direct dependencies; Catalog and the frozen lockfile manage versions and transitive resolution.
+- [Architecture input policy](../../scripts/architecture-inputs.json) specifies which runtime entry can
+  consume which inputs. Both source and actual build graphs are checked. A runtime dependency never
+  becomes available to another entry merely because the package manager installed it.
+- Routine updates within an admitted class and owner use the existing dependency checks and CI.
+  New usage must declare its owner and runtime category; changes that cross a runtime or authority
+  boundary or alter enforcement require independent review. This does not authorize other production
+  integrations or any change to GitHub rulesets.
+
+Ajv's strictTypes authoring lint is disabled for the existing typeless refinements under `allOf`;
+runtime validation and format checks are retained without coercion or field removal.
