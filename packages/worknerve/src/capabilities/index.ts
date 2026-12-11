@@ -15,9 +15,10 @@ export function createViewClient(
     async query(request, signal): Promise<ViewResult> {
       const { capability, requirementId } = request;
       await Promise.resolve();
-      if (!generation?.active() || !source) return requestUnavailable();
+      if (!generation?.active()) return requestUnavailable();
       if (signal?.aborted) return { status: 'cancelled' };
       if (capability !== 'requirements.read') return { status: 'unsupported' };
+      if (!source) return requestUnavailable();
 
       try {
         const result = readRequirements(source, mayRead, requirementId);

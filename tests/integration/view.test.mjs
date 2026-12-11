@@ -163,3 +163,14 @@ test('resource teardown attempts all releases and fences a failed generation', a
   assert.deepEqual(events, ['released']);
   assert.deepEqual(await view.query(query), unavailable);
 });
+
+test('default startup distinguishes an unavailable read from an unsupported capability', async t => {
+  const runtime = createBackendRuntime();
+  t.after(() => runtime.close());
+  assert.equal(runtime.start(), 'started');
+  const view = runtime.openView('A');
+  assert.deepEqual(await view.query(query), unavailable);
+  assert.deepEqual(await view.query({ capability: 'requirements.write' }), { status: 'unsupported' });
+  assert.equal(runtime.close(), 'closed');
+  assert.deepEqual(await view.query({ capability: 'requirements.write' }), unavailable);
+});

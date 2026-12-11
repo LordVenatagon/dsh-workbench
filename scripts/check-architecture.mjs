@@ -4,6 +4,9 @@ import ts from 'typescript';
 import { buildExports } from './build.mjs';
 
 const productPackages = ['contracts', 'presentation', 'worknerve', 'dsh-plugin'];
+const coreEntry = 'worknerve/src/index.ts';
+const coreRuntimeExports = new Set(['createStructureProbe', 'createWorkNerveRuntime']);
+const coreTypeExports = new Set(['RuntimePorts']);
 const sourcePattern = /\.[cm]?[jt]sx?$/;
 const dynamicLoaders = new Set(['require', 'createRequire', 'eval', 'Function']);
 const projectEdges = {
@@ -30,7 +33,7 @@ function allowsEdge(from, to) {
   if (src !== dst) {
     if (dst === 'contracts') return true;
     return src === 'dsh-plugin' && (
-      (origin === 'backend' && dst === 'worknerve') ||
+      (origin === 'backend' && to === coreEntry) ||
       (origin === 'client' && dst === 'presentation')
     );
   }
@@ -61,12 +64,29 @@ async function collectSources(path) {
   return sources;
 }
 
+function checkCoreSourceExports(ast) {
+  for (const node of ast.statements) {
+    if (!ts.isExportDeclaration(node) || node.moduleSpecifier?.text !== './composition/index.ts' ||
+        !node.exportClause || !ts.isNamedExports(node.exportClause)) {
+      throw new Error('Unapproved core source export: ' + coreEntry);
+    }
+    for (const binding of node.exportClause.elements) {
+      const allowed = node.isTypeOnly || binding.isTypeOnly ? coreTypeExports : coreRuntimeExports;
+      if (binding.propertyName || !allowed.has(binding.name.text)) {
+        throw new Error('Unapproved core source export: ' + binding.name.text);
+      }
+    }
+  }
+}
+
 function inspectImports(file, code) {
   const ast = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
   if (ast.parseDiagnostics.length || ast.referencedFiles.length ||
       ast.typeReferenceDirectives.length || ast.libReferenceDirectives.length) {
     throw new Error('Invalid source or reference directives: ' + file);
   }
+
+  if (file === coreEntry) checkCoreSourceExports(ast);
 
   const imports = [];
   function visit(node) {
@@ -116,6 +136,10 @@ function checkBundle(pkg, subpath, entry, meta, sources, nameFromPackage) {
   }
   for (const output of Object.values(meta.outputs)) {
     if (output.imports.length) throw new Error('Unbundled dependency: ' + pkg + subpath);
+    if (pkg === 'worknerve') {
+      const unexpected = output.exports.find(name => !coreRuntimeExports.has(name));
+      if (unexpected) throw new Error('Unapproved core bundle export: ' + unexpected);
+    }
   }
   for (const [file, input] of Object.entries(meta.inputs)) {
     const source = nameFromPackage(file);
@@ -153,12 +177,19 @@ for (const pkg of productPackages) {
   for (const file of await collectSources(sourceDirectory)) sources.set(nameOf(file), file);
 
   const manifest = JSON.parse(await readFile(resolve(directory, 'package.json'), 'utf8'));
+  const exports = Object.entries(manifest.exports);
   if (!manifest.private || manifest.imports ||
-      (pkg === 'dsh-plugin' && Object.keys(manifest.exports).length !== 2)) throw new Error('Unexpected package boundary: ' + pkg);
+      (pkg === 'dsh-plugin' && exports.length !== 2)) throw new Error('Unexpected package boundary: ' + pkg);
+  if (pkg === 'worknerve' && (exports.length !== 1 || exports[0][0] !== './structure')) {
+    throw new Error('Core must expose only the structure entry');
+  }
   manifests.set(pkg, manifest);
-  for (const [subpath, entry] of Object.entries(manifest.exports)) {
+  for (const [subpath, entry] of exports) {
     const specifier = manifest.name + subpath.slice(1);
     const source = nameOf(resolve(directory, entry['worknerve-source']));
+    if (pkg === 'worknerve' && source !== coreEntry) {
+      throw new Error('Core structure export must point to its public entry: ' + specifier);
+    }
     if (pkg === 'dsh-plugin' && (!['./client', './backend'].includes(subpath) ||
         area(source) !== subpath.slice(2))) {
       throw new Error('Plugin export must stay in its client or backend area: ' + specifier);
