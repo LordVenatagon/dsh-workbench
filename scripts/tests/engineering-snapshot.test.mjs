@@ -120,21 +120,48 @@ test('V12: unchanged differs from missing, stale, partial and a failed source re
 test('cyclic capability graph fails before generation', () => {
   assert.throws(() => validate(registry([], [capability('CAP-A', ['CAP-B']), capability('CAP-B', ['CAP-A'])])), /Circular/);
 });
-test('verification requires exact head, distinct sessions, owner decision, ancestry and genuine CI', async () => {
+test('legacy #37 is the only grandfathered comment-based acceptance; new comments fail closed', async () => {
+  const event = {
+    id: 'WN-M01-FOUNDATION-E46F538-ACCEPTED', capability: 'WN-M01-FOUNDATION',
+    type: 'accepted', at: '2026-12-11T01:16:34Z', issue: 37, pr: 39,
+    head: 'f31af53de9630ef269d9835ffbe4818265cd78eb',
+    delivery: 'e46f538a5d4deaf75e4e4b37497abfa394e370fe',
+    decisionComment: 7606282779, verificationComment: 7606274950,
+  };
   const issueURL = 'https://api.github.com/repos/' + repository + '/issues/37';
+  const record = (body) => ({ issue_url: issueURL, user: { login: 'owner' }, author_association: 'OWNER',
+    created_at: event.at, updated_at: event.at, body });
   const data = new Map([
-    ['/issues/37', { number: 37, state: 'open' }],
-    ['/pulls/39', { number: 39, merged: true, merge_commit_sha: delivery, base: { ref: 'main', repo: { full_name: repository } }, head: { sha: head } }],
-    ['/issues/comments/100', { issue_url: issueURL, user: { login: 'owner' }, author_association: 'OWNER', created_at: at, body: 'Engineering decision: accepted CAP-A @ ' + delivery }],
-    ['/issues/comments/101', { issue_url: issueURL, created_at: at, body: 'Engineering verification: PASS ' + head + '\nImplementation session: A\nIndependent verification session: B' }],
-    ['/compare/' + delivery + '...' + commit, { status: 'ahead' }],
-    ['/commits/' + delivery + '/check-runs?check_name=windows&per_page=100', { check_runs: [{ head_sha: delivery, conclusion: 'success', app: { id: 15368 } }] }],
+    ['/issues/37', { number: 37, state: 'closed' }],
+    ['/pulls/39', { number: 39, merged: true, merge_commit_sha: event.delivery, base: { ref: 'main', repo: { full_name: repository } }, head: { sha: event.head } }],
+    ['/issues/comments/7606282779', record('Engineering decision: accepted ' + event.capability + ' @ ' + event.delivery)],
+    ['/issues/comments/7606274950', record('Engineering verification: PASS ' + event.head + '\nImplementation session: A\nIndependent verification session: B')],
+    ['/compare/' + event.delivery + '...' + commit, { status: 'ahead' }],
+    ['/commits/' + event.delivery + '/check-runs?check_name=windows&per_page=100', { check_runs: [{
+      id: 149654600152, name: 'windows', status: 'completed', head_sha: event.delivery, conclusion: 'success', app: { id: 15368 },
+      details_url: 'https://github.com/LordVenatagon/dsh-worknerve/actions/runs/48687673643/job/149654600152',
+    }] }],
+    ['/issues?state=all&sort=updated&direction=desc&per_page=40', []],
   ]);
   const source = async (x) => { if (!data.has(x)) throw Error('missing fixture'); return data.get(x); };
-  assert.equal((await collect(registry([accepted()]), source, commit, 'owner')).proofs['ACCEPT-A'], true);
-  // A single execution context is not an independent review.
-  data.get('/issues/comments/101').body = data.get('/issues/comments/101').body.replace('session: B', 'session: A');
-  assert.equal((await collect(registry([accepted()]), source, commit, 'owner')).proofs['ACCEPT-A'], false);
+  const input = (e) => registry([e], [capability(e.capability)]);
+  const original = await collect(input(event), source, commit, 'owner');
+  assert.equal(original.proofs[event.id], true);
+  assert.equal(calculation(input(event), original, later).stages[0].ready, false);
+  const newEvent = { ...event, id: 'NEW-ACCEPTANCE' };
+  const next = await collect(input(newEvent), source, commit, 'owner');
+  assert.equal(next.proofs[newEvent.id], false);
+  assert.equal(next.errors['evidence:' + newEvent.id], 'trusted_independent_proof_unavailable');
+  const review = data.get('/issues/comments/7606274950');
+  review.user.login = 'implementer';
+  assert.equal((await collect(input(event), source, commit, 'owner')).proofs[event.id], false);
+  review.user.login = 'owner';
+  review.updated_at = later;
+  assert.equal((await collect(input(event), source, commit, 'owner')).proofs[event.id], false);
+  review.updated_at = event.at;
+  const check = data.get('/commits/' + event.delivery + '/check-runs?check_name=windows&per_page=100').check_runs[0];
+  check.name = 'other';
+  assert.equal((await collect(input(event), source, commit, 'owner')).proofs[event.id], false);
 });
 
 test('#52: registered completion never implies formal exit; partial data cannot open readiness', () => {
@@ -166,4 +193,16 @@ test('#52: stages invalidate downstream totals even without explicit capability 
   assert.deepEqual(after.capabilities[1].blockedByStages, ['M01']);
   assert.equal(after.modules.F02.confirmedAccepted, 0);
   assert.equal(after.scopeProgress.confirmedAccepted, 0);
+});
+
+test('#52: coverage and exit changes are observable even on an unchanged main SHA', () => {
+  const data = registry([accepted()]);
+  const old = calculation(data, obs({ 'ACCEPT-A': true }), later);
+  const next = calculation(data, obs({ 'ACCEPT-A': true }, { stageProofs }), later);
+  const expected = { now: Date.parse(later), commit };
+  assert.equal(old.stages[0].ready, false);
+  assert.equal(next.stages[0].ready, true);
+  assert.equal(freshness(next, expected, old), 'changed');
+  assert.equal(freshness(old, expected, next), 'changed');
+  assert.equal(freshness(next, expected, next), 'unchanged');
 });

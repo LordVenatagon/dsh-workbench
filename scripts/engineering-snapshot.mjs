@@ -11,6 +11,18 @@ const instant = (value) => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\
 const positive = (v) => Number.isSafeInteger(v) && v > 0;
 const fail = (m) => { throw new Error(m); };
 
+// Grandfather only the recorded #37 event, not the old comment-text protocol.
+// Its accepted count is historical registered-scope evidence, never a stage-exit proof.
+const legacyAcceptance = Object.freeze({
+  id: 'WN-M01-FOUNDATION-E46F538-ACCEPTED', capability: 'WN-M01-FOUNDATION',
+  type: 'accepted', at: '2026-12-11T01:16:34Z', issue: 37, pr: 39,
+  head: 'f31af53de9630ef269d9835ffbe4818265cd78eb',
+  delivery: 'e46f538a5d4deaf75e4e4b37497abfa394e370fe',
+  decisionComment: 7606282779, verificationComment: 7606274950,
+});
+const isLegacyAcceptance = (event) => Object.entries(legacyAcceptance).every(([k, v]) => event[k] === v);
+const unedited = (comment) => instant(comment?.created_at) && comment.updated_at === comment.created_at;
+
 export function validate(registry) {
   if (registry?.schemaVersion !== 1 || !key.test(registry.baselineId) || !Array.isArray(registry.stages)
     || !Array.isArray(registry.capabilities) || !Array.isArray(registry.events)) fail('Invalid capability registry');
@@ -137,7 +149,12 @@ export function freshness(snapshot, expected, previous) {
     || expected.now - Date.parse(snapshot.generatedAt) > 14 * 3_600_000
     || expected.now + 120_000 < Date.parse(snapshot.generatedAt)) return 'stale';
   if (!previous || previous.baselineId !== snapshot.baselineId) return 'current_without_comparable_history';
-  const engineering = (o) => JSON.stringify([o.capabilities.map((c) => [c.id, c.state, c.issueState, c.blockedBy]), o.criticalPath, o.recentWork.map((t) => [t.issue, t.state, t.reason, t.milestone])]);
+  const engineering = (o) => JSON.stringify([
+    o.stages?.map((s) => [s.id, s.requires, s.scope, s.confirmedAccepted, s.percent,
+      s.registeredScopeComplete, s.coverageVerified, s.exitVerified, s.ready, s.waitingFor]),
+    o.capabilities.map((c) => [c.id, c.state, c.issueState, c.blockedBy, c.blockedByStages]),
+    o.criticalPath, o.recentWork.map((t) => [t.issue, t.state, t.reason, t.milestone]),
+  ]);
   return engineering(previous) === engineering(snapshot) ? 'unchanged' : 'changed';
 }
 
@@ -165,12 +182,19 @@ export async function collect(registry, fetcher, commit, owner) {
     const issueURL = 'https://api.github.com/repos/' + repository + '/issues/' + e.issue;
     const decision = await read('decision', e.id, '/issues/comments/' + e.decisionComment);
     const owns = decision?.issue_url === issueURL && decision.user?.login === owner && decision.author_association === 'OWNER'
-      && Date.parse(decision.created_at) <= Date.parse(e.at)
+      && unedited(decision) && Date.parse(decision.created_at) <= Date.parse(e.at)
       && decision.body?.split(/\r?\n/).some((line) => line.trim() === 'Engineering decision: ' + e.type + ' ' + e.capability
         + (e.type === 'accepted' ? ' @ ' + e.delivery : ''));
     if (e.type === 'revoked') {
       observed.proofs[e.id] = !!owns;
       if (!owns) observed.errors['evidence:' + e.id] ??= 'invalid_or_inconsistent';
+      continue;
+    }
+    // No new acceptance can be established by mutable Issue comments and self-reported sessions.
+    // The trusted independent issuer/immutable-proof collector is not deployed yet (#52/#44).
+    if (!isLegacyAcceptance(e)) {
+      observed.proofs[e.id] = false;
+      observed.errors['evidence:' + e.id] = 'trusted_independent_proof_unavailable';
       continue;
     }
     const p = full.get(e.pr);
@@ -184,11 +208,15 @@ export async function collect(registry, fetcher, commit, owner) {
     const implementedBy = session('Implementation session: ');
     const verifiedBy = session('Independent verification session: ');
     observed.proofs[e.id] = !!(p?.merged && p.base.ref === 'main' && p.merge_commit_sha === e.delivery && p.head.sha === e.head
-      && owns && review?.issue_url === issueURL && Date.parse(review.created_at) <= Date.parse(decision.created_at)
+      && owns && review?.issue_url === issueURL && review.user?.login === owner
+      && review.author_association === 'OWNER' && unedited(review)
+      && Date.parse(review.created_at) <= Date.parse(decision.created_at)
       && reviewLines.some((line) => line.trim() === 'Engineering verification: PASS ' + e.head)
       && implementedBy && verifiedBy && implementedBy !== verifiedBy
       && ['ahead', 'identical'].includes(ancestor?.status)
-      && checks?.check_runs?.some((c) => c.head_sha === e.delivery && c.conclusion === 'success' && c.app?.id === 15368));
+      && checks?.check_runs?.some((c) => c.id === 149654600152 && c.name === 'windows' && c.status === 'completed'
+        && c.head_sha === e.delivery && c.conclusion === 'success' && c.app?.id === 15368
+        && c.details_url === 'https://github.com/LordVenatagon/dsh-worknerve/actions/runs/48687673643/job/149654600152'));
     if (!observed.proofs[e.id]) observed.errors['evidence:' + e.id] ??= 'invalid_or_inconsistent';
   }
   const recentIssues = await read('recent-issues', 'repo', '/issues?state=all&sort=updated&direction=desc&per_page=40');
