@@ -132,6 +132,26 @@ src/sim03/ src/sim04/    # legacy reference until replacement proof and approval
 
 候选根命令：`pnpm install --frozen-lockfile --ignore-scripts`（如真实依赖必须执行安装脚本，先审核并明确批准其精确范围，不静默放宽）；`pnpm typecheck`、`pnpm build`、`pnpm test`、`pnpm architecture-check`、`pnpm test:integration`。该句原基准根只有 typecheck/test；当前 pre-M1 已有 typecheck/test/architecture-check/test:integration 的有限结构入口，完整 build、实际依赖图、Nx/Syncpack 与锁定安装仍是拟交付，见 B.2。以 §12 用户确认的现代目标版本策略、集中依赖治理及轻量 Nx 方向为准；根 scripts 通过 Nx 编排确定性任务，M1 验收保持全量无缓存基准与实际禁止缓存任务，历史 node/pnpm/TS/Ajv 版本仅回归参考；新依赖需完全开源可审计、许可/离线供应链/目标 Windows 兼容，Effect/renderer/driver 依 H probes，不预装所有备选。CI 单独验证目标 PR、least privilege、固定 actions/lock、无 secrets 或封存 oracle；不修改 #10 独立门禁，不依未合并 #27。
 
+**B.0 当前 M1 技术基础覆盖与退出修正（2026-12-11，维护者确认补齐方向）**
+
+#37 原六项独立验收（e46f538）保留。复审发现 J04 对 canonical codec 的明确要求未进入实际验收，其他技术的优先验证/后置也缺少逐项承接。按 GOV-002 §8.4 增量复审，完整 M1 技术基础退出暂未满足。执行入口 [#50](https://github.com/LordVenatagon/dsh-worknerve/issues/50)，M2 [#49](https://github.com/LordVenatagon/dsh-worknerve/issues/49) 已暂停；恢复需补齐验收及维护者明确恢复。能力基线以新版本 WN-ENGINEERING-02 补登记 WN-M01-FOUNDATION-COVERAGE（不撤销 #37 事件）；旧 F01 1/1 仅适用旧口径，不直接比较不同基线百分点。
+
+下表是 §12 到阶段交付/验收的增量映射，非第二选型规范；具体库版本、替代及 H/DP 判据仍以 §12/原领域契约为准。#50 记录执行证据并更新本表状态，其他当期设计要求仍须核对。
+
+| 设计锚点 | 当期交付或后置条件 | 当前状态/责任 |
+| --- | --- | --- |
+| §12 workspace/build、依赖治理；J04 B.1 | 单一 catalog/lock、Nx/Syncpack、TS、真实 import/bundle 门禁；记录 esbuild 对 tsdown/Rolldown 替代理由和兼容边界，不重复引入构建工具 | #37 已验收；#50 核对替代理由及受影响回归 |
+| §12 data contract、DD01/DP01、J04 M1 | 唯一 rc.2 schema + Ajv codec、适用 Result/Failure、实际正反例及原 hash；不改冻结资产 | #50 必补；现行结构/view DTO 及 hash 不证明 codec |
+| §12 runtime core、H2/H3、DD03 | Effect 稳定核心优先验证 Scope/Layer、取消、关闭及故障恢复，采用后实际装配；失败以实证和适用决策记录替代，不自研通用机制 | #50 待验证；合成生命周期不证明 Effect 已采用 |
+| §12 database/typed SQL、H3/DP、DD01/02 | node:sqlite 实际 version/source_id、最小事务/rollback、重启和资源关闭；窄 repository；完整事实/receipt/journal 留 M2；Effect SQL 仅净收益实证 | #50 基础待验证；#49 业务数据模型后置 |
+| §12 presentation shell/server-state、DD09 | React/Vite browser harness 经现有 ViewClient 消费 fixture，权限、取消、退订；完整 Atlas/虚拟化、主 renderer 按 H5 | #50 基础待验证；PixiJS/Motion 等候选不预装，DD09/H5/M3 负责后续 |
+| §12 host/composition/IPC、H1/H2 | 有界 DSH/Cordis 真宿主加载、React singleton、卸载；获准环境缺失则明确阻塞或经批准后置，生产 IPC/撤权交付仍按原门禁 | #50 待验证；CLI 非真实宿主 |
+| §12 test/diagnostics、J05 | 保留 Node Test、补实际 Vitest/Playwright 或实证等价方案及浏览器正反例、基本资源/错误诊断；高级 tracing 按需 | #37 Node Test 通过；#50 补基础 |
+| §12 adapter execution、H4/#10、DD05/08 | SDK/executor/public adapter 仅在真实 ABI、隔离、信任和授权满足后建立；无证 deny | 原明确后置；M3/M4 或独立授权实证，不造竞争 SDK |
+| §12 reactive compute/state machines/UI primitives/advanced diagnostics | TanStack DB、XState、React Aria/Radix、OTel 等按净收益及 H/DP，在对应 M2/M3 验证或明确不采用 | 非当期强制安装，后续 DD owner/任务承接 |
+
+**修正退出门禁：** #50 对当期必需项提交真实入口、版本、依赖、正反例与 clean checkout 回归；优先实证项提交采用/替代/阻塞或批准后置证据。独立验证从 §12/J04/J05/适用 DD 反向检查任务及实现覆盖，并反证遗漏必需要求会使退出失败，不仅重跑既有测试。未完成或未获批准后置的当期必需项阻断阶段退出；后置门槛仍约束对应任务。#37 原证据可复用，不以安装数量、合成成功或历史 100% 替代本次验收。#49 保持暂停直至独立验收和明确恢复，保留原 M3/M4、真实企业及封存域边界。执行证据归 #50；B.1/B.2 原范围及历史证据保留。
+
 **B.1 M0/M1 共享骨架实施包的执行契约（2026-12-09，Proposed，等待独立授权）**
 
 基准 `35105d55e570ad1c59090382cc28d310e2f6357d`；复核 GOV001/002/003、§12 已确认依赖治理/轻量 Nx/净收益原则、§13.6.1–3、J03/J04/J05/J06、§16.3、§22.7.2.1、AGENTS 及 main 实际 tree、#2/#10/#29 与 PR #21 的公开文件清单、开放 Issue/PR。该固定基准根只有 typecheck/test、Node ^24.16.0、pnpm12.18.0、TS5.9.3/Ajv 与 SIM03/04；当时无正式 workspace。当前以 B.2 为准。主线目标是新版本工具链与一个可运行、可测试、可独立填充的骨架，而不是迁移模拟代码或预建完整业务。此节细化 B 表的具体执行与证据，不另设产品门槛、工程 Issue、时间承诺或人员分派；J06 F1–F5、真实 H/DP 路径及授权状态不变。
