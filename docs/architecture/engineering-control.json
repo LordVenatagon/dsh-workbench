@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "baselineId": "WN-ENGINEERING-01",
+  "stages": [
+    {
+      "id": "M01",
+      "title": "M0/M1 · Engineering Foundation",
+      "requires": []
+    },
+    {
+      "id": "M2",
+      "title": "M2 · Vertical Business Slice",
+      "requires": [
+        "M01"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "M3 · Domain Implementation",
+      "requires": [
+        "M2"
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "M4 · Integration & Acceptance",
+      "requires": [
+        "M3"
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "WN-M01-FOUNDATION",
+      "title": "可独立接手、锁定构建与验证的统一工程骨架（#37 交付清单）",
+      "stage": "M01",
+      "module": "F01",
+      "issue": 37,
+      "prs": [
+        38,
+        39
+      ],
+      "requires": []
+    }
+  ],
+  "events": []
+}
