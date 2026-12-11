@@ -13,9 +13,18 @@
       "types": "./src/view.ts",
       "worknerve-source": "./src/view.ts",
       "default": "./dist/view.js"
+    },
+    "./protocol": {
+      "types": "./src/protocol.ts",
+      "worknerve-source": "./src/protocol.ts",
+      "default": "./dist/protocol.js"
     }
   },
   "scripts": {
     "build": "node ../../scripts/build.mjs"
+  },
+  "dependencies": {
+    "ajv": "catalog:",
+    "ajv-formats": "catalog:"
   }
 }
