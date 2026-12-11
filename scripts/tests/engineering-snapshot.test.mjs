@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { generateKeyPairSync, sign, createHash } from 'node:crypto';
-import { calculation, freshness, validate, collect, repository, evidenceBytes, evidenceDigest, scopeCapabilityDigest, stageAuthorityPaths, stageSourceFloor, coversSourceFloor } from '../engineering-snapshot.mjs';
+import { calculation, freshness, validate, collect, repository, evidenceBytes, evidenceDigest, scopeCapabilityDigest, stageAuthorityPaths, stageSourceFloor, coversSourceFloor, sourceInventoryMatches } from '../engineering-snapshot.mjs';
 
 const at = '2026-12-10T14:00:00Z', later = '2026-12-11T14:00:00Z', commit = 'a'.repeat(40), head = 'b'.repeat(40);
 const delivery = 'c'.repeat(40);
@@ -227,7 +228,11 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
   const issueURL = 'https://api.github.com/repos/' + repository + '/issues/37';
   const task = 'approved task', report = 'independent report with test evidence';
   const decision = 'Engineering decision: accepted CAP-A @ ' + delivery;
-  const auth = stageAuthorityPaths.map((path) => ({ path, blob: 'e'.repeat(40) }));
+  const files = new Map(stageAuthorityPaths.map((path) => [path, readFileSync(new URL('../../' + path, import.meta.url))]));
+  const auth = stageAuthorityPaths.map((path) => {
+    const bytes = files.get(path);
+    return { path, blob: createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex') };
+  });
   const base = 'f'.repeat(40);
   const p = {
     event: { ...event }, baselineId: data.baselineId, result: 'pass', authorizationRevision: 'AUTH-1',
@@ -279,7 +284,7 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
     ['/commits/' + delivery + '/check-runs?check_name=windows&per_page=100', { check_runs: [
       { id: 92, name: 'windows', status: 'completed', conclusion: 'success', head_sha: delivery, app: { id: 15368 } }] }],
     ['/contents/.github/workflows/foundation.yml?ref=' + delivery, { type: 'file', sha: trust.workflowBlobs[0] }],
-    ...auth.map((r) => ['/contents/' + r.path + '?ref=' + commit, { type: 'file', path: r.path, sha: r.blob }]),
+    ...auth.map((r) => ['/contents/' + r.path + '?ref=' + commit, { type: 'file', path: r.path, sha: r.blob, encoding: 'base64', content: files.get(r.path).toString('base64') }]),
     ['/issues?state=all&sort=updated&direction=desc&per_page=40', []],
   ]);
   const source = async (x) => { if (!facts.has(x)) throw Error('missing fixture ' + x); return facts.get(x); };
@@ -392,4 +397,19 @@ test('#52 source floor: complete known families, phase and mandatory/conditional
   assert.equal(stageSourceFloor('M01').find((r) => r.anchor === 'future capability').resultKind, 'disposition');
   assert.equal(stageAuthorityPaths.includes('reference/S1-RC02-05/schemas/protocol.json'), true);
   assert.equal(new Set(stageAuthorityPaths).size, stageAuthorityPaths.length);
+});
+
+test('#52 source inventory: known families match the checked-out owner documents, additions/removals fail closed', () => {
+  const paths = [...new Set(['M01','M2','M3','M4'].flatMap(stageSourceFloor).map((r) => r.path))];
+  for (const path of paths) {
+    const text = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+    assert.equal(sourceInventoryMatches(path, text), true, path);
+  }
+  const path = 'docs/adapter/T02-ACCEPTANCE-MATRIX.md';
+  const text = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+  assert.equal(sourceInventoryMatches(path, text + '\n| MAP-21 | Added source case |\n'), false);
+  assert.equal(sourceInventoryMatches(path, text.replace(/^\|\s*SDK-03\s*\|.*$/gm, '')), false);
+  const p = 'docs/PERCEPTION-ARCHITECTURE.md';
+  const source = readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+  assert.equal(sourceInventoryMatches(p, source + '\n| P08-01 | New source family |\n'), false);
 });

@@ -167,6 +167,55 @@ export function coversSourceFloor(stage, requirements) {
       && (expected.conditional ? ['required','candidate','deferred'].includes(actual.disposition) : actual.disposition === 'required');
   });
 }
+// Detect changed IDs in the actual public owner documents as well as omissions
+// from a signed scope. Only established owner formats are machine-checkable;
+// an independent reviewer still assesses new prose and semantics.
+export function sourceInventoryMatches(path, text) {
+  const expected = [...new Set(['M01','M2','M3','M4'].flatMap(stageSourceFloor)
+    .filter((r) => r.path === path).map((r) => r.anchor))];
+  if (!expected.length) return true;
+  if (typeof text !== 'string') return false;
+  const lines = text.split(/\r?\n/);
+  const cells = lines.filter((l) => l.startsWith('|')).map((l) => l.split('|')[1].trim());
+  const tokens = (input, pattern) => [...input.matchAll(pattern)].map((m) => m[0]);
+  const tableAfter = (start, skip) => {
+    if (start < 0) return [];
+    const result = [];
+    for (const line of lines.slice(start + skip)) {
+      if (!line.startsWith('|')) break;
+      result.push(line.split('|')[1].trim());
+    }
+    return result;
+  };
+  let actual;
+  if (path === structure) {
+    actual = [...tableAfter(lines.findIndex((l) => l.includes('**A. 完整推荐技术基线')), 4),
+      ...cells.filter((v) => /^XCON-\d{2}$/.test(v))];
+  } else if (path === engineering) {
+    actual = [...cells.filter((v) => /^M[01] [a-z]/.test(v)),
+      ...cells.filter((v) => /^H\d+\s/.test(v)).map((v) => v.split(' ')[0])];
+  } else if (path === semantics) actual = cells.filter((v) => /^V\d{2}$/.test(v));
+  else if (path === acceptance) actual = cells.filter((v) => /^(SDK|INS|MAP|TECH|GEN|RT|PKG|EVO)-\d{2}$/.test(v));
+  else if (path === perception) actual = cells.filter((v) => /^P\d{2}-\d{2}$/.test(v));
+  else if (path === context) {
+    actual = [...lines.filter((l) => l.startsWith('独立验收候选：B01')
+      || l.startsWith('条件性验收增量（B09') || l.includes('独立验收候选 B14'))
+      .flatMap((l) => tokens(l, /\bB\d{2}\b/g)), ...cells.filter((v) => /^[BHCAX]\d{2}$/.test(v))];
+  } else if (path === lifecycle) {
+    actual = [...lines.filter((l) => l.startsWith('独立预期（合成 oracle')
+      || l.startsWith('独立组合验收候选（TD') || l.startsWith('独立验收候选（合成输入固定'))
+      .flatMap((l) => tokens(l, /\b(?:ID|AS|KF)-\d{2}\b/g)),
+      ...cells.filter((v) => /^J\d{2}\s/.test(v)).map((v) => v.split(' ')[0])];
+  } else if (path === evolution) {
+    actual = series('E04-row-', tableAfter(lines.findIndex((l) => l.startsWith('| 预先固定输入/操作')), 2).length);
+  } else if (path === release) actual = cells.filter((v) => /^(FR|D|T|N|A|I|P|Q)-\d{2}$/.test(v));
+  else if (path === roadmap) actual = cells.filter((v) => /^EP-\d{2}$/.test(v));
+  else if (path === gates) actual = cells.filter((v) => /^G\d+$/.test(v));
+  else if (path === design + 'README.md') actual = tokens(text, /\bDP\d{2}\b/g);
+  else return false;
+  return equalSet([...new Set(actual)], expected);
+}
+const inventoryPaths = new Set(['M01','M2','M3','M4'].flatMap(stageSourceFloor).map((r) => r.path));
 function publicAuthorityPath(path) {
   return typeof path === 'string' && (path.startsWith('docs/') || stageAuthorityPaths.includes(path)
     || path.startsWith('verification/legacy/sim03-04/'))
@@ -179,6 +228,12 @@ async function currentAuthority(refs, read, id, commit, complete = false) {
     if (!publicAuthorityPath(r?.path) || !sha.test(r.blob)) return false;
     const file = await read('authority', id + ':' + r.path, '/contents/' + r.path + '?ref=' + commit);
     if (file?.type !== 'file' || file.path !== r.path || file.sha !== r.blob) return false;
+    if (complete && inventoryPaths.has(r.path)) {
+      if (file.encoding !== 'base64' || typeof file.content !== 'string') return false;
+      const bytes = Buffer.from(file.content, 'base64');
+      const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+      if (blob !== r.blob || !sourceInventoryMatches(r.path, bytes.toString('utf8'))) return false;
+    }
   }
   return true;
 }

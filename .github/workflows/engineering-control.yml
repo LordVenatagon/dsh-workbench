@@ -9,6 +9,21 @@ on:
       - 'scripts/engineering-snapshot.mjs'
       - 'scripts/tests/engineering-snapshot.test.mjs'
       - 'docs/architecture/engineering-control.json'
+      - 'docs/architecture/software/**'
+      - 'docs/adapter/**'
+      - 'docs/BUSINESS-SEMANTICS.md'
+      - 'docs/ADAPTER-ENGINEERING-DESIGN.md'
+      - 'docs/PERCEPTION-ARCHITECTURE.md'
+      - 'docs/BUSINESS-CONTEXT.md'
+      - 'docs/INTEGRATION-LIFECYCLE.md'
+      - 'docs/INTELLIGENT-EVOLUTION.md'
+      - 'docs/FIRST-RELEASE-GATES.md'
+      - 'docs/PRODUCT-ROADMAP.md'
+      - 'docs/DEVELOPMENT-GOVERNANCE.md'
+      - 'reference/S1-RC02-05/schemas/protocol.json'
+      - 'reference/S1-RC02-05/OPEN-GATES.md'
+      - 'baseline/DSH-Handoff-4.5.6/02-Phase-2-Engineering-Handoff.md'
+      - 'baseline/architecture-baseline-1.0/Architecture-Baseline-1.0.md'
   issues:
     types: [opened, closed, reopened, edited, milestoned, demilestoned]
   issue_comment:
