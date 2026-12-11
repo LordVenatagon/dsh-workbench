@@ -6,8 +6,17 @@ packages:
 
 catalogMode: strict
 catalog:
+  '@playwright/test': 1.65.2
+  '@types/node': 26.6.11
+  '@types/react': 19.3.3
+  '@types/react-dom': 19.3.0
   ajv: 8.18.0
   ajv-formats: 3.0.1
+  effect: 4.2.0
+  react: 19.3.1
+  react-dom: 19.3.1
+  vite: 8.2.4
+  vitest: 4.1.12
   esbuild: 0.28.2
   nx: 24.1.1
   syncpack: 15.5.0

@@ -56,6 +56,9 @@ function scratchWorkspace(t) {
       }
     }
   }
+  const scoped = join(workspace, 'node_modules', '@worknerve');
+  mkdirSync(scoped, { recursive: true });
+  symlinkSync(join(workspace, 'packages/contracts'), join(scoped, 'contracts'), 'junction');
   return workspace;
 }
 
@@ -73,6 +76,8 @@ const sourceCases = [
     "import '../../../worknerve/src/infrastructure/index.ts';", /Forbidden or unresolved import.*infrastructure/],
   ['pure domain I/O import', 'worknerve/src/domains/context/bad.ts',
     "import 'node:fs';", /Forbidden or unresolved import.*node:fs/],
+  ['SQLite import outside its infrastructure owner', 'worknerve/src/runtime/bad.ts',
+    "import 'node:sqlite';", /Forbidden or unresolved import.*node:sqlite/],
   ['pure domain Effect import', 'worknerve/src/domains/context/bad.ts',
     "import type { Effect } from 'effect';", /Forbidden or unresolved import.*effect/],
   ['client barrel re-export', 'dsh-plugin/src/client/bad.ts',
@@ -225,4 +230,10 @@ test('an ordinary Node entry can consume the public codec without declaring its 
   if (result.error) throw result.error;
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /dsh-plugin\/backend bundle: /);
+});
+
+test('the bundle check detects a codec that no longer loads the canonical asset', t => {
+  const workspace = scratchWorkspace(t);
+  writeFileSync(join(workspace, 'packages/contracts/src/protocol.ts'), 'export const decodeCanonicalSnapshot = () => true;');
+  rejects(checker, [workspace, '--bundle-only'], workspace, /Missing required bundle asset.*protocol/);
 });

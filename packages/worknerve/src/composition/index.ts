@@ -1,3 +1,6 @@
+import { decodeCanonicalSnapshot as decodeSnapshot } from '@worknerve/contracts/protocol';
+import { openFoundationDatabase } from '../infrastructure/sqlite-foundation.ts';
+import { createFoundationScope } from '../runtime/foundation-scope.ts';
 import type { Owner, StructureReport } from '@worknerve/contracts/structure';
 import type { ViewClient } from '@worknerve/contracts/view';
 import { createRuntime, type AcquireResource } from '../runtime/index.ts';
@@ -66,6 +69,111 @@ export function createWorkNerveRuntime(ports?: RuntimePorts) {
     openView(verifiedSubject: string): ViewClient {
       const mayRead = ports ? bindRequirementReader(ports.access, verifiedSubject) : () => false;
       return createViewClient(runtime.generation(), ports?.source, mayRead);
+    }
+  };
+}
+
+export interface ManagedRuntimeOptions {
+  readonly ports?: RuntimePorts;
+  readonly databasePath?: string;
+}
+
+export function decodeCanonicalSnapshot(wire: string, expected: Parameters<typeof decodeSnapshot>[1]) {
+  let candidate: unknown;
+  try {
+    candidate = JSON.parse(wire);
+  } catch {
+    return { ok: false, error: { code: 'invalid-data' } } as const;
+  }
+  if (candidate && typeof candidate === 'object' && 'revision' in candidate &&
+      !Number.isSafeInteger(candidate.revision)) {
+    return { ok: false, error: { code: 'invalid-data' } } as const;
+  }
+  const decoded = decodeSnapshot(candidate, expected);
+  return decoded.ok ? decoded : {
+    ok: false, error: { code: decoded.failure === 'scope-mismatch' ? 'forbidden' : 'invalid-data' }
+  } as const;
+}
+
+export function createManagedWorkNerveRuntime(options: ManagedRuntimeOptions = {}) {
+  let unusable = false;
+
+  function createOwner() {
+    return createFoundationScope(() => {
+      const runtime = createWorkNerveRuntime(options.ports);
+      const store = options.databasePath === undefined ? undefined : openFoundationDatabase(options.databasePath);
+      if (runtime.start() === 'started') return { runtime, store };
+      if (runtime.close() !== 'closed') unusable = true;
+      try {
+        store?.close();
+      } catch {
+        unusable = true;
+      }
+      throw new Error('Could not start the WorkNerve runtime');
+    }, ({ runtime, store }) => {
+      try {
+        if (runtime.close() !== 'closed') throw new Error('WorkNerve runtime cleanup did not finish');
+      } finally {
+        store?.close();
+      }
+    });
+  }
+
+  let owner: ReturnType<typeof createOwner> | undefined;
+  let current: Awaited<ReturnType<ReturnType<typeof createOwner>['ready']>> | undefined;
+  let closing: Promise<'closed' | 'unavailable'> | undefined;
+  const unavailableView = createViewClient(undefined, undefined, () => false);
+
+  function close(): Promise<'closed' | 'unavailable'> {
+    if (closing) return closing;
+    const previous = owner;
+    if (!previous) return Promise.resolve(unusable ? 'unavailable' : 'closed');
+    owner = undefined;
+    current = undefined;
+    closing = previous.close().then(
+      () => 'closed' as const,
+      () => {
+        unusable = true;
+        return 'unavailable' as const;
+      }
+    ).finally(() => { closing = undefined; });
+    return closing;
+  }
+
+  return {
+    async start(): Promise<'started' | 'unavailable'> {
+      if (closing || unusable) return 'unavailable';
+      const generation = owner ??= createOwner();
+      try {
+        const acquired = await generation.ready();
+        if (owner !== generation) return 'unavailable';
+        current = acquired;
+        return 'started';
+      } catch {
+        if (owner === generation) await close();
+        return 'unavailable';
+      }
+    },
+    close,
+    storageInfo: () => current?.store?.info,
+    openView(verifiedSubject: string): ViewClient {
+      const generation = owner;
+      if (!generation || !current) return unavailableView;
+      const view = current.runtime.openView(verifiedSubject);
+      return {
+        async query(request, signal) {
+          if (owner !== generation) return requestUnavailable();
+          if (signal?.aborted) return { status: 'cancelled' };
+          try {
+            const result = await generation.run((_, interrupted) => view.query(request, interrupted), signal);
+            if (owner !== generation) return requestUnavailable();
+            return signal?.aborted ? { status: 'cancelled' } : result;
+          } catch {
+            return owner === generation && signal?.aborted ? { status: 'cancelled' } : requestUnavailable();
+          }
+        },
+        onClose: listener => view.onClose(listener)
+      };
     }
   };
 }

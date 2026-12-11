@@ -11,8 +11,10 @@ const canonicalPath = realpathSync.native;
 
 const productPackages = ['contracts', 'presentation', 'worknerve', 'dsh-plugin'];
 const coreEntry = 'worknerve/src/index.ts';
-const coreRuntimeExports = new Set(['createStructureProbe', 'createWorkNerveRuntime']);
-const coreTypeExports = new Set(['RuntimePorts']);
+const coreRuntimeExports = new Set([
+  'createManagedWorkNerveRuntime', 'createStructureProbe', 'createWorkNerveRuntime', 'decodeCanonicalSnapshot'
+]);
+const coreTypeExports = new Set(['ManagedRuntimeOptions', 'RuntimePorts']);
 const sourcePattern = /\.[cm]?[jt]sx?$/;
 const dynamicLoaders = new Set(['require', 'createRequire', 'eval', 'Function']);
 const projectEdges = {
@@ -206,6 +208,12 @@ function checkBundle(pkg, subpath, entry, meta, sources, nameFromPackage) {
     if (rule.category !== category || !allowedPackages.includes(source.split('/')[0])) {
       throw new Error('Forbidden bundle runtime entry in ' + pkg + subpath + ': ' + source);
     }
+    for (const specifier of Object.keys(rule.assets)) {
+      const asset = nameOf(admittedAsset(rule, specifier));
+      if (!meta.inputs[path].imports.some(edge => !edge.external && nameFromPackage(edge.path) === asset)) {
+        throw new Error('Missing required bundle asset: ' + source + ' -> ' + specifier);
+      }
+    }
     admittedOwners.set(source, bundleInputs(rule));
   }
   const allowedInput = (name) => [...admittedOwners.values()].some(admits => admits(name));
@@ -215,7 +223,14 @@ function checkBundle(pkg, subpath, entry, meta, sources, nameFromPackage) {
     throw new Error('Missing bundle entry point: ' + pkg + subpath);
   }
   for (const output of Object.values(meta.outputs)) {
-    if (output.imports.length) throw new Error('Unbundled dependency: ' + pkg + subpath);
+    for (const edge of output.imports) {
+      const owner = externalInputs.get(edge.path)?.source;
+      const ownerInput = Object.keys(meta.inputs).find(path => nameFromPackage(path) === owner);
+      if (category !== 'node-runtime' || !edge.external || edge.kind !== 'import-statement' ||
+          !ownerInput || !meta.inputs[ownerInput].imports.some(input => input.external && input.path === edge.path)) {
+        throw new Error('Unbundled dependency: ' + pkg + subpath + ' -> ' + edge.path);
+      }
+    }
     if (pkg === 'worknerve') {
       const unexpected = output.exports.find(name => !coreRuntimeExports.has(name));
       if (unexpected) throw new Error('Unapproved core bundle export: ' + unexpected);
@@ -229,6 +244,13 @@ function checkBundle(pkg, subpath, entry, meta, sources, nameFromPackage) {
       throw new Error('Forbidden bundle input in ' + pkg + subpath + ': ' + source);
     }
     for (const edge of input.imports) {
+      if (edge.external && category === 'node-runtime' && externalInputs.get(edge.path)?.source === source) {
+        const { dependency } = externalInputs.get(edge.path);
+        if (dependency && manifests.get(pkg).dependencies?.[dependency] !== 'catalog:') {
+          throw new Error('Missing catalog dependency for bundle external: ' + pkg + ' -> ' + dependency);
+        }
+        continue;
+      }
       const target = nameFromPackage(edge.path);
       const admitted = allowedInput(target);
       const ownerMismatch = admitted && sources.has(source) && !admittedOwners.get(source)?.(target);
@@ -248,6 +270,7 @@ const packages = resolve(root, 'packages');
 const inputPolicies = JSON.parse(await readFile(resolve(root, 'scripts/architecture-inputs.json'), 'utf8'));
 const policiesBySource = new Map();
 const approvedManifestDeps = new Map();
+const externalInputs = new Map();
 const nameOf = path => relative(packages, path).split(sep).join('/');
 const manifests = new Map();
 const exportsByName = new Map();
@@ -297,6 +320,17 @@ for (const pkg of productPackages) {
         }
         names.add(name);
       }
+      for (const [specifier, external] of Object.entries(rule.externalImports ?? {})) {
+        const { source: owner, dependency } = external;
+        const builtin = specifier.startsWith('node:');
+        if (rule.category !== 'node-runtime' || !inside(owner, pkg + '/src') || !sources.has(owner) ||
+            sourceCategory(owner) !== rule.category || externalInputs.has(specifier) ||
+            (builtin ? dependency !== undefined : dependency !== specifier || manifest.dependencies?.[dependency] !== 'catalog:')) {
+          throw new Error('Invalid runtime external input: ' + specifier);
+        }
+        externalInputs.set(specifier, external);
+        if (dependency) names.add(dependency);
+      }
       approvedManifestDeps.set(pkg, names);
     }
     exportsByName.set(specifier, source);
@@ -304,6 +338,11 @@ for (const pkg of productPackages) {
 }
 
 if (policiesBySource.size !== Object.keys(inputPolicies).length) throw new Error('Runtime input policy without matching export');
+const backendDeps = approvedManifestDeps.get('dsh-plugin') ?? new Set();
+for (const { source, dependency } of externalInputs.values()) {
+  if (dependency && source.startsWith('worknerve/')) backendDeps.add(dependency);
+}
+approvedManifestDeps.set('dsh-plugin', backendDeps);
 for (const [pkg, manifest] of manifests) {
   for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
     for (const [name, range] of Object.entries(manifest[field] ?? {})) {
@@ -322,6 +361,7 @@ if (mode !== '--bundle-only') {
     const imports = inspectImports(from, await readFile(file, 'utf8'));
     const targets = [];
     for (const specifier of imports) {
+      if (externalInputs.get(specifier)?.source === from) continue;
       const inputRule = policiesBySource.get(from);
       if (inputRule && Object.hasOwn(inputRule.runtimeImports, specifier)) continue;
       if (inputRule && Object.hasOwn(inputRule.assets, specifier)) {
