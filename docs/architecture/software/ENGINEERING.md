@@ -132,6 +132,38 @@ src/sim03/ src/sim04/    # legacy reference until replacement proof and approval
 
 候选根命令：`pnpm install --frozen-lockfile --ignore-scripts`（如真实依赖必须执行安装脚本，先审核并明确批准其精确范围，不静默放宽）；`pnpm typecheck`、`pnpm build`、`pnpm test`、`pnpm architecture-check`、`pnpm test:integration`。该句原基准根只有 typecheck/test；当前 pre-M1 已有 typecheck/test/architecture-check/test:integration 的有限结构入口，完整 build、实际依赖图、Nx/Syncpack 与锁定安装仍是拟交付，见 B.2。以 §12 用户确认的现代目标版本策略、集中依赖治理及轻量 Nx 方向为准；根 scripts 通过 Nx 编排确定性任务，M1 验收保持全量无缓存基准与实际禁止缓存任务，历史 node/pnpm/TS/Ajv 版本仅回归参考；新依赖需完全开源可审计、许可/离线供应链/目标 Windows 兼容，Effect/renderer/driver 依 H probes，不预装所有备选。CI 单独验证目标 PR、least privilege、固定 actions/lock、无 secrets 或封存 oracle；不修改 #10 独立门禁，不依未合并 #27。
 
+<a id="milestone-contracts"></a>
+
+**B.00 M0–M4 统一阶段交付契约（M-DoD / 2026-12-11）**
+
+依据维护者确认的阶段目标反向复审方向，以 J06 F1–F5、DD01–12、STRUCTURE §12、原 C08/ED/SEM/CTX/PER、FR/P2/EP 为输入。以下是现行设计的阶段归属与退出要求，不复制领域契约、不授权新任务、不将候选变为强制依赖。M0–M4 是工程里程碑，M01 是登记系统合并展示 M0/M1 的历史 ID，不能掩盖二者各自退出结果。工程实施范围与产品第一代发布边界分别管理。
+
+| 阶段 | 可观察的目标与必需交付 | 退出实证与失败判据 | 明确非目标 / 后续 |
+| --- | --- | --- | --- |
+| M0 基线保护 | 固定设计、源码、原 schema/独立 oracle、已验收 #4/#9、#10 封存与授权边界；环境/制品和旧回归复现记录，工作区与冲突隔离 | 实际适用旧回归、版本/hash、原预期及受保护资产证据；影响迁移的基线无法复现或证据缺失则阻断受影响路径，不改 oracle | 不要求新骨架、全量新依赖、业务实现；M1 承接新技术基础 |
+| M1 统一工程基础 | B.0/B.1 及 §12 适用技术基础：锁定构建/依赖治理、真实四包/四 kernel/六 domain 责任与公开接缝、唯一装配、canonical codec、最小生命周期/存储/前端及宿主实证或获准后置；授权 A/B 可执行 harness、真实 CI/架构门禁、独立交接 | 干净 Windows 安装、构建、实际 import/bundle 负例、授权与失败恢复、适用原 oracle；所有当期必要结果有证据，优先实证有采纳/替代/阻塞/批准后置；不能以包存在、hash、绿 CI 或 #37 单独通过代替完整 M1 | 不建设 M2 全业务原子组、完整 Atlas、真实企业、未证 SDK/执行器；#37 历史保留，#50 补齐；#49 暂停 |
+| M2 首条纵向业务闭环 | DD01–06/09/10 的最小真实合成 HTTP→canonical read unit→可信授权/事务→事实/证据/事件/checkpoint/receipt/journal→Context→Perception→授权 ViewClient/Provider；实际临时 SQLite，最小 Reactive、单 owner、可重复启动及恢复；R-101 两次改期及原计划不变 | XCON01–09 适用合成路径及原 C08/SEM/PER/CTX 独立预期；重复、分页失败、ABA、撤权、旧计算、丢回执、重启、unknown/partial、隐藏世界等价；业务结果、原子义务与可见结果逐项核验。任何必需链路仍为 mock/no-op、失败被吞或前置未获验收则不得退出 | 非全部领域、真实宿主敏感交付、生产 ABI、全 P2、真实平台；真实 H/DP 另按原门禁，M3 扩展 |
+| M3 Connected Perception 领域与合流 | 在同一内核完成六域、四 kernel 及 DD07/09/10 产品能力；覆盖下表的身份、制品、采集、上下文、感知、绑定、纠偏、观察工作台及共同运行机制；至少一条贯穿多域的组合业务路径，而非只验收各模块 | XCON01–30 完整适用映射与独立正反例；领域原 ED/PER/CTX/SEM、P2 全37项的实现/合成验证与真实验证归属；授权、guard、版本/回执、重启及异常组合证据；必要产品行为不可无归属地留到 M4 | H1–5 可提前；真实环境未获授权/实证的验收留 M4 或对应独立 gate，未证敏感能力保持 blocked；#10 exact ABI/独立 FR05 不得替代；不提前做任务工作台、系统 Adapter、动态工作流、多宿主、企业写入 |
+| M4 真实接入与联合验收 | 在授权环境完成至少三种真实公共平台（#5 GitHub 先行，其他依原路线批准），跨需求/开发/构建部署场景，实际 DSH/Windows/制品/授权/恢复/体验证据；EP01–08 全部逐项对账，FR01–13/P2/S/G 剩余发布义务有明确归属 | 实际 H1–5/DP 与 EP、P2 目标环境、真实平台版本/授权/原始证据、跨平台权威/未知、失败回滚、资源与物理交互；缺真实证据不得以合成代替，EP 必需项未满足不得称 Enterprise Pilot Ready | 企业真实试接入 FR12 单独授权；正式发布仍需全部原 FR/S/G/P2/EP 及维护者决定，M4/EP 完成不等于发布 |
+
+**领域与跨阶段覆盖索引（阶段归属，不是完成登记或任务分母）。** 每个 owner 必须在对应阶段开工前，从其现行设计中的稳定 ID、章节及原验收枚举当期结果，给出任务/明确后置、验收证据和失败出口。下表聚合现有设计责任；不能把这一行粒度或登记表本身当作完整性证明。
+
+| 权威 owner / 设计锚点 | M1 基础 | M2 纵向 | M3 完整领域及合流 | M4 实际证据 |
+| --- | --- | --- | --- | --- |
+| STRUCTURE §12–13 / J02、DD11/12 | B.0 全部技术行、四包、真实 DAG、锁、装配、构建与测试；依赖候选明确去向 | 同一核心机制承载真实合成业务，H3 有界 | 实际 owner 与依赖约束、运行拓扑、可靠调度、诊断、资源、兼容迁移；无重复权威 | H1–5、目标版本/资源/供应链实证 |
+| DD01 Data/Transaction、C08/SEM、DP01/03/04 | schema/codec、最小 SQLite/事务与 owner 接缝 | 原子 read unit、receipt、CAS、journal、checkpoint/occurrence；XCON01/02/07 | 全部适用数据/身份/关系、迁移、证据/生命周期、纠偏与恢复 | H3 真环境、FR01/02/03/11 |
+| DD02 Authorization、T05/C08 | 合成 scope/proof/fence/guard 边界、拒绝 | 当前授权、事务内 fence、跨主体与隐藏世界；XCON05/06/09 | 真实契约的 ACL/授权投影、撤权、共同控制/实际交付 gate；XCON16/21/25/29 | H2/H3、EP06、FR08；无共同排序则敏感交付 blocked |
+| DD03 Reactive / PER003–005 | 资源 owner、取消、生命周期 | durable journal、basis/dirty、旧计算/丢 wake、重启；XCON03/04/07/08 | 完整 material/predicate 依赖、due/积压、可靠消费、组合相容及失效 | H3/H5、FR11，增量与独立全量 oracle |
+| DD04 Context / CTX | typed facade/ViewClient、A/B fixture | 授权查询、最小字段/质量、相容 view、unknown | 查询/定位/关系/证据、分页/缓存、订阅/变更、消费者与隐藏世界；XCON05/08/09/25–29 | H1/H2/H5、EP06/07、FR09 |
+| DD05 Adapter / ED | 私有 source port、未证 executor 拒绝 | 真实合成 HTTP、分页、校验与原子提交 | 采集策略/调度、多实例、异构能力、限流/失效、覆盖/游标、SDK/执行器依原 #10/H4 | EP01–05、FR03–06，真实平台及信任 |
+| DD06 Perception / PER | owner/port、合成 view | 确定性改期、两 occurrence、旧 basis 拒绝 | 个人策略/范围、三类观察、提醒/已读/终态、恢复、组合视图；XCON03/08/10/20/30 | EP07、FR09/11/13、H5 |
+| DD07 Binding/Host、CTX/T04 | backend/client 边界、H1/H2 基础探针或批准后置 | 只保留相容组合与授权消费接缝，不宣称 Agent 交付 | 原生身份、长期 Binding/WorkScope/归因、活动/定位、可信最小 Context 与实际 sink gate；XCON08/16/20/21/24/29/30 | H1/H2、EP04/06/07、FR10 |
+| DD08 Integration/Evolution、ED/T05/T06 | 制品/执行器不可用边界 | 不提前建制品控制面或完整纠偏 | 可信制品、独立批准/启用/升级/回滚、多实例；候选知识/人工核实/guard/纠偏/复验发布，XCON11–20/22–24；V1 模型画像只记录非前置，按原 owner 的明确适用范围 | H4、EP03/05/08、FR05–08；#10 封存独立实证 |
+| DD09 Workbench、原 P2/FR13 | React/Vite harness 经授权 ViewClient | 最小合成 UI/Provider 观察真实纵向结果 | Atlas 原能力等价或增强、时间/坐标/手势/动画/聚合、定位、可信预览确认、诊断恢复、开放装配；P2 全37项逐 ID，H5 renderer 选择 | H1/H5、P2 实际手势/动效/容量与资源、EP07 |
+| DD10 J03 XCON、DD12 J05 / FR、EP | 可执行真实边界、适用独立回归 | XCON01–09 的合成子集，不宣称实际宿主交付 | XCON01–30 逐 case 合流，包括跨 owner 的确认、回执、授权、撤权、恢复与组合 | 余下真实 H/DP/FR/EP/P2 与发布独立门禁 |
+
+**阶段记录及准入。** 使用上述 owner 文档、现有任务和 J05 原验收 ID，不另建重复设计资产。阶段规划先由协调者独立于现有 Issue 枚举适用要求：设计 anchor+SHA、当期结果、必需/优先实证/候选或后置、owner、对应 task/证据、失败判据、后置目标/触发/批准。必要行必须落地、验证；候选允许有据不采用。尚未安排任务不等于排除要求，任务拆分不改变交付范围。所有当期范围未确认前不得声称阶段覆盖完整；阶段授权、任务准入、验收、阶段退出分别登记。阶段出口以 [GOV-002 §8.4 M-DoD](../../DEVELOPMENT-GOVERNANCE.md#milestone-dod) 为准。此表为静态归属审查，不声称所有 DD 子项已独立枚举、已执行或已通过；M3/M4 的具体任务与完整逐 ID 证据映射在各阶段准入前完成，不因长远计划提前创建 Issue。现有 B.0/#50 与 #52 负责当前实证；#49 恢复仍需维护者明确批准。
+
 **B.0 当前 M1 技术基础覆盖与退出修正（2026-12-11，维护者确认补齐方向）**
 
 #37 原六项独立验收（e46f538）保留。复审发现 J04 对 canonical codec 的明确要求未进入实际验收，其他技术的优先验证/后置也缺少逐项承接。按 GOV-002 §8.4 增量复审，完整 M1 技术基础退出暂未满足。执行入口 [#50](https://github.com/LordVenatagon/dsh-worknerve/issues/50)，M2 [#49](https://github.com/LordVenatagon/dsh-worknerve/issues/49) 已暂停；恢复需补齐验收及维护者明确恢复。能力基线以新版本 WN-ENGINEERING-02 补登记 WN-M01-FOUNDATION-COVERAGE（不撤销 #37 事件）；旧 F01 1/1 仅适用旧口径，不直接比较不同基线百分点。
