@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineId": "WN-ENGINEERING-01",
+  "baselineId": "WN-ENGINEERING-02",
   "stages": [
     {
       "id": "M01",
@@ -41,6 +41,17 @@
         39
       ],
       "requires": []
+    },
+    {
+      "id": "WN-M01-FOUNDATION-COVERAGE",
+      "title": "设计承接完整、真实技术基础与独立验证（J04 B.0 / #50）",
+      "stage": "M01",
+      "module": "F01",
+      "issue": 50,
+      "prs": [],
+      "requires": [
+        "WN-M01-FOUNDATION"
+      ]
     }
   ],
   "events": [
