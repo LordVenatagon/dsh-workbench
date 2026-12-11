@@ -1,10 +1,13 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { readFile, readdir, realpath } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { dirname, relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 import { buildExports } from './build.mjs';
+
+// Compare native paths so Windows short names and junctions resolve to the same files.
+const canonicalPath = realpathSync.native;
 
 const productPackages = ['contracts', 'presentation', 'worknerve', 'dsh-plugin'];
 const coreEntry = 'worknerve/src/index.ts';
@@ -130,7 +133,7 @@ function checkCycles(graph) {
 function admittedAsset(rule, specifier) {
   const asset = rule.assets[specifier];
   const file = resolve(packages, dirname(rule.source), specifier);
-  if (asset.category !== 'shared-contract' || !file.startsWith(root + sep) || realpathSync(file) !== file ||
+  if (asset.category !== 'shared-contract' || !file.startsWith(root + sep) || canonicalPath(file) !== file ||
       createHash('sha256').update(readFileSync(file)).digest('hex') !== asset.sha256) {
     throw new Error('Unapproved build asset: ' + specifier);
   }
@@ -147,7 +150,7 @@ function bundleInputs(rule) {
   const roots = new Set();
   for (const { lookup, name, optional } of pending) {
     let file;
-    try { file = realpathSync(lookup.resolve(name + '/package.json')); } catch (error) {
+    try { file = canonicalPath(lookup.resolve(name + '/package.json')); } catch (error) {
       if (optional && error.code === 'MODULE_NOT_FOUND') continue;
       throw new Error('Cannot inspect admitted runtime package: ' + name, { cause: error });
     }
@@ -169,7 +172,7 @@ function bundleInputs(rule) {
   const assets = new Set(Object.keys(rule.assets).map(specifier => admittedAsset(rule, specifier)));
   return (name) => {
     let actual;
-    try { actual = realpathSync(resolve(packages, name)); } catch { return false; }
+    try { actual = canonicalPath(resolve(packages, name)); } catch { return false; }
     return assets.has(actual) || [...roots].some(path => actual.startsWith(path + sep) && !actual.slice(path.length + 1).split(sep).includes('node_modules'));
   };
 }
@@ -236,7 +239,7 @@ function checkBundle(pkg, subpath, entry, meta, sources, nameFromPackage) {
   }
 }
 
-const root = await realpath(process.argv[2] ?? '.');
+const root = canonicalPath(process.argv[2] ?? '.');
 const mode = process.argv[3] ?? '--all';
 if (!['--all', '--source-only', '--bundle-only'].includes(mode)) {
   throw new Error('Unknown architecture check mode: ' + mode);
@@ -253,7 +256,7 @@ const sources = new Map();
 for (const pkg of productPackages) {
   const directory = resolve(packages, pkg);
   const sourceDirectory = resolve(directory, 'src');
-  if (await realpath(sourceDirectory) !== sourceDirectory) {
+  if (canonicalPath(sourceDirectory) !== sourceDirectory) {
     throw new Error('Source root must belong to its package: ' + pkg);
   }
   for (const file of await collectSources(sourceDirectory)) sources.set(nameOf(file), file);

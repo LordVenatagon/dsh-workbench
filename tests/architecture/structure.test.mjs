@@ -11,8 +11,8 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const checker = join(root, 'scripts', 'check-architecture.mjs');
 
 function scratchWorkspace(t) {
-  const temp = realpathSync(tmpdir());
-  const workspace = realpathSync(mkdtempSync(join(temp, 'worknerve-architecture-')));
+  const temp = realpathSync.native(tmpdir());
+  const workspace = realpathSync.native(mkdtempSync(join(temp, 'worknerve-architecture-')));
   assert.equal(dirname(workspace), temp);
   t.after(() => rmSync(workspace, { recursive: true, force: true }));
   for (const pkg of ['contracts', 'presentation', 'worknerve', 'dsh-plugin']) {
@@ -36,7 +36,7 @@ function scratchWorkspace(t) {
     const pending = [...new Set(Object.values(rule.runtimeImports))].map(name => ({ lookup: entry, name, optional: false }));
     for (const { lookup, name, optional } of pending) {
       let file;
-      try { file = realpathSync(lookup.resolve(name + '/package.json')); } catch (error) {
+      try { file = realpathSync.native(lookup.resolve(name + '/package.json')); } catch (error) {
         if (optional && error.code === 'MODULE_NOT_FOUND') continue;
         throw error;
       }
