@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign, createHash } from 'node:crypto';
-import { calculation, freshness, validate, collect, repository, evidenceBytes, evidenceDigest } from '../engineering-snapshot.mjs';
+import { calculation, freshness, validate, collect, repository, evidenceBytes, evidenceDigest, scopeCapabilityDigest } from '../engineering-snapshot.mjs';
 
 const at = '2026-12-10T14:00:00Z', later = '2026-12-11T14:00:00Z', commit = 'a'.repeat(40), head = 'b'.repeat(40);
 const delivery = 'c'.repeat(40);
@@ -249,7 +249,7 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
     { id: 'REQ-2', disposition: 'deferred', owner: 'domain', acceptance: 'later test', reason: 'later scope', target: 'M3', trigger: 'domain admission' },
   ];
   const scope = envelope('stage-scope', { stage: 'M01', baselineId: data.baselineId,
-    stageDigest: evidenceDigest(data.stages[0]), capabilitiesDigest: evidenceDigest(data.capabilities), authority: auth, requirements: reqs });
+    stageDigest: evidenceDigest(data.stages[0]), capabilitiesDigest: scopeCapabilityDigest(data.capabilities), authority: auth, requirements: reqs });
   const scopeDecision = envelope('stage-scope-decision', { subjectDigest: evidenceDigest({ scope: scope.payload, mappings }) }, maintainer, 'O1');
   const exit = envelope('stage-exit', { signedAt: at, stage: 'M01', baselineId: data.baselineId, delivery,
     phaseResults: { M0: { result: 'pass', evidence: 'baseline report' }, M1: { result: 'pass', evidence: 'foundation report' } },
@@ -286,8 +286,19 @@ test('#52: signed independent scope and acceptance are required, exact and revoc
   assert.equal(good.stages[0].ready, true);
   // A missing mapping cannot pass even with all registered capabilities accepted.
   const missing = structuredClone(data);
-  missing.stageEvidence.M01.mappings.pop();
-  assert.equal((await snapshot(missing)).stages[0].ready, false);
+  missing.stageEvidence.M01.mappings.splice(1, 1);
+  const incomplete = await snapshot(missing);
+  assert.equal(incomplete.stages[0].registeredScopeComplete, true);
+  assert.equal(incomplete.stages[0].ready, false);
+  const missingDeferral = structuredClone(data);
+  missingDeferral.stageEvidence.M01.mappings.pop();
+  assert.equal((await snapshot(missingDeferral)).stages[0].ready, false);
+  const newPR = structuredClone(data);
+  newPR.capabilities[0].prs.push(40);
+  facts.set('/pulls/40', { number: 40, state: 'open', draft: true, head: { sha: head },
+    base: { ref: 'main', repo: { full_name: repository } } });
+  assert.equal((await snapshot(newPR)).stages[0].ready, true);
+  facts.delete('/pulls/40');
   const replay = structuredClone(data);
   replay.events[0].at = later;
   assert.equal((await snapshot(replay)).capabilities[0].state, 'evidence_unverified');

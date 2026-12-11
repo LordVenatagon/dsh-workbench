@@ -39,6 +39,10 @@ function canonical(v) {
 }
 export const evidenceDigest = (value) => createHash('sha256').update(canonical(value)).digest('hex');
 export const evidenceBytes = (value) => Buffer.from(canonical(value), 'utf8');
+// PR references are delivery history, not stage scope. Ordinary new PRs do not require
+// the stage planner/maintainer to reapprove the same requirements.
+export const scopeCapabilityDigest = (caps) => evidenceDigest(caps.map(({ id, title, stage, module, issue, requires }) =>
+  ({ id, title, stage, module, issue, requires: [...requires].sort() })).sort((a, b) => a.id.localeCompare(b.id)));
 const textDigest = (value) => createHash('sha256').update(value, 'utf8').digest('hex');
 function trustedKeys(trust) {
   if (!nonempty(trust?.policyRevision) || !Array.isArray(trust.keys) || !trust.keys.length) return null;
@@ -143,7 +147,7 @@ async function stageEvidence(registry, stage, records, read, commit, latest, ver
   const p = scope.p;
   const caps = registry.capabilities.filter((c) => c.stage === stage.id);
   if (p.stage !== stage.id || p.baselineId !== registry.baselineId || !caps.length
-    || p.capabilitiesDigest !== evidenceDigest(caps) || p.stageDigest !== evidenceDigest(stage)
+    || p.capabilitiesDigest !== scopeCapabilityDigest(caps) || p.stageDigest !== evidenceDigest(stage)
     || !Array.isArray(p.requirements) || !p.requirements.length || !unique(p.requirements.map((r) => r?.id))
     || !Array.isArray(records.mappings) || !equalSet(records.mappings.map((m) => m?.id), p.requirements.map((r) => r?.id))
     || !await currentAuthority(p.authority, read, stage.id, commit, true)
