@@ -12,5 +12,20 @@
         "sha256": "711dc82b546c6670696f68164b25fd9487cb3cef07bf2bcdac9769a428c93ea2"
       }
     }
+  },
+  "worknerve/./structure": {
+    "category": "node-runtime",
+    "source": "worknerve/src/index.ts",
+    "runtimeImports": {},
+    "assets": {},
+    "externalImports": {
+      "effect": {
+        "source": "worknerve/src/runtime/foundation-scope.ts",
+        "dependency": "effect"
+      },
+      "node:sqlite": {
+        "source": "worknerve/src/infrastructure/sqlite-foundation.ts"
+      }
+    }
   }
 }

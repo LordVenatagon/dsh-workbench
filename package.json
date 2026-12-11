@@ -11,17 +11,33 @@
     "typecheck": "node ./node_modules/typescript-native/bin/tsc -p tsconfig.json",
     "build": "nx run-many -t build --exclude dsh-worknerve",
     "architecture-check": "node scripts/check-architecture.mjs && node --test tests/architecture/*.test.mjs",
-    "test": "pnpm architecture-check && pnpm test:integration",
+    "test": "pnpm architecture-check && pnpm test:integration && pnpm test:foundation",
     "test:integration": "node --test tests/integration/*.test.mjs",
     "check:deps": "syncpack lint --config .syncpackrc.json",
-    "dev:harness": "pnpm build && node tests/harness/main.mjs"
+    "dev:harness": "pnpm build && node tests/harness/main.mjs",
+    "test:foundation": "vitest run tests/foundation",
+    "test:browser": "pnpm build && playwright test --config tests/browser/playwright.config.ts",
+    "build:browser": "vite build --config tests/harness/browser/vite.config.mts",
+    "dev:browser": "pnpm build && vite --config tests/harness/browser/vite.config.mts",
+    "typecheck:browser": "node ./node_modules/typescript-native/bin/tsc -p tests/harness/browser/tsconfig.json",
+    "test:host": "node tests/host/dsh-foundation.mjs",
+    "test:host:client": "node tests/host/dsh-client-foundation.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@worknerve/contracts": "workspace:*",
     "@worknerve/dsh-plugin": "workspace:*",
     "esbuild": "catalog:",
     "nx": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "syncpack": "catalog:",
     "typescript": "catalog:",
-    "typescript-native": "catalog:"
+    "typescript-native": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

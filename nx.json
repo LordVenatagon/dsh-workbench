@@ -9,6 +9,7 @@
       "{workspaceRoot}/tsconfig.json",
       "{workspaceRoot}/nx.json",
       "{workspaceRoot}/scripts/build.mjs",
+      "{workspaceRoot}/scripts/architecture-inputs.json",
       "{workspaceRoot}/reference/S1-RC02-05/schemas/protocol.json",
       {
         "runtime": "node -p \"process.version + ':' + process.platform + ':' + process.arch\""

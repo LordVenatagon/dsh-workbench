@@ -5,6 +5,8 @@ import { build } from 'esbuild';
 
 export async function buildExports(directory, write) {
   const manifest = JSON.parse(await readFile(resolve(directory, 'package.json'), 'utf8'));
+  const policies = JSON.parse(await readFile(resolve(directory, '../../scripts/architecture-inputs.json'), 'utf8'));
+  const nodeExternals = Object.values(policies).flatMap(policy => Object.keys(policy.externalImports ?? {}));
   const graph = {};
   for (const [subpath, entry] of Object.entries(manifest.exports)) {
     const browser = manifest.name === '@worknerve/presentation' || subpath === './client';
@@ -17,6 +19,7 @@ export async function buildExports(directory, write) {
       platform: browser ? 'browser' : 'node',
       target: 'es2022',
       conditions: ['worknerve-source'],
+      external: browser ? [] : nodeExternals,
       metafile: true,
       write
     });
