@@ -142,7 +142,7 @@ flowchart TD
 
 保留既有任务状态；独立审查、PR、测试/CI、集成结果和业务验收分别记录。使用 Refs #N，不让自动关闭代替验收。对账键为任务 ID + 授权修订 + attempt；审查/检查消费键为 PR + reviewed/head SHA + review/check ID + 处置。只在有新事实时推进，重启不得重复创建或恢复已停止任务。
 
-**可信审查结果与返工：** 独立审查使用与实施者隔离的执行上下文和只由专用 GitHub App 写入的 `worknerve-independent-review`。可信协调入口按 `PR + head SHA + check run ID` 去重，将当前 head 的实际阻断反馈回同一任务和实施会话。重新提交触发新 head 审查；旧头、基础设施问题及同一失败重复事件不启动新任务或无限返工；异常阈值按本节退出。App 本身没有 Issue 写权限、任务认领、合流或发布权；先验证宿主消费、返工与停止行为，再开启正式定时。实现及迁移见 [SELF-HOSTING §7.1](SELF-HOSTING.md#71-independent-review-check--独立审查检查)。
+**独立审查候选接续：** #44 专用 App 的检查仅是 PR 独立审查信号，不是 Task Accepted、阶段退出或合流授权。协调入口在 checkout 外管理已准入任务的真实授权 revision/attempt、写入范围、目标 base 与可定位验收上下文；按 `PR + head SHA + check run ID` 去重，可信当前失败反馈回同一任务与实施会话。基础设施失败、过期/暂停或重复失败不启动新任务；执行/合流前重新核对真实授权与组合证据。App 无认领、Issue 写入、合流或发布权限。部署、真实 check 来源、自动返工与停止仍待独立实证，现行受控流程不变。候选使用说明见 [SELF-HOSTING §7.1](SELF-HOSTING.md#71-independent-review-check--独立审查检查)。
 
 #### 8.2.2 退出、停止与人工接入
 

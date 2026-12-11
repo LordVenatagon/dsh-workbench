@@ -27,3 +27,14 @@ test('probe lifecycle never enables unimplemented business operations', () => {
   assert.equal(probe.report().availability, 'unavailable');
   probe.stop();
 });
+
+test('each pending domain and kernel supplies its own unavailable boundary', () => {
+  const probe = createBackendStructureProbe();
+  probe.start();
+  for (const owner of ['adapter', 'binding', 'evolution', 'integration', 'perception',
+    'data', 'reactive', 'transaction']) {
+    assert.deepEqual(probe.probeOwner(owner), { status: 'unavailable' }, owner);
+  }
+  assert.deepEqual(probe.probeOwner('unknown'), { status: 'unsupported' });
+  probe.stop();
+});

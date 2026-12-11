@@ -6,6 +6,8 @@ packages:
 
 catalogMode: strict
 catalog:
+  ajv: 8.18.0
+  ajv-formats: 3.0.1
   esbuild: 0.28.2
   nx: 24.1.1
   syncpack: 15.5.0

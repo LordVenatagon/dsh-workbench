@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "baselineId": "WN-ENGINEERING-02",
+  "stages": [
+    {
+      "id": "M01",
+      "title": "M0/M1 · Engineering Foundation",
+      "requires": []
+    },
+    {
+      "id": "M2",
+      "title": "M2 · Vertical Business Slice",
+      "requires": [
+        "M01"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "M3 · Domain Implementation",
+      "requires": [
+        "M2"
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "M4 · Integration & Acceptance",
+      "requires": [
+        "M3"
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "WN-M01-FOUNDATION",
+      "title": "可独立接手、锁定构建与验证的统一工程骨架（#37 交付清单）",
+      "stage": "M01",
+      "module": "F01",
+      "issue": 37,
+      "prs": [
+        38,
+        39
+      ],
+      "requires": []
+    },
+    {
+      "id": "WN-M01-FOUNDATION-COVERAGE",
+      "title": "设计承接完整、真实技术基础与独立验证（J04 B.0 / #50）",
+      "stage": "M01",
+      "module": "F01",
+      "issue": 50,
+      "prs": [],
+      "requires": [
+        "WN-M01-FOUNDATION"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "WN-M01-FOUNDATION-E46F538-ACCEPTED",
+      "type": "accepted",
+      "capability": "WN-M01-FOUNDATION",
+      "at": "2026-12-11T01:16:34Z",
+      "issue": 37,
+      "pr": 39,
+      "head": "f31af53de9630ef269d9835ffbe4818265cd78eb",
+      "delivery": "e46f538a5d4deaf75e4e4b37497abfa394e370fe",
+      "decisionComment": 7606282779,
+      "verificationComment": 7606274950
+    }
+  ]
+}

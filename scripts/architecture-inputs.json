@@ -1,0 +1,16 @@
+{
+  "contracts/./protocol": {
+    "category": "node-runtime",
+    "source": "contracts/src/protocol.ts",
+    "runtimeImports": {
+      "ajv/dist/2020.js": "ajv",
+      "ajv-formats": "ajv-formats"
+    },
+    "assets": {
+      "../../../reference/S1-RC02-05/schemas/protocol.json": {
+        "category": "shared-contract",
+        "sha256": "711dc82b546c6670696f68164b25fd9487cb3cef07bf2bcdac9769a428c93ea2"
+      }
+    }
+  }
+}
