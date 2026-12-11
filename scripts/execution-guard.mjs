@@ -49,12 +49,13 @@ function validateState(s) {
   return s;
 }
 const keyOf = (taskId) => 'task:' + taskId;
-export function reviewExecutionState(state, a) {
+export function reviewExecutionState(state, a, head) {
   try {
     validateState(state);
     const task = state.tasks[keyOf(a.taskId)];
-    return !state.stopped && !state.pending && task?.state === 'active'
-      && same(task.identity, identity(a)) && Date.now() < task.startedAt + a.maxSeconds * 1000
+    return !state.stopped && !state.pending && ['active','delivered'].includes(task?.state)
+      && sha.test(head) && task.head === head && same(task.identity, identity(a))
+      && Date.now() < task.startedAt + a.maxSeconds * 1000
       ? { startedAt: task.startedAt, identity: task.identity } : null;
   } catch { return null; }
 }
@@ -71,12 +72,21 @@ export async function execute(io, request) {
       await io.saveState(s);
       return { state:'stopped', pending:!!s.pending };
     }
+    if (request.action === 'stop-task') {
+      const task = s.tasks[keyOf(request.taskId)];
+      if (!task || task.identity.owner !== request.owner || task.identity.attempt !== request.attempt
+        || task.identity.authorizationRevision !== request.authorizationRevision) die('Wrong task stop target');
+      task.state = 'stopped';
+      // Retain the writer slot until actual native process termination is proven.
+      await io.saveState(s);
+      return {state:'task-stopped',taskId:request.taskId};
+    }
     if (s.stopped || s.pending) die('Stopped or unreconciled operation; no automatic restart');
     const now = io.now(), policy = await io.loadPolicy();
     const a = admission(policy, request, now), k = keyOf(a.taskId);
     const t = s.tasks[k];
     if (s.startedAt !== null && now >= s.startedAt + policy.maxSeconds * 1000) die('Execution budget exhausted');
-    const live = Object.values(s.tasks).filter((x) => x.state === 'active');
+    const live = Object.values(s.tasks).filter((x) => ['active','stopped'].includes(x.state));
     if (request.action === 'claim') {
       if (t || live.length || Object.keys(s.tasks).length >= policy.maxTasks) die('Already claimed, writer busy or budget exhausted');
       if (await io.base() !== a.base || await io.taskHash(a.issue) !== a.taskSha256) die('Current base or task changed');
@@ -84,6 +94,8 @@ export async function execute(io, request) {
       if (remoteHead !== null && !sha.test(remoteHead)) die('Unverified branch');
       // Do not claim an existing branch as a new attempt. Recovery must be explicit.
       if (remoteHead !== null) die('Existing branch requires reconciliation');
+      const current = await io.loadPolicy(), again = admission(current,request,io.now());
+      if (current.policyRevision !== policy.policyRevision || !same(identity(a),identity(again))) die('Admission changed during claim');
       s.startedAt ??= now;
       s.tasks[k] = { identity:identity(a), state:'active', startedAt:now, publishes:0, head:null };
       await io.saveState(s);
@@ -94,7 +106,7 @@ export async function execute(io, request) {
     if (request.action === 'complete') {
       // Only release the coordinator's slot; not Task Accepted or stage exit.
       // No cleanup of worktrees or unpushed files is inferred.
-      if (!t.head || await io.head(a.branch) !== t.head) die('Unreconciled delivery');
+      if (!t.head || await io.head(a.branch) !== t.head || !await io.previousExecutionStopped(a)) die('Unreconciled delivery or prior process still unverified');
       t.state = 'delivered';
       await io.saveState(s);
       return {state:'delivered', head:t.head};

@@ -220,7 +220,7 @@ function source(token, endpoint, modelName, check, loadPolicy) {
       const admission = policy.admissions?.find((a) => a.pr === pr.number);
       if (!admission || !policy.executionDir) return null;
       const state = JSON.parse(readFileSync(resolve(configPath(policy.executionDir), 'execution-state.json'), 'utf8'));
-      if (policy.state !== 'active' || !(Date.parse(policy.expiresAt) > Date.now()) || !reviewExecutionState(state, admission)) return null;
+      if (policy.state !== 'active' || !(Date.parse(policy.expiresAt) > Date.now()) || !reviewExecutionState(state, admission, pr.head.sha)) return null;
       return taskContext(pr, policy, {
         issue: (n) => api('/issues/' + n),
         baseFile: (path, base) => api('/contents/' + path.split('/').map(encodeURIComponent).join('/') + '?ref=' + encodeURIComponent(base)),

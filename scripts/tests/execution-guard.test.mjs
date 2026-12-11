@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { execute, freshState, gitTransport } from '../execution-guard.mjs';
+import { execute, freshState, gitTransport, reviewExecutionState } from '../execution-guard.mjs';
 
 const base='a'.repeat(40), head='b'.repeat(40), digest='c'.repeat(64);
 const request={taskId:'TASK-1',owner:'worker',attempt:'attempt-1',authorizationRevision:'auth-1'};
@@ -28,6 +28,8 @@ test('single claim, scoped publish, delivery and durable stop; no automatic rest
   await assert.rejects(act(f,'claim'),/claimed/);
   await assert.rejects(act(f,'resume'),/Resume/);
   assert.equal((await act(f,'publish',{head})).state,'published');
+  await assert.rejects(act(f,'complete'),/prior process/);
+  f.io.previousExecutionStopped=()=>true;
   assert.equal((await act(f,'complete')).state,'delivered');
   assert.equal((await act(f,'stop')).state,'stopped');
   await assert.rejects(act(f,'claim'),/Stopped/);
@@ -79,4 +81,16 @@ test('real Git isolated repository: branch creation, every-commit scope and stal
     assert.equal(t.head(name),h);
     assert.throws(()=>t.push('main',b,h2),/Invalid publication/);
   }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('task stop is durable, retains slot, and a different head cannot reuse the publication state',async()=>{
+  const f=fixture();await act(f,'claim');await act(f,'publish',{head});
+  // The state inspection uses wall clock: align fixture timestamps solely for this test.
+  const state=structuredClone(f.state);state.tasks['task:TASK-1'].startedAt=Date.now();
+  assert.ok(reviewExecutionState(state,f.a,head));
+  assert.equal(reviewExecutionState(state,f.a,'d'.repeat(40)),null);
+  await act(f,'stop-task');
+  await assert.rejects(act(f,'publish',{head:'d'.repeat(40)}),/inactive/);
+  assert.equal(f.state.tasks['task:TASK-1'].state,'stopped');
+  assert.equal(reviewExecutionState(f.state,f.a,head),null);
 });
