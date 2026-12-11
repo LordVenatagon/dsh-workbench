@@ -141,6 +141,8 @@ src/sim03/ src/sim04/    # legacy reference until replacement proof and approval
 | 设计锚点 | 当期交付或后置条件 | 当前状态/责任 |
 | --- | --- | --- |
 | §12 workspace/build、依赖治理；J04 B.1 | 单一 catalog/lock、Nx/Syncpack、TS、真实 import/bundle 门禁；记录 esbuild 对 tsdown/Rolldown 替代理由和兼容边界，不重复引入构建工具 | #37 已验收；#50 核对替代理由及受影响回归 |
+| §12 source gates；J04 开工前边界 / B.2；J05 架构校验 | 逐项复用 #37 的真实 import graph、exports、客户端 bundle 与违规依赖负例；#50 对受影响的入口重跑，证明合法构建仍通过、违规依赖被拒。未找到对应证据的当期必需边界保持开放 | #50 核验 #37/#38/#39 原证据；不增加第二套 lint 或依赖检查工具 |
+| §12 policy；DD02 / C08 / J05 XCON 适用项 | #50 复用授权 ViewClient 的获准、拒绝、取消及资源释放证据，核对 scope/proof/fence/guard 各自 owner 与实际检查入口；不把 UI scope 或取消等同授权。事务内 fence/撤权交付与完整 C08 路径由 #49 及原 H/DP 门禁承接，未实证不得算通过 | #50 检查 M1 实际边界；#49 保持暂停，不启用真实企业或模型交付 |
 | §12 data contract、DD01/DP01、J04 M1 | 唯一 rc.2 schema + Ajv codec、适用 Result/Failure、实际正反例及原 hash；不改冻结资产 | #50 必补；现行结构/view DTO 及 hash 不证明 codec |
 | §12 runtime core、H2/H3、DD03 | Effect 稳定核心优先验证 Scope/Layer、取消、关闭及故障恢复，采用后实际装配；失败以实证和适用决策记录替代，不自研通用机制 | #50 待验证；合成生命周期不证明 Effect 已采用 |
 | §12 database/typed SQL、H3/DP、DD01/02 | node:sqlite 实际 version/source_id、最小事务/rollback、重启和资源关闭；窄 repository；完整事实/receipt/journal 留 M2；Effect SQL 仅净收益实证 | #50 基础待验证；#49 业务数据模型后置 |
@@ -149,6 +151,8 @@ src/sim03/ src/sim04/    # legacy reference until replacement proof and approval
 | §12 test/diagnostics、J05 | 保留 Node Test、补实际 Vitest/Playwright 或实证等价方案及浏览器正反例、基本资源/错误诊断；高级 tracing 按需 | #37 Node Test 通过；#50 补基础 |
 | §12 adapter execution、H4/#10、DD05/08 | SDK/executor/public adapter 仅在真实 ABI、隔离、信任和授权满足后建立；无证 deny | 原明确后置；M3/M4 或独立授权实证，不造竞争 SDK |
 | §12 reactive compute/state machines/UI primitives/advanced diagnostics | TanStack DB、XState、React Aria/Radix、OTel 等按净收益及 H/DP，在对应 M2/M3 验证或明确不采用 | 非当期强制安装，后续 DD owner/任务承接 |
+
+**独立覆盖核对：** 以固定设计提交为输入，由非实施方从 §12、J04/J05 及适用 DD 枚举当期必需结果；逐项定位原证据、新证据或维护者批准的后置归属（责任、目标阶段/任务与触发条件）。B.0 是索引，不是完整性的自证；任何未映射的当期必需结果直接阻断阶段退出。
 
 **修正退出门禁：** #50 对当期必需项提交真实入口、版本、依赖、正反例与 clean checkout 回归；优先实证项提交采用/替代/阻塞或批准后置证据。独立验证从 §12/J04/J05/适用 DD 反向检查任务及实现覆盖，并反证遗漏必需要求会使退出失败，不仅重跑既有测试。未完成或未获批准后置的当期必需项阻断阶段退出；后置门槛仍约束对应任务。#37 原证据可复用，不以安装数量、合成成功或历史 100% 替代本次验收。#49 保持暂停直至独立验收和明确恢复，保留原 M3/M4、真实企业及封存域边界。执行证据归 #50；B.1/B.2 原范围及历史证据保留。
 
